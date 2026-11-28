@@ -1,9 +1,8 @@
 """Chiffrement des secrets gardés en base (secret de double authentification, contact des
 plaignants).
 
-Clé dérivée de SECRET_KEY : changer SECRET_KEY rend ces secrets illisibles, et chaque personne
-doit alors réactiver sa double authentification (`app.scripts.revoke_sessions --unreadable-totp`
-retire les secrets devenus illisibles).
+Clés dérivées de SECRET_KEY : pour en changer sans rendre ces secrets illisibles, lancer
+`app.scripts.rotate_secret_key`, qui les rechiffre avec la nouvelle clé.
 """
 
 import base64
@@ -18,18 +17,22 @@ from cryptography.fernet import Fernet, InvalidToken
 from app.core.config import get_settings
 
 
-def _fernet() -> Fernet:
-    digest = hashlib.sha256(b"wemeal-secrets:" + get_settings().secret_key.encode()).digest()
-    return Fernet(base64.urlsafe_b64encode(digest))
+def _key(purpose: bytes, secret_key: str | None) -> bytes:
+    secret = secret_key if secret_key is not None else get_settings().secret_key
+    return hashlib.sha256(purpose + secret.encode()).digest()
 
 
-def encrypt(value: str) -> str:
-    return _fernet().encrypt(value.encode()).decode()
+def _fernet(secret_key: str | None = None) -> Fernet:
+    return Fernet(base64.urlsafe_b64encode(_key(b"wemeal-secrets:", secret_key)))
 
 
-def decrypt(value: str) -> str | None:
+def encrypt(value: str, secret_key: str | None = None) -> str:
+    return _fernet(secret_key).encrypt(value.encode()).decode()
+
+
+def decrypt(value: str, secret_key: str | None = None) -> str | None:
     try:
-        return _fernet().decrypt(value.encode()).decode()
+        return _fernet(secret_key).decrypt(value.encode()).decode()
     except InvalidToken:
         return None
 
@@ -40,37 +43,43 @@ def decrypt(value: str) -> str | None:
 FIELD_PREFIX = "enc1:"
 
 
-def _field_fernet() -> Fernet:
-    digest = hashlib.sha256(b"wemeal-fields:" + get_settings().secret_key.encode()).digest()
-    return Fernet(base64.urlsafe_b64encode(digest))
+def _field_fernet(secret_key: str | None = None) -> Fernet:
+    return Fernet(base64.urlsafe_b64encode(_key(b"wemeal-fields:", secret_key)))
 
 
-def encrypt_field(value: str) -> str:
-    return FIELD_PREFIX + _field_fernet().encrypt(value.encode()).decode() if value else ""
+def encrypt_field(value: str, secret_key: str | None = None) -> str:
+    if not value:
+        return ""
+    return FIELD_PREFIX + _field_fernet(secret_key).encrypt(value.encode()).decode()
+
+
+def read_field(value: str, secret_key: str | None = None) -> str | None:
+    """Texte en clair, ou None si la valeur chiffrée ne se lit pas avec cette clé."""
+    if not value.startswith(FIELD_PREFIX):
+        return value
+    try:
+        return _field_fernet(secret_key).decrypt(value[len(FIELD_PREFIX) :].encode()).decode()
+    except InvalidToken:
+        return None
 
 
 def decrypt_field(value: str) -> str:
     """Texte en clair ; une valeur sans préfixe (saisie avant le chiffrement) est rendue telle
     quelle, une valeur devenue illisible (SECRET_KEY changée) devient vide."""
-    if not value.startswith(FIELD_PREFIX):
-        return value
-    try:
-        return _field_fernet().decrypt(value[len(FIELD_PREFIX) :].encode()).decode()
-    except InvalidToken:
-        return ""
+    return read_field(value) or ""
 
 
-def blind_index(value: str) -> str:
+def blind_index(value: str, secret_key: str | None = None) -> str:
     """Empreinte stable (HMAC) d'une valeur : on la retrouve sans la garder en clair."""
-    key = hashlib.sha256(b"wemeal-index:" + get_settings().secret_key.encode()).digest()
+    key = _key(b"wemeal-index:", secret_key)
     return hmac.new(key, value.encode(), hashlib.sha256).hexdigest()[:40]
 
 
-def phone_index(text: str) -> str:
+def phone_index(text: str, secret_key: str | None = None) -> str:
     """Empreinte des 9 derniers chiffres d'un numéro (« +243 99 000-0001 » ou « 0990000001 »
     donnent la même) ; vide s'il n'y a pas de numéro."""
     digits = "".join(c for c in text if c.isdigit())
-    return blind_index(digits[-9:]) if len(digits) >= 9 else ""
+    return blind_index(digits[-9:], secret_key) if len(digits) >= 9 else ""
 
 
 def token_hash(token: str) -> str:

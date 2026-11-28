@@ -14,10 +14,16 @@ Responsable de la procédure : `[nom, téléphone joignable]`. Suppléant : `[no
   Un administrateur lui remet ensuite un lien de réinitialisation (page *Membres*).
 - **Plusieurs comptes ou doute général** : fermer toutes les sessions,
   `docker compose exec api python -m app.scripts.revoke_sessions`.
-- **Serveur compromis ou `SECRET_KEY` divulguée** : changer `SECRET_KEY` (et
-  `POSTGRES_PASSWORD`, les clés des prestataires), redémarrer, puis
-  `docker compose exec api python -m app.scripts.revoke_sessions --unreadable-totp`.
-  Changer aussi `BACKUP_PASSPHRASE` si les sauvegardes ont pu être lues.
+- **Serveur compromis ou `SECRET_KEY` divulguée** : mettre une nouvelle `SECRET_KEY` dans
+  `.env` (changer aussi `POSTGRES_PASSWORD`, `REDIS_PASSWORD` et les clés des prestataires),
+  `docker compose up -d`, puis rechiffrer avec la nouvelle clé le contact des plaignants et les
+  secrets de double authentification :
+  `docker compose exec api python -m app.scripts.rotate_secret_key` (l'ancienne clé est
+  demandée au clavier). Sans cette étape, ces données deviennent illisibles. Enfin
+  `docker compose exec api python -m app.scripts.revoke_sessions`.
+  Changer aussi `BACKUP_PASSPHRASE` si les sauvegardes ont pu être lues : les sauvegardes
+  anciennes restent chiffrées avec l'ancienne phrase et l'ancienne `SECRET_KEY`, à garder à
+  part tant qu'on peut en avoir besoin.
 - **Fournisseur externe en cause** : le couper (voir [sous-traitants](sous-traitants.md)).
 
 ## 2. Évaluer (dans les 24 heures)

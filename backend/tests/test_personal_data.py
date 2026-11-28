@@ -224,3 +224,57 @@ async def test_contact_is_encrypted_at_rest(client: AsyncClient) -> None:
     for q in ("0990000001", "furaha"):
         found = (await client.get(search, headers=h, params={"q": q})).json()
         assert [e["id"] for e in found["feedback"]] == [feedback_id], q
+
+
+async def test_secret_key_rotation_keeps_contacts_readable(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Changer SECRET_KEY puis lancer rotate_secret_key : contacts, recherche par numéro et
+    double authentification restent utilisables."""
+    from app.core import crypto
+    from app.models import User
+    from app.scripts.rotate_secret_key import rotate
+
+    ctx = await register(client, "rotation@example.org")
+    h = ctx["headers"]
+    base = f"/api/v1/orgs/{ctx['org_id']}/projects/{await create_project(client, ctx)}"
+    r = await client.post(
+        f"{base}/feedback",
+        headers=h,
+        json={
+            "received_on": "2026-03-02",
+            "channel": "hotline",
+            "category": "complaint",
+            "description": "Distribution incomplète",
+            "contact": "+243 97 111-2233",
+        },
+    )
+    feedback_id = r.json()["id"]
+    async with system_session() as session:
+        user = await session.scalar(select(User).where(User.email == "rotation@example.org"))
+        assert user is not None
+        user.totp_secret = crypto.encrypt("JBSWY3DPEHPK3PXP")
+        await session.commit()
+
+    settings = get_settings()
+    old_key = settings.secret_key
+    monkeypatch.setattr(settings, "secret_key", "nouvelle-cle-" + "x" * 40)
+    counts = await rotate(old_key)
+    assert counts["contacts"] >= 1 and counts["totp"] >= 1
+    assert (await rotate(old_key))["contacts"] == 0  # relancer ne change plus rien
+
+    h = await login(client, "rotation@example.org")  # les jetons signés avant ne valent plus
+    detail = (await client.get(f"{base}/feedback/{feedback_id}", headers=h)).json()
+    assert detail["contact"] == "+243 97 111-2233"
+    search = f"/api/v1/orgs/{ctx['org_id']}/personal-data"
+    found = (await client.get(search, headers=h, params={"q": "0971112233"})).json()
+    assert [e["id"] for e in found["feedback"]] == [feedback_id]
+    async with system_session() as session:
+        user = await session.scalar(select(User).where(User.email == "rotation@example.org"))
+        assert user is not None and user.totp_secret is not None
+        assert crypto.decrypt(user.totp_secret) == "JBSWY3DPEHPK3PXP"
+
+    # Retour à la clé des tests pour les autres tests de la session.
+    new_key = settings.secret_key
+    monkeypatch.setattr(settings, "secret_key", old_key)
+    await rotate(new_key)
