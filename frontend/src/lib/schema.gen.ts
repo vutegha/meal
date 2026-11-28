@@ -4689,11 +4689,25 @@ export interface components {
        */
       id: string;
       role: components["schemas"]["Role"];
-      user: components["schemas"]["UserOut"];
+      user: components["schemas"]["MemberUserOut"];
     };
     /** MemberUpdate */
     MemberUpdate: {
       role: components["schemas"]["Role"];
+    };
+    /** MemberUserOut */
+    MemberUserOut: {
+      /** Email */
+      email: string | null;
+      /** Full Name */
+      full_name: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Is Active */
+      is_active: boolean;
     };
     /** MyOrganizationOut */
     MyOrganizationOut: {
@@ -4719,6 +4733,8 @@ export interface components {
       role: components["schemas"]["Role"];
       /** Slug */
       slug: string;
+      /** Subscription Status */
+      subscription_status?: ("trialing" | "active" | "canceled" | "expired") | null;
     };
     /** NodeIn */
     NodeIn: {
@@ -6067,20 +6083,6 @@ export interface components {
     UploadProgress: {
       /** Received */
       received: number;
-    };
-    /** UserOut */
-    UserOut: {
-      /** Email */
-      email: string;
-      /** Full Name */
-      full_name: string;
-      /**
-       * Id
-       * Format: uuid
-       */
-      id: string;
-      /** Is Active */
-      is_active: boolean;
     };
     /** ValidationError */
     ValidationError: {

@@ -1,11 +1,11 @@
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.models import AccountType, Membership, Role
-from app.services.billing import account_type_of, features_of
+from app.services.billing import account_type_of, effective_status, features_of
 
 
 class ORMModel(BaseModel):
@@ -60,6 +60,8 @@ class MyOrganizationOut(OrganizationOut):
     account_type: AccountType
     plan: str | None
     features: list[str]
+    # État de l'abonnement : les membres sont prévenus d'un espace expiré sans en voir le détail.
+    subscription_status: Literal["trialing", "active", "canceled", "expired"] | None = None
 
 
 class UserOut(ORMModel):
@@ -88,10 +90,18 @@ class MemberUpdate(BaseModel):
     role: Role
 
 
+class MemberUserOut(ORMModel):
+    id: UUID
+    # Réservée aux administrateurs de l'organisation (minimisation des données personnelles).
+    email: str | None
+    full_name: str
+    is_active: bool
+
+
 class MemberOut(ORMModel):
     id: UUID
     role: Role
-    user: UserOut
+    user: MemberUserOut
     created_at: datetime
 
 
@@ -115,5 +125,6 @@ def my_organization(membership: Membership) -> MyOrganizationOut:
             "account_type": account_type_of(org.subscription),
             "plan": org.subscription.plan if org.subscription else None,
             "features": features_of(org.subscription),
+            "subscription_status": effective_status(org.subscription) if org.subscription else None,
         }
     )

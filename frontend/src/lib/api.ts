@@ -26,6 +26,8 @@ export interface Organization {
   plan: string | null;
   /** Fonctions ouvertes par la formule (voir lib/billing.ts). */
   features: string[];
+  /** État de l'abonnement, pour prévenir les membres d'un espace expiré. */
+  subscription_status: "trialing" | "active" | "canceled" | "expired" | null;
 }
 
 export interface User {
@@ -36,7 +38,7 @@ export interface User {
 }
 
 export interface Me extends User {
-  /** Équipe qui exploite la plateforme : accès à /admin. */
+  /** Équipe qui exploite la plateforme : accès au back-office. */
   is_platform_admin: boolean;
   organizations: Organization[];
   /** Mot de passe initial fixé par un administrateur : à remplacer. */
@@ -63,7 +65,8 @@ export interface TotpSetup {
 export interface Member {
   id: string;
   role: Role;
-  user: User;
+  /** L'adresse e-mail n'est transmise qu'aux administrateurs de l'organisation. */
+  user: Omit<User, "email"> & { email: string | null };
   created_at: string;
 }
 

@@ -101,7 +101,7 @@ async def close(
 
 
 @router.get("/{org_id}/members", response_model=list[MemberOut])
-async def list_members(org_id: UUID, _: AnyMember, session: SessionDep) -> list[Membership]:
+async def list_members(org_id: UUID, member: AnyMember, session: SessionDep) -> list[MemberOut]:
     members = await session.scalars(
         select(Membership)
         .join(Membership.user)
@@ -109,7 +109,12 @@ async def list_members(org_id: UUID, _: AnyMember, session: SessionDep) -> list[
         .options(selectinload(Membership.user))
         .order_by(User.full_name)
     )
-    return list(members)
+    out = [MemberOut.model_validate(m) for m in members]
+    # Minimisation : seuls les administrateurs voient les adresses e-mail des membres.
+    if member.role != Role.ADMIN:
+        for m in out:
+            m.user.email = None
+    return out
 
 
 @router.post("/{org_id}/members", response_model=MemberOut, status_code=status.HTTP_201_CREATED)

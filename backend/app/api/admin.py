@@ -14,6 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import CurrentUser, SessionDep
+from app.core.config import get_settings
 from app.core.db import bind_system
 from app.models import (
     AiCall,
@@ -48,6 +49,12 @@ router = APIRouter(prefix="/admin", tags=["administration"])
 async def require_platform_admin(user: CurrentUser, session: SessionDep) -> User:
     if not user.is_platform_admin:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not Found")
+    # En production, le back-office exige la double authentification sur le compte.
+    if get_settings().is_production and user.totp_enabled_at is None:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Activez la double authentification sur votre compte pour ouvrir le back-office.",
+        )
     await bind_system(session)
     return user
 

@@ -2,9 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Logo } from "@/components/Logo";
 import { buttonVariants } from "@/components/ui/button";
 import { tokenStore } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
+
+/** Accent mangue : réservé aux appels à l'action du site public. */
+export const cta = "bg-mango-500 text-ink hover:bg-mango-300";
 
 const navLink =
   "rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 " +
@@ -24,6 +28,9 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <Link to="/tarifs" className={navLink} onClick={() => setOpen(false)}>
         {t("site.nav.pricing")}
       </Link>
+      <Link to="/pour-qui" className={navLink} onClick={() => setOpen(false)}>
+        {t("site.nav.audience")}
+      </Link>
     </>
   );
   const account = signedIn ? (
@@ -35,7 +42,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <Link to="/login" className={navLink}>
         {t("site.nav.login")}
       </Link>
-      <Link to="/register" className={buttonVariants()}>
+      <Link to="/register" className={cn(buttonVariants(), cta)}>
         {t("site.nav.signup")}
       </Link>
     </>
@@ -45,9 +52,8 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col bg-white">
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3">
-          <Link to="/" className="mr-4 flex items-center gap-2 text-lg font-bold text-brand-700">
-            <img src="/favicon.svg" alt="" className="size-7" />
-            {t("app.name")}
+          <Link to="/" aria-label={t("app.name")} className="mr-4">
+            <Logo />
           </Link>
           <nav className="hidden items-center gap-1 md:flex">{links}</nav>
           <div className="ml-auto hidden items-center gap-1 md:flex">{account}</div>
@@ -71,7 +77,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <footer className="border-t border-slate-200 bg-slate-50">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-[2fr_1fr_1fr]">
           <div className="space-y-2">
-            <p className="text-base font-bold text-brand-700">{t("app.name")}</p>
+            <Logo className="text-base" />
             <p className="max-w-sm text-slate-600">{t("site.footer.tagline")}</p>
             <p className="text-slate-500">
               {t("site.footer.rights", { year: new Date().getFullYear() })}
@@ -88,6 +94,16 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               <li>
                 <Link to="/tarifs" className="hover:text-brand-700">
                   {t("site.nav.pricing")}
+                </Link>
+              </li>
+              <li>
+                <Link to="/pour-qui" className="hover:text-brand-700">
+                  {t("site.nav.audience")}
+                </Link>
+              </li>
+              <li>
+                <Link to="/confidentialite" className="hover:text-brand-700">
+                  {t("site.nav.privacy")}
                 </Link>
               </li>
             </ul>

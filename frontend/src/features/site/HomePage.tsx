@@ -6,7 +6,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { catalogQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
-import { SectionTitle, SiteLayout } from "./SiteLayout";
+import { cta, SectionTitle, SiteLayout } from "./SiteLayout";
 
 const STEPS = ["plan", "prepare", "collect", "report"] as const;
 const TRUST = ["validation", "offline", "security"] as const;
@@ -29,7 +29,7 @@ export function HomePage() {
             </h1>
             <p className="mt-5 text-lg text-slate-600">{t("site.home.subtitle")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/register" className={buttonVariants({ size: "lg" })}>
+              <Link to="/register" className={cn(buttonVariants({ size: "lg" }), cta)}>
                 {t("site.home.ctaPrimary")}
               </Link>
               <Link to="/tarifs" className={buttonVariants({ size: "lg", variant: "outline" })}>

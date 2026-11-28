@@ -3,7 +3,7 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Response, status
 from sqlalchemy import select
 
-from app.api.deps import AnyMember, OrgAdmin, SessionDep
+from app.api.deps import OrgAdmin, SessionDep
 from app.models import Organization, Payment, PaymentStatus, Subscription
 from app.schemas.billing import (
     AddonCheckoutIn,
@@ -114,7 +114,7 @@ async def _out(session: SessionDep, sub: Subscription) -> SubscriptionOut:
 
 
 @router.get("/orgs/{org_id}/billing", response_model=SubscriptionOut)
-async def get_billing(org_id: UUID, _: AnyMember, session: SessionDep) -> SubscriptionOut:
+async def get_billing(org_id: UUID, _: OrgAdmin, session: SessionDep) -> SubscriptionOut:
     sub = await svc.get_subscription(session, org_id)
     out = await _out(session, sub)
     await session.commit()

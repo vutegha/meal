@@ -1,9 +1,11 @@
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+import pytest
 from httpx import AsyncClient
 from sqlalchemy import text
 
+from app.core.config import get_settings
 from app.scripts.platform_admin import main as grant
 from tests.conftest import owner_engine, register
 from tests.test_billing import billing_of, signup
@@ -131,3 +133,21 @@ async def test_admin_updates_a_subscription(client: AsyncClient) -> None:
     assert first["data"]["before"]["plan"] == "team"
     assert first["data"]["after"]["plan"] == "institution"
     assert first["data"]["note"] == "Virement"
+
+
+async def test_back_office_requires_mfa_in_production(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    admin = await platform_admin(client)
+    settings = get_settings()
+    monkeypatch.setattr(settings, "environment", "production")
+    r = await client.get("/api/v1/admin/subscriptions", headers=admin["headers"])
+    assert r.status_code == 403
+    assert "double authentification" in r.json()["detail"]
+    async with owner_engine.begin() as conn:
+        await conn.execute(
+            text("UPDATE users SET totp_enabled_at = now() WHERE email = :email"),
+            {"email": "ops@wemeal.org"},
+        )
+    r = await client.get("/api/v1/admin/subscriptions", headers=admin["headers"])
+    assert r.status_code == 200

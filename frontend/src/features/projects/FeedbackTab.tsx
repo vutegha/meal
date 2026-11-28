@@ -297,7 +297,7 @@ function HandleForm({
           <option value="">–</option>
           {(members.data ?? []).map((m) => (
             <option key={m.user.id} value={m.user.id}>
-              {m.user.full_name || m.user.email}
+              {m.user.full_name || m.user.email || "—"}
             </option>
           ))}
         </Select>
@@ -653,7 +653,7 @@ export function FeedbackTab({ orgId, projectId }: { orgId: string; projectId: st
   };
   const nodes = new Map(flattenTree(logframe.data ?? []).map((n) => [n.id, n]));
   const people = new Map(
-    (members.data ?? []).map((m) => [m.user.id, m.user.full_name || m.user.email]),
+    (members.data ?? []).map((m) => [m.user.id, m.user.full_name || m.user.email || "—"]),
   );
   const shown = page?.items ?? [];
   const s = stats.data;

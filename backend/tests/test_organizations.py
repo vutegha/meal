@@ -49,10 +49,19 @@ async def test_member_management_and_roles(client: AsyncClient) -> None:
     field_headers = await login(client, "terrain@example.org")
     org_url = f"/api/v1/orgs/{admin['org_id']}"
 
-    # Un agent terrain voit l'organisation et ses membres…
+    # Un agent terrain voit l'organisation et ses membres, sans leurs adresses e-mail…
     assert (await client.get(org_url, headers=field_headers)).json()["role"] == "field_agent"
     members = (await client.get(f"{org_url}/members", headers=field_headers)).json()
+    assert len(members) == 2
+    assert {m["user"]["email"] for m in members} == {None}
+    assert all(m["user"]["full_name"] for m in members)
+    # …que seul l'administrateur voit.
+    members = (await client.get(f"{org_url}/members", headers=admin["headers"])).json()
     assert {m["user"]["email"] for m in members} == {"admin@example.org", "terrain@example.org"}
+    # Le détail de l'abonnement est réservé à l'administrateur ; le membre en connaît l'état.
+    assert (await client.get(f"{org_url}/billing", headers=field_headers)).status_code == 403
+    me = (await client.get("/api/v1/auth/me", headers=field_headers)).json()
+    assert me["organizations"][0]["subscription_status"] == "trialing"
     # …mais ne peut ni modifier l'organisation, ni gérer les membres, ni lire l'audit.
     assert (
         await client.patch(org_url, headers=field_headers, json={"name": "Piratée"})

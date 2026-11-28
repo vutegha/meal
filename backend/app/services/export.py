@@ -25,7 +25,7 @@ LEVEL_LABELS = {
     "sub_activity": "Sous-activité",
 }
 
-HEADER_FILL = PatternFill("solid", fgColor="0F766E")
+HEADER_FILL = PatternFill("solid", fgColor="0F5F58")
 HEADER_FONT = Font(bold=True, color="FFFFFF")
 
 

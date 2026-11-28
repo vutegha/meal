@@ -1,0 +1,131 @@
+import type { ProjectTab } from "@/features/projects/tabs";
+
+import type { Role } from "./api";
+
+/** Ce qu'un rôle fait d'un élément du menu ou d'un onglet de projet.
+ * - `edit` : consulter et modifier ;
+ * - `read` : consulter seulement ;
+ * - `entry` : ajouter des données (valeurs, dépenses, formulaires, plaintes) sans toucher à la
+ *   planification ;
+ * - absent : l'élément n'est pas montré.
+ *
+ * C'est de la navigation, pas de la sécurité : l'API applique ses propres contrôles de rôle et
+ * reste le garde-fou. Cette table aligne ce que l'on montre sur ce que l'API autorise. */
+export type Access = "edit" | "read" | "entry";
+
+type Matrix = Partial<Record<Role, Access>>;
+
+const ALL: Matrix = {
+  admin: "read",
+  project_manager: "read",
+  meal_officer: "read",
+  finance: "read",
+  field_agent: "read",
+  viewer: "read",
+};
+
+/** Pages de l'espace d'une organisation. */
+export const ORG_PAGES = {
+  fieldHome: { field_agent: "edit" },
+  projects: {
+    admin: "edit",
+    project_manager: "edit",
+    meal_officer: "read",
+    finance: "read",
+    field_agent: "read",
+    viewer: "read",
+  },
+  dashboard: {
+    admin: "read",
+    project_manager: "read",
+    meal_officer: "read",
+    finance: "read",
+    viewer: "read",
+  },
+  lessons: { admin: "edit", project_manager: "edit", meal_officer: "edit", viewer: "read" },
+  drafting: {
+    admin: "edit",
+    project_manager: "edit",
+    meal_officer: "edit",
+    finance: "read",
+    viewer: "read",
+  },
+  templates: { admin: "edit", project_manager: "edit", meal_officer: "edit" },
+  members: { admin: "edit", project_manager: "read" },
+  billing: { admin: "edit" },
+  privacy: { admin: "edit" },
+  audit: { admin: "read" },
+} satisfies Record<string, Matrix>;
+
+export type OrgPage = keyof typeof ORG_PAGES;
+
+/** Groupes du menu latéral, dans l'ordre d'affichage. */
+export const NAV_GROUPS: { key: string; pages: OrgPage[] }[] = [
+  { key: "steering", pages: ["fieldHome", "projects", "dashboard"] },
+  { key: "learning", pages: ["lessons"] },
+  { key: "tools", pages: ["drafting", "templates"] },
+  { key: "organization", pages: ["members", "billing", "privacy", "audit"] },
+];
+
+/** Onglets d'un projet. */
+export const PROJECT_TAB_ACCESS: Record<ProjectTab, Matrix> = {
+  dashboard: ALL,
+  logframe: {
+    admin: "edit",
+    project_manager: "edit",
+    meal_officer: "edit",
+    finance: "read",
+    viewer: "read",
+  },
+  schedule: {
+    admin: "edit",
+    project_manager: "edit",
+    meal_officer: "edit",
+    finance: "read",
+    field_agent: "read",
+    viewer: "read",
+  },
+  budget: { admin: "edit", project_manager: "edit", finance: "edit", viewer: "read" },
+  indicators: {
+    admin: "edit",
+    project_manager: "edit",
+    meal_officer: "edit",
+    field_agent: "entry",
+    viewer: "read",
+  },
+  tor: { admin: "edit", project_manager: "edit", meal_officer: "edit", finance: "read" },
+  execution: {
+    admin: "edit",
+    project_manager: "edit",
+    meal_officer: "edit",
+    finance: "entry",
+    field_agent: "entry",
+    viewer: "read",
+  },
+  forms: { admin: "edit", project_manager: "edit", meal_officer: "edit", field_agent: "entry" },
+  reports: {
+    admin: "edit",
+    project_manager: "edit",
+    meal_officer: "edit",
+    finance: "read",
+    viewer: "read",
+  },
+  feedback: {
+    admin: "edit",
+    project_manager: "edit",
+    meal_officer: "edit",
+    field_agent: "entry",
+  },
+  lessons: { admin: "edit", project_manager: "edit", meal_officer: "edit", viewer: "read" },
+  documents: { admin: "edit", project_manager: "edit", meal_officer: "edit" },
+};
+
+export const pageAccess = (page: OrgPage, role: Role | undefined): Access | undefined =>
+  role ? (ORG_PAGES[page] as Matrix)[role] : undefined;
+
+export const tabAccess = (tab: ProjectTab, role: Role | undefined): Access | undefined =>
+  role ? PROJECT_TAB_ACCESS[tab][role] : undefined;
+
+/** Page d'arrivée dans une organisation : l'agent de terrain commence par ses saisies. */
+export const homePage = (role: Role | undefined): OrgPage =>
+  role === "field_agent" ? "fieldHome" : "projects";

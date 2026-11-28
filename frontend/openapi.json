@@ -6260,7 +6260,7 @@
             "$ref": "#/components/schemas/Role"
           },
           "user": {
-            "$ref": "#/components/schemas/UserOut"
+            "$ref": "#/components/schemas/MemberUserOut"
           }
         },
         "required": [
@@ -6282,6 +6282,42 @@
           "role"
         ],
         "title": "MemberUpdate",
+        "type": "object"
+      },
+      "MemberUserOut": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "full_name",
+          "is_active"
+        ],
+        "title": "MemberUserOut",
         "type": "object"
       },
       "MyOrganizationOut": {
@@ -6331,6 +6367,23 @@
           "slug": {
             "title": "Slug",
             "type": "string"
+          },
+          "subscription_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "trialing",
+                  "active",
+                  "canceled",
+                  "expired"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subscription Status"
           }
         },
         "required": [
@@ -9741,35 +9794,6 @@
           "received"
         ],
         "title": "UploadProgress",
-        "type": "object"
-      },
-      "UserOut": {
-        "properties": {
-          "email": {
-            "title": "Email",
-            "type": "string"
-          },
-          "full_name": {
-            "title": "Full Name",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "is_active": {
-            "title": "Is Active",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "id",
-          "email",
-          "full_name",
-          "is_active"
-        ],
-        "title": "UserOut",
         "type": "object"
       },
       "ValidationError": {
