@@ -70,8 +70,8 @@ async def test_addon_without_price_is_announced_but_not_sold(
     ("email", "account", "plan"),
     [
         ("solo@x.org", {"account_type": "individual"}, "solo"),
-        ("equipe@x.org", {}, "team"),
-        ("institution@x.org", {}, "institution"),
+        ("equipe@x.org", {"organization_name": "ONG Équipe"}, "team"),
+        ("institution@x.org", {"organization_name": "ONG Institution"}, "institution"),
     ],
 )
 async def test_addon_opens_its_feature_on_every_plan(
