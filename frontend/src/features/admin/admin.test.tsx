@@ -93,6 +93,7 @@ const catalog = {
   trial_days: 14,
   welcome_credits: 5,
   credit_packs: [10],
+  addons: [],
   plans: ["solo", "team", "institution"].map((id) => ({
     id,
     account_type: id === "solo" ? "individual" : "organization",

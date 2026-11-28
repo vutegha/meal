@@ -1179,6 +1179,8 @@ export const fr = {
         members: "Membres",
         ai: "Crédits IA par mois",
       },
+      addonsTitle: "Options",
+      addonsIntro: "Une option s'ajoute à n'importe quelle formule et se paie à part.",
       faqTitle: "Questions fréquentes",
       faq: {
         credit: {
@@ -1229,6 +1231,7 @@ export const fr = {
       org_lessons: "Leçons apprises de l'organisation",
       audit: "Journal d'audit",
       messaging: "SMS et WhatsApp avec les communautés",
+      project_drafting: "Rédaction de projets par un agent IA (option)",
     },
     status: {
       label: "Statut",
@@ -1296,6 +1299,32 @@ export const fr = {
     amount: "Montant",
     reference: "Référence",
     adminOnly: "Seul un administrateur de l'espace peut changer de formule.",
+    addons: {
+      title: "Options",
+      intro: "Une option s'ajoute à n'importe quelle formule et se paie à part.",
+      names: { project_drafting: "Rédaction de projets" },
+      descriptions: {
+        project_drafting:
+          "Un agent IA qui propose des idées de notes conceptuelles à partir de vos leçons apprises et de vos résultats, puis rédige vos propositions de projet avec vous.",
+      },
+      status: {
+        active: "Active",
+        canceled: "Arrêtée",
+        suspended: "Suspendue",
+        expired: "Expirée",
+      },
+      price: "{{monthly}} par mois ou {{annual}} par an, {{count}} crédits de rédaction par mois.",
+      soon: "Bientôt disponible : le prix de cette option n'est pas encore fixé.",
+      afterTrial: "Une option s'ajoute à une formule payée : choisissez d'abord votre formule.",
+      until: "En cours jusqu'au {{date}}",
+      ended: "Période terminée le {{date}}",
+      credits: "Crédits de rédaction ce mois",
+      add: "Ajouter l'option ({{amount}})",
+      renew: "Prolonger l'option ({{amount}})",
+      cancel: "Arrêter en fin de période",
+      confirmCancel: "L'option restera ouverte jusqu'à la fin de la période payée. L'arrêter ?",
+      paid: "Paiement reçu (reçu {{reference}}). L'option {{name}} est active.",
+    },
     banner: {
       trial: "Essai gratuit : encore {{count}} jour(s).",
       expired: "L'abonnement de cet espace a expiré.",

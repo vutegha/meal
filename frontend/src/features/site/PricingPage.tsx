@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { buttonVariants } from "@/components/ui/button";
-import { type Cycle, FEATURES } from "@/lib/billing";
+import { type Cycle, FEATURES, formatPrice } from "@/lib/billing";
 import { catalogQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
@@ -14,7 +14,7 @@ import { SectionTitle, SiteLayout } from "./SiteLayout";
 const FAQ = ["credit", "trial", "switch", "cancel", "currency"] as const;
 
 export function PricingPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [cycle, setCycle] = useState<Cycle>("monthly");
   const { data: catalog, error } = useQuery(catalogQuery);
   const plans = catalog?.plans ?? [];
@@ -126,6 +126,36 @@ export function PricingPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+        </section>
+      )}
+
+      {catalog && catalog.addons.length > 0 && (
+        <section className="px-4 pt-16">
+          <SectionTitle title={t("site.pricing.addonsTitle")} />
+          <p className="mx-auto mt-3 max-w-2xl text-center text-slate-600">
+            {t("site.pricing.addonsIntro")}
+          </p>
+          <div className="mx-auto mt-8 grid max-w-3xl gap-4">
+            {catalog.addons.map((addon) => (
+              <div key={addon.id} className="rounded-xl border border-slate-200 p-6">
+                <h3 className="text-lg font-semibold text-slate-900">
+                  {t(`billing.addons.names.${addon.id}`)}
+                </h3>
+                <p className="mt-2 text-sm text-slate-600">
+                  {t(`billing.addons.descriptions.${addon.id}`)}
+                </p>
+                <p className="mt-3 text-sm font-medium text-slate-900">
+                  {addon.available && addon.prices.monthly !== null && addon.prices.annual !== null
+                    ? t("billing.addons.price", {
+                        monthly: formatPrice(addon.prices.monthly, catalog.currency, i18n.language),
+                        annual: formatPrice(addon.prices.annual, catalog.currency, i18n.language),
+                        count: addon.monthly_credits ?? 0,
+                      })
+                    : t("billing.addons.soon")}
+                </p>
+              </div>
+            ))}
           </div>
         </section>
       )}

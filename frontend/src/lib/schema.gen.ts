@@ -499,6 +499,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/billing/addons/{addon_id}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Cancel Addon */
+    post: operations["cancel_addon_api_v1_orgs__org_id__billing_addons__addon_id__cancel_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/billing/addons/{addon_id}/checkout": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Checkout Addon */
+    post: operations["checkout_addon_api_v1_orgs__org_id__billing_addons__addon_id__checkout_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/billing/cancel": {
     parameters: {
       query?: never;
@@ -2253,6 +2287,39 @@ export interface components {
       months: string[];
       participants: components["schemas"]["Participants"];
     };
+    /** AddonCheckoutIn */
+    AddonCheckoutIn: {
+      /**
+       * Cycle
+       * @enum {string}
+       */
+      cycle: "monthly" | "annual";
+      /**
+       * Method
+       * @default online
+       * @enum {string}
+       */
+      method: "online" | "mobile_money" | "bank_transfer";
+    };
+    /** AddonOut */
+    AddonOut: {
+      /** Available */
+      available: boolean;
+      /** Features */
+      features: string[];
+      /** Id */
+      id: string;
+      /** Monthly Credits */
+      monthly_credits: number | null;
+      prices: components["schemas"]["AddonPrices"];
+    };
+    /** AddonPrices */
+    AddonPrices: {
+      /** Annual */
+      annual: string | null;
+      /** Monthly */
+      monthly: string | null;
+    };
     /** AdminPaymentConfirm */
     AdminPaymentConfirm: {
       /** Method */
@@ -2302,6 +2369,8 @@ export interface components {
     };
     /** AdminPaymentRow */
     AdminPaymentRow: {
+      /** Addon */
+      addon: string | null;
       /** Amount */
       amount: string;
       /**
@@ -2862,6 +2931,8 @@ export interface components {
     };
     /** Catalog */
     Catalog: {
+      /** Addons */
+      addons: components["schemas"]["AddonOut"][];
       /** Credit Packs */
       credit_packs: number[];
       /** Currency */
@@ -4563,6 +4634,8 @@ export interface components {
     };
     /** PaymentOut */
     PaymentOut: {
+      /** Addon */
+      addon: string | null;
       /** Amount */
       amount: string;
       /**
@@ -5320,9 +5393,37 @@ export interface components {
        */
       submitter_name: string;
     };
+    /** SubscriptionAddonOut */
+    SubscriptionAddonOut: {
+      /** Cancel At Period End */
+      cancel_at_period_end: boolean;
+      /** Credits Used This Month */
+      credits_used_this_month: number;
+      /**
+       * Current Period End
+       * Format: date-time
+       */
+      current_period_end: string;
+      /**
+       * Cycle
+       * @enum {string}
+       */
+      cycle: "monthly" | "annual";
+      /** Id */
+      id: string;
+      /** Monthly Credits */
+      monthly_credits: number | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "active" | "canceled" | "suspended" | "expired";
+    };
     /** SubscriptionOut */
     SubscriptionOut: {
       account_type: components["schemas"]["AccountType"];
+      /** Addons */
+      addons: components["schemas"]["SubscriptionAddonOut"][];
       /** Cancel At Period End */
       cancel_at_period_end: boolean;
       /** Credits */
@@ -6484,6 +6585,74 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["SubscriptionOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  cancel_addon_api_v1_orgs__org_id__billing_addons__addon_id__cancel_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        addon_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SubscriptionOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  checkout_addon_api_v1_orgs__org_id__billing_addons__addon_id__checkout_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        addon_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AddonCheckoutIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CheckoutOut"];
         };
       };
       /** @description Validation Error */

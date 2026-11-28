@@ -1160,6 +1160,8 @@ export const en: Messages = {
         members: "Members",
         ai: "AI credits per month",
       },
+      addonsTitle: "Add-ons",
+      addonsIntro: "An add-on can be added to any plan and is paid for separately.",
       faqTitle: "Frequently asked questions",
       faq: {
         credit: {
@@ -1210,6 +1212,7 @@ export const en: Messages = {
       org_lessons: "Organisation lessons learned",
       audit: "Audit log",
       messaging: "SMS and WhatsApp with communities",
+      project_drafting: "Project drafting by an AI agent (add-on)",
     },
     status: {
       label: "Status",
@@ -1277,6 +1280,32 @@ export const en: Messages = {
     amount: "Amount",
     reference: "Reference",
     adminOnly: "Only a workspace administrator can change the plan.",
+    addons: {
+      title: "Add-ons",
+      intro: "An add-on can be added to any plan and is paid for separately.",
+      names: { project_drafting: "Project drafting" },
+      descriptions: {
+        project_drafting:
+          "An AI agent that suggests concept note ideas from your lessons learned and your results, then drafts your project proposals with you.",
+      },
+      status: {
+        active: "Active",
+        canceled: "Stopped",
+        suspended: "Suspended",
+        expired: "Expired",
+      },
+      price: "{{monthly}} per month or {{annual}} per year, {{count}} drafting credits per month.",
+      soon: "Coming soon: the price of this add-on has not been set yet.",
+      afterTrial: "An add-on is added to a paid plan: choose your plan first.",
+      until: "Running until {{date}}",
+      ended: "Period ended on {{date}}",
+      credits: "Drafting credits this month",
+      add: "Add this add-on ({{amount}})",
+      renew: "Extend this add-on ({{amount}})",
+      cancel: "Stop at the end of the period",
+      confirmCancel: "The add-on stays open until the end of the paid period. Stop it?",
+      paid: "Payment received (receipt {{reference}}). The {{name}} add-on is active.",
+    },
     banner: {
       trial: "Free trial: {{count}} day(s) left.",
       expired: "This workspace's subscription has expired.",

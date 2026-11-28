@@ -12,6 +12,10 @@ encaisse immédiatement : c'est l'unique point à remplacer pour brancher un vra
 Un client peut aussi annoncer un virement ou un envoi mobile money : le paiement reste en attente
 jusqu'à ce que l'équipe de la plateforme le confirme depuis /admin (`mark_paid`). Chaque paiement
 encaissé reçoit un numéro de reçu continu (WM-2026-000042) et un reçu PDF (`services/receipts.py`).
+
+Une **option** (`ADDONS`) s'ajoute à n'importe quelle formule et se paie à part, au mois ou à
+l'année, avec sa propre période et ses propres crédits. Elle ouvre ses fonctions tant que sa
+période court et que la formule de l'espace n'a pas expiré.
 """
 
 import secrets
@@ -151,6 +155,61 @@ PLANS: dict[str, Plan] = {
 DEFAULT_PLAN = {AccountType.INDIVIDUAL: "solo", AccountType.ORGANIZATION: "team"}
 
 
+# --- Options -----------------------------------------------------------------------------------
+
+DRAFTING = "project_drafting"
+ADDON_NAMES = {DRAFTING: "Rédaction de projets"}
+ADDON_CYCLES = ("monthly", "annual")
+# Appels IA du module de rédaction : décomptés sur les crédits de l'option, jamais sur ceux de la
+# formule (`CREDIT_PURPOSES`).
+DRAFTING_PURPOSES = frozenset({"drafting_ideas", "drafting_section", "drafting_check"})
+
+
+@dataclass(frozen=True)
+class Addon:
+    id: str
+    monthly: Decimal | None
+    annual: Decimal | None
+    # Générations comprises chaque mois, comptées à part de celles de la formule.
+    monthly_credits: int | None
+    features: tuple[str, ...]
+    purposes: frozenset[str]
+
+    @property
+    def available(self) -> bool:
+        """En vente : son prix et ses crédits sont fixés dans la configuration."""
+        return None not in (self.monthly, self.annual, self.monthly_credits)
+
+    def price(self, cycle: str) -> Decimal | None:
+        return self.annual if cycle == "annual" else self.monthly
+
+
+def addons() -> dict[str, Addon]:
+    """Catalogue des options. Prix et crédits viennent de la configuration (voir `Settings`)."""
+    settings = get_settings()
+    return {
+        DRAFTING: Addon(
+            id=DRAFTING,
+            monthly=settings.drafting_addon_monthly_usd,
+            annual=settings.drafting_addon_annual_usd,
+            monthly_credits=settings.drafting_addon_monthly_credits,
+            features=(DRAFTING,),
+            purposes=DRAFTING_PURPOSES,
+        )
+    }
+
+
+def get_addon(addon_id: str) -> Addon:
+    addon = addons().get(addon_id)
+    if addon is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Option inconnue")
+    return addon
+
+
+def addon_with(feature: str) -> Addon | None:
+    return next((addon for addon in addons().values() if feature in addon.features), None)
+
+
 def payment_required(message: str) -> HTTPException:
     return HTTPException(status.HTTP_402_PAYMENT_REQUIRED, message)
 
@@ -196,8 +255,42 @@ def effective_status(sub: Subscription, now: datetime | None = None) -> str:
     return "canceled" if sub.cancel_at_period_end else sub.status
 
 
+def addon_period_end(sub: Subscription, addon_id: str) -> datetime | None:
+    state = (sub.addons or {}).get(addon_id)
+    return datetime.fromisoformat(state["current_period_end"]) if state else None
+
+
+def addon_status(sub: Subscription, addon_id: str, now: datetime | None = None) -> str | None:
+    """active, canceled (jusqu'à la fin de la période payée), suspended (la formule de l'espace a
+    expiré), expired, ou None si l'option n'a jamais été prise."""
+    now = now or datetime.now(UTC)
+    end = addon_period_end(sub, addon_id)
+    if end is None:
+        return None
+    if end <= now:
+        return "expired"
+    if effective_status(sub, now) == "expired":
+        return "suspended"
+    return "canceled" if sub.addons[addon_id].get("cancel_at_period_end") else "active"
+
+
+def active_addons(sub: Subscription, now: datetime | None = None) -> list[str]:
+    return [
+        addon_id
+        for addon_id in addons()
+        if addon_status(sub, addon_id, now) in ("active", "canceled")
+    ]
+
+
 def features_of(sub: Subscription | None) -> list[str]:
-    return list(PLANS[sub.plan].features) if sub else []
+    """Fonctions de la formule, plus celles des options en cours."""
+    if sub is None:
+        return []
+    catalog = addons()
+    return [
+        *PLANS[sub.plan].features,
+        *(feature for addon_id in active_addons(sub) for feature in catalog[addon_id].features),
+    ]
 
 
 def account_type_of(sub: Subscription | None) -> AccountType:
@@ -229,7 +322,13 @@ def lowest_plan_with(feature: str) -> Plan | None:
 
 async def require_feature(session: AsyncSession, org_id: UUID, feature: str) -> Subscription:
     sub = await get_subscription(session, org_id)
-    if feature not in PLANS[sub.plan].features:
+    if feature not in features_of(sub):
+        addon = addon_with(feature)
+        if addon is not None:
+            raise payment_required(
+                f"Cette fonction fait partie de l'option « {ADDON_NAMES[addon.id]} ». "
+                "Ajoutez-la depuis la page Abonnement."
+            )
         plan = lowest_plan_with(feature)
         name = PLAN_NAMES.get(plan.id, plan.id) if plan else "supérieure"
         raise payment_required(
@@ -321,6 +420,23 @@ async def credits_used_this_month(session: AsyncSession, org_id: UUID) -> int:
     )
 
 
+async def addon_credits_used_this_month(session: AsyncSession, org_id: UUID, addon: Addon) -> int:
+    """Générations réussies de l'option depuis le début du mois, comptées à part de la formule."""
+    return (
+        await session.scalar(
+            select(func.count())
+            .select_from(AiCall)
+            .where(
+                AiCall.organization_id == org_id,
+                AiCall.status == "ok",
+                AiCall.purpose.in_(addon.purposes),
+                AiCall.created_at >= month_start(),
+            )
+        )
+        or 0
+    )
+
+
 async def ai_block_reason(session: AsyncSession, org_id: UUID, purpose: str) -> str | None:
     """Pourquoi un appel IA n'est pas permis (IA désactivée, abonnement expiré, plus de
     crédits), sinon None."""
@@ -340,6 +456,22 @@ async def ai_block_reason(session: AsyncSession, org_id: UUID, purpose: str) -> 
             "L'abonnement de cet espace a expiré : renouvelez-le depuis la page Abonnement "
             "pour utiliser l'IA."
         )
+    addon = next((a for a in addons().values() if purpose in a.purposes), None)
+    if addon is not None:
+        name = ADDON_NAMES[addon.id]
+        if addon.id not in active_addons(sub):
+            return (
+                f"L'option « {name} » n'est pas active pour cet espace : ajoutez-la depuis la "
+                "page Abonnement."
+            )
+        included = addon.monthly_credits
+        used = await addon_credits_used_this_month(session, org_id, addon)
+        if included is not None and used >= included:
+            return (
+                f"Les {included} crédits du mois de l'option « {name} » sont utilisés : ils se "
+                "renouvellent le 1er du mois."
+            )
+        return None
     if purpose not in CREDIT_PURPOSES:
         return None
     if sub.cycle == "usage":
@@ -433,7 +565,8 @@ async def mark_paid(
     """Encaisse : numéro de reçu, puis la formule payée s'applique à l'espace."""
     if payment.status != PaymentStatus.PENDING:
         raise HTTPException(status.HTTP_409_CONFLICT, "Ce paiement n'est plus en attente")
-    await _ensure_members_fit(session, sub.organization_id, get_plan(payment.plan))
+    if payment.addon is None:
+        await _ensure_members_fit(session, sub.organization_id, get_plan(payment.plan))
     now = datetime.now(UTC)
     number = await session.scalar(RECEIPT_SEQUENCE.next_value())
     payment.status = PaymentStatus.PAID
@@ -441,7 +574,10 @@ async def mark_paid(
     payment.receipt_number = f"WM-{now:%Y}-{number:06d}"
     if recorded_by is not None:
         payment.recorded_by = recorded_by
-    _apply(sub, payment, now)
+    if payment.addon is None:
+        _apply(sub, payment, now)
+    else:
+        _apply_addon(sub, payment, now)
     await session.flush()
 
 
@@ -463,6 +599,81 @@ def _apply(sub: Subscription, payment: Payment, now: datetime) -> None:
     sub.plan, sub.cycle, sub.status = payment.plan, payment.cycle, "active"
     sub.trial_ends_at = None
     sub.cancel_at_period_end = False
+
+
+def _apply_addon(sub: Subscription, payment: Payment, now: datetime) -> None:
+    """L'option payée court à partir d'aujourd'hui, ou prolonge sa période si elle court encore.
+    La formule de l'espace n'est pas modifiée."""
+    assert payment.addon is not None
+    end = addon_period_end(sub, payment.addon)
+    start = end if end is not None and end > now else now
+    # Nouveau dictionnaire : une modification en place ne serait pas enregistrée.
+    sub.addons = {
+        **(sub.addons or {}),
+        payment.addon: {
+            "cycle": payment.cycle,
+            "current_period_end": (start + period(payment.cycle)).isoformat(),
+            "cancel_at_period_end": False,
+        },
+    }
+
+
+async def checkout_addon(
+    session: AsyncSession,
+    sub: Subscription,
+    *,
+    addon_id: str,
+    cycle: str,
+    user_id: UUID,
+    method: str = "online",
+) -> Payment:
+    """Achat ou renouvellement d'une option, par les mêmes moyens de paiement qu'une formule."""
+    addon = get_addon(addon_id)
+    if cycle not in ADDON_CYCLES:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "Une option se paie au mois ou à l'année"
+        )
+    price = addon.price(cycle)
+    if not addon.available or price is None:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "Cette option n'est pas encore en vente : son prix reste à fixer",
+        )
+    if sub.status == "trialing":
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "Une option s'ajoute à une formule payée : choisissez d'abord votre formule.",
+        )
+    if effective_status(sub) == "expired":
+        raise payment_required(
+            "L'abonnement de cet espace a expiré : renouvelez-le avant d'ajouter une option."
+        )
+    payment = new_payment(
+        sub.organization_id,
+        plan_id=sub.plan,
+        cycle=cycle,
+        pack=None,
+        method=method,
+        user_id=user_id,
+        amount=price,
+    )
+    payment.addon = addon.id
+    payment.description = (
+        f"Option {ADDON_NAMES[addon.id]}, {'1 an' if cycle == 'annual' else '1 mois'}"
+    )
+    session.add(payment)
+    await session.flush()
+    if method == "online":
+        await mark_paid(session, sub, payment)
+    return payment
+
+
+def cancel_addon(sub: Subscription, addon_id: str) -> None:
+    """Arrête l'option à la fin de sa période payée."""
+    get_addon(addon_id)
+    if addon_status(sub, addon_id) != "active":
+        raise HTTPException(status.HTTP_409_CONFLICT, "Cette option n'est pas en cours")
+    sub.addons = {**sub.addons, addon_id: {**sub.addons[addon_id], "cancel_at_period_end": True}}
 
 
 async def checkout(
