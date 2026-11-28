@@ -12,6 +12,8 @@ Sans clé ou avec le mode « simulated », aucun envoi n'a lieu.
 | Africa's Talking (Kenya) | Numéro et texte des SMS | Plaintes par SMS | `SMS_PROVIDER` à `simulated` |
 | Meta, WhatsApp Cloud API (États-Unis) | Numéro et texte des messages | Plaintes par WhatsApp | `WHATSAPP_PROVIDER` à `simulated` |
 | Fournisseur SMTP `[nom]` | Adresse e-mail, lien de réinitialisation | Mot de passe oublié | `SMTP_HOST` vide |
+| Suivi des erreurs (Sentry, ou GlitchTip auto-hébergé) `[nom, pays]` | Type d'erreur, route, pile d'appels ; ni corps de requête, ni utilisateur, ni variables | Erreur du serveur | `SENTRY_DSN` vide |
+| Stockage des copies de sauvegarde `[nom, pays]` | Sauvegardes chiffrées (illisibles sans la phrase de passe) | Chaque nuit | `BACKUP_COPY_CMD` vide |
 
 Ce qui n'est jamais envoyé à l'IA : listes de présence, photos de personnes, contacts des
 plaignants, réponses aux formulaires.

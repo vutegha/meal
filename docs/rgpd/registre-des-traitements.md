@@ -8,7 +8,9 @@ Délégué à la protection des données : `[nom, ou « non désigné »]`.
 Mesures communes à tous les traitements : chaque organisation ne voit que ses données (Row
 Level Security dans PostgreSQL), connexions chiffrées (HTTPS, HSTS), mots de passe hachés,
 connexions limitées, double authentification, sessions révocables, journal des actions et des
-consultations, sauvegardes chiffrées (AES-256) gardées 14 jours.
+consultations, sauvegardes chiffrées (AES-256) gardées 14 jours, effacements refaits après une
+restauration. Les journaux techniques et le suivi des erreurs ne contiennent ni téléphone, ni
+e-mail, ni contenu saisi.
 
 ## 1. Comptes des membres de l'équipe
 
@@ -29,8 +31,9 @@ consultations, sauvegardes chiffrées (AES-256) gardées 14 jours.
 - **Personnes** : membres des communautés, participants, tiers cités.
 - **Données** : description, contact (nom, téléphone), échanges SMS ou WhatsApp, lieu,
   catégorie. Données sensibles possibles (santé, violences).
-- **Destinataires** : retours sensibles visibles seulement des responsables désignés ; chaque
-  consultation est inscrite au journal.
+- **Destinataires** : retours sensibles visibles seulement des responsables désignés. Le contact
+  est chiffré en base, absent des listes et du cache hors ligne des téléphones ; il se lit sur
+  la fiche du retour, et chaque ouverture est inscrite au journal.
 - **Durée** : `[36]` mois après la clôture (réglable), puis anonymisation automatique ; les SMS
   qu'aucun projet ne reconnaît sont effacés après 30 jours.
 - **Information** : accusé de réception par SMS avec la phrase d'information et le contact.

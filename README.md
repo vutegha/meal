@@ -50,6 +50,10 @@ docker compose start api worker
 docker compose run --rm api python -m app.scripts.replay_erasures
 ```
 
+Si `SECRET_KEY` a changé depuis cette sauvegarde, lancer ensuite
+`docker compose exec api python -m app.scripts.rotate_secret_key` avec l'ancienne clé : sinon le
+contact des plaignants restauré reste illisible.
+
 Les effacements demandés (demande d'une personne, compte supprimé, espace fermé) sont inscrits,
 par identifiant seulement, dans un registre gardé hors de la base et des sauvegardes (volume
 `erasures`). La dernière commande les refait : sans elle, une sauvegarde plus ancienne ferait
@@ -102,6 +106,10 @@ Registre des traitements, sous-traitants et procédure en cas de violation de do
 - **Comptes** : sessions révocables, double authentification (conseillée aux administrateurs),
   mot de passe oublié par e-mail si `SMTP_HOST` est renseigné, sinon lien remis par un
   administrateur.
+- **Contact des plaignants chiffré** avec une clé tirée de `SECRET_KEY`. Pour changer
+  `SECRET_KEY` sans le perdre : mettre la nouvelle valeur dans `.env`, `docker compose up -d`,
+  puis `docker compose exec api python -m app.scripts.rotate_secret_key` (l'ancienne clé est
+  demandée au clavier). Chacun doit ensuite se reconnecter.
 
 ## Développement local
 

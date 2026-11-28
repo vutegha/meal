@@ -1,0 +1,109 @@
+# Analyse d'impact relative à la protection des données (AIPD)
+
+Projet d'analyse, à relire, compléter et valider par l'organisation `[nom]`, puis à revoir à
+chaque changement important (nouveau canal de collecte, nouveau sous-traitant, nouveau pays) et
+au moins une fois par an. Version : `[date]`. Validée par : `[nom, fonction]`. Avis du délégué
+à la protection des données : `[avis, ou « non désigné »]`.
+
+## 1. Pourquoi une AIPD est nécessaire
+
+Elle est obligatoire quand un traitement remplit au moins deux des critères des autorités
+européennes. We MEAL en remplit plusieurs :
+
+- **Personnes vulnérables** : bénéficiaires de l'aide humanitaire, enfants, personnes déplacées.
+- **Données sensibles** : plaintes pour exploitation et abus sexuels, violences, santé, handicap.
+- **Collecte à grande échelle** : retours des communautés par SMS, WhatsApp et ligne d'écoute.
+- **Usage innovant** : lecture de documents et classement des plaintes par intelligence
+  artificielle.
+- **Transferts hors de l'Union européenne** : prestataires d'IA et de SMS aux États-Unis et au
+  Kenya ; serveur `[pays de l'hébergeur]`.
+
+## 2. Description des traitements
+
+Le détail (finalités, données, destinataires, durées) est dans le
+[registre des traitements](registre-des-traitements.md), et les flux vers l'extérieur dans la
+liste des [sous-traitants](sous-traitants.md). En résumé :
+
+| Traitement | Données les plus sensibles | Qui y accède |
+| --- | --- | --- |
+| Plaintes et retours | Contact du plaignant, récit (violences, fraude, abus) | Responsables désignés pour les retours sensibles |
+| Preuves des activités | Photos de personnes, listes de présence, position de la prise de vue | Équipe du projet ; originaux non floutés : responsables |
+| Formulaires | Réponses des ménages, questions marquées « Donnée personnelle » | Responsables et chargés de suivi-évaluation |
+| Comptes de l'équipe | E-mail, sessions, journal des actions | Administrateurs |
+
+## 3. Nécessité et proportionnalité
+
+- **Finalités déterminées** : redevabilité envers les communautés (CHS, PSEA) et preuves dues
+  aux bailleurs. Aucune donnée n'est revendue, ni utilisée pour du profilage ou de la publicité.
+- **Minimisation** : le contact d'un plaignant est facultatif ; les questions personnelles d'un
+  formulaire sont exclues de la synthèse et de l'export simple ; les listes de présence, photos
+  de personnes, contacts et réponses aux formulaires ne sont jamais envoyés à l'IA ; les visages
+  sont floutés dans les vignettes et les rapports ; les métadonnées des photos sont retirées.
+- **Durées limitées** : retours clôturés anonymisés après `[36]` mois, SMS non rattachés effacés
+  après 30 jours, journal des consultations après 365 jours, purge automatique chaque nuit.
+- **Information des personnes** : accusé de réception par SMS avec la phrase d'information et
+  le contact pour exercer ses droits ; consentement recueilli et tracé pour les photos.
+  `[Affiches, messages radio ou séances communautaires prévus : à décrire]`.
+- **Droits** : accès, rectification et effacement depuis la page *Données personnelles*,
+  réponse sous un mois ; les effacements survivent à la restauration d'une sauvegarde.
+- **Sous-traitants** : contrat (DPA) et clauses contractuelles types pour chaque prestataire
+  hors UE (voir [à compléter](a-completer.md)) ; chaque service externe peut être coupé.
+
+## 4. Risques pour les personnes
+
+Gravité et vraisemblance : 1 négligeable, 2 limitée, 3 importante, 4 maximale. Le risque
+résiduel est évalué avec les mesures en place.
+
+### Accès illégitime aux données
+
+- **Impacts** : représailles contre un plaignant (abus sexuels, fraude d'un agent), stigmatisation,
+  localisation de personnes menacées, exclusion de l'aide.
+- **Sources** : agent ou partenaire malveillant, compte volé ou téléphone perdu, serveur ou
+  sauvegarde compromis, prestataire, réquisition par une autorité.
+- **Mesures** : cloisonnement des organisations dans la base (Row Level Security) ; rôles, et
+  retours sensibles réservés aux responsables désignés ; contact chiffré en base, absent des
+  listes et du cache hors ligne des téléphones ; double authentification, sessions révocables,
+  connexions limitées ; journal des consultations (fiche d'un retour, originaux de photos,
+  exports) ; HTTPS et HSTS ; sauvegardes chiffrées ; journaux et suivi des erreurs sans
+  données personnelles ; changement de `SECRET_KEY` sans perte (`rotate_secret_key`).
+- **Gravité** 4, **vraisemblance résiduelle** 2 : risque **à surveiller**. Il dépend surtout de
+  l'hébergement (pays, accès physique) et de la discipline de l'équipe (double authentification
+  des responsables, téléphones verrouillés).
+
+### Modification non désirée des données
+
+- **Impacts** : plainte classée à tort ou close sans réponse, preuve altérée, rapport faux
+  envoyé à un bailleur.
+- **Sources** : erreur de saisie, compte compromis, classement erroné par l'IA.
+- **Mesures** : journal des actions ; la suggestion de l'IA est relue par une personne et une
+  catégorie sensible reste toujours sensible ; validation des rapports ; délais de réponse
+  suivis (3 jours pour un retour sensible).
+- **Gravité** 3, **vraisemblance résiduelle** 1 : risque **acceptable**.
+
+### Disparition des données
+
+- **Impacts** : plainte perdue sans réponse, preuves dues au bailleur manquantes.
+- **Sources** : panne ou perte du serveur, rançongiciel, suppression par erreur.
+- **Mesures** : sauvegarde chiffrée chaque nuit gardée 14 jours, copie hors du serveur
+  (`BACKUP_COPY_CMD`), test de restauration trimestriel, redémarrage automatique des services,
+  envoi des preuves repris après une coupure.
+- **Gravité** 3, **vraisemblance résiduelle** 2 : risque **acceptable** si la copie hors du
+  serveur est configurée et la restauration testée ; **à traiter** sinon.
+
+## 5. Plan d'action
+
+| Action | Responsable | Échéance |
+| --- | --- | --- |
+| Choisir l'hébergeur et son pays ; si hors UE, documenter le transfert | `[nom]` | Avant la mise en service |
+| Signer les DPA des sous-traitants actifs (voir [à compléter](a-completer.md)) | `[nom]` | Avant la mise en service |
+| Rendre la double authentification obligatoire pour les responsables des retours sensibles | `[nom]` | `[date]` |
+| Configurer `BACKUP_COPY_CMD` et tester une restauration | Exploitant | Avant la mise en service, puis chaque trimestre |
+| Décider si l'IA est utilisée, espace par espace (page *Données personnelles*) | Administrateurs | Avant la mise en service |
+| Former l'équipe : téléphones verrouillés, ne pas copier de contacts hors de l'application | `[nom]` | `[date]` |
+| Informer les communautés (canaux, langue, droits) | `[nom]` | `[date]` |
+
+## 6. Conclusion
+
+`[À compléter par l'organisation : le traitement peut être mis en œuvre / doit être revu.]`
+Si un risque élevé subsiste après ces mesures, l'autorité de contrôle
+`[CNIL, APD… selon le pays du responsable]` doit être consultée avant la mise en service.
