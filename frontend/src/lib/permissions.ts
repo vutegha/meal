@@ -1,6 +1,6 @@
 import type { Role } from "./api";
 
-const can =
+export const can =
   (...roles: Role[]) =>
   (role: Role | undefined) =>
     !!role && roles.includes(role);

@@ -6,6 +6,7 @@ from app.llm.client import LLMError, LLMResult
 from app.models import FeedbackCategory
 from app.schemas.accountability import FeedbackSuggestion, PeriodicDraft
 from app.schemas.ai import LogframeExtraction
+from app.schemas.drafting import SectionProposal
 from app.schemas.report import ReportDraft
 from app.schemas.tor import TorDraft
 from app.services.ocr import OcrPage
@@ -238,7 +239,17 @@ OCR_PAGE = OcrPage(
     legible=True,
 )
 
+SECTION_PROPOSAL = SectionProposal(
+    content=(
+        "Dans le territoire de Rutshuru, les ménages déplacés ont perdu leurs moyens de "
+        "subsistance [à vérifier : nombre de ménages déplacés en 2026]."
+    ),
+    to_verify=["Nombre de ménages déplacés en 2026"],
+    questions=["Quelles zones de santé sont visées ?", "Q2 ?", "Q3 ?", "Q4 de trop ?"],
+)
+
 FIXTURES: dict[type[BaseModel], BaseModel] = {
+    SectionProposal: SECTION_PROPOSAL,
     OcrPage: OCR_PAGE,
     FeedbackSuggestion: FEEDBACK_SUGGESTION,
     PeriodicDraft: PERIODIC_DRAFT,

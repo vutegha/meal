@@ -38,6 +38,11 @@ const ResetPasswordPage = lazyRouteComponent(
   () => import("@/features/auth/ResetPasswordPage"),
   "ResetPasswordPage",
 );
+const DraftingPage = lazyRouteComponent(
+  () => import("@/features/drafting/DraftingPage"),
+  "DraftingPage",
+);
+const DraftPage = lazyRouteComponent(() => import("@/features/drafting/DraftPage"), "DraftPage");
 const BillingPage = lazyRouteComponent(() => import("@/features/orgs/BillingPage"), "BillingPage");
 const MembersPage = lazyRouteComponent(() => import("@/features/orgs/MembersPage"), "MembersPage");
 const OrgDashboardPage = lazyRouteComponent(
@@ -227,6 +232,20 @@ const billingRoute = createRoute({
   component: BillingPage,
 });
 
+// Module Rédaction de projets (option) : la page elle-même gère l'absence de l'option (402),
+// car une organisation qui l'a retirée garde ses brouillons en lecture seule.
+const draftingRoute = createRoute({
+  getParentRoute: () => orgRoute,
+  path: "/drafting",
+  component: DraftingPage,
+});
+
+const draftRoute = createRoute({
+  getParentRoute: () => orgRoute,
+  path: "/drafting/$draftId",
+  component: DraftPage,
+});
+
 const projectRoute = createRoute({
   getParentRoute: () => orgRoute,
   path: "/projects/$projectId",
@@ -269,6 +288,8 @@ const routeTree = rootRoute.addChildren([
     billingRoute,
     accountRoute,
     privacyRoute,
+    draftingRoute,
+    draftRoute,
     projectRoute,
   ]),
 ]);

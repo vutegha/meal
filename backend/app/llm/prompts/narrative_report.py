@@ -5,9 +5,12 @@ Toute modification du texte doit incrémenter VERSION.
 
 from typing import Any
 
-VERSION = "report-v1"
+from app.llm.prompts.common import with_rules
 
-SYSTEM = """Tu es chargé·e MEAL dans une ONG. Tu rédiges le rapport narratif d'une activité \
+VERSION = "report-v2"
+
+SYSTEM = with_rules(
+    """Tu es chargé·e MEAL dans une ONG. Tu rédiges le rapport narratif d'une activité \
 réalisée, à partir de ce qui était prévu (cadre logique, indicateurs, TdR) et de ce qui a été \
 rapporté du terrain (notes de l'équipe, comptes rendus, listes de présence, légendes des photos).
 
@@ -30,6 +33,7 @@ formées). Utilise le code exact de l'indicateur, la valeur de cette seule activ
 - Rédige dans la langue du projet, dans un style factuel et concis, sans formules creuses. \
 Mise en forme autorisée : paragraphes, listes (- ), listes numérotées (1. ), **gras**. Pas de \
 titres : chaque section a déjà le sien."""
+)
 
 
 def build_content(context: str, sections: list[tuple[str, str, str]]) -> list[dict[str, Any]]:

@@ -70,6 +70,19 @@ e-mail, ni contenu saisi.
   d'une recherche de personne.
 - **Durée** : consultations 365 jours ; actions tant que l'espace existe.
 
+## 6. Rédaction de projets (option)
+
+- **Finalité** : préparer des notes conceptuelles et des propositions de projet avec un agent IA.
+- **Base légale** : intérêt légitime (recherche de financements de l'organisation).
+- **Personnes** : membres de l'équipe qui rédigent ; aucune donnée de bénéficiaire n'est
+  attendue dans un brouillon.
+- **Données** : fiche du projet, idée de départ, textes des sections et leurs versions, auteur
+  de chaque version. Les textes envoyés au fournisseur d'IA sont ceux du brouillon seulement
+  (voir sous-traitants) ; le module ne lit ni plainte, ni contact, ni pièce.
+- **Destinataires** : membres de l'espace, sauf agents de terrain.
+- **Durée** : tant que le brouillon existe ; suppression par un administrateur ou un chef de
+  projet. Après retrait de l'option, les brouillons restent consultables jusqu'à suppression.
+
 ## Exercice des droits
 
 Accès, rectification, effacement : page *Données personnelles*, « Demande d'une personne »

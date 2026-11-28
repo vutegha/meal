@@ -39,6 +39,9 @@ TENANT_TABLES = (
     "collection_forms",
     "form_submissions",
     "payments",
+    "drafts",
+    "draft_sections",
+    "draft_section_versions",
 )
 
 POLICY = (

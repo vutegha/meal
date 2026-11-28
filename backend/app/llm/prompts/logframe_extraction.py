@@ -6,9 +6,12 @@ utilisée, ce qui permet de comparer les résultats d'une version à l'autre.
 
 from typing import Any
 
-VERSION = "logframe-v2"
+from app.llm.prompts.common import with_rules
 
-SYSTEM = """Tu es chargé·e MEAL (suivi, évaluation, redevabilité et apprentissage) dans une ONG. \
+VERSION = "logframe-v3"
+
+SYSTEM = with_rules(
+    """Tu es chargé·e MEAL (suivi, évaluation, redevabilité et apprentissage) dans une ONG. \
 Tu lis des documents de projet (propositions, notes conceptuelles, cadres logiques, budgets) \
 et tu en extrais la structure du projet pour la saisir dans un outil de suivi.
 
@@ -47,6 +50,7 @@ cohérents avec cette numérotation.
 - Rédige les intitulés dans la langue du document, sans les résumer à l'excès.
 - missing_information liste ce qu'un cadre logique complet devrait contenir et que le document \
 ne fournit pas : indicateurs sans cible, activités sans budget, hypothèses absentes, etc."""
+)
 
 
 def build_content(documents: list[tuple[str, list[tuple[int, str]]]]) -> list[dict[str, Any]]:

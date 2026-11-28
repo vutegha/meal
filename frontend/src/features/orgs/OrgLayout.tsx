@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui";
 import { api } from "@/lib/api";
 import { type Feature, hasFeature } from "@/lib/billing";
+import { DRAFTING, draftingRights } from "@/lib/drafting";
 import { countPending } from "@/lib/outbox";
 import { meQuery, subscriptionQuery } from "@/lib/queries";
 import { endSession } from "@/lib/session";
@@ -20,7 +21,9 @@ export function OrgLayout() {
   const online = useOnline();
   // « Projets » reste actif sur la liste et sur chaque projet.
   const path = useRouterState({ select: (state) => state.location.pathname });
-  const onProjects = !/\/(lessons|templates|members|billing|privacy|account)\/?$/.test(path);
+  const onProjects =
+    !/\/(lessons|templates|members|billing|privacy|account)\/?$/.test(path) &&
+    !/\/drafting(\/|$)/.test(path);
   // Une page de projet porte un menu vertical : on lui laisse plus de largeur.
   const width = /\/projects\/[^/]+/.test(path) ? "max-w-7xl" : "max-w-5xl";
   useOutboxSync();
@@ -116,6 +119,20 @@ export function OrgLayout() {
                   {t(label)}
                 </Link>
               ))}
+            {draftingRights.read(org?.role) && (
+              <Link
+                to="/orgs/$orgId/drafting"
+                params={{ orgId }}
+                className="rounded-md px-2 py-1.5 text-slate-700 hover:bg-slate-100 [&.active]:font-semibold [&.active]:text-brand-800"
+              >
+                {t("drafting.nav")}
+                {org && !org.features.includes(DRAFTING) && (
+                  <span className="ml-1 rounded bg-brand-50 px-1 py-0.5 text-[10px] font-medium text-brand-700 uppercase">
+                    {t("drafting.option")}
+                  </span>
+                )}
+              </Link>
+            )}
           </nav>
           <Button variant="ghost" onClick={() => setCreating((v) => !v)}>
             + {t("orgs.newOrganization")}
