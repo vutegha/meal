@@ -6,6 +6,9 @@ from sqlalchemy import select
 from app.api.deps import AnyMember, OrgAdmin, SessionDep
 from app.models import Organization, Payment, PaymentStatus, Subscription
 from app.schemas.billing import (
+    AddonCheckoutIn,
+    AddonOut,
+    AddonPrices,
     BillingUsage,
     Catalog,
     CheckoutIn,
@@ -14,6 +17,7 @@ from app.schemas.billing import (
     PlanLimits,
     PlanOut,
     PlanPrices,
+    SubscriptionAddonOut,
     SubscriptionOut,
 )
 from app.services import audit, receipts
@@ -49,7 +53,41 @@ async def catalog() -> Catalog:
             )
             for plan in svc.PLANS.values()
         ],
+        addons=[
+            AddonOut(
+                id=addon.id,
+                prices=AddonPrices(monthly=addon.monthly, annual=addon.annual),
+                monthly_credits=addon.monthly_credits,
+                features=list(addon.features),
+                available=addon.available,
+            )
+            for addon in svc.addons().values()
+        ],
     )
+
+
+async def _addons_out(session: SessionDep, sub: Subscription) -> list[SubscriptionAddonOut]:
+    out = []
+    for addon in svc.addons().values():
+        addon_status = svc.addon_status(sub, addon.id)
+        end = svc.addon_period_end(sub, addon.id)
+        if addon_status is None or end is None:
+            continue
+        state = sub.addons[addon.id]
+        out.append(
+            SubscriptionAddonOut(
+                id=addon.id,
+                cycle=state["cycle"],
+                status=addon_status,
+                current_period_end=end,
+                cancel_at_period_end=bool(state.get("cancel_at_period_end")),
+                monthly_credits=addon.monthly_credits,
+                credits_used_this_month=await svc.addon_credits_used_this_month(
+                    session, sub.organization_id, addon
+                ),
+            )
+        )
+    return out
 
 
 async def _out(session: SessionDep, sub: Subscription) -> SubscriptionOut:
@@ -65,12 +103,13 @@ async def _out(session: SessionDep, sub: Subscription) -> SubscriptionOut:
         credits=sub.credits,
         cancel_at_period_end=sub.cancel_at_period_end,
         limits=_limits(plan),
-        features=list(plan.features),
+        features=svc.features_of(sub),
         usage=BillingUsage(
             projects=await svc.count_projects(session, org_id),
             members=await svc.count_members(session, org_id),
             credits_used_this_month=await svc.credits_used_this_month(session, org_id),
         ),
+        addons=await _addons_out(session, sub),
     )
 
 
@@ -133,6 +172,61 @@ async def cancel(org_id: UUID, admin: OrgAdmin, session: SessionDep) -> Subscrip
         entity_type="subscription",
         entity_id=sub.id,
         data={"plan": sub.plan, "cycle": sub.cycle},
+    )
+    out = await _out(session, sub)
+    await session.commit()
+    return out
+
+
+@router.post("/orgs/{org_id}/billing/addons/{addon_id}/checkout", response_model=CheckoutOut)
+async def checkout_addon(
+    org_id: UUID, addon_id: str, body: AddonCheckoutIn, admin: OrgAdmin, session: SessionDep
+) -> CheckoutOut:
+    sub = await svc.get_subscription(session, org_id, for_update=True)
+    payment = await svc.checkout_addon(
+        session,
+        sub,
+        addon_id=addon_id,
+        cycle=body.cycle,
+        user_id=admin.user_id,
+        method=body.method,
+    )
+    audit.record(
+        session,
+        organization_id=org_id,
+        actor_id=admin.user_id,
+        action="addon.paid" if payment.status == PaymentStatus.PAID else "payment.announced",
+        entity_type="payment",
+        entity_id=payment.id,
+        data={
+            "addon": payment.addon,
+            "cycle": payment.cycle,
+            "amount": str(payment.amount),
+            "method": payment.method,
+            "reference": payment.reference,
+        },
+    )
+    out = CheckoutOut(
+        payment=PaymentOut.model_validate(payment), subscription=await _out(session, sub)
+    )
+    await session.commit()
+    return out
+
+
+@router.post("/orgs/{org_id}/billing/addons/{addon_id}/cancel", response_model=SubscriptionOut)
+async def cancel_addon(
+    org_id: UUID, addon_id: str, admin: OrgAdmin, session: SessionDep
+) -> SubscriptionOut:
+    sub = await svc.get_subscription(session, org_id, for_update=True)
+    svc.cancel_addon(sub, addon_id)
+    audit.record(
+        session,
+        organization_id=org_id,
+        actor_id=admin.user_id,
+        action="addon.canceled",
+        entity_type="subscription",
+        entity_id=sub.id,
+        data={"addon": addon_id},
     )
     out = await _out(session, sub)
     await session.commit()

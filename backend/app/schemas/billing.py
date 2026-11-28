@@ -35,12 +35,31 @@ class PlanOut(BaseModel):
     features: list[str]
 
 
+AddonCycle = Literal["monthly", "annual"]
+
+
+class AddonPrices(BaseModel):
+    monthly: Decimal | None
+    annual: Decimal | None
+
+
+class AddonOut(BaseModel):
+    # Option vendue à part de la formule, sur toutes les formules.
+    id: str
+    # Vides tant que le prix n'est pas fixé : l'option est annoncée mais ne s'achète pas.
+    prices: AddonPrices
+    monthly_credits: int | None
+    features: list[str]
+    available: bool
+
+
 class Catalog(BaseModel):
     currency: str
     trial_days: int
     welcome_credits: int
     credit_packs: list[int]
     plans: list[PlanOut]
+    addons: list[AddonOut]
     # Coordonnées de paiement par virement ou mobile money.
     payment_instructions: str
 
@@ -48,6 +67,18 @@ class Catalog(BaseModel):
 class BillingUsage(BaseModel):
     projects: int
     members: int
+    credits_used_this_month: int
+
+
+class SubscriptionAddonOut(BaseModel):
+    # Option prise par l'espace, en cours ou passée.
+    id: str
+    cycle: AddonCycle
+    # suspended : la formule de l'espace a expiré, l'option reprend à son renouvellement.
+    status: Literal["active", "canceled", "suspended", "expired"]
+    current_period_end: datetime
+    cancel_at_period_end: bool
+    monthly_credits: int | None
     credits_used_this_month: int
 
 
@@ -61,8 +92,15 @@ class SubscriptionOut(BaseModel):
     credits: int
     cancel_at_period_end: bool
     limits: PlanLimits
+    # Fonctions de la formule et des options en cours.
     features: list[str]
     usage: BillingUsage
+    addons: list[SubscriptionAddonOut]
+
+
+class AddonCheckoutIn(BaseModel):
+    cycle: AddonCycle
+    method: CheckoutMethod = "online"
 
 
 class CheckoutIn(BaseModel):
@@ -78,6 +116,8 @@ class PaymentOut(BaseModel):
 
     id: UUID
     plan: str
+    # Option payée ; vide pour le paiement d'une formule.
+    addon: str | None
     cycle: Cycle
     amount: Decimal
     currency: str

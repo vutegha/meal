@@ -21,6 +21,7 @@ const catalog = {
   trial_days: 14,
   welcome_credits: 5,
   credit_packs: [10, 50, 200],
+  addons: [],
   plans: [
     plan("solo", "individual", "12", "120", core),
     plan("team", "organization", "59", "590", [...core, ...team]),

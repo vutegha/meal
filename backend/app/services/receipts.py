@@ -9,6 +9,7 @@ from app.documents.render import Layout, RenderedDocument, Section, to_pdf
 from app.models import Organization, Payment, PaymentStatus
 
 PLAN_NAMES = {"solo": "Solo", "team": "Équipe", "institution": "Institution"}
+ADDON_NAMES = {"project_drafting": "Rédaction de projets"}
 CYCLE_NAMES = {"monthly": "mensuelle", "annual": "annuelle", "usage": "à l'usage"}
 METHOD_NAMES = {
     "online": "Paiement en ligne",
@@ -29,6 +30,11 @@ def document(payment: Payment, organization: Organization) -> RenderedDocument:
     item = f"Formule {PLAN_NAMES.get(payment.plan, payment.plan)}, facturation " + CYCLE_NAMES.get(
         payment.cycle, payment.cycle
     )
+    if payment.addon:
+        item = (
+            f"Option {ADDON_NAMES.get(payment.addon, payment.addon)}, facturation "
+            + CYCLE_NAMES.get(payment.cycle, payment.cycle)
+        )
     if payment.credits:
         item += f" : {payment.credits} crédits IA"
     content = (

@@ -139,6 +139,109 @@
         "title": "ActivityRuns",
         "type": "object"
       },
+      "AddonCheckoutIn": {
+        "properties": {
+          "cycle": {
+            "enum": [
+              "monthly",
+              "annual"
+            ],
+            "title": "Cycle",
+            "type": "string"
+          },
+          "method": {
+            "default": "online",
+            "enum": [
+              "online",
+              "mobile_money",
+              "bank_transfer"
+            ],
+            "title": "Method",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cycle"
+        ],
+        "title": "AddonCheckoutIn",
+        "type": "object"
+      },
+      "AddonOut": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "features": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "monthly_credits": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Credits"
+          },
+          "prices": {
+            "$ref": "#/components/schemas/AddonPrices"
+          }
+        },
+        "required": [
+          "id",
+          "prices",
+          "monthly_credits",
+          "features",
+          "available"
+        ],
+        "title": "AddonOut",
+        "type": "object"
+      },
+      "AddonPrices": {
+        "properties": {
+          "annual": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual"
+          },
+          "monthly": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly"
+          }
+        },
+        "required": [
+          "monthly",
+          "annual"
+        ],
+        "title": "AddonPrices",
+        "type": "object"
+      },
       "AdminPaymentConfirm": {
         "properties": {
           "method": {
@@ -260,6 +363,17 @@
       },
       "AdminPaymentRow": {
         "properties": {
+          "addon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Addon"
+          },
           "amount": {
             "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Amount",
@@ -393,6 +507,7 @@
         "required": [
           "id",
           "plan",
+          "addon",
           "cycle",
           "amount",
           "currency",
@@ -1824,6 +1939,13 @@
       },
       "Catalog": {
         "properties": {
+          "addons": {
+            "items": {
+              "$ref": "#/components/schemas/AddonOut"
+            },
+            "title": "Addons",
+            "type": "array"
+          },
           "credit_packs": {
             "items": {
               "type": "integer"
@@ -1861,6 +1983,7 @@
           "welcome_credits",
           "credit_packs",
           "plans",
+          "addons",
           "payment_instructions"
         ],
         "title": "Catalog",
@@ -6373,6 +6496,17 @@
       },
       "PaymentOut": {
         "properties": {
+          "addon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Addon"
+          },
           "amount": {
             "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Amount",
@@ -6486,6 +6620,7 @@
         "required": [
           "id",
           "plan",
+          "addon",
           "cycle",
           "amount",
           "currency",
@@ -8270,10 +8405,78 @@
         "title": "SubmissionOut",
         "type": "object"
       },
+      "SubscriptionAddonOut": {
+        "properties": {
+          "cancel_at_period_end": {
+            "title": "Cancel At Period End",
+            "type": "boolean"
+          },
+          "credits_used_this_month": {
+            "title": "Credits Used This Month",
+            "type": "integer"
+          },
+          "current_period_end": {
+            "format": "date-time",
+            "title": "Current Period End",
+            "type": "string"
+          },
+          "cycle": {
+            "enum": [
+              "monthly",
+              "annual"
+            ],
+            "title": "Cycle",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "monthly_credits": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Credits"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "canceled",
+              "suspended",
+              "expired"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "cycle",
+          "status",
+          "current_period_end",
+          "cancel_at_period_end",
+          "monthly_credits",
+          "credits_used_this_month"
+        ],
+        "title": "SubscriptionAddonOut",
+        "type": "object"
+      },
       "SubscriptionOut": {
         "properties": {
           "account_type": {
             "$ref": "#/components/schemas/AccountType"
+          },
+          "addons": {
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionAddonOut"
+            },
+            "title": "Addons",
+            "type": "array"
           },
           "cancel_at_period_end": {
             "title": "Cancel At Period End",
@@ -8355,7 +8558,8 @@
           "cancel_at_period_end",
           "limits",
           "features",
-          "usage"
+          "usage",
+          "addons"
         ],
         "title": "SubscriptionOut",
         "type": "object"
@@ -10306,6 +10510,130 @@
           }
         ],
         "summary": "Get Billing",
+        "tags": [
+          "abonnements"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/billing/addons/{addon_id}/cancel": {
+      "post": {
+        "operationId": "cancel_addon_api_v1_orgs__org_id__billing_addons__addon_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "addon_id",
+            "required": true,
+            "schema": {
+              "title": "Addon Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Addon",
+        "tags": [
+          "abonnements"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/billing/addons/{addon_id}/checkout": {
+      "post": {
+        "operationId": "checkout_addon_api_v1_orgs__org_id__billing_addons__addon_id__checkout_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "addon_id",
+            "required": true,
+            "schema": {
+              "title": "Addon Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddonCheckoutIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Checkout Addon",
         "tags": [
           "abonnements"
         ]

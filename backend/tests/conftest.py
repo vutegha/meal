@@ -11,6 +11,10 @@ os.environ["STORAGE_LOCAL_PATH"] = tempfile.mkdtemp(prefix="wemeal-test-files-")
 os.environ["ERASURE_LOG_PATH"] = os.path.join(
     tempfile.mkdtemp(prefix="wemeal-test-erasures-"), "erasures.jsonl"
 )
+# Option « Rédaction de projets » : valeurs de test, sans rapport avec le prix de vente.
+os.environ["DRAFTING_ADDON_MONTHLY_USD"] = "30"
+os.environ["DRAFTING_ADDON_ANNUAL_USD"] = "300"
+os.environ["DRAFTING_ADDON_MONTHLY_CREDITS"] = "3"
 
 import pytest
 from httpx import ASGITransport, AsyncClient

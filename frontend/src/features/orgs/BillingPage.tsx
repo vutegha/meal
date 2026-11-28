@@ -5,7 +5,11 @@ import { useTranslation } from "react-i18next";
 import { Badge, Button, Card, ErrorText, Select } from "@/components/ui";
 import { download } from "@/lib/api";
 import {
+  type Addon,
+  ADDON_CYCLES,
+  type AddonCycle,
   billingApi,
+  type Catalog,
   CHECKOUT_METHODS,
   type CheckoutMethod,
   type Cycle,
@@ -106,6 +110,148 @@ function CurrentPlan({ sub }: { sub: Subscription }) {
         </p>
       )}
     </Card>
+  );
+}
+
+const ADDON_STATUS_TONE = {
+  active: "success",
+  canceled: "warning",
+  suspended: "warning",
+  expired: "danger",
+} as const;
+
+/** Une option vendue à part de la formule : son état pour l'espace, et son achat. */
+function AddonCard({
+  orgId,
+  addon,
+  catalog,
+  sub,
+  isAdmin,
+  onDone,
+}: {
+  orgId: string;
+  addon: Addon;
+  catalog: Catalog;
+  sub: Subscription;
+  isAdmin: boolean;
+  onDone: (message: string) => Promise<void>;
+}) {
+  const { t, i18n } = useTranslation();
+  const [cycle, setCycle] = useState<AddonCycle>("monthly");
+  const [method, setMethod] = useState<CheckoutMethod>("online");
+  const current = sub.addons.find((a) => a.id === addon.id);
+  const name = t(`billing.addons.names.${addon.id}`);
+  const price = (value: string | null) =>
+    value === null ? "" : formatPrice(value, catalog.currency, i18n.language);
+  const checkout = useMutation({
+    mutationFn: () => billingApi.addonCheckout(orgId, addon.id, { cycle, method }),
+    onSuccess: (out) =>
+      onDone(
+        out.payment.status === "paid"
+          ? t("billing.addons.paid", {
+              reference: out.payment.receipt_number ?? out.payment.reference,
+              name,
+            })
+          : t("billing.pending.announced", { reference: out.payment.reference }),
+      ),
+  });
+  const cancel = useMutation({
+    mutationFn: () => billingApi.addonCancel(orgId, addon.id),
+    onSuccess: () => onDone(""),
+  });
+  const running = current?.status === "active" || current?.status === "canceled";
+
+  return (
+    <div className="rounded-lg border border-slate-200 p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="font-semibold text-slate-900">{name}</h3>
+        {current && (
+          <Badge tone={ADDON_STATUS_TONE[current.status]}>
+            {t(`billing.addons.status.${current.status}`)}
+          </Badge>
+        )}
+      </div>
+      <p className="mt-1 text-sm text-slate-600">{t(`billing.addons.descriptions.${addon.id}`)}</p>
+      {current && (
+        <p className="mt-2 text-sm text-slate-600">
+          {t(running ? "billing.addons.until" : "billing.addons.ended", {
+            date: new Intl.DateTimeFormat(i18n.language, { dateStyle: "long" }).format(
+              new Date(current.current_period_end),
+            ),
+          })}
+        </p>
+      )}
+      {current && running && (
+        <div className="mt-3 max-w-xs">
+          <Meter
+            label={t("billing.addons.credits")}
+            used={current.credits_used_this_month}
+            limit={current.monthly_credits}
+          />
+        </div>
+      )}
+      {!addon.available ? (
+        <p className="mt-3 text-sm text-slate-500">{t("billing.addons.soon")}</p>
+      ) : (
+        <p className="mt-3 text-sm text-slate-700">
+          {t("billing.addons.price", {
+            monthly: price(addon.prices.monthly),
+            annual: price(addon.prices.annual),
+            count: addon.monthly_credits ?? 0,
+          })}
+        </p>
+      )}
+      {isAdmin && addon.available && sub.status === "trialing" && (
+        <p className="mt-3 text-sm text-slate-500">{t("billing.addons.afterTrial")}</p>
+      )}
+      {isAdmin && addon.available && sub.status !== "trialing" && (
+        <div className="mt-3 flex flex-wrap items-end gap-3">
+          <div className="w-40">
+            <Select
+              label={t("billing.cycle")}
+              value={cycle}
+              onChange={(e) => setCycle(e.target.value as AddonCycle)}
+            >
+              {ADDON_CYCLES.map((value) => (
+                <option key={value} value={value}>
+                  {t(`site.pricing.cycles.${value}`)}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <div className="w-56">
+            <Select
+              label={t("billing.method")}
+              value={method}
+              onChange={(e) => setMethod(e.target.value as CheckoutMethod)}
+            >
+              {CHECKOUT_METHODS.map((value) => (
+                <option key={value} value={value}>
+                  {t(`billing.methods.${value}`)}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <Button disabled={checkout.isPending} onClick={() => checkout.mutate()}>
+            {t(running ? "billing.addons.renew" : "billing.addons.add", {
+              amount: price(addon.prices[cycle]),
+            })}
+          </Button>
+          {current?.status === "active" && (
+            <Button
+              variant="danger"
+              disabled={cancel.isPending}
+              onClick={() => window.confirm(t("billing.addons.confirmCancel")) && cancel.mutate()}
+            >
+              {t("billing.addons.cancel")}
+            </Button>
+          )}
+        </div>
+      )}
+      <div className="mt-2">
+        <ErrorText error={checkout.error ?? cancel.error} />
+      </div>
+    </div>
   );
 }
 
@@ -420,6 +566,29 @@ export function BillingPage() {
       ) : (
         <Card>
           <p className="text-sm text-slate-600">{t("billing.adminOnly")}</p>
+        </Card>
+      )}
+
+      {catalog.addons.length > 0 && (
+        <Card>
+          <h2 className="text-base font-semibold">{t("billing.addons.title")}</h2>
+          <p className="mt-1 mb-4 text-sm text-slate-600">{t("billing.addons.intro")}</p>
+          <div className="grid gap-4">
+            {catalog.addons.map((addon) => (
+              <AddonCard
+                key={addon.id}
+                orgId={orgId}
+                addon={addon}
+                catalog={catalog}
+                sub={sub}
+                isAdmin={isAdmin}
+                onDone={async (text) => {
+                  setMessage(text);
+                  await refresh();
+                }}
+              />
+            ))}
+          </div>
         </Card>
       )}
 

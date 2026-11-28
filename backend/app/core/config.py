@@ -1,8 +1,9 @@
+from decimal import Decimal
 from functools import lru_cache
 from typing import Self
 from urllib.parse import quote
 
-from pydantic import model_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Valeurs d'exemple refusées en production (config.py et .env.example).
@@ -91,6 +92,24 @@ class Settings(BaseSettings):
     # Coordonnées affichées à qui choisit de payer par virement ou mobile money ; l'équipe de la
     # plateforme confirme ensuite chaque paiement reçu depuis /admin. Vide : texte indicatif.
     payment_instructions: str = ""
+    # Option « Rédaction de projets » : prix (USD) et crédits de rédaction compris chaque mois.
+    # À FIXER avant la mise en vente : tant qu'une de ces valeurs est vide, l'option est annoncée
+    # dans le catalogue mais ne s'achète pas.
+    drafting_addon_monthly_usd: Decimal | None = None
+    drafting_addon_annual_usd: Decimal | None = None
+    drafting_addon_monthly_credits: int | None = None
+
+    @field_validator(
+        "drafting_addon_monthly_usd",
+        "drafting_addon_annual_usd",
+        "drafting_addon_monthly_credits",
+        mode="before",
+    )
+    @classmethod
+    def _empty_is_unset(cls, value: object) -> object:
+        """Variable d'environnement présente mais vide (docker compose) : valeur non fixée."""
+        return None if isinstance(value, str) and not value.strip() else value
+
     sms_provider: str = "simulated"
     # Numéro ou identifiant d'expéditeur affiché au destinataire.
     sms_sender: str = ""

@@ -9,9 +9,11 @@ plateforme.
 import enum
 from datetime import datetime
 from decimal import Decimal
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import DateTime, ForeignKey, Numeric, Sequence, String, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, IdMixin, TimestampMixin
@@ -44,6 +46,12 @@ class Subscription(IdMixin, TimestampMixin, Base):
     # Crédits restants des formules à l'usage : une génération IA consomme un crédit.
     credits: Mapped[int] = mapped_column(default=0)
     cancel_at_period_end: Mapped[bool] = mapped_column(default=False)
+    # Options ajoutées à la formule, par identifiant : cycle, fin de période (ISO 8601) et arrêt
+    # en fin de période. Sur cette ligne, et non dans une table à part, parce que `/auth/me` lit
+    # les fonctions ouvertes de chaque espace sans en sélectionner un (voir services/billing).
+    addons: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, default=dict, server_default=text("'{}'::jsonb")
+    )
 
 
 class PaymentStatus(enum.StrEnum):
@@ -69,6 +77,8 @@ class Payment(IdMixin, TimestampMixin, Base):
         ForeignKey("organizations.id", ondelete="CASCADE"), index=True
     )
     plan: Mapped[str] = mapped_column(String(40))
+    # Option payée par ce paiement (voir `ADDONS`) ; vide pour le paiement d'une formule.
+    addon: Mapped[str | None] = mapped_column(String(40))
     cycle: Mapped[str] = mapped_column(String(20))
     amount: Mapped[Decimal] = mapped_column(Numeric(12, 2))
     currency: Mapped[str] = mapped_column(String(3))

@@ -9,6 +9,10 @@ export type Catalog = S["Catalog"];
 export type Plan = S["PlanOut"];
 export type Subscription = S["SubscriptionOut"];
 export type Payment = S["PaymentOut"];
+export type Addon = S["AddonOut"];
+export type SubscriptionAddon = S["SubscriptionAddonOut"];
+export type AddonCycle = S["AddonCheckoutIn"]["cycle"];
+export const ADDON_CYCLES: AddonCycle[] = ["monthly", "annual"];
 export type Cycle = S["CheckoutIn"]["cycle"];
 export type CheckoutMethod = S["CheckoutIn"]["method"];
 export type PaymentStatus = S["PaymentOut"]["status"];
@@ -73,6 +77,20 @@ export const billingApi = {
     unwrap(client.POST(`${ORG}/checkout`, { params: { path: { org_id: orgId } }, body })),
   cancel: (orgId: string) =>
     unwrap(client.POST(`${ORG}/cancel`, { params: { path: { org_id: orgId } } })),
+  /** Achat ou renouvellement d'une option, vendue à part de la formule. */
+  addonCheckout: (orgId: string, addonId: string, body: S["AddonCheckoutIn"]) =>
+    unwrap(
+      client.POST(`${ORG}/addons/{addon_id}/checkout`, {
+        params: { path: { org_id: orgId, addon_id: addonId } },
+        body,
+      }),
+    ),
+  addonCancel: (orgId: string, addonId: string) =>
+    unwrap(
+      client.POST(`${ORG}/addons/{addon_id}/cancel`, {
+        params: { path: { org_id: orgId, addon_id: addonId } },
+      }),
+    ),
   cancelPayment: (orgId: string, paymentId: string) =>
     unwrap(
       client.POST(`${ORG}/payments/{payment_id}/cancel`, {
