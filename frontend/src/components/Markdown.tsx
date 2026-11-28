@@ -4,9 +4,13 @@ import { parseMarkdown } from "@/lib/markdown";
 
 /** Affiche le Markdown simple des documents rédigés (même sous-ensemble que les exports). */
 
-const MARKS = /(\[[SP]\d+\]|\[source introuvable\]|\[À compléter[^\]]*\])/;
+// Les repères d'un document rédigé en anglais s'écrivent [To complete: …] et [To verify: …].
+const MARKS =
+  /(\[[SP]\d+\]|\[source introuvable\]|\[(?:À compléter|To complete|À vérifier|To verify)[^\]]*\])/;
+const TO_COMPLETE = /^\[(?:À compléter|To complete)/;
+const TO_VERIFY = /^\[(?:À vérifier|To verify)/;
 
-/** Renvois aux sources et manques signalés, mis en évidence pour le relecteur. */
+/** Renvois aux sources, manques et faits à vérifier, mis en évidence pour le relecteur. */
 function Marks({ text }: { text: string }): ReactNode {
   return text.split(MARKS).map((part, index) => {
     if (index % 2 === 0) return part;
@@ -16,9 +20,15 @@ function Marks({ text }: { text: string }): ReactNode {
           {part}
         </mark>
       );
-    if (part.startsWith("[À compléter"))
+    if (TO_COMPLETE.test(part))
       return (
         <mark key={index} className="rounded bg-amber-100 px-1 text-amber-900">
+          {part}
+        </mark>
+      );
+    if (TO_VERIFY.test(part))
+      return (
+        <mark key={index} className="rounded bg-sky-100 px-1 text-sky-900">
           {part}
         </mark>
       );

@@ -6,6 +6,7 @@ from app.llm.client import LLMError, LLMResult
 from app.models import FeedbackCategory
 from app.schemas.accountability import FeedbackSuggestion, PeriodicDraft
 from app.schemas.ai import LogframeExtraction
+from app.schemas.drafting import SectionText
 from app.schemas.report import ReportDraft
 from app.schemas.tor import TorDraft
 from app.services.ocr import OcrPage
@@ -238,12 +239,23 @@ OCR_PAGE = OcrPage(
     legible=True,
 )
 
+SECTION_TEXT = SectionText(
+    content=(
+        "Les ménages de Kiwanja s'approvisionnent à des sources non protégées "
+        "[À vérifier : état des sources en 2026].\n\n"
+        "- [À compléter : nombre de ménages ciblés]"
+    ),
+    to_verify=["État des sources en 2026"],
+    questions=["Combien de ménages sont ciblés ?"],
+)
+
 FIXTURES: dict[type[BaseModel], BaseModel] = {
     OcrPage: OCR_PAGE,
     FeedbackSuggestion: FEEDBACK_SUGGESTION,
     PeriodicDraft: PERIODIC_DRAFT,
     LogframeExtraction: EXTRACTION,
     TorDraft: TOR_DRAFT,
+    SectionText: SECTION_TEXT,
     ReportDraft: REPORT_DRAFT,
 }
 

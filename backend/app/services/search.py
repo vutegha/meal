@@ -17,8 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.llm.embeddings import EmbeddingError, Embeddings, Kind, get_embedder
 from app.models import AiCall, DocumentPage, Organization, Project, SourceDocument
-from app.services import billing
-from app.services.ai import log_call, month_cost
+from app.services.ai import budget_reached, log_call
 
 logger = logging.getLogger(__name__)
 
@@ -57,13 +56,13 @@ async def _embed(
         select(Organization.ai_enabled).where(Organization.id == project.organization_id)
     ):
         return None
-    cap = await billing.ai_cap(session, project.organization_id)
-    if cap is not None and await month_cost(session, project.organization_id) >= cap:
+    purpose = "document_embeddings" if kind == "document" else "search_embeddings"
+    if await budget_reached(session, project.organization_id, purpose) is not None:
         return None
     call = AiCall(
         organization_id=project.organization_id,
         project_id=project.id,
-        purpose="document_embeddings" if kind == "document" else "search_embeddings",
+        purpose=purpose,
         prompt_version="v1",
         model=get_settings().embeddings_model,
     )

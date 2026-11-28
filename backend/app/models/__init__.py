@@ -28,6 +28,7 @@ from app.models.billing import (
     PaymentStatus,
     Subscription,
 )
+from app.models.drafting import Draft, DraftSection, DraftSectionVersion
 from app.models.execution import (
     ActivityExecution,
     Evidence,
@@ -61,6 +62,9 @@ from app.models.template import TEMPLATE_KINDS, DocumentTemplate
 from app.models.tor import TermsOfReference, TorStatus, TorVersion
 
 __all__ = [
+    "Draft",
+    "DraftSection",
+    "DraftSectionVersion",
     "CYCLES",
     "AccountType",
     "Payment",

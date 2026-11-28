@@ -6,7 +6,7 @@ Sans clé ou avec le mode « simulated », aucun envoi n'a lieu.
 | Service | Données envoyées | Quand | Comment le couper |
 | --- | --- | --- | --- |
 | Hébergeur du serveur `[nom, pays]` | Toutes (base, fichiers, sauvegardes) | Toujours | — |
-| Anthropic (États-Unis) | Textes des documents de projet (pages scannées en image, pour les lire), notes, texte des retours à classer, brouillons de rapport | Fonctions d'IA | Page *Données personnelles* : « Utiliser l'IA » ; ou `ANTHROPIC_API_KEY` vide |
+| Anthropic (États-Unis) | Textes des documents de projet (pages scannées en image, pour les lire), notes, texte des retours à classer, brouillons de rapport ; avec l'option Rédaction de projets, note de cadrage et sections validées des brouillons de projet | Fonctions d'IA | Page *Données personnelles* : « Utiliser l'IA » ; ou `ANTHROPIC_API_KEY` vide |
 | Voyage AI (États-Unis) | Extraits de texte pour la recherche | Recherche sémantique | Même réglage ; ou `VOYAGE_API_KEY` vide |
 | Twilio (États-Unis) | Numéro et texte des SMS ou WhatsApp | Plaintes par SMS | `SMS_PROVIDER` / `WHATSAPP_PROVIDER` à `simulated` |
 | Africa's Talking (Kenya) | Numéro et texte des SMS | Plaintes par SMS | `SMS_PROVIDER` à `simulated` |

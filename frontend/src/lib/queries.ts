@@ -16,6 +16,7 @@ import {
   torApi,
 } from "./api";
 import { type AdminFilters, adminApi, billingApi } from "./billing";
+import { draftingApi } from "./drafting";
 import { formsApi } from "./formsApi";
 
 export const meQuery = queryOptions({ queryKey: ["me"], queryFn: api.me });
@@ -232,6 +233,27 @@ export const submissionsQuery = (orgId: string, projectId: string, formId: strin
   queryOptions({
     queryKey: [...projectKey(orgId, projectId), "forms", formId, "submissions"],
     queryFn: () => formsApi.submissions(orgId, projectId, formId),
+  });
+
+// Rédaction de projets (option) : tout le module se rafraîchit sous cette clé.
+export const draftingKey = (orgId: string) => ["orgs", orgId, "drafting"];
+
+export const draftsQuery = (orgId: string) =>
+  queryOptions({
+    queryKey: [...draftingKey(orgId), "drafts"],
+    queryFn: () => draftingApi.list(orgId),
+  });
+
+export const draftQuery = (orgId: string, draftId: string) =>
+  queryOptions({
+    queryKey: [...draftingKey(orgId), "drafts", draftId],
+    queryFn: () => draftingApi.get(orgId, draftId),
+  });
+
+export const draftVersionsQuery = (orgId: string, draftId: string, sectionId: string) =>
+  queryOptions({
+    queryKey: [...draftingKey(orgId), "drafts", draftId, "sections", sectionId, "versions"],
+    queryFn: () => draftingApi.versions(orgId, draftId, sectionId),
   });
 
 export const catalogQuery = queryOptions({

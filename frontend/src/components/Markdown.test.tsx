@@ -12,3 +12,12 @@ it("met en évidence les renvois aux sources et les manques", () => {
   expect(screen.getByText("[À compléter : dates]").tagName).toBe("MARK");
   expect(screen.getByText("formés").tagName).toBe("STRONG");
 });
+
+it("met en évidence les faits à vérifier, en français comme en anglais", () => {
+  render(
+    <Markdown source="Sources non protégées [À vérifier : état en 2026]. [To verify: 2026 census] [To complete: budget]" />,
+  );
+  expect(screen.getByText("[À vérifier : état en 2026]").tagName).toBe("MARK");
+  expect(screen.getByText("[To verify: 2026 census]").tagName).toBe("MARK");
+  expect(screen.getByText("[To complete: budget]").tagName).toBe("MARK");
+});

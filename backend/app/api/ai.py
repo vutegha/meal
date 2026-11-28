@@ -342,10 +342,12 @@ async def ai_usage(org_id: UUID, _: OrgAdmin, session: SessionDep) -> AiUsage:
     )
     purpose_rows = rows(by_purpose)
     cap = await billing.ai_cap(session, org_id)
+    # Les appels d'une option ont leurs crédits et leur plafond à part : ils figurent dans le
+    # détail par usage, pas dans la dépense rapportée au plafond de la formule.
     return AiUsage(
-        month_cost_usd=await month_cost(session, org_id),
+        month_cost_usd=await month_cost(session, org_id, excluding=billing.ADDON_PURPOSES),
         monthly_budget_usd=cap,
-        calls_this_month=sum(r.calls for r in purpose_rows),
+        calls_this_month=sum(r.calls for r in purpose_rows if r.key not in billing.ADDON_PURPOSES),
         by_purpose=purpose_rows,
         by_project=rows(by_project, projects),
         by_month=rows(by_month),

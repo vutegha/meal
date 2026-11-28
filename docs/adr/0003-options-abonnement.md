@@ -19,4 +19,4 @@ La facturation ne connaissait que des formules (Solo, Équipe, Institution) : un
 - Une option ne s'achète pas pendant l'essai gratuit : elle s'ajoute à une formule payée.
 - En formule à l'usage, l'option reste un abonnement au mois ou à l'année.
 - Le revenu récurrent affiché dans /admin ne compte pas encore les options.
-- Le plafond mensuel en dollars reste commun à l'espace ; un plafond propre à l'option sera ajouté avec les premiers appels IA du module.
+- Le plafond mensuel en dollars de l'option est à part de celui de la formule (`DRAFTING_ADDON_MONTHLY_BUDGET_USD`, ADR 0004).

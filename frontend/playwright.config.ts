@@ -42,6 +42,11 @@ export default defineConfig({
         JOBS_INLINE: "true",
         SECRET_KEY: "e2e-secret-key-not-used-outside-tests-0123456789",
         STORAGE_LOCAL_PATH: "/tmp/wemeal-e2e-files",
+        // Option « Rédaction de projets » : prix et crédits de test (sans eux, l'option est
+        // annoncée mais pas vendue).
+        DRAFTING_ADDON_MONTHLY_USD: "30",
+        DRAFTING_ADDON_ANNUAL_USD: "300",
+        DRAFTING_ADDON_MONTHLY_CREDITS: "20",
       },
     },
     {

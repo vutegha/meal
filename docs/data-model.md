@@ -56,3 +56,13 @@ Toutes les clés primaires sont des UUID. Les horodatages sont en UTC (`timestam
 |---|---|
 | `feedback_entries` | id, project_id, reference (unique par projet, RET-0001), received_on, channel, category, sensitive, description, location, activity_id, anonymous, contact, status (`received`, `in_progress`, `responded`, `closed`), assigned_to, response, responded_on, closed_on, created_by, client_uuid |
 | `lessons_learned` | id, project_id, title, description, recommendation, tags (jsonb), activity_id, source_report_id, created_by |
+
+## Rédaction de projets (option)
+
+Module indépendant du cycle MEAL : aucune de ces tables ne référence un projet.
+
+| Entité | Champs principaux |
+|---|---|
+| `drafts` | id, organization_id, title, donor, language (`fr`, `en`), brief (note de cadrage), created_by, updated_at |
+| `draft_sections` | id, organization_id, draft_id, position (unique par brouillon), key, title, guidance (ce que la section doit contenir), status (`todo`, `proposed`, `validated`), content (texte validé, Markdown) |
+| `draft_section_versions` | id, organization_id, section_id, number (unique par section), origin (`ai`, `user`), state (`proposed`, `accepted`, `rejected`, `superseded`), content, instructions (consigne donnée à l'IA), notes (jsonb : faits à vérifier, questions), created_by |

@@ -98,11 +98,15 @@ class Settings(BaseSettings):
     drafting_addon_monthly_usd: Decimal | None = None
     drafting_addon_annual_usd: Decimal | None = None
     drafting_addon_monthly_credits: int | None = None
+    # Plafond mensuel de dépense IA de l'option par espace, en USD, à part de celui de la
+    # formule. Vide : l'option n'est bornée que par ses crédits (et par le plafond du serveur).
+    drafting_addon_monthly_budget_usd: Decimal | None = None
 
     @field_validator(
         "drafting_addon_monthly_usd",
         "drafting_addon_annual_usd",
         "drafting_addon_monthly_credits",
+        "drafting_addon_monthly_budget_usd",
         mode="before",
     )
     @classmethod

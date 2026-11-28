@@ -23,13 +23,41 @@ def month_start() -> datetime:
     return now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
 
 
-async def month_cost(session: AsyncSession, org_id: UUID) -> Decimal:
-    total = await session.scalar(
-        select(func.coalesce(func.sum(AiCall.cost_usd), 0)).where(
-            AiCall.organization_id == org_id, AiCall.created_at >= month_start()
-        )
+async def month_cost(
+    session: AsyncSession,
+    org_id: UUID,
+    *,
+    only: frozenset[str] | None = None,
+    excluding: frozenset[str] | None = None,
+) -> Decimal:
+    """Dépense IA du mois de l'espace : toute, ou seulement celle de certains objets d'appel
+    (`only`), ou celle de tous les autres (`excluding`)."""
+    query = select(func.coalesce(func.sum(AiCall.cost_usd), 0)).where(
+        AiCall.organization_id == org_id, AiCall.created_at >= month_start()
     )
-    return Decimal(total or 0)
+    if only is not None:
+        query = query.where(AiCall.purpose.in_(only))
+    if excluding is not None:
+        query = query.where(AiCall.purpose.not_in(excluding))
+    return Decimal(await session.scalar(query) or 0)
+
+
+async def budget_reached(session: AsyncSession, org_id: UUID, purpose: str) -> Decimal | None:
+    """Le plafond mensuel déjà atteint qui interdit cet appel, sinon None. Le plafond du serveur
+    compte toute la dépense IA de l'espace ; celui de la formule et celui d'une option ne comptent
+    chacun que leurs propres appels."""
+    server_cap = billing.server_ai_cap()
+    if server_cap is not None and await month_cost(session, org_id) >= server_cap:
+        return server_cap
+    cap = await billing.ai_cap(session, org_id, purpose)
+    if cap is None:
+        return None
+    addon = billing.addon_for_purpose(purpose)
+    if addon is not None:
+        spent = await month_cost(session, org_id, only=addon.purposes)
+    else:
+        spent = await month_cost(session, org_id, excluding=billing.ADDON_PURPOSES)
+    return cap if spent >= cap else None
 
 
 async def call_structured(
@@ -49,8 +77,8 @@ async def call_structured(
     blocked = await billing.ai_block_reason(session, organization_id, purpose)
     if blocked:
         raise LLMError(blocked)
-    cap = await billing.ai_cap(session, organization_id)
-    if cap is not None and await month_cost(session, organization_id) >= cap:
+    cap = await budget_reached(session, organization_id, purpose)
+    if cap is not None:
         raise LLMError(
             f"Le plafond mensuel de dépenses IA de l'organisation ({cap} USD) est atteint."
         )
