@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui";
 import { api } from "@/lib/api";
 import { type Feature, hasFeature } from "@/lib/billing";
+import { draftingRights, hasDrafting } from "@/lib/drafting";
 import { countPending } from "@/lib/outbox";
 import { meQuery, subscriptionQuery } from "@/lib/queries";
 import { endSession } from "@/lib/session";
@@ -18,9 +19,9 @@ export function OrgLayout() {
   const queryClient = useQueryClient();
   const { orgId } = useParams({ from: "/orgs/$orgId" });
   const online = useOnline();
-  // « Projets » reste actif sur la liste et sur chaque projet.
+  // « Projets » reste actif sur la liste et sur chaque projet, pas sur les autres pages du menu.
   const path = useRouterState({ select: (state) => state.location.pathname });
-  const onProjects = !/\/(lessons|templates|members|billing|privacy|account)\/?$/.test(path);
+  const onProjects = /\/orgs\/[^/]+(\/projects\/.+)?\/?$/.test(path);
   // Une page de projet porte un menu vertical : on lui laisse plus de largeur.
   const width = /\/projects\/[^/]+/.test(path) ? "max-w-7xl" : "max-w-5xl";
   useOutboxSync();
@@ -29,6 +30,9 @@ export function OrgLayout() {
   const isAdmin = org?.role === "admin";
   // Les pages réservées aux organisations n'apparaissent pas dans le menu d'un compte individuel.
   const shows = (feature: Feature) => !org || hasFeature(org, feature);
+  // Rédaction de projets : vendue en option, fermée aux agents de terrain.
+  const canDraft = draftingRights.read(org?.role);
+  const hasOption = hasDrafting(org);
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
 
@@ -83,7 +87,7 @@ export function OrgLayout() {
               </option>
             ))}
           </select>
-          <nav className="flex gap-1 text-sm">
+          <nav className="flex flex-wrap gap-1 text-sm">
             <Link
               to="/orgs/$orgId"
               params={{ orgId }}
@@ -97,6 +101,7 @@ export function OrgLayout() {
             {(
               [
                 ["/orgs/$orgId/dashboard", "nav.dashboard", null],
+                ["/orgs/$orgId/drafting", "nav.drafting", null],
                 ["/orgs/$orgId/lessons", "nav.lessons", "org_lessons"],
                 ["/orgs/$orgId/templates", "nav.templates", "templates"],
                 ["/orgs/$orgId/members", "nav.members", "team"],
@@ -105,6 +110,7 @@ export function OrgLayout() {
               ] as const
             )
               .filter(([to]) => to !== "/orgs/$orgId/privacy" || isAdmin)
+              .filter(([to]) => to !== "/orgs/$orgId/drafting" || canDraft)
               .filter(([, , feature]) => !feature || shows(feature))
               .map(([to, label]) => (
                 <Link
@@ -114,6 +120,11 @@ export function OrgLayout() {
                   className="rounded-md px-2 py-1.5 text-slate-700 hover:bg-slate-100 [&.active]:font-semibold [&.active]:text-brand-800"
                 >
                   {t(label)}
+                  {to === "/orgs/$orgId/drafting" && !hasOption && (
+                    <span className="ml-1.5 rounded bg-slate-100 px-1 py-0.5 text-[10px] font-medium tracking-wide text-slate-600 uppercase">
+                      {t("nav.optionTag")}
+                    </span>
+                  )}
                 </Link>
               ))}
           </nav>

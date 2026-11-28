@@ -70,6 +70,24 @@ e-mail, ni contenu saisi.
   d'une recherche de personne.
 - **Durée** : consultations 365 jours ; actions tant que l'espace existe.
 
+## 6. Rédaction de projets (option)
+
+- **Finalité** : rédiger des notes conceptuelles et des propositions de projet destinées aux
+  bailleurs, avec l'aide de l'IA.
+- **Base légale** : intérêt légitime de l'organisation (recherche de financements).
+- **Personnes** : membres de l'équipe (auteur de chaque version) ; les personnes que
+  l'organisation choisit de citer dans ses textes.
+- **Données** : note de cadrage, textes des sections et leurs versions, consignes données à
+  l'IA. Ces textes décrivent un projet : ils ne sont pas faits pour contenir des données
+  personnelles de bénéficiaires, et l'organisation ne doit pas en saisir dans la note de cadrage.
+- **Destinataires** : administrateurs, chefs de projet, chargés MEAL, finance et lecteurs de
+  l'organisation ; pas les agents de terrain. Quand une personne demande une rédaction à l'IA, la
+  note de cadrage et les sections déjà validées sont envoyées au prestataire d'IA
+  ([sous-traitants](sous-traitants.md)) ; rien n'est envoyé si l'IA est désactivée pour l'espace.
+- **Durée** : jusqu'à la suppression du brouillon par l'organisation, ou la fermeture de
+  l'espace, qui efface tous ses brouillons. Les brouillons restent consultables et supprimables
+  si l'option est arrêtée.
+
 ## Exercice des droits
 
 Accès, rectification, effacement : page *Données personnelles*, « Demande d'une personne »

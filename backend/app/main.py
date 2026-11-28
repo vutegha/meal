@@ -14,6 +14,7 @@ from app.api import (
     auth,
     billing,
     dashboard,
+    drafting,
     executions,
     forms,
     organizations,
@@ -89,6 +90,7 @@ api.include_router(forms.router)
 api.include_router(sms.router)
 api.include_router(admin.router)
 api.include_router(personal_data.router)
+api.include_router(drafting.router)
 app.include_router(api)
 
 

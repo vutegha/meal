@@ -38,6 +38,8 @@ const ResetPasswordPage = lazyRouteComponent(
   () => import("@/features/auth/ResetPasswordPage"),
   "ResetPasswordPage",
 );
+const DraftPage = lazyRouteComponent(() => import("@/features/drafting/DraftPage"), "DraftPage");
+const DraftsPage = lazyRouteComponent(() => import("@/features/drafting/DraftsPage"), "DraftsPage");
 const BillingPage = lazyRouteComponent(() => import("@/features/orgs/BillingPage"), "BillingPage");
 const MembersPage = lazyRouteComponent(() => import("@/features/orgs/MembersPage"), "MembersPage");
 const OrgDashboardPage = lazyRouteComponent(
@@ -227,6 +229,19 @@ const billingRoute = createRoute({
   component: BillingPage,
 });
 
+// Rédaction de projets (option) : la page explique l'option à un espace qui ne l'a pas.
+const draftsRoute = createRoute({
+  getParentRoute: () => orgRoute,
+  path: "/drafting",
+  component: DraftsPage,
+});
+
+const draftRoute = createRoute({
+  getParentRoute: () => orgRoute,
+  path: "/drafting/$draftId",
+  component: DraftPage,
+});
+
 const projectRoute = createRoute({
   getParentRoute: () => orgRoute,
   path: "/projects/$projectId",
@@ -263,6 +278,8 @@ const routeTree = rootRoute.addChildren([
   orgRoute.addChildren([
     orgIndexRoute,
     orgDashboardRoute,
+    draftsRoute,
+    draftRoute,
     lessonsRoute,
     templatesRoute,
     membersRoute,

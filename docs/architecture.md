@@ -125,6 +125,14 @@ Toutes les ressources métier appartiennent à une organisation et sont exposée
 - **Administration de la plateforme** (`/admin`, API `/api/v1/admin/subscriptions`) : la liste de tous les espaces avec formule, statut, échéance, usage et paiements, et la modification d'un abonnement sans paiement (formule, cycle, statut, dates, prolongation, crédits, renouvellement). Chaque changement est inscrit au journal d'audit de l'espace avec l'état avant et après. Réservée aux comptes `users.is_platform_admin`, accordé par `uv run python -m app.scripts.platform_admin <email>` (`--revoke` pour le retirer) ; les autres comptes reçoivent 404.
 - `subscriptions` reste hors RLS, comme `memberships`, car `/auth/me` lit la formule de chaque organisation de l'utilisateur ; `payments` est filtrée par organisation.
 
+## Rédaction de projets (option)
+
+- Module vendu en option sur toutes les formules (`project_drafting`, ADR 0003) et indépendant du cycle MEAL (ADR 0004) : ses tables ne référencent aucun projet et ses routes n'écrivent pas dans le suivi.
+- Un brouillon (`/api/v1/orgs/{org_id}/drafting/drafts`) est une suite de sections créées depuis un gabarit. Un texte, écrit à la main ou rédigé par l'IA (tâche `drafting_section`), est d'abord une proposition : il n'entre dans le document qu'une fois validé par un administrateur ou un chef de projet. Chaque section garde l'historique de ses versions.
+- L'IA ne reçoit que la note de cadrage, le plan et les sections déjà validées. Ce qui manque est marqué `[À compléter : …]`, ce qu'elle ne peut pas établir `[À vérifier : …]`.
+- Chaque rédaction par l'IA compte pour un crédit de l'option, à part des crédits de la formule, avec un plafond mensuel de dépense propre (`DRAFTING_ADDON_MONTHLY_BUDGET_USD`). Le plafond du serveur (`AI_MONTHLY_BUDGET_USD`) compte toute la dépense IA de l'espace, rédaction comprise.
+- Sans l'option, les brouillons restent lisibles et supprimables ; créer, rédiger et valider répondent 402.
+
 ## Journal d'audit
 
 Chaque écriture passe par `services/audit.py::record` dans la même transaction que la modification : organisation, auteur, action, type et identifiant de l'entité, données utiles. Consultable par les administrateurs.

@@ -163,6 +163,8 @@ ADDON_CYCLES = ("monthly", "annual")
 # Appels IA du module de rédaction : décomptés sur les crédits de l'option, jamais sur ceux de la
 # formule (`CREDIT_PURPOSES`).
 DRAFTING_PURPOSES = frozenset({"drafting_ideas", "drafting_section", "drafting_check"})
+# Tous les objets d'appel comptés sur une option, donc hors des crédits et du plafond des formules.
+ADDON_PURPOSES = DRAFTING_PURPOSES
 
 
 @dataclass(frozen=True)
@@ -172,6 +174,9 @@ class Addon:
     annual: Decimal | None
     # Générations comprises chaque mois, comptées à part de celles de la formule.
     monthly_credits: int | None
+    # Plafond mensuel de dépense IA de l'option, à part de celui de la formule ; None : l'option
+    # n'est bornée que par ses crédits.
+    ai_monthly_budget_usd: Decimal | None
     features: tuple[str, ...]
     purposes: frozenset[str]
 
@@ -193,6 +198,7 @@ def addons() -> dict[str, Addon]:
             monthly=settings.drafting_addon_monthly_usd,
             annual=settings.drafting_addon_annual_usd,
             monthly_credits=settings.drafting_addon_monthly_credits,
+            ai_monthly_budget_usd=settings.drafting_addon_monthly_budget_usd,
             features=(DRAFTING,),
             purposes=DRAFTING_PURPOSES,
         )
@@ -208,6 +214,11 @@ def get_addon(addon_id: str) -> Addon:
 
 def addon_with(feature: str) -> Addon | None:
     return next((addon for addon in addons().values() if feature in addon.features), None)
+
+
+def addon_for_purpose(purpose: str) -> Addon | None:
+    """L'option sur laquelle cet appel IA est compté (crédits et plafond), s'il y en a une."""
+    return next((addon for addon in addons().values() if purpose in addon.purposes), None)
 
 
 def payment_required(message: str) -> HTTPException:
@@ -387,11 +398,24 @@ async def ensure_can_add_member(session: AsyncSession, org_id: UUID) -> None:
         )
 
 
-async def ai_cap(session: AsyncSession, org_id: UUID) -> Decimal | None:
-    """Plafond mensuel de dépense IA : celui de la formule, borné par celui du serveur."""
+def server_ai_cap() -> Decimal | None:
+    """Plafond commun à toutes les organisations (réglage du serveur). Il porte sur toute la
+    dépense IA d'un espace, options comprises."""
+    cap = Decimal(str(get_settings().ai_monthly_budget_usd))
+    return cap if cap > 0 else None
+
+
+async def ai_cap(session: AsyncSession, org_id: UUID, purpose: str | None = None) -> Decimal | None:
+    """Plafond mensuel de dépense IA sur lequel un appel est compté. Un appel d'option (`purpose`)
+    a le plafond de cette option, à part de celui de la formule : la rédaction ne consomme pas le
+    budget IA du suivi, et inversement. Les autres ont celui de la formule, borné par celui du
+    serveur."""
+    addon = addon_for_purpose(purpose) if purpose else None
+    if addon is not None:
+        return addon.ai_monthly_budget_usd
     caps = []
-    server_cap = Decimal(str(get_settings().ai_monthly_budget_usd))
-    if server_cap > 0:
+    server_cap = server_ai_cap()
+    if server_cap is not None:
         caps.append(server_cap)
     sub = await session.scalar(select(Subscription).where(Subscription.organization_id == org_id))
     if sub is not None:
@@ -456,7 +480,7 @@ async def ai_block_reason(session: AsyncSession, org_id: UUID, purpose: str) -> 
             "L'abonnement de cet espace a expiré : renouvelez-le depuis la page Abonnement "
             "pour utiliser l'IA."
         )
-    addon = next((a for a in addons().values() if purpose in a.purposes), None)
+    addon = addon_for_purpose(purpose)
     if addon is not None:
         name = ADDON_NAMES[addon.id]
         if addon.id not in active_addons(sub):
