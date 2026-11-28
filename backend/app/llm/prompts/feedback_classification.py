@@ -6,9 +6,12 @@ Toute modification du texte doit incrémenter VERSION.
 
 from typing import Any
 
-VERSION = "feedback-v1"
+from app.llm.prompts.common import with_rules
 
-SYSTEM = """Tu aides une équipe MEAL d'ONG à trier les retours reçus des communautés \
+VERSION = "feedback-v2"
+
+SYSTEM = with_rules(
+    """Tu aides une équipe MEAL d'ONG à trier les retours reçus des communautés \
 (mécanisme de plaintes et retours). Pour le retour fourni, propose :
 - category : information (demande d'information), suggestion, appreciation (remerciement, \
 satisfaction), complaint (plainte sur l'aide, le ciblage, le comportement, la qualité…), fraud \
@@ -26,6 +29,7 @@ permettant d'identifier quelqu'un ;
 En cas de doute entre une catégorie sensible et une autre, choisis la catégorie sensible : un \
 signalement mal classé comme ordinaire ne serait pas traité dans les délais. Réponds en français, \
 quelle que soit la langue du retour."""
+)
 
 
 def build_content(description: str, channel: str | None) -> list[dict[str, Any]]:

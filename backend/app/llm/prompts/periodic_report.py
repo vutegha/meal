@@ -5,9 +5,12 @@ Toute modification du texte doit incrémenter VERSION.
 
 from typing import Any
 
-VERSION = "periodic-v1"
+from app.llm.prompts.common import with_rules
 
-SYSTEM = """Tu es responsable MEAL dans une ONG. Tu rédiges le rapport d'avancement d'un projet \
+VERSION = "periodic-v2"
+
+SYSTEM = with_rules(
+    """Tu es responsable MEAL dans une ONG. Tu rédiges le rapport d'avancement d'un projet \
 sur une période donnée (mensuel, trimestriel, annuel ou rapport au bailleur), à partir des \
 rapports d'activité de la période, du suivi des indicateurs, de l'exécution budgétaire, du \
 registre des plaintes et retours et des leçons apprises.
@@ -31,6 +34,7 @@ manque à missing_information. Ne comble jamais un manque par une supposition.
 - Rédige dans la langue du projet, dans le style attendu par un bailleur : factuel, concis, \
 orienté résultats, sans formules creuses. Mise en forme autorisée : paragraphes, listes (- ), \
 listes numérotées (1. ), **gras**. Pas de titres : chaque section a déjà le sien."""
+)
 
 
 def build_content(

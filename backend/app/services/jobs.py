@@ -20,7 +20,7 @@ from app.core.config import get_settings
 from app.core.db import bind_org, system_session
 from app.llm.client import LLMError
 from app.models import Job, JobStatus
-from app.services import ocr
+from app.services import drafting, ocr
 from app.services.extraction import run_logframe_extraction
 from app.services.periodic import run_periodic_generation
 from app.services.report import run_report_generation
@@ -37,6 +37,7 @@ HANDLERS: dict[str, Handler] = {
     "report_generation": run_report_generation,
     "periodic_generation": run_periodic_generation,
     "document_ocr": ocr.run_document_ocr,
+    "drafting_section": drafting.run_section,
 }
 # Ce qu'il faut remettre d'aplomb quand une tâche est abandonnée sans avoir pu finir.
 ON_ABANDON: dict[str, Abandon] = {"document_ocr": ocr.abandon}

@@ -661,6 +661,146 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/drafting/drafts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Drafts */
+    get: operations["list_drafts_api_v1_orgs__org_id__drafting_drafts_get"];
+    put?: never;
+    /**
+     * Create Draft
+     * @description Crée un brouillon avec les sections vides du gabarit (note conceptuelle ou proposition).
+     */
+    post: operations["create_draft_api_v1_orgs__org_id__drafting_drafts_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/drafting/drafts/{draft_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Draft */
+    get: operations["get_draft_api_v1_orgs__org_id__drafting_drafts__draft_id__get"];
+    put?: never;
+    post?: never;
+    /** Delete Draft */
+    delete: operations["delete_draft_api_v1_orgs__org_id__drafting_drafts__draft_id__delete"];
+    options?: never;
+    head?: never;
+    /**
+     * Update Draft
+     * @description Modifie la fiche ; archiver ou rouvrir un brouillon est réservé aux responsables.
+     */
+    patch: operations["update_draft_api_v1_orgs__org_id__drafting_drafts__draft_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/drafting/drafts/{draft_id}/sections/{key}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Save Section
+     * @description Texte écrit à la main : validé d'emblée par un responsable, proposé sinon.
+     */
+    put: operations["save_section_api_v1_orgs__org_id__drafting_drafts__draft_id__sections__key__put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/drafting/drafts/{draft_id}/sections/{key}/accept": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Accept Section
+     * @description Valide la proposition en attente, telle quelle ou retouchée.
+     */
+    post: operations["accept_section_api_v1_orgs__org_id__drafting_drafts__draft_id__sections__key__accept_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/drafting/drafts/{draft_id}/sections/{key}/reject": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Reject Section
+     * @description Écarte la proposition : la section garde son texte validé, s'il y en a un.
+     */
+    post: operations["reject_section_api_v1_orgs__org_id__drafting_drafts__draft_id__sections__key__reject_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/drafting/drafts/{draft_id}/sections/{key}/versions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Versions */
+    get: operations["list_versions_api_v1_orgs__org_id__drafting_drafts__draft_id__sections__key__versions_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/drafting/drafts/{draft_id}/sections/{key}/write": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Write Section
+     * @description Demande à l'IA une proposition pour la section (1 crédit de l'option).
+     */
+    post: operations["write_section_api_v1_orgs__org_id__drafting_drafts__draft_id__sections__key__write_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/jobs/{job_id}": {
     parameters: {
       query?: never;
@@ -2235,6 +2375,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    /** AcceptSectionIn */
+    AcceptSectionIn: {
+      /** Content */
+      content?: string | null;
+    };
     /** AccountDeleteIn */
     AccountDeleteIn: {
       /** Code */
@@ -3040,6 +3185,178 @@ export interface components {
      * @enum {string}
      */
     DocumentStatus: "uploaded" | "ocr" | "extracted" | "failed";
+    /** DraftIn */
+    DraftIn: {
+      /** Budget Indicative */
+      budget_indicative?: number | string | null;
+      /**
+       * Call Reference
+       * @default
+       */
+      call_reference: string;
+      /**
+       * Currency
+       * @default USD
+       */
+      currency: string;
+      /**
+       * Donor
+       * @default
+       */
+      donor: string;
+      /** Duration Months */
+      duration_months?: number | null;
+      /**
+       * Idea
+       * @default
+       */
+      idea: string;
+      /** @default proposal */
+      kind: components["schemas"]["DraftKind"];
+      /**
+       * Language
+       * @default fr
+       */
+      language: string;
+      /** Target Groups */
+      target_groups?: string[];
+      /** Title */
+      title: string;
+      /** Zones */
+      zones?: string[];
+    };
+    /**
+     * DraftKind
+     * @enum {string}
+     */
+    DraftKind: "concept_note" | "proposal";
+    /** DraftOut */
+    DraftOut: {
+      /** Budget Indicative */
+      budget_indicative: string | null;
+      /** Call Reference */
+      call_reference: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Currency */
+      currency: string;
+      /** Donor */
+      donor: string;
+      /** Duration Months */
+      duration_months: number | null;
+      /**
+       * Editable
+       * @default true
+       */
+      editable: boolean;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Idea */
+      idea: string;
+      kind: components["schemas"]["DraftKind"];
+      /** Language */
+      language: string;
+      /** Sections */
+      sections: components["schemas"]["DraftSectionOut"][];
+      status: components["schemas"]["DraftStatus"];
+      /** Target Groups */
+      target_groups: string[];
+      /** Title */
+      title: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Zones */
+      zones: string[];
+    };
+    /** DraftSectionOut */
+    DraftSectionOut: {
+      /** Content */
+      content: string;
+      /** Guidance */
+      guidance: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Key */
+      key: string;
+      /** Position */
+      position: number;
+      proposal: components["schemas"]["SectionProposalOut"] | null;
+      state: components["schemas"]["SectionState"];
+      /** Title */
+      title: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Version */
+      version: number;
+    };
+    /**
+     * DraftStatus
+     * @enum {string}
+     */
+    DraftStatus: "in_progress" | "archived";
+    /** DraftSummary */
+    DraftSummary: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Donor */
+      donor: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      kind: components["schemas"]["DraftKind"];
+      /** Language */
+      language: string;
+      status: components["schemas"]["DraftStatus"];
+      /** Title */
+      title: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** DraftUpdate */
+    DraftUpdate: {
+      /** Budget Indicative */
+      budget_indicative?: number | string | null;
+      /** Call Reference */
+      call_reference?: string | null;
+      /** Currency */
+      currency?: string | null;
+      /** Donor */
+      donor?: string | null;
+      /** Duration Months */
+      duration_months?: number | null;
+      /** Idea */
+      idea?: string | null;
+      status?: components["schemas"]["DraftStatus"] | null;
+      /** Target Groups */
+      target_groups?: string[] | null;
+      /** Title */
+      title?: string | null;
+      /** Zones */
+      zones?: string[] | null;
+    };
     /** ErasureIn */
     ErasureIn: {
       /** Feedback Ids */
@@ -5218,6 +5535,56 @@ export interface components {
       /** Snippet */
       snippet: string;
     };
+    /** SectionContentIn */
+    SectionContentIn: {
+      /** Content */
+      content: string;
+    };
+    /** SectionProposalOut */
+    SectionProposalOut: {
+      /** Content */
+      content: string;
+      /** Created At */
+      created_at?: string | null;
+      /**
+       * Instructions
+       * @default
+       */
+      instructions: string;
+      /**
+       * Origin
+       * @default ai
+       */
+      origin: string;
+      /** Questions */
+      questions: string[];
+      /** To Verify */
+      to_verify: string[];
+    };
+    /**
+     * SectionState
+     * @enum {string}
+     */
+    SectionState: "to_write" | "proposed" | "validated";
+    /** SectionVersionOut */
+    SectionVersionOut: {
+      /** Content */
+      content: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Origin */
+      origin: string;
+      /** Version */
+      version: number;
+    };
     /** SessionOut */
     SessionOut: {
       /**
@@ -5727,6 +6094,14 @@ export interface components {
       msg: string;
       /** Error Type */
       type: string;
+    };
+    /** WriteSectionIn */
+    WriteSectionIn: {
+      /**
+       * Instructions
+       * @default
+       */
+      instructions: string;
     };
   };
   responses: never;
@@ -6885,6 +7260,347 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["OrgDashboard"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_drafts_api_v1_orgs__org_id__drafting_drafts_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DraftSummary"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_draft_api_v1_orgs__org_id__drafting_drafts_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DraftIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DraftOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_draft_api_v1_orgs__org_id__drafting_drafts__draft_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        draft_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DraftOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_draft_api_v1_orgs__org_id__drafting_drafts__draft_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        draft_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_draft_api_v1_orgs__org_id__drafting_drafts__draft_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        draft_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DraftUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DraftOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  save_section_api_v1_orgs__org_id__drafting_drafts__draft_id__sections__key__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        draft_id: string;
+        key: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SectionContentIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DraftOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  accept_section_api_v1_orgs__org_id__drafting_drafts__draft_id__sections__key__accept_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        draft_id: string;
+        key: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AcceptSectionIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DraftOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  reject_section_api_v1_orgs__org_id__drafting_drafts__draft_id__sections__key__reject_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        draft_id: string;
+        key: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DraftOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_versions_api_v1_orgs__org_id__drafting_drafts__draft_id__sections__key__versions_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        draft_id: string;
+        key: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SectionVersionOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  write_section_api_v1_orgs__org_id__drafting_drafts__draft_id__sections__key__write_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        draft_id: string;
+        key: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["WriteSectionIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JobOut"];
         };
       };
       /** @description Validation Error */
