@@ -6,6 +6,7 @@ from httpx import AsyncClient
 from sqlalchemy import text
 
 from app.core.config import get_settings
+from app.scripts.platform_admin import create as create_admin
 from app.scripts.platform_admin import main as grant
 from tests.conftest import owner_engine, register
 from tests.test_billing import billing_of, signup
@@ -17,6 +18,21 @@ async def platform_admin(client: AsyncClient) -> dict[str, Any]:
     me = (await client.get("/api/v1/auth/me", headers=ctx["headers"])).json()
     assert me["is_platform_admin"] is True
     return ctx
+
+
+async def test_create_platform_admin_without_organization(client: AsyncClient) -> None:
+    assert await create_admin("Root@Wemeal.org", "Administration", "court") == 1
+    assert await create_admin("Root@Wemeal.org", "Administration", "provisoire1") == 0
+    assert await create_admin("root@wemeal.org", "Administration", "provisoire1") == 1
+    r = await client.post(
+        "/api/v1/auth/login", json={"email": "root@wemeal.org", "password": "provisoire1"}
+    )
+    assert r.status_code == 200
+    headers = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    me = (await client.get("/api/v1/auth/me", headers=headers)).json()
+    assert me["is_platform_admin"] is True
+    assert me["must_change_password"] is True
+    assert (await client.get("/api/v1/admin/subscriptions", headers=headers)).status_code == 200
 
 
 async def test_admin_is_hidden_from_other_users(client: AsyncClient) -> None:
