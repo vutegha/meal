@@ -1,7 +1,7 @@
 import type { Messages } from "./fr";
 
 export const en: Messages = {
-  app: { name: "We MEAL", tagline: "Monitoring, evaluation, accountability and learning" },
+  app: { name: "Tracéo", tagline: "Monitoring, evaluation, accountability and learning" },
   common: {
     email: "Email address",
     password: "Password",
@@ -1078,7 +1078,7 @@ export const en: Messages = {
   },
   site: {
     audience: {
-      title: "Who is We MEAL for?",
+      title: "Who is Tracéo for?",
       intro:
         "For every team that has to show what its projects change: at headquarters, in the field and to donors.",
       items: {
@@ -1130,7 +1130,7 @@ export const en: Messages = {
     privacy: {
       title: "Privacy",
       intro:
-        "We MEAL is used to monitor projects that affect people, sometimes vulnerable ones. Here is how the platform protects their data and yours.",
+        "Tracéo is used to monitor projects that affect people, sometimes vulnerable ones. Here is how the platform protects their data and yours.",
       sections: {
         data: {
           title: "Data we keep",
@@ -1173,17 +1173,17 @@ export const en: Messages = {
       tagline: "The MEAL platform for NGOs and field teams: plan, collect, report and learn.",
       product: "Product",
       account: "Account",
-      rights: "© {{year}} We MEAL",
+      rights: "© {{year}} Tracéo",
     },
     home: {
       eyebrow: "AI-assisted monitoring and evaluation",
       title: "From project document to final report, with no re-typing",
       subtitle:
-        "We MEAL reads your proposals, logframes and budgets, drafts the terms of reference for each activity, collects field data even offline and writes reports in which every sentence points to its source.",
+        "Tracéo reads your proposals, logframes and budgets, drafts the terms of reference for each activity, collects field data even offline and writes reports in which every sentence points to its source.",
       ctaPrimary: "Start for free",
       ctaSecondary: "See pricing",
       trialNote: "{{days}}-day free trial, no credit card.",
-      previewAlt: "A project dashboard in We MEAL",
+      previewAlt: "A project dashboard in Tracéo",
       cycleTitle: "The whole project cycle, in one place",
       cycleIntro:
         "Each step builds on what the previous one produced: nothing is typed twice, nothing gets lost between the office and the field.",
@@ -1237,7 +1237,7 @@ export const en: Messages = {
     features: {
       title: "Features",
       intro:
-        "We MEAL covers monitoring, evaluation, accountability and learning for a project, from proposal to final report.",
+        "Tracéo covers monitoring, evaluation, accountability and learning for a project, from proposal to final report.",
       groups: {
         plan: {
           title: "Planning",
