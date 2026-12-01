@@ -1,6 +1,6 @@
 Tracéo — Logiciel propriétaire
 
-Copyright (c) 2026 LED Initiatives SARL, Lubumbashi, République démocratique du Congo.
+Copyright (c) 2026 LED Initiatives SARL, Kinshasa, République démocratique du Congo.
 Tous droits réservés.
 
 Ce dépôt, son code source, sa documentation, ses éléments graphiques et la marque « Tracéo »
@@ -19,4 +19,4 @@ Les composants de tiers inclus ou utilisés par ce logiciel restent soumis à le
 licences, indiquées dans leurs fichiers ou dans les manifestes de dépendances
 (frontend/package.json, backend/pyproject.toml).
 
-Contact : [contact@nom-de-domaine]
+Contact : info@ledinitiatives.com

@@ -6,9 +6,9 @@ signature. Les passages `[entre crochets]` sont à compléter ou à arbitrer.
 ## Entre les soussignés
 
 **LED Initiatives SARL**, société à responsabilité limitée de droit congolais au capital de
-[montant], dont le siège est situé [adresse], Lubumbashi, Haut-Katanga, République démocratique
-du Congo, immatriculée au RCCM sous le numéro [CD/LSH/RCCM/AA-B-XXXXX], Id. Nat. [numéro],
-NIF [numéro], représentée par [nom], [gérant / gérante], dûment habilité(e),
+[montant], dont le siège est situé [numéro, avenue, quartier, commune], Kinshasa, République démocratique du Congo, bureau à
+avenue du Port n° 12, Complexe VISSO, 2e niveau, quartier Le Volcan, Goma, Nord-Kivu, immatriculée au RCCM sous le numéro 20-B-00343, Id. Nat. 01-932-N59916D, numéro
+d'impôt A2032445P, représentée par [nom], [gérant / gérante], dûment habilité(e),
 
 ci-après « **l'Éditeur** »,
 
@@ -51,7 +51,7 @@ Les Parties sont convenues de ce qui suit.
 | Date de prise d'effet | [JJ/MM/AAAA] |
 | Durée initiale | [douze (12)] mois |
 | Contact du Partenaire | [nom, fonction, courriel, téléphone] |
-| Contact de l'Éditeur | [nom, fonction, courriel, téléphone] |
+| Contact de l'Éditeur | [nom, fonction] — info@ledinitiatives.com, +243 992 405 948, +243 816 005 404 |
 | Délégué ou référent données du Partenaire | [nom, courriel] |
 | Bailleurs dont les exigences s'appliquent (article 18) | [liste, ou « aucun »] |
 
@@ -142,7 +142,7 @@ lecture seule jusqu'au paiement. Les données restent consultables et exportable
 7.4. Les prix peuvent être révisés à chaque échéance annuelle, avec un préavis de soixante
 (60) jours. Le Partenaire qui refuse la révision peut ne pas renouveler le contrat.
 
-7.5. Les prestations d'accompagnement réalisées hors de Lubumbashi donnent lieu au
+7.5. Les prestations d'accompagnement réalisées hors de Goma donnent lieu au
 remboursement des frais de déplacement et de séjour sur justificatifs [ou selon un forfait
 convenu].
 
@@ -292,10 +292,10 @@ Actes uniformes de l'OHADA.
 notification écrite du différend, au besoin avec un médiateur choisi d'un commun accord.
 
 22.3. [Option A, Partenaire établi en RDC : à défaut d'accord, le différend est porté devant
-le tribunal de commerce de Lubumbashi. Option B, Partenaire établi hors de RDC : à défaut
+le tribunal de commerce de Kinshasa/Gombe. Option B, Partenaire établi hors de RDC : à défaut
 d'accord, le différend est tranché définitivement par arbitrage selon le Règlement d'arbitrage
 de la Cour commune de justice et d'arbitrage (CCJA) de l'OHADA, par un arbitre unique, en
-langue française, le siège de l'arbitrage étant [Lubumbashi / Abidjan].] [Choix à valider par
+langue française, le siège de l'arbitrage étant [Kinshasa / Abidjan].] [Choix à valider par
 un juriste.]
 
 22.4. Les privilèges et immunités dont le Partenaire bénéficierait, notamment s'il s'agit d'une
@@ -423,8 +423,8 @@ l'Éditeur.]
 | Engagement | Valeur |
 | --- | --- |
 | Disponibilité mensuelle de la plateforme | [99,5 %], hors maintenance planifiée |
-| Maintenance planifiée | Annoncée [quarante-huit (48)] heures à l'avance, de préférence entre 20 h et 6 h (heure de Lubumbashi) |
-| Heures de support | Du lundi au vendredi, de 8 h à 17 h (heure de Lubumbashi, UTC+2), hors jours fériés en RDC |
+| Maintenance planifiée | Annoncée [quarante-huit (48)] heures à l'avance, de préférence entre 20 h et 6 h (heure de Goma) |
+| Heures de support | Du lundi au vendredi, de 8 h à 17 h (heure de Goma, UTC+2), hors jours fériés en RDC |
 | Canaux de support | [Courriel, téléphone, WhatsApp] |
 | Sauvegarde | Quotidienne ; perte de données maximale de vingt-quatre (24) heures |
 | Délai de restauration après sinistre | [Huit (8)] heures ouvrées |
@@ -456,5 +456,6 @@ compensation due au titre de la disponibilité, sauf faute lourde.
 | [TVA 16 %] | | | [montant] |
 | **Total [TTC]** | | | **[montant]** |
 
-Coordonnées de paiement de l'Éditeur : [banque, numéro de compte, code SWIFT] ;
+Coordonnées de paiement de l'Éditeur : RAWBANK, compte n° 01067212001-07 au nom de
+LEADERSHIP ENTREPRENEURIAT ET DEVELOPPEMENT SARL, code SWIFT RAWBCDKI ;
 mobile money : [opérateur, numéro, nom du titulaire].

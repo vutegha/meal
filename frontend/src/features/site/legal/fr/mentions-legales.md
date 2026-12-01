@@ -6,13 +6,14 @@ Version du [JJ mois AAAA]
 
 La plateforme Tracéo, accessible à l'adresse [https://www.nom-de-domaine], est éditée par :
 
-- **LED Initiatives SARL**, société à responsabilité limitée de droit congolais, régie par l'Acte uniforme OHADA relatif au droit des sociétés commerciales et du groupement d'intérêt économique ;
+- **LED Initiatives SARL** [dénomination exacte à vérifier au RCCM : le compte bancaire est au nom de « Leadership Entrepreneuriat et Développement SARL »], société à responsabilité limitée de droit congolais, régie par l'Acte uniforme OHADA relatif au droit des sociétés commerciales et du groupement d'intérêt économique ;
 - capital social : [montant et devise] ;
-- siège social : [numéro, avenue, quartier, commune], Lubumbashi, province du Haut-Katanga, République démocratique du Congo ;
-- immatriculée au Registre du commerce et du crédit mobilier (RCCM) sous le numéro [CD/LSH/RCCM/AA-B-XXXXX] ;
-- numéro d'identification nationale (Id. Nat.) : [numéro] ;
-- numéro d'impôt (NIF) : [numéro] ;
-- téléphone : [+243 …] ; courriel : [contact@nom-de-domaine].
+- siège social : [numéro, avenue, quartier, commune], Kinshasa, République démocratique du Congo ;
+- bureau : avenue du Port n° 12, Complexe VISSO, 2e niveau, quartier Le Volcan, Goma, Nord-Kivu ;
+- immatriculée au Registre du commerce et du crédit mobilier (RCCM) sous le numéro 20-B-00343 ;
+- numéro d'identification nationale (Id. Nat.) : 01-932-N59916D ;
+- numéro d'impôt : A2032445P ;
+- téléphone : +243 992 405 948 et +243 816 005 404 ; courriel : info@ledinitiatives.com ; site : [www.ledinitiatives.com](https://www.ledinitiatives.com).
 
 ## Directeur de la publication
 
@@ -38,7 +39,7 @@ Les engagements de la plateforme sont décrits sur la page [Confidentialité](/c
 
 Pour les données des projets saisies dans un espace, l'organisation titulaire de l'espace est responsable du traitement et LED Initiatives SARL agit pour son compte, en qualité de sous-traitant. Pour les comptes des utilisateurs, l'abonnement et la facturation, LED Initiatives SARL est responsable du traitement.
 
-Contact pour les données personnelles : [courriel dédié, par exemple donnees@nom-de-domaine]. Délégué à la protection des données : [nom, ou « non désigné »].
+Contact pour les données personnelles : info@ledinitiatives.com [ou un courriel dédié]. Délégué à la protection des données : [nom, ou « non désigné »].
 
 Ces traitements respectent l'ordonnance-loi n° 23/010 du 13 mars 2023 portant Code du numérique et, lorsqu'il s'applique, le règlement (UE) 2016/679 (RGPD). Toute personne peut saisir l'autorité de protection des données compétente.
 

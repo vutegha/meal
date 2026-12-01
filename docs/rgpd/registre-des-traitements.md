@@ -1,7 +1,8 @@
 # Registre des traitements
 
-Éditeur et exploitant de la plateforme : LED Initiatives SARL, `[adresse]`, Lubumbashi,
-République démocratique du Congo (RCCM `[numéro]`, Id. Nat. `[numéro]`).
+Éditeur et exploitant de la plateforme : LED Initiatives SARL, siège à Kinshasa `[adresse]`, bureau
+avenue du Port n° 12, Complexe VISSO, Goma, République démocratique du Congo (RCCM
+20-B-00343, Id. Nat. 01-932-N59916D), info@ledinitiatives.com.
 
 Rôles : pour les traitements 1 à 6 menés dans un espace, l'organisation cliente est responsable
 de traitement et LED Initiatives SARL son sous-traitant (accord de traitement des données en

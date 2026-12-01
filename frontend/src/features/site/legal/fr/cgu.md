@@ -105,8 +105,8 @@ Les journaux de la plateforme, les reçus et les échanges par courriel font foi
 
 ## 14. Droit applicable et litiges
 
-Les présentes CGU sont soumises au droit de la République démocratique du Congo. Les parties recherchent d'abord une solution amiable pendant trente (30) jours à compter de la réclamation écrite. À défaut, le litige est porté devant le tribunal de commerce de Lubumbashi, sauf règle impérative contraire, notamment au profit d'un utilisateur agissant à titre personnel. [Juridiction et éventuel recours à l'arbitrage à valider par un juriste.]
+Les présentes CGU sont soumises au droit de la République démocratique du Congo. Les parties recherchent d'abord une solution amiable pendant trente (30) jours à compter de la réclamation écrite. À défaut, le litige est porté devant le tribunal de commerce de Kinshasa/Gombe, sauf règle impérative contraire, notamment au profit d'un utilisateur agissant à titre personnel. [Juridiction et éventuel recours à l'arbitrage à valider par un juriste.]
 
 ## 15. Langue et contact
 
-Les présentes CGU sont rédigées en français ; en cas de traduction, la version française prévaut. Pour toute question : [contact@nom-de-domaine], LED Initiatives SARL, [adresse], Lubumbashi, République démocratique du Congo.
+Les présentes CGU sont rédigées en français ; en cas de traduction, la version française prévaut. Pour toute question : info@ledinitiatives.com ou +243 992 405 948, LED Initiatives SARL, [numéro, avenue, quartier, commune], Kinshasa, République démocratique du Congo.

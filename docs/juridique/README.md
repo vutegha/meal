@@ -1,6 +1,6 @@
 # Textes juridiques
 
-Tracéo est édité par **LED Initiatives SARL** (Lubumbashi, République démocratique du Congo).
+Tracéo est édité par **LED Initiatives SARL** (siège à Kinshasa, bureau à Goma, République démocratique du Congo).
 Ces textes sont des **projets** : ils doivent être relus par un juriste inscrit au barreau en
 RDC avant la mise en ligne publique ou la signature d'un contrat. Les passages `[entre
 crochets]` sont à compléter ou à arbitrer ; sur le site, ils apparaissent surlignés tant qu'ils
@@ -21,15 +21,23 @@ version française fait foi.
 
 ## Informations à fournir
 
-- [ ] Adresse du siège, capital social, RCCM, Id. Nat., NIF de LED Initiatives SARL.
+Repris de la facture LEDInX : adresse du bureau de Goma, RCCM 20-B-00343, Id. Nat.
+01-932-N59916D, numéro d'impôt A2032445P, téléphones, info@ledinitiatives.com, coordonnées
+RAWBANK. Il reste :
+
+- [ ] **Dénomination sociale exacte** : la facture dit LED Initiatives / LEDInX, le compte
+  bancaire est au nom de « Leadership Entrepreneuriat et Développement SARL ». Vérifier sur
+  l'extrait RCCM et l'écrire telle quelle (sigle entre parenthèses si besoin).
+- [ ] Adresse complète du siège à Kinshasa (et vérifier que le RCCM 20-B-00343, apparemment
+  enregistré à Goma, correspond bien au siège déclaré).
+- [ ] Capital social.
 - [ ] Nom du gérant ou de la gérante (directeur de la publication, signataire des contrats).
-- [ ] Courriel et téléphone de contact ; courriel dédié aux données personnelles ; délégué à
-  la protection des données (ou « non désigné »).
-- [ ] Nom de domaine du site.
+- [ ] Courriel dédié aux données personnelles (sinon info@ledinitiatives.com) ; délégué à la
+  protection des données (ou « non désigné »).
+- [ ] Nom de domaine de Tracéo.
 - [ ] Hébergeur : nom, adresse, pays des serveurs (à reporter aussi dans
   [docs/rgpd/sous-traitants.md](../rgpd/sous-traitants.md)).
-- [ ] Coordonnées bancaires et mobile money pour l'annexe 3 du contrat (et `PAYMENT_INSTRUCTIONS`
-  dans `.env`).
+- [ ] Numéro mobile money pour l'annexe 3 du contrat.
 - [ ] Date de version de chaque texte au moment de la mise en ligne.
 
 ## Choix commerciaux à confirmer
@@ -53,7 +61,7 @@ version française fait foi.
    dans l'Union européenne ; vérifier s'il faut désigner un représentant dans l'UE (article 27).
 3. **Limitation de responsabilité** (CGU article 10, contrat article 14) : plafond de douze
    mois de prix, exclusions, validité face aux utilisateurs agissant à titre personnel.
-4. **Juridiction** : tribunal de commerce de Lubumbashi, ou arbitrage CCJA pour les partenaires
+4. **Juridiction** : tribunal de commerce de Kinshasa/Gombe, ou arbitrage CCJA pour les partenaires
    établis hors de RDC ; réserve des immunités des organisations internationales.
 5. **Conservation des pièces comptables** : dix ans selon l'Acte uniforme OHADA relatif au
    droit comptable (à confirmer).
