@@ -17,7 +17,7 @@ export function PrivacyPage() {
   if (role !== "admin") return <p className="text-sm text-slate-600">{t("privacy.adminOnly")}</p>;
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-semibold">{t("privacy.title")}</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t("privacy.title")}</h1>
       <SettingsCard orgId={orgId} />
       <PersonCard orgId={orgId} />
       <CloseCard orgId={orgId} />

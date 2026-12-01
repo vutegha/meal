@@ -88,7 +88,7 @@ export function ProjectsPage() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold">{t("projects.title")}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t("projects.title")}</h1>
         {permissions.manageProjects(role) && (
           <Button onClick={() => setOpen((v) => !v)}>+ {t("projects.new")}</Button>
         )}
@@ -214,12 +214,20 @@ export function ProjectsPage() {
                   to="/orgs/$orgId/projects/$projectId"
                   params={{ orgId, projectId: project.id }}
                   search={{ tab: "dashboard" }}
-                  className="flex flex-wrap items-center gap-3 rounded-md px-2 py-3 hover:bg-slate-50"
+                  // Téléphone : code et statut sur une ligne, puis le titre en entier et le
+                  // bailleur ; écran large : une seule ligne alignée.
+                  className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-md px-2 py-3 hover:bg-slate-50 sm:grid-cols-[7.5rem_1fr_auto_auto]"
                 >
                   <span className="font-mono text-xs text-slate-500">{project.code}</span>
-                  <span className="min-w-0 flex-1 font-medium">{project.title}</span>
-                  {project.donor && <span className="text-sm text-slate-500">{project.donor}</span>}
-                  <StatusBadge status={project.status} />
+                  <span className="col-span-2 row-start-2 font-medium break-words text-slate-900 sm:col-span-1 sm:col-start-2 sm:row-start-1">
+                    {project.title}
+                  </span>
+                  <span className="col-span-2 row-start-3 text-sm text-slate-500 sm:col-span-1 sm:col-start-3 sm:row-start-1">
+                    {project.donor}
+                  </span>
+                  <span className="col-start-2 row-start-1 justify-self-end sm:col-start-4">
+                    <StatusBadge status={project.status} />
+                  </span>
                 </Link>
               </li>
             ))}

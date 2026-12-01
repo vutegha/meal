@@ -279,7 +279,7 @@ export function TemplatesPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">{t("templates.title")}</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t("templates.title")}</h1>
       <p className="text-sm text-slate-600">{t("templates.intro")}</p>
       <ErrorText error={templates.error} />
       {TEMPLATE_KINDS.map((kind) => {

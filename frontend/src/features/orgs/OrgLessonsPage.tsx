@@ -26,7 +26,7 @@ export function OrgLessonsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">{t("lessons.title")}</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t("lessons.title")}</h1>
       <Card>
         <p className="mb-3 text-sm text-slate-600">{t("lessons.orgIntro")}</p>
         <div className="mb-3 flex flex-wrap items-center gap-2">

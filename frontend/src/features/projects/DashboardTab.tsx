@@ -48,7 +48,7 @@ export function Kpi({
 }
 
 const PEOPLE: (keyof Omit<Participants, "with_disability">)[] = ["women", "men", "girls", "boys"];
-const PEOPLE_COLORS = ["bg-brand-700", "bg-sky-500", "bg-amber-500", "bg-violet-400"];
+const PEOPLE_COLORS = ["bg-brand-700", "bg-brand-400", "bg-mango-500", "bg-slate-500"];
 
 /** Vue d'ensemble : budget, réalisations, personnes atteintes, indicateurs et suivi par activité. */
 export function DashboardTab({ orgId, project }: { orgId: string; project: Project }) {

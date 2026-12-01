@@ -111,12 +111,12 @@ export function MembersPanel({
       )}
       <ErrorText error={changeRole.error ?? remove.error ?? resetLink.error} />
       {resetFor && (
-        <div role="status" className="mt-3 rounded-md bg-sky-50 p-3 text-sm text-sky-900">
+        <div role="status" className="mt-3 rounded-md bg-brand-50 p-3 text-sm text-brand-900">
           <p>{t("orgs.resetLinkReady", { name: resetFor.name })}</p>
           <input
             readOnly
             aria-label={t("orgs.resetLink")}
-            className="mt-2 w-full rounded border border-sky-200 bg-white px-2 py-1 font-mono text-xs"
+            className="mt-2 w-full rounded border border-brand-200 bg-white px-2 py-1 font-mono text-xs"
             value={resetFor.url}
             onFocus={(e) => e.target.select()}
           />

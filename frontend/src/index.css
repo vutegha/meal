@@ -55,3 +55,11 @@ h3 {
   @apply font-display;
   text-wrap: balance;
 }
+
+/* Focus clavier visible partout (liens du menu, onglets…) : contraste suffisant sur blanc
+   et sur Brume. Les boutons ont leur propre anneau (components/ui/button.tsx). */
+:where(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}

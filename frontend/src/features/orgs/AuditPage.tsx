@@ -12,7 +12,7 @@ export function AuditPage() {
   return (
     <>
       <Card>
-        <h1 className="text-xl font-semibold">{t("orgs.audit")}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t("orgs.audit")}</h1>
         <p className="mt-1 max-w-2xl text-sm text-slate-600">{t("orgs.auditIntro")}</p>
       </Card>
       <AuditPanel orgId={orgId} />

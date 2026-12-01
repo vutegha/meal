@@ -9,7 +9,7 @@ import { BENEFICIARIES, type DashboardBreakdown, type DashboardFilters } from "@
 import { formatMoney, formatNumber } from "@/lib/format";
 import { orgDashboardQuery } from "@/lib/queries";
 
-const PEOPLE_COLORS = ["bg-brand-700", "bg-sky-500", "bg-amber-500", "bg-violet-400"];
+const PEOPLE_COLORS = ["bg-brand-700", "bg-brand-400", "bg-mango-500", "bg-slate-500"];
 
 function BreakdownTable({
   title,
@@ -88,7 +88,9 @@ export function OrgDashboardPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">{t("orgDashboard.title")}</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+        {t("orgDashboard.title")}
+      </h1>
       <Card>
         <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <Select label={t("orgDashboard.year")} value={filters.year ?? ""} onChange={set("year")}>
@@ -198,7 +200,7 @@ export function OrgDashboardPage() {
 
           {data.people.total > 0 && !filters.beneficiary && (
             <Card title={t("dashboard.disaggregation")}>
-              <div className="flex h-3 overflow-hidden rounded-full bg-slate-100">
+              <div className="flex h-3 gap-0.5 overflow-hidden rounded-full bg-white">
                 {(["women", "men", "girls", "boys"] as const).map((key, i) => (
                   <div
                     key={key}
