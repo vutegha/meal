@@ -110,6 +110,17 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                 {brand}
               </a>
             </p>
+            <p className="text-slate-500">
+              {t("site.footer.poweredBy")}{" "}
+              <a
+                href="https://www.ledinitiatives.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-brand-700 hover:underline"
+              >
+                LED Initiatives
+              </a>
+            </p>
           </div>
           <div className="space-y-2">
             <p className="font-semibold text-slate-900">{t("site.footer.product")}</p>
