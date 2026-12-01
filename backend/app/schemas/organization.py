@@ -75,6 +75,8 @@ class MeOut(UserOut):
     is_platform_admin: bool
     # Langue de l'interface choisie par la personne ; None : celle de l'appareil.
     language: str | None = None
+    email_alerts: bool = True
+    email_digest: bool = True
     organizations: list[MyOrganizationOut]
     must_change_password: bool = False
     totp_enabled: bool = False

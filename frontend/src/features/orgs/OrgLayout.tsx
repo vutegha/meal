@@ -17,6 +17,7 @@ import { useOnline } from "@/lib/useOnline";
 import { useOutboxSync } from "@/lib/useOutboxSync";
 import { cn } from "@/lib/utils";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { NotificationBell } from "@/features/notifications/NotificationBell";
 
 /** Adresse et libellé de chaque page du menu. */
 const PAGE_LINKS: Record<OrgPage, { to: string; label: string; feature?: Feature }> = {
@@ -89,15 +90,13 @@ export function OrgLayout() {
 
   const sidebar = (
     <div className="flex h-full flex-col gap-5 overflow-y-auto px-3 py-4">
-      <Link
-        to="/orgs/$orgId"
-        params={{ orgId }}
-        aria-label={t("app.name")}
-        // Sur téléphone, le logo est déjà dans la barre du haut.
-        className="hidden px-2 md:block"
-      >
-        <Logo className="text-base" />
-      </Link>
+      {/* Sur téléphone, le logo et la cloche sont déjà dans la barre du haut. */}
+      <div className="hidden items-center justify-between gap-2 px-2 md:flex">
+        <Link to="/orgs/$orgId" params={{ orgId }} aria-label={t("app.name")}>
+          <Logo className="text-base" />
+        </Link>
+        <NotificationBell orgId={orgId} />
+      </div>
       <OrgSwitcher orgs={me.organizations} current={org} />
       <nav aria-label={t("nav.main")} className="flex flex-col gap-4">
         {NAV_GROUPS.map((group) => {
@@ -197,9 +196,10 @@ export function OrgLayout() {
             {t("offline.badge")}
           </span>
         )}
+        <NotificationBell orgId={orgId} className="ml-auto" />
         <Button
           variant="ghost"
-          className="ml-auto border border-slate-300"
+          className="border border-slate-300"
           aria-expanded={menuOpen}
           aria-controls="org-menu"
           onClick={() => setMenuOpen(!menuOpen)}

@@ -1,0 +1,704 @@
+"""Notifications, rappels planifiés et résumé hebdomadaire (sans IA).
+
+- `notify` adresse une notification à des personnes, une seule fois par `dedup_key`.
+- `run_reminders` (worker, chaque matin) cherche ce qui demande une action : retour qui
+  approche ou dépasse son délai, activité qui commence sans TdR approuvé, activité terminée sans
+  exécution saisie, valeur d'indicateur attendue, rapport trimestriel à rendre, TdR ou rapport
+  soumis qui attend sa validation.
+- `send_alert_emails` envoie sans attendre les alertes (retour sensible, délai dépassé) aux
+  personnes qui l'ont accepté ; `send_weekly_digest` (lundi) résume le reste.
+
+Une notification ne contient que des références (codes, intitulés, dates), jamais le texte d'un
+retour ni le contact d'une personne : elle peut donc partir par e-mail.
+"""
+
+from collections.abc import Iterable, Sequence
+from datetime import UTC, date, datetime, timedelta
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.config import get_settings
+from app.i18n import tr
+from app.models import (
+    ActivityExecution,
+    FeedbackEntry,
+    Indicator,
+    IndicatorValue,
+    LogframeNode,
+    Membership,
+    NarrativeReport,
+    NodeLevel,
+    Notification,
+    Organization,
+    PeriodicReport,
+    Project,
+    ProjectStatus,
+    ReportStatus,
+    Role,
+    TermsOfReference,
+    TorStatus,
+    User,
+)
+from app.services import feedback as fb
+from app.services import mailer
+
+# Rappel « à rendre bientôt » d'un retour : la veille et le jour de l'échéance.
+FEEDBACK_DUE_SOON_DAYS = 1
+# Activités qui commencent dans les N jours sans TdR approuvé.
+ACTIVITY_LOOKAHEAD_DAYS = 7
+# Activités terminées depuis moins de N jours sans exécution : au-delà, on ne relance plus
+# (évite une avalanche au premier passage sur un projet ancien).
+LOOKBACK_DAYS = 30
+# Valeurs d'indicateur attendues pour une période terminée depuis moins de N jours.
+INDICATOR_LOOKBACK_DAYS = 30
+# Délai laissé après la fin d'un trimestre avant de rappeler le rapport trimestriel, et durée
+# pendant laquelle on le rappelle.
+QUARTER_GRACE_DAYS = 5
+QUARTER_REMINDER_DAYS = 30
+# Validation attendue depuis plus de N jours.
+REVIEW_PENDING_DAYS = 3
+# Notifications lues gardées N jours, non lues N jours (purge nocturne).
+KEEP_READ_DAYS = 90
+KEEP_UNREAD_DAYS = 365
+
+MANAGERS = (Role.ADMIN, Role.PROJECT_MANAGER)
+PLANNERS = (Role.ADMIN, Role.PROJECT_MANAGER, Role.MEAL_OFFICER)
+
+# Type → onglet du projet où agir (repris par l'interface pour le lien).
+KINDS: dict[str, str] = {
+    "feedback_received": "feedback",
+    "feedback_sensitive": "feedback",
+    "feedback_due_soon": "feedback",
+    "feedback_overdue": "feedback",
+    "activity_without_tor": "tor",
+    "activity_without_execution": "execution",
+    "indicator_value_due": "indicators",
+    "periodic_report_due": "reports",
+    "tor_review_pending": "tor",
+    "report_review_pending": "execution",
+    "periodic_review_pending": "reports",
+}
+# Envoyées par e-mail sans attendre le résumé du lundi.
+URGENT_KINDS = {"feedback_sensitive", "feedback_overdue"}
+
+
+# --- Création ------------------------------------------------------------------------------
+
+
+async def notify(
+    session: AsyncSession,
+    *,
+    organization_id: UUID,
+    user_ids: Iterable[UUID],
+    kind: str,
+    data: dict[str, Any],
+    dedup_key: str,
+    project_id: UUID | None = None,
+    entity_id: UUID | None = None,
+) -> int:
+    """Crée la notification pour chaque personne qui ne l'a pas déjà reçue ; renvoie le nombre
+    de notifications créées."""
+    rows = [
+        {
+            "organization_id": organization_id,
+            "user_id": user_id,
+            "project_id": project_id,
+            "kind": kind,
+            "entity_id": entity_id,
+            "data": data,
+            "dedup_key": dedup_key[:200],
+            "urgent": kind in URGENT_KINDS,
+        }
+        for user_id in set(user_ids)
+    ]
+    if not rows:
+        return 0
+    result = await session.execute(
+        insert(Notification)
+        .values(rows)
+        .on_conflict_do_nothing(index_elements=["user_id", "dedup_key"])
+        .returning(Notification.id)
+    )
+    return len(result.all())
+
+
+async def members_with_roles(
+    session: AsyncSession, organization_id: UUID, roles: Sequence[Role]
+) -> set[UUID]:
+    rows = await session.scalars(
+        select(Membership.user_id)
+        .join(User, User.id == Membership.user_id)
+        .where(
+            Membership.organization_id == organization_id,
+            Membership.role.in_(roles),
+            User.is_active.is_(True),
+        )
+    )
+    return set(rows)
+
+
+async def _members(session: AsyncSession, organization_id: UUID) -> set[UUID]:
+    rows = await session.scalars(
+        select(Membership.user_id).where(Membership.organization_id == organization_id)
+    )
+    return set(rows)
+
+
+def feedback_data(entry: FeedbackEntry, project: Project) -> dict[str, Any]:
+    """Références d'un retour, sans sa description ni son contact."""
+    return {
+        "reference": entry.reference,
+        "project_code": project.code,
+        "due_on": fb.due_on(entry).isoformat(),
+    }
+
+
+async def feedback_recipients(
+    session: AsyncSession, entry: FeedbackEntry, *, escalate: bool = False
+) -> set[UUID]:
+    """Qui doit traiter un retour : la personne attribuée, sinon les responsables (et le chargé
+    MEAL pour un retour ordinaire). `escalate` ajoute toujours les responsables."""
+    recipients = {entry.assigned_to} if entry.assigned_to else set()
+    if escalate or not recipients:
+        roles = MANAGERS if entry.sensitive else (*MANAGERS, Role.MEAL_OFFICER)
+        recipients |= await members_with_roles(session, entry.organization_id, roles)
+    # La personne attribuée a pu quitter l'organisation.
+    return recipients & await _members(session, entry.organization_id)
+
+
+# --- Rappels planifiés ---------------------------------------------------------------------
+
+
+async def _feedback_reminders(session: AsyncSession, org: Organization, today: date) -> int:
+    rows = await session.execute(
+        select(FeedbackEntry, Project)
+        .join(Project, Project.id == FeedbackEntry.project_id)
+        .where(
+            FeedbackEntry.organization_id == org.id,
+            FeedbackEntry.status.not_in(fb.ANSWERED),
+            FeedbackEntry.anonymized_at.is_(None),
+        )
+    )
+    created = 0
+    for entry, project in rows.all():
+        due = fb.due_on(entry)
+        if today > due:
+            kind, escalate = "feedback_overdue", True
+        elif (due - today).days <= FEEDBACK_DUE_SOON_DAYS:
+            kind, escalate = "feedback_due_soon", False
+        else:
+            continue
+        created += await notify(
+            session,
+            organization_id=org.id,
+            user_ids=await feedback_recipients(session, entry, escalate=escalate),
+            kind=kind,
+            data=feedback_data(entry, project),
+            dedup_key=f"{kind}:{entry.id}:{due.isoformat()}",
+            project_id=project.id,
+            entity_id=entry.id,
+        )
+    return created
+
+
+def _node_data(node: LogframeNode, project: Project) -> dict[str, Any]:
+    return {
+        "project_code": project.code,
+        "code": node.code,
+        "title": node.title[:200],
+        "planned_start": node.planned_start.isoformat() if node.planned_start else "",
+        "planned_end": node.planned_end.isoformat() if node.planned_end else "",
+    }
+
+
+async def _activity_reminders(
+    session: AsyncSession, org: Organization, projects: dict[UUID, Project], today: date
+) -> int:
+    if not projects:
+        return 0
+    nodes = list(
+        await session.scalars(
+            select(LogframeNode).where(
+                LogframeNode.project_id.in_(projects),
+                LogframeNode.level.in_((NodeLevel.ACTIVITY, NodeLevel.SUB_ACTIVITY)),
+            )
+        )
+    )
+    if not nodes:
+        return 0
+    approved = set(
+        await session.scalars(
+            select(TermsOfReference.activity_id).where(
+                TermsOfReference.project_id.in_(projects),
+                TermsOfReference.status == TorStatus.APPROVED,
+            )
+        )
+    )
+    executed = set(
+        await session.scalars(
+            select(ActivityExecution.activity_id).where(ActivityExecution.project_id.in_(projects))
+        )
+    )
+    parents = {n.id: n.parent_id for n in nodes}
+    # Une activité dont une sous-activité a un TdR ou une exécution est couverte, et
+    # inversement : on ne relance pas les deux niveaux.
+    covered_tor = approved | {parents[a] for a in approved if parents.get(a)}
+    covered_exec = executed | {parents[a] for a in executed if parents.get(a)}
+    planners = await members_with_roles(session, org.id, PLANNERS)
+    created = 0
+    for node in nodes:
+        project = projects[node.project_id]
+        parent_tor = node.parent_id in approved
+        parent_exec = node.parent_id in executed
+        start, end = node.planned_start, node.planned_end
+        if (
+            start
+            and today <= start <= today + timedelta(days=ACTIVITY_LOOKAHEAD_DAYS)
+            and node.id not in covered_tor
+            and not parent_tor
+        ):
+            created += await notify(
+                session,
+                organization_id=org.id,
+                user_ids=planners,
+                kind="activity_without_tor",
+                data=_node_data(node, project),
+                dedup_key=f"activity_without_tor:{node.id}:{start.isoformat()}",
+                project_id=project.id,
+                entity_id=node.id,
+            )
+        if (
+            end
+            and today - timedelta(days=LOOKBACK_DAYS) <= end < today
+            and node.id not in covered_exec
+            and not parent_exec
+        ):
+            created += await notify(
+                session,
+                organization_id=org.id,
+                user_ids=planners,
+                kind="activity_without_execution",
+                data=_node_data(node, project),
+                dedup_key=f"activity_without_execution:{node.id}:{end.isoformat()}",
+                project_id=project.id,
+                entity_id=node.id,
+            )
+    return created
+
+
+async def _indicator_reminders(
+    session: AsyncSession, org: Organization, projects: dict[UUID, Project], today: date
+) -> int:
+    if not projects:
+        return 0
+    indicators = list(
+        await session.scalars(select(Indicator).where(Indicator.project_id.in_(projects)))
+    )
+    if not indicators:
+        return 0
+    values: dict[UUID, list[date]] = {}
+    rows = await session.execute(
+        select(IndicatorValue.indicator_id, IndicatorValue.period_end).where(
+            IndicatorValue.indicator_id.in_([i.id for i in indicators]),
+            IndicatorValue.disaggregation == {},
+        )
+    )
+    for indicator_id, period_end in rows.all():
+        values.setdefault(indicator_id, []).append(period_end)
+    members = await _members(session, org.id)
+    planners = await members_with_roles(session, org.id, PLANNERS)
+    created = 0
+    for indicator in indicators:
+        for target in indicator.period_targets or []:
+            try:
+                start = date.fromisoformat(str(target.get("period_start")))
+                end = date.fromisoformat(str(target.get("period_end")))
+            except ValueError:
+                continue
+            if not today - timedelta(days=INDICATOR_LOOKBACK_DAYS) <= end < today:
+                continue
+            if any(start <= v <= end for v in values.get(indicator.id, [])):
+                continue
+            owner = indicator.owner_id if indicator.owner_id in members else None
+            project = projects[indicator.project_id]
+            created += await notify(
+                session,
+                organization_id=org.id,
+                user_ids={owner} if owner else planners,
+                kind="indicator_value_due",
+                data={
+                    "project_code": project.code,
+                    "code": indicator.code,
+                    "title": indicator.name[:200],
+                    "period_start": start.isoformat(),
+                    "period_end": end.isoformat(),
+                },
+                dedup_key=f"indicator_value_due:{indicator.id}:{end.isoformat()}",
+                project_id=project.id,
+                entity_id=indicator.id,
+            )
+    return created
+
+
+def previous_quarter(today: date) -> tuple[date, date]:
+    first_month = 3 * ((today.month - 1) // 3) + 1
+    end = date(today.year, first_month, 1) - timedelta(days=1)
+    start = date(end.year, 3 * ((end.month - 1) // 3) + 1, 1)
+    return start, end
+
+
+async def _periodic_reminders(
+    session: AsyncSession, org: Organization, projects: dict[UUID, Project], today: date
+) -> int:
+    start, end = previous_quarter(today)
+    days_after = (today - end).days
+    if not QUARTER_GRACE_DAYS <= days_after <= QUARTER_REMINDER_DAYS:
+        return 0
+    # Projets actifs pendant tout ou partie du trimestre écoulé.
+    concerned = {
+        pid: p
+        for pid, p in projects.items()
+        if (p.start_date is None or p.start_date <= end)
+        and (p.end_date is None or p.end_date >= start)
+    }
+    if not concerned:
+        return 0
+    covered = set(
+        await session.scalars(
+            select(PeriodicReport.project_id).where(
+                PeriodicReport.project_id.in_(concerned),
+                PeriodicReport.period_end >= start,
+                PeriodicReport.period_start <= end,
+            )
+        )
+    )
+    planners = await members_with_roles(session, org.id, PLANNERS)
+    created = 0
+    for project in concerned.values():
+        if project.id in covered:
+            continue
+        created += await notify(
+            session,
+            organization_id=org.id,
+            user_ids=planners,
+            kind="periodic_report_due",
+            data={
+                "project_code": project.code,
+                "period_start": start.isoformat(),
+                "period_end": end.isoformat(),
+            },
+            dedup_key=f"periodic_report_due:{project.id}:{end.isoformat()}",
+            project_id=project.id,
+        )
+    return created
+
+
+async def _review_reminders(
+    session: AsyncSession, org: Organization, projects: dict[UUID, Project], now: datetime
+) -> int:
+    if not projects:
+        return 0
+    limit = now - timedelta(days=REVIEW_PENDING_DAYS)
+    managers = await members_with_roles(session, org.id, MANAGERS)
+    pending: list[tuple[str, Any]] = []
+    for kind, model, submitted in (
+        ("tor_review_pending", TermsOfReference, TorStatus.SUBMITTED),
+        ("report_review_pending", NarrativeReport, ReportStatus.SUBMITTED),
+        ("periodic_review_pending", PeriodicReport, ReportStatus.SUBMITTED),
+    ):
+        docs = await session.scalars(
+            select(model).where(
+                model.project_id.in_(projects),
+                model.status == submitted,
+                model.submitted_at.is_not(None),
+                model.submitted_at <= limit,
+            )
+        )
+        pending += [(kind, d) for d in docs]
+    created = 0
+    for kind, doc in pending:
+        project = projects[doc.project_id]
+        created += await notify(
+            session,
+            organization_id=org.id,
+            # Celui qui a soumis ne valide pas son propre document.
+            user_ids=managers - {doc.submitted_by},
+            kind=kind,
+            data={
+                "project_code": project.code,
+                "title": doc.title[:200],
+                "submitted_on": doc.submitted_at.date().isoformat(),
+            },
+            dedup_key=f"{kind}:{doc.id}:v{doc.version}",
+            project_id=project.id,
+            entity_id=doc.id,
+        )
+    return created
+
+
+async def run_reminders(
+    session: AsyncSession, today: date | None = None, organization_id: UUID | None = None
+) -> int:
+    """Crée les rappels du jour pour toutes les organisations (ou une seule) ; renvoie le
+    nombre de notifications créées. Sans effet sur un rappel déjà envoyé."""
+    today = today or date.today()
+    now = datetime.now(UTC)
+    query = select(Organization)
+    if organization_id:
+        query = query.where(Organization.id == organization_id)
+    created = 0
+    for org in list(await session.scalars(query)):
+        projects = {
+            p.id: p
+            for p in await session.scalars(
+                select(Project).where(
+                    Project.organization_id == org.id, Project.status != ProjectStatus.CLOSED
+                )
+            )
+        }
+        created += await _feedback_reminders(session, org, today)
+        created += await _activity_reminders(session, org, projects, today)
+        created += await _indicator_reminders(session, org, projects, today)
+        created += await _periodic_reminders(session, org, projects, today)
+        created += await _review_reminders(session, org, projects, now)
+    return created
+
+
+async def purge_old(session: AsyncSession, now: datetime | None = None) -> None:
+    now = now or datetime.now(UTC)
+    await session.execute(
+        delete(Notification).where(
+            Notification.read_at.is_not(None),
+            Notification.read_at < now - timedelta(days=KEEP_READ_DAYS),
+        )
+    )
+    await session.execute(
+        delete(Notification).where(Notification.created_at < now - timedelta(days=KEEP_UNREAD_DAYS))
+    )
+
+
+# --- Texte -----------------------------------------------------------------------------------
+
+
+def _date(value: Any, language: str) -> str:
+    try:
+        day = date.fromisoformat(str(value))
+    except ValueError:
+        return str(value or "")
+    return day.strftime("%d/%m/%Y") if language == "fr" else day.isoformat()
+
+
+def _label(code: Any, title: Any) -> str:
+    return f"{code} {title}".strip() if code else str(title or "")
+
+
+def render(kind: str, data: dict[str, Any], language: str) -> str:
+    """Texte d'une notification dans la langue de la personne."""
+    d = {
+        k: _date(v, language) if k.endswith(("_on", "_start", "_end")) else v
+        for k, v in data.items()
+    }
+    project = d.get("project_code", "")
+    label = _label(data.get("code"), data.get("title"))
+    channel = str(d.get("channel", ""))
+    match kind:
+        case "feedback_received":
+            return tr(
+                "{project} : nouveau retour {reference} reçu par {channel}, à qualifier.",
+                language,
+                project=project,
+                reference=d.get("reference", ""),
+                channel=channel,
+            )
+        case "feedback_sensitive":
+            return tr(
+                "{project} : retour {reference} reçu par {channel}, probablement sensible. "
+                "À lire en priorité (réponse attendue avant le {due_on}).",
+                language,
+                project=project,
+                reference=d.get("reference", ""),
+                channel=channel,
+                due_on=d.get("due_on", ""),
+            )
+        case "feedback_due_soon":
+            return tr(
+                "{project} : le retour {reference} attend une réponse avant le {due_on}.",
+                language,
+                project=project,
+                reference=d.get("reference", ""),
+                due_on=d.get("due_on", ""),
+            )
+        case "feedback_overdue":
+            return tr(
+                "{project} : le retour {reference} a dépassé son délai de réponse ({due_on}).",
+                language,
+                project=project,
+                reference=d.get("reference", ""),
+                due_on=d.get("due_on", ""),
+            )
+        case "activity_without_tor":
+            return tr(
+                "{project} : l'activité {activity} commence le {date} et n'a pas de TdR approuvé.",
+                language,
+                project=project,
+                activity=label,
+                date=d.get("planned_start", ""),
+            )
+        case "activity_without_execution":
+            return tr(
+                "{project} : l'activité {activity} devait se terminer le {date} ; aucune "
+                "exécution n'est saisie.",
+                language,
+                project=project,
+                activity=label,
+                date=d.get("planned_end", ""),
+            )
+        case "indicator_value_due":
+            return tr(
+                "{project} : valeur attendue pour l'indicateur {indicator} (période du {start} "
+                "au {end}).",
+                language,
+                project=project,
+                indicator=label,
+                start=d.get("period_start", ""),
+                end=d.get("period_end", ""),
+            )
+        case "periodic_report_due":
+            return tr(
+                "{project} : aucun rapport ne couvre le trimestre du {start} au {end}.",
+                language,
+                project=project,
+                start=d.get("period_start", ""),
+                end=d.get("period_end", ""),
+            )
+        case "tor_review_pending" | "report_review_pending" | "periodic_review_pending":
+            document = {
+                "tor_review_pending": tr("Le TdR", language),
+                "report_review_pending": tr("Le rapport d'activité", language),
+                "periodic_review_pending": tr("Le rapport périodique", language),
+            }[kind]
+            return tr(
+                "{project} : {document} « {title} » attend votre validation depuis le {date}.",
+                language,
+                project=project,
+                document=document,
+                title=d.get("title", ""),
+                date=d.get("submitted_on", ""),
+            )
+    return kind
+
+
+# --- E-mails ---------------------------------------------------------------------------------
+
+
+def _link(organization_id: UUID) -> str:
+    return f"{get_settings().public_url.rstrip('/')}/orgs/{organization_id}/notifications"
+
+
+async def _email(
+    session: AsyncSession, user: User, org: Organization, items: list[Notification], digest: bool
+) -> bool:
+    language = user.language or org.default_language or "fr"
+    app = get_settings().app_name
+    lines = "\n".join(f"- {render(n.kind, n.data, language)}" for n in items)
+    if digest:
+        subject = tr("{app} : votre semaine ({org})", language, app=app, org=org.name)
+        intro = tr(
+            "Bonjour {name},\n\nVoici ce qui attend une action dans l'espace {org} :",
+            language,
+            name=user.full_name,
+            org=org.name,
+        )
+    else:
+        subject = tr("{app} : alerte ({org})", language, app=app, org=org.name)
+        intro = tr(
+            "Bonjour {name},\n\nUne alerte demande votre attention dans l'espace {org} :",
+            language,
+            name=user.full_name,
+            org=org.name,
+        )
+    footer = tr(
+        "Tout voir : {link}\n\nVous recevez ce message parce que les e-mails de notification "
+        "sont activés dans Mon compte. Aucun contenu de plainte ni contact n'est inclus.",
+        language,
+        link=_link(org.id),
+    )
+    return await mailer.send(user.email, subject, f"{intro}\n\n{lines}\n\n{footer}")
+
+
+async def send_alert_emails(session: AsyncSession) -> int:
+    """Alertes pas encore envoyées, groupées par personne et organisation."""
+    if not mailer.enabled():
+        return 0
+    rows = await session.execute(
+        select(Notification, User, Organization)
+        .join(User, User.id == Notification.user_id)
+        .join(Organization, Organization.id == Notification.organization_id)
+        .where(
+            Notification.urgent.is_(True),
+            Notification.emailed_at.is_(None),
+            Notification.read_at.is_(None),
+            User.email_alerts.is_(True),
+            User.is_active.is_(True),
+        )
+        .order_by(Notification.created_at)
+    )
+    return await _send_grouped(session, list(rows.all()), digest=False)
+
+
+async def _send_grouped(
+    session: AsyncSession,
+    rows: list[tuple[Notification, User, Organization]],
+    digest: bool,
+) -> int:
+    groups: dict[tuple[UUID, UUID], list[tuple[Notification, User, Organization]]] = {}
+    for row in rows:
+        groups.setdefault((row[1].id, row[2].id), []).append(row)
+    sent = 0
+    now = datetime.now(UTC)
+    for group in groups.values():
+        items = [n for n, _, _ in group]
+        _, user, org = group[0]
+        if await _email(session, user, org, items[:30], digest):
+            sent += 1
+            for n in items:
+                n.emailed_at = now
+    await session.flush()
+    return sent
+
+
+async def send_weekly_digest(session: AsyncSession, now: datetime | None = None) -> int:
+    """Lundi : non lues de la semaine écoulée, pour chaque personne qui l'a accepté."""
+    if not mailer.enabled():
+        return 0
+    now = now or datetime.now(UTC)
+    rows = await session.execute(
+        select(Notification, User, Organization)
+        .join(User, User.id == Notification.user_id)
+        .join(Organization, Organization.id == Notification.organization_id)
+        .where(
+            Notification.read_at.is_(None),
+            Notification.created_at >= now - timedelta(days=7),
+            User.email_digest.is_(True),
+            User.is_active.is_(True),
+        )
+        .order_by(Notification.urgent.desc(), Notification.created_at)
+    )
+    return await _send_grouped(session, list(rows.all()), digest=True)
+
+
+async def unread_count(session: AsyncSession, organization_id: UUID, user_id: UUID) -> int:
+    return (
+        await session.scalar(
+            select(func.count()).where(
+                Notification.organization_id == organization_id,
+                Notification.user_id == user_id,
+                Notification.read_at.is_(None),
+            )
+        )
+        or 0
+    )

@@ -44,6 +44,7 @@ from app.models.execution import (
 )
 from app.models.form import FIELD_TYPES, FORM_STATUSES, CollectionForm, FormSubmission
 from app.models.invoicing import InvoiceSettings
+from app.models.notification import Notification
 from app.models.organization import (
     AuditLog,
     Membership,
@@ -71,6 +72,7 @@ from app.models.template import TEMPLATE_KINDS, DocumentTemplate
 from app.models.tor import TermsOfReference, TorStatus, TorVersion
 
 __all__ = [
+    "Notification",
     "REQUEST_STATUSES",
     "SERVICES",
     "ServiceRequest",

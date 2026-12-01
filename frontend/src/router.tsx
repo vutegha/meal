@@ -48,6 +48,10 @@ const PaymentsPage = lazyRouteComponent(
   () => import("@/features/admin/PaymentsPage"),
   "PaymentsPage",
 );
+const NotificationsPage = lazyRouteComponent(
+  () => import("@/features/notifications/NotificationsPage"),
+  "NotificationsPage",
+);
 const AuditPage = lazyRouteComponent(() => import("@/features/orgs/AuditPage"), "AuditPage");
 const FieldHomePage = lazyRouteComponent(
   () => import("@/features/orgs/FieldHomePage"),
@@ -406,6 +410,12 @@ const privacyRoute = createRoute({
   ),
 });
 
+const notificationsRoute = createRoute({
+  getParentRoute: () => orgRoute,
+  path: "/notifications",
+  component: NotificationsPage,
+});
+
 const accountRoute = createRoute({
   getParentRoute: () => orgRoute,
   path: "/account",
@@ -497,6 +507,7 @@ const routeTree = rootRoute.addChildren([
     membersRoute,
     billingRoute,
     accountRoute,
+    notificationsRoute,
     privacyRoute,
     draftingRoute,
     draftRoute,

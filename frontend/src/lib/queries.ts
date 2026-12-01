@@ -9,6 +9,7 @@ import {
   type ExecutionFilters,
   executionsApi,
   type FeedbackFilters,
+  notificationsApi,
   periodicApi,
   projectsApi,
   reportsApi,
@@ -265,4 +266,22 @@ export const adminPaymentsQuery = (filters: { q?: string; status?: string }) =>
   queryOptions({
     queryKey: ["admin", "payments", filters],
     queryFn: () => adminApi.payments(filters),
+  });
+
+export const notificationsQuery = (orgId: string, unread: boolean, offset: number) =>
+  queryOptions({
+    queryKey: ["orgs", orgId, "notifications", { unread, offset }],
+    queryFn: () => notificationsApi.list(orgId, unread, offset),
+    placeholderData: keepPreviousData,
+  });
+
+/** Nombre de non lues pour la cloche : une petite requête toutes les deux minutes, en ligne
+ * seulement, et pas quand l'onglet est caché (économie de données sur le terrain). */
+export const notificationCountQuery = (orgId: string) =>
+  queryOptions({
+    queryKey: ["orgs", orgId, "notifications", "count"],
+    queryFn: () => notificationsApi.count(orgId),
+    refetchInterval: 120_000,
+    refetchIntervalInBackground: false,
+    staleTime: 60_000,
   });
