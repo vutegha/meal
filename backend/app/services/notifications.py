@@ -596,6 +596,7 @@ def render(kind: str, data: dict[str, Any], language: str) -> str:
                 "periodic_generation": tr("la rédaction du rapport périodique", language),
                 "drafting_section": tr("la rédaction de la section", language),
                 "feedback_trends": tr("l'analyse des tendances des retours", language),
+                "document_translation": tr("la traduction du document", language),
             }.get(str(data.get("job_kind", "")), tr("la génération", language))
             text = (
                 tr("{task} est terminée : le résultat est prêt à relire.", language, task=task)

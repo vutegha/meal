@@ -224,3 +224,29 @@ class AiUsage(BaseModel):
     # Six derniers mois, du plus ancien au plus récent (clé AAAA-MM).
     by_month: list[AiUsageRow] = []
     recent: list[AiCallOut] = []
+
+
+# --- Traduction d'un document -------------------------------------------------------------
+
+
+class TranslatedMeta(BaseModel):
+    label: str
+    value: str
+
+
+class TranslatedSection(BaseModel):
+    title: str
+    content: str
+
+
+class TranslatedDocument(BaseModel):
+    title: str
+    subtitle: str
+    meta: list[TranslatedMeta]
+    sections: list[TranslatedSection]
+
+
+class TranslationIn(BaseModel):
+    document: Literal["tor", "report", "periodic"]
+    document_id: UUID
+    target: Literal["fr", "en"]

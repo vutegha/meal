@@ -22,6 +22,7 @@ import { logframeQuery, torQuery, torsQuery, torVersionsQuery } from "@/lib/quer
 
 import { useInvalidateProject } from "./useInvalidateProject";
 import { JobProgress } from "./JobProgress";
+import { TranslateButton } from "./TranslateButton";
 import { useJob } from "./useJob";
 
 const statusStyles: Record<TorStatus, string> = {
@@ -335,6 +336,15 @@ function TorEditor({ orgId, projectId, tor }: { orgId: string; projectId: string
           <Button variant="ghost" onClick={() => exportFile.mutate("pdf")} disabled={dirty}>
             ⬇ PDF
           </Button>
+          {canPlan && (
+            <TranslateButton
+              orgId={orgId}
+              projectId={projectId}
+              document="tor"
+              documentId={tor.id}
+              disabled={dirty}
+            />
+          )}
           {canApprove && (
             <Button
               variant="danger"

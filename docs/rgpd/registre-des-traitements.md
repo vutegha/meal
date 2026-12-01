@@ -80,6 +80,10 @@ e-mail, ni contenu saisi.
   santé…) sont absentes de la synthèse et de l'export simple.
 - **Destinataires** : responsables et chargés de suivi-évaluation ; tout export est journalisé.
 - **Durée** : `[durée du projet plus 2 ans]`.
+- **Conception avec l'IA** : le bouton « Proposer avec l'IA » n'envoie que la demande de la
+  personne, le titre du projet, ses indicateurs et les TdR de l'activité choisie ; aucune réponse
+  d'enquête. La proposition invite à collecter le moins possible de données personnelles et marque
+  ces questions ; elle n'est enregistrée qu'après relecture.
 
 ## 5. Journal des actions et des consultations
 

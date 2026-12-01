@@ -173,11 +173,14 @@ function FormBuilder({
   orgId,
   projectId,
   form,
+  initial,
   onDone,
 }: {
   orgId: string;
   projectId: string;
   form?: CollectionForm;
+  /** Proposition de l'IA, à relire avant enregistrement. */
+  initial?: FormInput;
   onDone: (id: string | null) => void;
 }) {
   const { t } = useTranslation();
@@ -193,7 +196,7 @@ function FormBuilder({
           activity_id: form.activity_id,
           fields: form.fields,
         }
-      : { title: "", description: "", activity_id: null, fields: [blankField([])] },
+      : (initial ?? { title: "", description: "", activity_id: null, fields: [blankField([])] }),
   );
   // Identifiants d'affichage stables pendant la conception (les clés changent avec les libellés).
   const [ids, setIds] = useState<string[]>(() => draft.fields.map(() => newId()));
@@ -220,6 +223,11 @@ function FormBuilder({
 
   return (
     <form onSubmit={submit} className="space-y-4">
+      {initial && (
+        <p className="rounded-md bg-brand-50 px-3 py-2 text-sm text-brand-800">
+          ✨ {t("forms.ai.review")}
+        </p>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <Field
           label={t("forms.title")}
@@ -807,6 +815,82 @@ function FormView({
 
 // --- Liste --------------------------------------------------------------------------------
 
+/** Demande en langage courant → formulaire proposé par l'IA, ouvert ensuite dans l'éditeur. */
+function FormAssistant({
+  orgId,
+  projectId,
+  onProposal,
+  onCancel,
+}: {
+  orgId: string;
+  projectId: string;
+  onProposal: (form: FormInput) => void;
+  onCancel: () => void;
+}) {
+  const { t } = useTranslation();
+  const activities = useActivities(orgId, projectId);
+  const [request, setRequest] = useState("");
+  const [activityId, setActivityId] = useState("");
+  const generate = useMutation({
+    mutationFn: () =>
+      formsApi.generate(orgId, projectId, {
+        request: request.trim(),
+        activity_id: activityId || null,
+      }),
+    onSuccess: onProposal,
+  });
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        generate.mutate();
+      }}
+    >
+      <label className="block text-sm font-medium text-slate-700">
+        {t("forms.ai.request")}
+        <textarea
+          className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-normal"
+          rows={3}
+          required
+          minLength={10}
+          maxLength={2000}
+          placeholder={t("forms.ai.placeholder")}
+          value={request}
+          onChange={(e) => setRequest(e.target.value)}
+        />
+      </label>
+      <Select
+        label={t("forms.ai.activity")}
+        value={activityId}
+        onChange={(e) => setActivityId(e.target.value)}
+      >
+        <option value="">–</option>
+        {activities.map((activity) => (
+          <option key={activity.id} value={activity.id}>
+            {activity.code} {activity.title}
+          </option>
+        ))}
+      </Select>
+      <p className="text-xs text-slate-500">{t("forms.ai.hint")}</p>
+      {generate.isPending && (
+        <p role="status" className="text-sm text-slate-600">
+          {t("forms.ai.running")}
+        </p>
+      )}
+      <ErrorText error={generate.error} />
+      <div className="flex gap-2">
+        <Button type="submit" disabled={generate.isPending || request.trim().length < 10}>
+          ✨ {t("forms.ai.run")}
+        </Button>
+        <Button type="button" variant="ghost" onClick={onCancel}>
+          {t("common.cancel")}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 export function FormsTab({ orgId, projectId }: { orgId: string; projectId: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -818,6 +902,8 @@ export function FormsTab({ orgId, projectId }: { orgId: string; projectId: strin
   const online = useOnline();
   const queryClient = useQueryClient();
   const [creating, setCreating] = useState(false);
+  const [assisting, setAssisting] = useState(false);
+  const [proposal, setProposal] = useState<FormInput | undefined>();
   const [syncing, setSyncing] = useState(false);
   const open = (id?: string) =>
     navigate({ to: ".", search: (prev) => ({ ...prev, tab: "forms" as const, form: id }) });
@@ -880,17 +966,38 @@ export function FormsTab({ orgId, projectId }: { orgId: string; projectId: strin
       <Card title={t("forms.title_plural")}>
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <p className="flex-1 text-sm text-slate-600">{t("forms.intro")}</p>
-          {canPlan && !creating && (
-            <Button onClick={() => setCreating(true)}>+ {t("forms.new")}</Button>
+          {canPlan && !creating && !assisting && (
+            <>
+              <Button onClick={() => setCreating(true)}>+ {t("forms.new")}</Button>
+              <Button variant="ghost" onClick={() => setAssisting(true)} disabled={!online}>
+                ✨ {t("forms.ai.open")}
+              </Button>
+            </>
           )}
         </div>
+        {assisting && (
+          <div className="mb-4 rounded-md border border-slate-200 p-4">
+            <FormAssistant
+              orgId={orgId}
+              projectId={projectId}
+              onCancel={() => setAssisting(false)}
+              onProposal={(form) => {
+                setProposal(form);
+                setAssisting(false);
+                setCreating(true);
+              }}
+            />
+          </div>
+        )}
         {creating && (
           <div className="mb-4 rounded-md border border-slate-200 p-4">
             <FormBuilder
               orgId={orgId}
               projectId={projectId}
+              initial={proposal}
               onDone={(id) => {
                 setCreating(false);
+                setProposal(undefined);
                 if (id) void open(id);
               }}
             />

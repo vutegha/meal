@@ -124,6 +124,14 @@ export const fr = {
     seconds_one: "{{count}} s",
     seconds_other: "{{count}} s",
   },
+  translate: {
+    run: "Traduire en {{language}}",
+    running: "Traduction en {{language}} en cours…",
+    ready: "Traduction en {{language}} prête :",
+    hint: "L'IA traduit le document pour un bailleur (1 crédit). L'original n'est pas modifié.",
+    saveFirst: "Enregistrez d'abord vos modifications.",
+    languages: { fr: "français", en: "anglais" },
+  },
   notifications: {
     bell: "À faire",
     bellUnread_one: "À faire : {{count}} rappel non lu",
@@ -938,6 +946,17 @@ export const fr = {
     rich: "Éditeur",
   },
   forms: {
+    ai: {
+      open: "Proposer avec l'IA",
+      request: "Que voulez-vous collecter ?",
+      placeholder:
+        "Ex. suivi post-distribution des kits NFI un mois après la distribution : réception, utilisation, satisfaction.",
+      activity: "Activité concernée (ses TdR guident la proposition)",
+      hint: "Sont transmis à l'IA : votre demande, le titre du projet, ses indicateurs et les TdR de l'activité choisie. Rien n'est enregistré avant votre relecture.",
+      run: "Proposer un formulaire",
+      running: "Préparation du formulaire, quelques secondes…",
+      review: "Formulaire proposé par l'IA : relisez chaque question, ajustez puis enregistrez.",
+    },
     title_plural: "Formulaires de collecte",
     intro:
       "Enquêtes, suivi post-distribution, fiches de visite : concevez les questions, publiez, puis les agents saisissent les réponses, même sans réseau.",

@@ -34,6 +34,7 @@ from app.api import (
     sms,
     templates,
     tor,
+    translations,
 )
 from app.core.config import get_settings
 from app.core.db import SessionLocal, check_role
@@ -127,6 +128,7 @@ api.include_router(admin.router)
 api.include_router(invoicing.router)
 api.include_router(personal_data.router)
 api.include_router(drafting.router)
+api.include_router(translations.router)
 api.include_router(services.public_router)
 api.include_router(services.admin_router)
 app.include_router(api)

@@ -14,6 +14,7 @@ import { DocumentEditor } from "./DocumentEditor";
 import { TorBadge } from "./TorTab";
 import { useInvalidateProject } from "./useInvalidateProject";
 import { JobProgress } from "./JobProgress";
+import { TranslateButton } from "./TranslateButton";
 import { useJob } from "./useJob";
 
 const COMPUTED = new Set(["activites", "indicateurs", "budget"]);
@@ -247,9 +248,17 @@ function PeriodicView({
           onChanged={invalidate}
           toolbar={
             permissions.plan(role) && (
-              <Button variant="ghost" onClick={() => refresh.mutate()} disabled={busy}>
-                ↻ {t("periodic.refresh")}
-              </Button>
+              <>
+                <Button variant="ghost" onClick={() => refresh.mutate()} disabled={busy}>
+                  ↻ {t("periodic.refresh")}
+                </Button>
+                <TranslateButton
+                  orgId={orgId}
+                  projectId={project.id}
+                  document="periodic"
+                  documentId={doc.id}
+                />
+              </>
             )
           }
         />

@@ -1702,6 +1702,24 @@ function dashboardQuery(filters: DashboardFilters): string {
   return params.size ? `?${params}` : "";
 }
 
+export type TranslatableDocument = "tor" | "report" | "periodic";
+
+export const translationsApi = {
+  start: (
+    orgId: string,
+    projectId: string,
+    document: TranslatableDocument,
+    documentId: string,
+    target: "fr" | "en",
+  ) =>
+    request<Job>(
+      `${project(orgId, projectId)}/translations`,
+      json("POST", { document, document_id: documentId, target }),
+    ),
+  exportPath: (orgId: string, projectId: string, jobId: string, format: "docx" | "pdf") =>
+    `${project(orgId, projectId)}/translations/${jobId}/export.${format}`,
+};
+
 export const dashboardApi = {
   org: (orgId: string, filters: DashboardFilters) =>
     request<OrgDashboard>(`/orgs/${orgId}/dashboard${dashboardQuery(filters)}`),

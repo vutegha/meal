@@ -124,6 +124,14 @@ export const en: Messages = {
     seconds_one: "{{count}} s",
     seconds_other: "{{count}} s",
   },
+  translate: {
+    run: "Translate into {{language}}",
+    running: "Translating into {{language}}…",
+    ready: "{{language}} translation ready:",
+    hint: "AI translates the document for a donor (1 credit). The original is not changed.",
+    saveFirst: "Save your changes first.",
+    languages: { fr: "French", en: "English" },
+  },
   notifications: {
     bell: "To do",
     bellUnread_one: "To do: {{count}} unread reminder",
@@ -921,6 +929,17 @@ export const en: Messages = {
     rich: "Editor",
   },
   forms: {
+    ai: {
+      open: "Suggest with AI",
+      request: "What do you want to collect?",
+      placeholder:
+        "E.g. post-distribution monitoring of NFI kits one month after distribution: receipt, use, satisfaction.",
+      activity: "Related activity (its ToR guide the proposal)",
+      hint: "Sent to AI: your request, the project title, its indicators and the ToR of the chosen activity. Nothing is saved until you review it.",
+      run: "Suggest a form",
+      running: "Preparing the form, a few seconds…",
+      review: "Form suggested by AI: review each question, adjust, then save.",
+    },
     title_plural: "Collection forms",
     intro:
       "Surveys, post-distribution monitoring, visit sheets: design the questions, publish, then field staff record answers, even offline.",

@@ -29,6 +29,15 @@ export const formsApi = {
     unwrap(
       client.GET(FORM, { params: { path: atForm(orgId, projectId, formId) } }),
     ) as Promise<CollectionForm>,
+  /** Proposition de formulaire par l'IA, à relire dans l'éditeur (rien n'est enregistré). */
+  generate: (
+    orgId: string,
+    projectId: string,
+    body: { request: string; activity_id: string | null },
+  ) =>
+    unwrap(
+      client.POST(`${FORMS}/generate`, { params: { path: at(orgId, projectId) }, body }),
+    ) as Promise<FormInput>,
   create: (orgId: string, projectId: string, body: FormInput) =>
     unwrap(
       client.POST(FORMS, { params: { path: at(orgId, projectId) }, body }),
