@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { Logo } from "@/components/Logo";
 import { buttonVariants } from "@/components/ui/button";
+import { SERVICES } from "@/lib/services";
 import { tokenStore } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -31,6 +32,9 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       </Link>
       <Link to="/pour-qui" className={navLink} onClick={() => setOpen(false)}>
         {t("site.nav.audience")}
+      </Link>
+      <Link to="/services" className={navLink} onClick={() => setOpen(false)}>
+        {t("site.services.nav")}
       </Link>
     </>
   );
@@ -80,7 +84,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       </header>
       <main className="flex-1">{children}</main>
       <footer className="border-t border-slate-200 bg-slate-50">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
           <div className="space-y-2">
             <Logo className="text-base" />
             <p className="max-w-sm text-slate-600">{t("site.footer.tagline")}</p>
@@ -117,6 +121,18 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                   {t("site.nav.audience")}
                 </Link>
               </li>
+            </ul>
+          </div>
+          <div className="space-y-2">
+            <p className="font-semibold text-slate-900">{t("site.services.footerTitle")}</p>
+            <ul className="space-y-1 text-slate-600">
+              {SERVICES.map((key) => (
+                <li key={key}>
+                  <Link to="/services" search={{ service: key }} className="hover:text-brand-700">
+                    {t(`site.services.items.${key}.title`)}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
           <div className="space-y-2">

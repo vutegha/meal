@@ -51,6 +51,10 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_from: str = ""
+    # Demandes de services de conseil (site public) : adresse de l'équipe qui y répond, et
+    # nombre de demandes acceptées par adresse IP et par heure.
+    services_contact_email: str = "info@ledinitiatives.com"
+    services_requests_per_hour: int = 5
 
     # Stockage des fichiers : "local" (dossier) ou "s3" (MinIO, S3, R2…)
     storage_backend: str = "local"

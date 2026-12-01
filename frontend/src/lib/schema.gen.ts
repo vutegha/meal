@@ -181,6 +181,44 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/admin/service-requests": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Service Requests */
+    get: operations["list_service_requests_api_v1_admin_service_requests_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/service-requests/{request_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Delete Service Request
+     * @description Effacement à la demande de la personne (droit à l'effacement) ou d'une demande inutile.
+     */
+    delete: operations["delete_service_request_api_v1_admin_service_requests__request_id__delete"];
+    options?: never;
+    head?: never;
+    /** Update Service Request */
+    patch: operations["update_service_request_api_v1_admin_service_requests__request_id__patch"];
+    trace?: never;
+  };
   "/api/v1/admin/subscriptions": {
     parameters: {
       query?: never;
@@ -2460,6 +2498,23 @@ export interface paths {
     head?: never;
     /** Update Template */
     patch: operations["update_template_api_v1_orgs__org_id__templates__template_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/public/service-requests": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create Service Request */
+    post: operations["create_service_request_api_v1_public_service_requests_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/health": {
@@ -5896,6 +5951,129 @@ export interface components {
       /** Version */
       version: number;
     };
+    /** ServiceRequestCreated */
+    ServiceRequestCreated: {
+      /** Id */
+      id: string | null;
+    };
+    /** ServiceRequestIn */
+    ServiceRequestIn: {
+      /** Consent */
+      consent: boolean;
+      /**
+       * Country
+       * @default
+       */
+      country: string;
+      /**
+       * Email
+       * Format: email
+       */
+      email: string;
+      /** Full Name */
+      full_name: string;
+      /**
+       * Language
+       * @default fr
+       * @enum {string}
+       */
+      language: "fr" | "en";
+      /** Message */
+      message: string;
+      /**
+       * Organization
+       * @default
+       */
+      organization: string;
+      /**
+       * Phone
+       * @default
+       */
+      phone: string;
+      /**
+       * Service
+       * @enum {string}
+       */
+      service:
+        | "meal_system"
+        | "proposal_writing"
+        | "evaluation"
+        | "impact_study"
+        | "change_management"
+        | "training"
+        | "consulting"
+        | "other";
+      /**
+       * Website
+       * @default
+       */
+      website: string;
+    };
+    /** ServiceRequestList */
+    ServiceRequestList: {
+      /** Counts */
+      counts: {
+        [key: string]: number;
+      };
+      /** Items */
+      items: components["schemas"]["ServiceRequestOut"][];
+    };
+    /** ServiceRequestOut */
+    ServiceRequestOut: {
+      /** Country */
+      country: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Email */
+      email: string;
+      /** Full Name */
+      full_name: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Language */
+      language: string;
+      /** Message */
+      message: string;
+      /** Note */
+      note: string;
+      /** Organization */
+      organization: string;
+      /** Phone */
+      phone: string;
+      /**
+       * Service
+       * @enum {string}
+       */
+      service:
+        | "meal_system"
+        | "proposal_writing"
+        | "evaluation"
+        | "impact_study"
+        | "change_management"
+        | "training"
+        | "consulting"
+        | "other";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "new" | "in_progress" | "closed";
+      /** Updated At */
+      updated_at: string | null;
+    };
+    /** ServiceRequestUpdate */
+    ServiceRequestUpdate: {
+      /** Note */
+      note?: string | null;
+      /** Status */
+      status?: ("new" | "in_progress" | "closed") | null;
+    };
     /** SessionOut */
     SessionOut: {
       /**
@@ -6849,6 +7027,101 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AdminPaymentRow"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_service_requests_api_v1_admin_service_requests_get: {
+    parameters: {
+      query?: {
+        status?: ("new" | "in_progress" | "closed") | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ServiceRequestList"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_service_request_api_v1_admin_service_requests__request_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        request_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_service_request_api_v1_admin_service_requests__request_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        request_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ServiceRequestUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ServiceRequestOut"];
         };
       };
       /** @description Validation Error */
@@ -12452,6 +12725,39 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["TemplateOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_service_request_api_v1_public_service_requests_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ServiceRequestIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ServiceRequestCreated"];
         };
       };
       /** @description Validation Error */

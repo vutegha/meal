@@ -92,6 +92,21 @@ e-mail, ni contenu saisi.
 - **Durée** : tant que le brouillon existe ; suppression par un administrateur ou un chef de
   projet. Après retrait de l'option, les brouillons restent consultables jusqu'à suppression.
 
+## 7. Demandes de services de conseil (site public)
+
+- **Finalité** : répondre aux demandes de devis ou d'information sur les services de conseil de
+  l'éditeur (dispositif MEAL, rédaction de projets, évaluations, études d'impact,
+  accompagnement au changement, formation).
+- **Base légale** : mesures précontractuelles à la demande de la personne ; case de
+  consentement obligatoire sur le formulaire.
+- **Personnes** : visiteurs du site, sans compte.
+- **Données** : nom, organisation, e-mail, téléphone et pays (facultatifs), service demandé,
+  message, langue de la page.
+- **Destinataires** : équipe de la plateforme (back-office, page *Demandes de services*) ; copie
+  par e-mail à l'adresse SERVICES_CONTACT_EMAIL si SMTP est configuré.
+- **Durée** : trois ans après la demande (purge nocturne) ; effacement plus tôt depuis le
+  back-office, à la demande de la personne.
+
 ## Exercice des droits
 
 Accès, rectification, effacement : page *Données personnelles*, « Demande d'une personne »

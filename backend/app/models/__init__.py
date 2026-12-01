@@ -66,10 +66,14 @@ from app.models.project import (
     ProjectStatus,
 )
 from app.models.report import NarrativeReport, ReportStatus, ReportVersion
+from app.models.services import REQUEST_STATUSES, SERVICES, ServiceRequest
 from app.models.template import TEMPLATE_KINDS, DocumentTemplate
 from app.models.tor import TermsOfReference, TorStatus, TorVersion
 
 __all__ = [
+    "REQUEST_STATUSES",
+    "SERVICES",
+    "ServiceRequest",
     "Draft",
     "DraftKind",
     "DraftSection",

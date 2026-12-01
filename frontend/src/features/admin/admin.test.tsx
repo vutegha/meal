@@ -103,6 +103,27 @@ const catalog = {
   })),
 };
 
+const requests = {
+  counts: { new: 1, in_progress: 0, closed: 0 },
+  items: [
+    {
+      id: "req-1",
+      service: "impact_study",
+      full_name: "Awa Kahindo",
+      organization: "ONG Espoir",
+      email: "awa@espoir.org",
+      phone: "",
+      country: "RDC",
+      message: "Étude d'impact d'un projet WASH à Goma.",
+      language: "fr",
+      status: "new",
+      note: "",
+      created_at: "2026-12-01T09:00:00Z",
+      updated_at: null,
+    },
+  ],
+};
+
 let patched: { url: string; body: Record<string, unknown> } | null = null;
 
 function setup(admin: boolean, path = "/back-office/abonnements") {
@@ -122,6 +143,7 @@ function setup(admin: boolean, path = "/back-office/abonnements") {
       patched = { url, body: changes };
       body = { ...row, ...changes, status: "active" };
     } else if (url.includes("/admin/subscriptions")) body = list;
+    else if (url.includes("/admin/service-requests")) body = requests;
     return new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
   });
   vi.stubGlobal("fetch", fetch);
@@ -187,4 +209,21 @@ it("redirige l'ancienne adresse vers la vue d'ensemble du back-office", async ()
   ).toBeInTheDocument();
   // Les espaces à relancer sont listés, sans aucune donnée de projet.
   expect((await screen.findAllByText("ONG Kivu")).length).toBeGreaterThan(0);
+});
+
+it("suit les demandes de services reçues par le site public", async () => {
+  setup(true, "/back-office/demandes");
+  const user = userEvent.setup();
+  expect(
+    await screen.findByRole("heading", { level: 1, name: "Demandes de services" }),
+  ).toBeInTheDocument();
+  const card = (await screen.findByText("Awa Kahindo")).closest("article")!;
+  expect(within(card).getByText("Études d'impact")).toBeInTheDocument();
+  expect(within(card).getByRole("link", { name: "awa@espoir.org" })).toHaveAttribute(
+    "href",
+    "mailto:awa@espoir.org",
+  );
+  await user.selectOptions(within(card).getByLabelText("Statut"), "in_progress");
+  await waitFor(() => expect(patched?.url).toContain("/api/v1/admin/service-requests/req-1"));
+  expect(patched?.body).toEqual({ status: "in_progress" });
 });

@@ -1083,6 +1083,132 @@ export const en: Messages = {
     "evidence.deleted": "Evidence removed",
   },
   site: {
+    services: {
+      nav: "Services",
+      footerTitle: "Services",
+      eyebrow: "Consulting services",
+      title: "MEAL specialists at your side, beyond the platform",
+      intro:
+        "LED Initiatives, the publisher of Tracéo, supports NGOs, UN agencies, donors and public institutions with project design, monitoring and evaluation, studies and change management, in the field or remotely.",
+      ctaQuote: "Request a quote",
+      ctaAll: "See all services",
+      otherTitle: "Need something not listed here?",
+      otherText:
+        "Project monitoring, market studies, accountability support, report writing… Tell us what you need and we will tell you how we can help.",
+      requestThis: "Request this service",
+      homeTitle: "Need expert support?",
+      homeIntro:
+        "On top of the platform, our team delivers the work that calls for an outside view.",
+      items: {
+        meal_system: {
+          title: "Tailored MEAL system",
+          text: "Design or overhaul the monitoring and evaluation system of a project or an organisation.",
+          points: [
+            "Theory of change and logical framework",
+            "Indicators, MEAL plan and data collection tools",
+            "Setting up and configuring Tracéo",
+          ],
+        },
+        proposal_writing: {
+          title: "Proposal writing",
+          text: "Answer calls for proposals with a strong, consistent application.",
+          points: [
+            "Analysis of the call and donor criteria",
+            "Concept note and full proposal",
+            "Logframe, budget and review before submission",
+          ],
+        },
+        evaluation: {
+          title: "Evaluations",
+          text: "Measure what a project achieved and turn it into useful recommendations.",
+          points: [
+            "Baseline, mid-term and final evaluations",
+            "OECD-DAC criteria, mixed methods",
+            "Field data collection, analysis and debriefing",
+          ],
+        },
+        impact_study: {
+          title: "Impact studies",
+          text: "Establish the lasting effects of an intervention on people and their environment.",
+          points: [
+            "Social, economic and environmental impact",
+            "Household surveys, comparison groups, contribution analysis",
+            "Feasibility and market studies",
+          ],
+        },
+        change_management: {
+          title: "Change management",
+          text: "Help an organisation evolve: new strategy, new tools, new practices.",
+          points: [
+            "Organisational assessment",
+            "Strategic planning and governance",
+            "Change management and adoption of digital tools",
+          ],
+        },
+        training: {
+          title: "Training and capacity building",
+          text: "Train teams so they become more autonomous.",
+          points: [
+            "Monitoring, evaluation and results-based management",
+            "Accountability and complaints handling",
+            "Digital data collection and getting started with Tracéo",
+          ],
+        },
+        consulting: {
+          title: "Advisory and technical assistance",
+          text: "One-off or long-term support wherever your team needs it.",
+          points: [
+            "System review and data quality audit",
+            "Donor reporting",
+            "Support for learning and lessons learned",
+          ],
+        },
+        other: {
+          title: "Other request",
+          text: "",
+          points: [],
+        },
+      },
+      approachTitle: "How we work",
+      approach: {
+        listen: {
+          title: "First conversation",
+          text: "A no-commitment call to understand your need, the context and the timeline.",
+        },
+        offer: {
+          title: "Tailored offer",
+          text: "A technical and financial proposal with the method, the team and the schedule.",
+        },
+        deliver: {
+          title: "Delivery",
+          text: "A single point of contact and validation steps with your team.",
+        },
+        transfer: {
+          title: "Debriefing and handover",
+          text: "Clear deliverables, a debriefing and, if you wish, follow-up in Tracéo.",
+        },
+      },
+      form: {
+        title: "Request a quote",
+        intro: "Tell us what you need: we reply within two working days.",
+        service: "Service",
+        fullName: "Full name",
+        organization: "Organisation",
+        email: "Email",
+        phone: "Phone (optional)",
+        country: "Country (optional)",
+        message: "Your need",
+        messageHint: "Context, area, timeline, indicative budget…",
+        consent: "I agree that this information is used to answer my request, as described in the",
+        consentLink: "privacy policy",
+        submit: "Send request",
+        sending: "Sending…",
+        successTitle: "Thank you, your request has been sent.",
+        successText: "Our team will reply within two working days to the address you gave.",
+        another: "Send another request",
+        direct: "Prefer to write directly?",
+      },
+    },
     audience: {
       title: "Who is Tracéo for?",
       intro:
@@ -1554,12 +1680,32 @@ export const en: Messages = {
     role: "Platform administrator",
     leave: "Leave the back office",
     guard: "Access logged · no project data",
-    groups: { steering: "Steering", clients: "Clients" },
+    groups: { steering: "Steering", clients: "Clients", consulting: "Consulting" },
+    requests: {
+      nav: "Service requests",
+      intro: "Quote requests received from the public Services page.",
+      status: {
+        all: "All",
+        new: "New",
+        in_progress: "In progress",
+        closed: "Closed",
+      },
+      empty: "No requests yet.",
+      received: "Received on {{date}}",
+      note: "Internal note",
+      notePlaceholder: "Follow-up, quote sent…",
+      save: "Save",
+      delete: "Erase",
+      deleteConfirm: "Permanently erase this request? Do it if the person asks.",
+      reply: "Reply by email",
+      statusLabel: "Status",
+    },
     nav: {
       overview: "Overview",
       subscriptions: "Subscriptions",
       payments: "Payments",
       invoicing: "Invoices",
+      requests: "Service requests",
     },
     overviewIntro: "The platform in numbers, and what needs action.",
     paymentsIntro: "Confirm a received transfer, refund, download a receipt.",

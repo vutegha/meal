@@ -20,6 +20,10 @@ const SECTIONS = [
       { to: "/back-office/factures", label: "invoicing", exact: false },
     ],
   },
+  {
+    key: "consulting",
+    links: [{ to: "/back-office/demandes", label: "requests", exact: false }],
+  },
 ] as const;
 
 /** Back-office de la plateforme : habillage sombre et bandeau permanent, pour ne jamais le
