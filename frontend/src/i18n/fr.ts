@@ -15,6 +15,12 @@ export const fr = {
     next: "Suivant",
     search: "Rechercher",
   },
+  language: {
+    label: "Langue",
+    title: "Langue",
+    intro:
+      "Langue de l'interface, de vos e-mails et de vos reçus, retenue sur tous vos appareils. Les documents d'un projet (TdR, rapports, exports) suivent la langue choisie pour le projet.",
+  },
   auth: {
     otpCode: "Code de vérification",
     otpHint: "Les 6 chiffres affichés par votre application d'authentification.",

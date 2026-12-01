@@ -8,6 +8,7 @@ import { Button } from "@/components/ui";
 import { meQuery } from "@/lib/queries";
 import { endSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 const SECTIONS = [
   { key: "steering", links: [{ to: "/back-office", label: "overview", exact: true }] },
@@ -76,6 +77,7 @@ export function BackOfficeLayout() {
         ))}
       </nav>
       <div className="mt-auto flex flex-col gap-1 border-t border-slate-800 pt-3 text-sm">
+        <LanguageSwitcher tone="dark" className="mb-1 self-start" />
         <Link to="/back-office/compte" className={linkClass(path === "/back-office/compte")}>
           <span className="block font-medium text-white">{me?.full_name}</span>
           <span className="block text-xs text-slate-400">{t("backoffice.role")}</span>

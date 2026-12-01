@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 
+import { currentLanguage, setLanguage } from "../i18n";
 import { ApiError, api, type Me } from "./api";
 import { purgeOutbox } from "./outbox";
 import { meQuery } from "./queries";
@@ -45,6 +46,8 @@ export async function loadProfile(queryClient: QueryClient): Promise<Me | null> 
   try {
     const me = await queryClient.ensureQueryData(meQuery);
     writeProfile(me);
+    // Langue choisie par la personne : elle la retrouve sur chaque appareil.
+    if (me.language && me.language !== currentLanguage()) await setLanguage(me.language);
     return me;
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {

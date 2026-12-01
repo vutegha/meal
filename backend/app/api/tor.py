@@ -12,6 +12,7 @@ from sqlalchemy import select
 from app.api.deps import AnyMember, SessionDep
 from app.api.projects import Planner, ProjectAdmin, _log
 from app.documents.render import to_docx, to_pdf
+from app.i18n import tr
 from app.models import Job, TermsOfReference, TorStatus, TorVersion
 from app.schemas.ai import JobOut
 from app.schemas.tor import (
@@ -73,14 +74,14 @@ async def create_tor(
         raise _conflict("Cette activité a déjà des TdR")
     plan = await templates.resolve(session, project, "tor", tor_svc.DEFAULT_SECTIONS)
     budget = tor_svc.budget_markdown(
-        await tor_svc.activity_lines(session, activity), project.currency
+        await tor_svc.activity_lines(session, activity), project.currency, project.language
     )
     sections = tor_svc.blank_sections(plan, budget)
     tor = TermsOfReference(
         organization_id=org_id,
         project_id=project.id,
         activity_id=activity.id,
-        title=f"TdR : {activity.title}"[:300],
+        title=tr("TdR : {title}", project.language, title=activity.title)[:300],
         sections=sections,
         template_id=plan.template_id,
         created_by=member.user_id,

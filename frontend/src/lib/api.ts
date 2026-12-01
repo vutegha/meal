@@ -1,3 +1,4 @@
+import { currentLanguage, type Language } from "../i18n";
 import { type Tokens, tokenStore } from "./tokens";
 
 export type Role =
@@ -38,6 +39,8 @@ export interface User {
 }
 
 export interface Me extends User {
+  /** Langue de l'interface choisie par la personne ; null : celle de l'appareil. */
+  language?: Language | null;
   /** Équipe qui exploite la plateforme : accès au back-office. */
   is_platform_admin: boolean;
   organizations: Organization[];
@@ -136,6 +139,8 @@ const BASE = "/api/v1";
 
 async function send(path: string, init: RequestInit, token?: string): Promise<Response> {
   const headers = new Headers(init.headers);
+  // Messages d'erreur, reçus et e-mails dans la langue de l'interface.
+  headers.set("Accept-Language", currentLanguage());
   if (typeof init.body === "string") headers.set("Content-Type", "application/json");
   if (token) headers.set("Authorization", `Bearer ${token}`);
   return fetch(`${BASE}${path}`, { ...init, headers });
@@ -183,6 +188,7 @@ async function errorMessage(response: Response): Promise<string> {
 export async function authFetch(input: Request): Promise<Response> {
   const retry = input.clone();
   const withToken = (req: Request, token?: string) => {
+    req.headers.set("Accept-Language", currentLanguage());
     if (token) req.headers.set("Authorization", `Bearer ${token}`);
     return fetch(req);
   };
@@ -251,8 +257,10 @@ export const api = {
     account_type?: AccountType;
     plan?: string;
     cycle?: "monthly" | "annual" | "usage";
+    language?: Language;
   }) => request<Tokens>("/auth/register", json("POST", body)),
   me: () => request<Me>("/auth/me"),
+  updateMe: (body: { language: Language | null }) => request<Me>("/auth/me", json("PATCH", body)),
   createOrganization: (name: string) => request<Organization>("/orgs", json("POST", { name })),
   members: (orgId: string) => request<Member[]>(`/orgs/${orgId}/members`),
   addMember: (

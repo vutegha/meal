@@ -1,5 +1,6 @@
 """Export Excel, PDF et Word du cadre logique, du budget et des indicateurs."""
 
+from collections.abc import Callable
 from datetime import date
 from decimal import Decimal
 
@@ -11,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.documents.render import RenderedDocument, Section
 from app.documents.spreadsheet import save_as_text
+from app.i18n import tr
 from app.models import BudgetLine, Project
 from app.schemas.project import NodeTree
 from app.services import projects as svc
@@ -24,6 +26,12 @@ LEVEL_LABELS = {
     "activity": "Activité",
     "sub_activity": "Sous-activité",
 }
+
+
+def _translator(language: str) -> Callable[..., str]:
+    """`say("Texte")` : texte du catalogue dans la langue du projet."""
+    return lambda text, **values: tr(text, language, **values)
+
 
 HEADER_FILL = PatternFill("solid", fgColor="0F5F58")
 HEADER_FONT = Font(bold=True, color="FFFFFF")
@@ -47,6 +55,7 @@ def _wrap(ws: Worksheet) -> None:
 
 
 async def logframe_workbook(session: AsyncSession, project: Project) -> bytes:
+    say = _translator(project.language)
     nodes = await svc.list_nodes(session, project.id)
     indicators = await svc.list_indicators(session, project.id)
     by_node: dict[object, list[str]] = {}
@@ -61,10 +70,17 @@ async def logframe_workbook(session: AsyncSession, project: Project) -> bytes:
     wb = Workbook()
     ws = wb.active
     assert ws is not None
-    ws.title = "Cadre logique"
+    ws.title = say("Cadre logique")
     _sheet(
         ws,
-        ["Niveau", "Code", "Intitulé", "Indicateurs", "Sources de vérification", "Hypothèses"],
+        [
+            say("Niveau"),
+            "Code",
+            say("Intitulé"),
+            say("Indicateurs"),
+            say("Sources de vérification"),
+            say("Hypothèses"),
+        ],
         [26, 10, 60, 50, 40, 40],
     )
 
@@ -72,7 +88,7 @@ async def logframe_workbook(session: AsyncSession, project: Project) -> bytes:
         for node in tree:
             ws.append(
                 [
-                    LEVEL_LABELS[node.level.value],
+                    say(LEVEL_LABELS[node.level.value]),
                     node.code,
                     "    " * depth + node.title,
                     "\n".join(by_node.get(node.id, [])),
@@ -88,21 +104,21 @@ async def logframe_workbook(session: AsyncSession, project: Project) -> bytes:
     _wrap(ws)
 
     codes = {n.id: f"{n.code} {n.title}".strip() for n in nodes}
-    budget = wb.create_sheet("Budget")
+    budget = wb.create_sheet(say("Budget"))
     _sheet(
         budget,
         [
-            "Code bailleur",
-            "Activité",
-            "Libellé",
-            "Catégorie",
-            "Quantité",
-            "Unité",
-            "Coût unitaire",
-            "Fréquence",
-            f"Prévu ({project.currency})",
-            f"Dépensé ({project.currency})",
-            "Estimation",
+            say("Code bailleur"),
+            say("Activité"),
+            say("Libellé"),
+            say("Catégorie"),
+            say("Quantité"),
+            say("Unité"),
+            say("Coût unitaire"),
+            say("Fréquence"),
+            say("Prévu ({c})", c=project.currency),
+            say("Dépensé ({c})", c=project.currency),
+            say("Estimation"),
         ],
         [14, 40, 40, 18, 10, 10, 14, 10, 16, 16, 11],
     )
@@ -116,7 +132,7 @@ async def logframe_workbook(session: AsyncSession, project: Project) -> bytes:
         budget.append(
             [
                 line.donor_line_code,
-                codes[line.activity_id] if line.activity_id else "Coûts de support",
+                codes[line.activity_id] if line.activity_id else say("Coûts de support"),
                 line.label,
                 line.category,
                 float(line.quantity),
@@ -125,27 +141,27 @@ async def logframe_workbook(session: AsyncSession, project: Project) -> bytes:
                 float(line.frequency),
                 float(line.planned),
                 float(spent.get(line.id, 0)),
-                "oui" if line.is_estimate else "",
+                say("oui") if line.is_estimate else "",
             ]
         )
     _wrap(budget)
 
-    sheet = wb.create_sheet("Indicateurs")
+    sheet = wb.create_sheet(say("Indicateurs"))
     _sheet(
         sheet,
         [
             "Code",
-            "Indicateur",
-            "Rattaché à",
-            "Unité",
-            "Référence",
-            "Cible",
-            "Atteint",
-            "Taux",
-            "Désagrégations",
-            "Source",
-            "Méthode",
-            "Fréquence",
+            say("Indicateur"),
+            say("Rattaché à"),
+            say("Unité"),
+            say("Référence"),
+            say("Cible"),
+            say("Atteint"),
+            say("Taux"),
+            say("Désagrégations"),
+            say("Source"),
+            say("Méthode"),
+            say("Fréquence"),
         ],
         [10, 50, 40, 10, 11, 11, 11, 9, 24, 30, 30, 14],
     )
@@ -190,12 +206,17 @@ def _percent(value: float | None) -> str:
     return f"{round(value * 100)} %" if value is not None else "–"
 
 
-def _number(value: Decimal | None) -> str:
-    return fmt(value) if value is not None else "–"
+def _number(value: Decimal | None, language: str = "fr") -> str:
+    return fmt(value, language=language) if value is not None else "–"
 
 
 async def logframe_document(session: AsyncSession, project: Project) -> RenderedDocument:
     """Cadre logique, indicateurs (avec cibles par période) et budget, en un document."""
+    say = _translator(project.language)
+
+    def num(value: Decimal | None) -> str:
+        return _number(value, project.language)
+
     nodes = await svc.list_nodes(session, project.id)
     indicators = await svc.list_indicators(session, project.id)
     by_node: dict[object, list[str]] = {}
@@ -210,7 +231,7 @@ async def logframe_document(session: AsyncSession, project: Project) -> Rendered
         for node in tree:
             rows.append(
                 [
-                    LEVEL_LABELS[node.level.value],
+                    say(LEVEL_LABELS[node.level.value]),
                     node.code,
                     "– " * depth + node.title,
                     " ; ".join(by_node.get(node.id, [])),
@@ -220,19 +241,28 @@ async def logframe_document(session: AsyncSession, project: Project) -> Rendered
             walk(node.children, depth + 1)
 
     walk(svc.build_tree(nodes), 0)
-    logframe = _table(["Niveau", "Code", "Intitulé", "Indicateurs", "Hypothèses"], rows)
+    logframe = _table(
+        [say("Niveau"), "Code", say("Intitulé"), say("Indicateurs"), say("Hypothèses")], rows
+    )
 
     outs = await svc.indicator_outs(session, indicators)
     parts = [
         _table(
-            ["Code", "Indicateur", "Référence", "Cible", "Atteint", "Taux"],
+            [
+                "Code",
+                say("Indicateur"),
+                say("Référence"),
+                say("Cible"),
+                say("Atteint"),
+                say("Taux"),
+            ],
             [
                 [
                     o.code,
                     f"{o.name} ({o.unit})" if o.unit else o.name,
-                    _number(o.baseline),
-                    _number(o.target),
-                    _number(o.achieved),
+                    num(o.baseline),
+                    num(o.target),
+                    num(o.achieved),
                     _percent(o.achievement_rate),
                 ]
                 for o in outs
@@ -241,15 +271,15 @@ async def logframe_document(session: AsyncSession, project: Project) -> Rendered
     ]
     for o in outs:
         if o.period_targets:
-            parts.append(f"### Cibles par période : {o.code} {o.name}".rstrip())
+            parts.append(say("### Cibles par période : {name}", name=f"{o.code} {o.name}").rstrip())
             parts.append(
                 _table(
-                    ["Période", "Cible", "Atteint", "Taux"],
+                    [say("Période"), say("Cible"), say("Atteint"), say("Taux")],
                     [
                         [
                             f"{day(t.period_start)} – {day(t.period_end)}",
-                            _number(t.target),
-                            _number(t.achieved),
+                            num(t.target),
+                            num(t.achieved),
                             _percent(t.achievement_rate),
                         ]
                         for t in o.period_targets
@@ -261,27 +291,27 @@ async def logframe_document(session: AsyncSession, project: Project) -> Rendered
     c = project.currency
     budget = [
         _table(
-            ["Activité", f"Prévu ({c})", f"Dépensé ({c})", "Exécution"],
+            [say("Activité"), say("Prévu ({c})", c=c), say("Dépensé ({c})", c=c), say("Exécution")],
             [
-                [a.title if not a.code else f"{a.code} {a.title}", fmt(a.planned), fmt(a.spent)]
+                [a.title if not a.code else f"{a.code} {a.title}", num(a.planned), num(a.spent)]
                 + [_percent(a.execution_rate)]
                 for a in summary.by_activity
             ]
             + [
-                ["**Total**", fmt(summary.planned), fmt(summary.spent)]
+                ["**Total**", num(summary.planned), num(summary.spent)]
                 + [_percent(summary.execution_rate)]
             ],
         )
     ]
     if project.exchange_rates:
-        budget.append("### Taux de change")
+        budget.append(say("### Taux de change"))
         budget.append(
             _table(
-                ["Devise", f"Valeur en {c}", "À partir du"],
+                [say("Devise"), say("Valeur en {c}", c=c), say("À partir du")],
                 [
                     [
                         r["currency"],
-                        fmt(Decimal(str(r["rate"])), 6).rstrip("0").rstrip(","),
+                        fmt(Decimal(str(r["rate"])), 6, project.language).rstrip("0").rstrip(",."),
                         day(date.fromisoformat(str(r["valid_from"]))),
                     ]
                     for r in project.exchange_rates
@@ -297,21 +327,21 @@ async def logframe_document(session: AsyncSession, project: Project) -> Rendered
     meta = [
         (label, value)
         for label, value in (
-            ("Bailleur", project.donor),
-            ("Période", dates),
-            ("Zones", ", ".join(project.zones)),
-            ("Devise", c),
-            ("Édité le", day(date.today())),
+            (say("Bailleur"), project.donor),
+            (say("Période"), dates),
+            (say("Zones"), ", ".join(project.zones)),
+            (say("Devise"), c),
+            (say("Édité le"), day(date.today())),
         )
         if value
     ]
     return RenderedDocument(
         title=f"{project.code} · {project.title}",
-        subtitle="Cadre logique, indicateurs et budget",
+        subtitle=say("Cadre logique, indicateurs et budget"),
         meta=meta,
         sections=[
-            Section("Cadre logique", logframe),
-            Section("Indicateurs", "\n\n".join(parts)),
-            Section("Budget", "\n\n".join(budget)),
+            Section(say("Cadre logique"), logframe),
+            Section(say("Indicateurs"), "\n\n".join(parts)),
+            Section(say("Budget"), "\n\n".join(budget)),
         ],
     )

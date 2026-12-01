@@ -4,6 +4,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.i18n import LocalizedStr
 from app.models import (
     FeedbackCategory,
     FeedbackChannel,
@@ -141,7 +142,7 @@ class SmsOut(BaseModel):
     body: str
     status: str
     provider: str
-    error: str
+    error: LocalizedStr
     sent_by: UUID | None
     created_at: datetime
 
@@ -152,7 +153,7 @@ class ChannelConfig(BaseModel):
     # Mode simulé : aucun message ne part réellement.
     simulated: bool
     # Problème de configuration à signaler (identifiants manquants, prestataire inconnu).
-    error: str = ""
+    error: LocalizedStr = ""
 
 
 class SmsConfig(BaseModel):

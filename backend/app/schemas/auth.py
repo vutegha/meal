@@ -17,12 +17,20 @@ class RegisterIn(BaseModel):
     # Formule et cycle choisis sur la page Tarifs ; par défaut la formule du type de compte.
     plan: str | None = None
     cycle: Literal["monthly", "annual", "usage"] = "monthly"
+    # Langue de l'interface au moment de l'inscription ; par défaut celle de la requête.
+    language: Literal["fr", "en"] | None = None
 
     @model_validator(mode="after")
     def _organization_named(self) -> Self:
         if self.account_type == AccountType.ORGANIZATION and not self.organization_name:
             raise ValueError("Le nom de l'organisation est requis")
         return self
+
+
+class MeUpdate(BaseModel):
+    """Préférences de la personne connectée."""
+
+    language: Literal["fr", "en"] | None = None
 
 
 class LoginIn(BaseModel):

@@ -6,14 +6,17 @@ from fastapi import APIRouter, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
+from app import i18n
 from app.api.deps import CurrentClaims, CurrentUser, SessionDep
 from app.core import crypto
 from app.core.config import get_settings
 from app.core.security import decode_token, hash_password, verify_password
+from app.i18n import tr
 from app.models import Membership, Role, User, UserSession
 from app.schemas.auth import (
     AccountDeleteIn,
     LoginIn,
+    MeUpdate,
     PasswordChangeIn,
     PasswordForgotIn,
     PasswordResetIn,
@@ -48,11 +51,19 @@ async def register(body: RegisterIn, request: Request, session: SessionDep) -> T
         )
     if await session.scalar(select(User.id).where(User.email == email)):
         raise HTTPException(status.HTTP_409_CONFLICT, "Cette adresse e-mail est déjà utilisée")
-    user = User(email=email, full_name=body.full_name, password_hash=hash_password(body.password))
+    language = i18n.resolve(body.language)
+    user = User(
+        email=email,
+        full_name=body.full_name,
+        password_hash=hash_password(body.password),
+        language=language,
+    )
     session.add(user)
     await session.flush()
-    name = body.organization_name or f"Espace de {body.full_name}"[:200]
-    await create_organization(session, name=name, owner=user, plan=plan, cycle=body.cycle)
+    name = body.organization_name or tr("Espace de {name}", language, name=body.full_name)[:200]
+    await create_organization(
+        session, name=name, owner=user, plan=plan, cycle=body.cycle, default_language=language
+    )
     pair = await sessions.open_session(session, user, _agent(request))
     await session.commit()
     return pair
@@ -182,12 +193,20 @@ async def forgot_password(body: PasswordForgotIn, request: Request, session: Ses
     token, _ = await passwords.create_reset(session, user, created_by=None)
     await session.commit()
     link = settings.public_url.rstrip("/") + passwords.reset_path(token)
+    # Langue choisie par la personne, sinon celle de la page d'où vient la demande.
+    language = i18n.resolve(user.language)
     await mailer.send(
         user.email,
-        "We MEAL : réinitialisation du mot de passe",
-        f"Bonjour {user.full_name},\n\nPour choisir un nouveau mot de passe, ouvrez ce lien "
-        f"(valable {settings.password_reset_hours} heures, une seule fois) :\n{link}\n\n"
-        "Si vous n'avez rien demandé, ignorez ce message.",
+        tr("{app} : réinitialisation du mot de passe", language, app=settings.app_name),
+        tr(
+            "Bonjour {name},\n\nPour choisir un nouveau mot de passe, ouvrez ce lien (valable "
+            "{hours} heures, une seule fois) :\n{link}\n\nSi vous n'avez rien demandé, ignorez "
+            "ce message.",
+            language,
+            name=user.full_name,
+            hours=settings.password_reset_hours,
+            link=link,
+        ),
     )
 
 
@@ -261,6 +280,15 @@ async def delete_me(body: AccountDeleteIn, user: CurrentUser, session: SessionDe
     await session.commit()
 
 
+@router.patch("/me", response_model=MeOut)
+async def update_me(body: MeUpdate, user: CurrentUser, session: SessionDep) -> MeOut:
+    """Préférences de la personne connectée : langue de l'interface, des e-mails et reçus."""
+    if "language" in body.model_fields_set:
+        user.language = body.language
+    await session.commit()
+    return await me(user, session)
+
+
 @router.get("/me", response_model=MeOut)
 async def me(user: CurrentUser, session: SessionDep) -> MeOut:
     memberships = list(
@@ -276,6 +304,7 @@ async def me(user: CurrentUser, session: SessionDep) -> MeOut:
         email=user.email,
         full_name=user.full_name,
         is_active=user.is_active,
+        language=user.language,
         is_platform_admin=user.is_platform_admin,
         must_change_password=user.must_change_password,
         totp_enabled=user.totp_enabled_at is not None,

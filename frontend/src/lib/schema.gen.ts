@@ -210,7 +210,11 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    patch?: never;
+    /**
+     * Update Me
+     * @description Préférences de la personne connectée : langue de l'interface, des e-mails et reçus.
+     */
+    patch: operations["update_me_api_v1_auth_me_patch"];
     trace?: never;
   };
   "/api/v1/auth/me/delete": {
@@ -4645,6 +4649,8 @@ export interface components {
       is_active: boolean;
       /** Is Platform Admin */
       is_platform_admin: boolean;
+      /** Language */
+      language?: string | null;
       /**
        * Mfa Recommended
        * @default false
@@ -4662,6 +4668,14 @@ export interface components {
        * @default false
        */
       totp_enabled: boolean;
+    };
+    /**
+     * MeUpdate
+     * @description Préférences de la personne connectée.
+     */
+    MeUpdate: {
+      /** Language */
+      language?: ("fr" | "en") | null;
     };
     /** MemberIn */
     MemberIn: {
@@ -5422,6 +5436,8 @@ export interface components {
       email: string;
       /** Full Name */
       full_name: string;
+      /** Language */
+      language?: ("fr" | "en") | null;
       /** Organization Name */
       organization_name?: string | null;
       /** Password */
@@ -6442,6 +6458,39 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MeOut"];
+        };
+      };
+    };
+  };
+  update_me_api_v1_auth_me_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MeUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MeOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

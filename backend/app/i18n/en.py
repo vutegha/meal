@@ -1,0 +1,631 @@
+# ruff: noqa: E501  (catalogue : une phrase par ligne, plus lisible que coupée)
+"""Traduction anglaise : texte français (clé) → texte anglais.
+
+Les `{valeurs}` doivent être les mêmes des deux côtés (vérifié par tests/test_i18n.py). Une clé à
+`{valeurs}` sert aussi à reconnaître un message déjà composé (`translate_message`).
+"""
+
+# Messages d'erreur et d'état renvoyés par l'API.
+ERRORS: dict[str, str] = {
+    # Authentification et comptes
+    "Authentification requise": "Authentication required",
+    "Identifiants invalides": "Invalid credentials",
+    "Code de vérification requis": "Verification code required",
+    "Code de vérification incorrect": "Incorrect verification code",
+    "Code incorrect": "Incorrect code",
+    "Mot de passe incorrect": "Incorrect password",
+    "Mot de passe actuel incorrect": "Current password is incorrect",
+    "Choisissez un mot de passe différent": "Choose a different password",
+    "Jeton de rafraîchissement invalide": "Invalid refresh token",
+    "Lien invalide ou expiré : demandez-en un nouveau": "Invalid or expired link: ask for a new one",
+    "La double authentification est déjà active": "Two-factor authentication is already enabled",
+    "Trop de tentatives, réessayer plus tard": "Too many attempts, try again later",
+    "Trop de tentatives de connexion. Réessayez dans {minutes} minutes.": (
+        "Too many sign-in attempts. Try again in {minutes} minutes."
+    ),
+    "Cette adresse e-mail est déjà utilisée": "This email address is already in use",
+    "Cette formule ne correspond pas au type de compte": (
+        "This plan does not match the account type"
+    ),
+    "Le nom de l'organisation est requis": "The organisation's name is required",
+    "Activez la double authentification sur votre compte pour ouvrir le back-office.": (
+        "Enable two-factor authentication on your account to open the back office."
+    ),
+    "Vous êtes le seul administrateur de : {names}. Nommez un autre administrateur ou fermez "
+    "l'espace avant de supprimer votre compte.": (
+        "You are the only administrator of: {names}. Appoint another administrator or close the "
+        "workspace before deleting your account."
+    ),
+    "Compte supprimé": "Deleted account",
+    # Organisations et membres
+    "Organisation introuvable": "Organisation not found",
+    "Espace introuvable": "Workspace not found",
+    "Membre introuvable": "Member not found",
+    "Cette personne est déjà membre": "This person is already a member",
+    "Cette personne n'est pas membre": "This person is not a member",
+    "L'organisation doit garder au moins un administrateur": (
+        "The organisation must keep at least one administrator"
+    ),
+    "Nom complet et mot de passe initial requis pour un nouvel utilisateur": (
+        "Full name and initial password are required for a new user"
+    ),
+    "Cette personne appartient aussi à un autre espace : elle doit utiliser « Mot de passe "
+    "oublié »": (
+        "This person also belongs to another workspace: they must use “Forgot your password?”"
+    ),
+    "Recopiez exactement le nom de l'espace": "Type the workspace's name exactly",
+    "Droits insuffisants": "Insufficient permissions",
+    "Réservé au chef de projet": "Reserved for the project manager",
+    # Introuvables : « {what} introuvable », avec les noms ci-dessous
+    "{what} introuvable": "{what} not found",
+    "Introuvable": "Not found",
+    "Not Found": "Not Found",
+    "Action": "Action",
+    "Brouillon": "Draft",
+    "Document": "Document",
+    "Dépense": "Expense",
+    "Exécution": "Execution",
+    "Fichier": "File",
+    "Format": "Format",
+    "Formulaire": "Form",
+    "Indicateur": "Indicator",
+    "Leçon": "Lesson",
+    "Ligne budgétaire": "Budget line",
+    "Modèle": "Template",
+    "Paiement": "Payment",
+    "Pièce": "Attachment",
+    "Projet": "Project",
+    "Proposition": "Proposal",
+    "Rapport": "Report",
+    "Retour": "Feedback",
+    "Réponse": "Response",
+    "Section": "Section",
+    "TdR": "ToR",
+    "Tâche": "Task",
+    "Valeur": "Value",
+    "Vignette": "Thumbnail",
+    "Élément du cadre logique": "Logframe item",
+    "Envoi par morceaux introuvable": "Chunked upload not found",
+    # Projets, cadre logique, budget, indicateurs
+    "Un projet porte déjà ce code": "A project already has this code",
+    "La date de fin doit suivre la date de début": "The end date must follow the start date",
+    "La date de fin précède la date de début": "The end date is before the start date",
+    "La fin de la période précède son début": "The end of the period is before its start",
+    "Indiquez à la fois le début et la fin de la période": (
+        "Give both the start and the end of the period"
+    ),
+    "Les périodes des cibles ne doivent pas se chevaucher": "Target periods must not overlap",
+    "Un élément de niveau « {level} » doit avoir un parent de niveau « {parent} »": (
+        "An item of level “{level}” must have a parent of level “{parent}”"
+    ),
+    "Un élément de niveau « {level} » ne peut pas être rattaché à un élément de niveau « {parent} »": (
+        "An item of level “{level}” cannot be attached to an item of level “{parent}”"
+    ),
+    "Seules les activités se placent au chronogramme": "Only activities go on the schedule",
+    "Une ligne budgétaire se rattache à une activité ou une sous-activité": (
+        "A budget line is attached to an activity or a sub-activity"
+    ),
+    "{currency} est déjà la devise du projet": "{currency} is already the project's currency",
+    "Deux taux pour la même devise et la même date": "Two rates for the same currency and date",
+    "Taux de change {currency} → {target} manquant au {date} : ajoutez-le au budget du projet ou "
+    "saisissez-le.": (
+        "Exchange rate {currency} → {target} missing on {date}: add it to the project budget or "
+        "enter it."
+    ),
+    "Le responsable doit être membre de l'organisation": (
+        "The person in charge must be a member of the organisation"
+    ),
+    "Désagrégations non prévues pour cet indicateur : {keys}": (
+        "Disaggregations not planned for this indicator: {keys}"
+    ),
+    "Cette valeur a déjà été enregistrée": "This value has already been recorded",
+    # Documents et extraction par l'IA
+    "Ce document a déjà été importé": "This document has already been imported",
+    "Fichier trop volumineux (maximum {mb} Mo)": "File too large (maximum {mb} MB)",
+    "Fichier trop volumineux": "File too large",
+    "Fichier manquant": "Missing file",
+    "Format non pris en charge : PDF, Word (.docx), Excel (.xlsx), texte ou image (JPEG, PNG)": (
+        "Unsupported format: PDF, Word (.docx), Excel (.xlsx), text or image (JPEG, PNG)"
+    ),
+    "Format non pris en charge : photos (JPEG, PNG, WebP), audio, vidéo ou documents (PDF, Word, "
+    "Excel, texte)": (
+        "Unsupported format: photos (JPEG, PNG, WebP), audio, video or documents (PDF, Word, "
+        "Excel, text)"
+    ),
+    "PDF illisible": "Unreadable PDF",
+    "Image illisible": "Unreadable image",
+    "Document Word illisible": "Unreadable Word document",
+    "Classeur Excel illisible": "Unreadable Excel workbook",
+    "Encodage du texte non reconnu": "Unrecognised text encoding",
+    "Aucun texte trouvé dans ce document.": "No text found in this document.",
+    "Image trop grande (plus de {count} millions de pixels)": (
+        "Image too large (more than {count} million pixels)"
+    ),
+    "Aucun texte lisible sur les pages scannées.": "No readable text on the scanned pages.",
+    "Reconnaissance du texte impossible : {error}": "Text recognition failed: {error}",
+    "Pages peu lisibles, à vérifier : {pages}.": "Pages hard to read, to be checked: {pages}.",
+    "Seules les {limit} premières pages scannées sont lues.": (
+        "Only the first {limit} scanned pages are read."
+    ),
+    "Importez d'abord au moins un document lisible": "First import at least one readable document",
+    "Aucun document lisible n'a été importé pour ce projet.": (
+        "No readable document has been imported for this project."
+    ),
+    "Les documents sont trop volumineux pour une seule extraction ({chars} caractères, maximum "
+    "{limit}). Retirez les annexes non utiles puis relancez.": (
+        "The documents are too large for a single extraction ({chars} characters, maximum "
+        "{limit}). Remove unnecessary annexes and try again."
+    ),
+    "Cette proposition a déjà été traitée": "This proposal has already been processed",
+    "Deux éléments portent la même référence": "Two items have the same reference",
+    "Cycle dans le cadre logique autour de « {ref} »": "Cycle in the logframe around “{ref}”",
+    "« {ref} » n'a pas de parent retenu": "“{ref}” has no kept parent",
+    "Le parent de « {ref} » n'est pas retenu : retenez-le aussi ou écartez cet élément": (
+        "The parent of “{ref}” is not kept: keep it too or discard this item"
+    ),
+    "« {ref} » est rattaché à un niveau incohérent": "“{ref}” is attached to an inconsistent level",
+    "L'indicateur « {name} » vise un élément non retenu": (
+        "Indicator “{name}” targets an item that is not kept"
+    ),
+    "La ligne « {label} » vise une activité non retenue": (
+        "Line “{label}” targets an activity that is not kept"
+    ),
+    "La ligne « {label} » contient une valeur négative": "Line “{label}” contains a negative value",
+    # IA
+    "Clé API Anthropic absente : renseignez ANTHROPIC_API_KEY dans le fichier .env du serveur, "
+    "puis redémarrez l'API et le worker.": (
+        "Anthropic API key missing: set ANTHROPIC_API_KEY in the server's .env file, then restart "
+        "the API and the worker."
+    ),
+    "Clé API Anthropic absente ou invalide.": "Anthropic API key missing or invalid.",
+    "Limite de requêtes atteinte. Réessayez dans quelques minutes.": (
+        "Rate limit reached. Try again in a few minutes."
+    ),
+    "Requête refusée par l'API : {message}": "Request refused by the API: {message}",
+    "Erreur du service IA ({code}). Réessayez plus tard.": (
+        "AI service error ({code}). Try again later."
+    ),
+    "Service IA injoignable. Vérifiez la connexion réseau.": (
+        "AI service unreachable. Check the network connection."
+    ),
+    "Le modèle a refusé de traiter ce document.": "The model refused to process this document.",
+    "La réponse du modèle a été tronquée : le document est trop volumineux.": (
+        "The model's answer was cut off: the document is too large."
+    ),
+    "Le modèle n'a pas renvoyé de réponse structurée exploitable.": (
+        "The model did not return a usable structured answer."
+    ),
+    "Service d'embeddings indisponible : {error}": "Embeddings service unavailable: {error}",
+    "Le plafond mensuel de dépenses IA de l'organisation ({cap} USD) est atteint.": (
+        "The organisation's monthly AI spending cap ({cap} USD) has been reached."
+    ),
+    "Tâche interrompue (délai dépassé ou arrêt du serveur). Relancez-la.": (
+        "Task interrupted (timeout or server shutdown). Start it again."
+    ),
+    "Tâche jamais démarrée (service des tâches arrêté). Relancez-la.": (
+        "Task never started (task service stopped). Start it again."
+    ),
+    "Service des tâches indisponible : réessayez dans quelques minutes.": (
+        "Task service unavailable: try again in a few minutes."
+    ),
+    "Erreur inattendue du serveur.": "Unexpected server error.",
+    # Rédaction, TdR, rapports : circuit de validation
+    "Ce document a déjà été soumis": "This document has already been submitted",
+    "Seuls les documents soumis peuvent être approuvés": "Only submitted documents can be approved",
+    "Seuls les documents soumis peuvent être renvoyés": "Only submitted documents can be returned",
+    "Seuls les documents approuvés peuvent être rouverts": "Only approved documents can be reopened",
+    "Expliquez ce qui doit être revu": "Explain what needs to be reviewed",
+    "Action introuvable": "Action not found",
+    "Ce rapport a déjà été soumis": "This report has already been submitted",
+    "Seuls les rapports soumis peuvent être approuvés": "Only submitted reports can be approved",
+    "Seuls les rapports soumis peuvent être renvoyés": "Only submitted reports can be returned",
+    "Seuls les rapports approuvés peuvent être rouverts": "Only approved reports can be reopened",
+    "Seuls les rapports en brouillon peuvent être modifiés": "Only draft reports can be edited",
+    "Ce rapport est soumis ou approuvé : repassez-le en brouillon d'abord": (
+        "This report is submitted or approved: set it back to draft first"
+    ),
+    "Ce rapport est soumis ou approuvé : repassez-le en brouillon d'abord.": (
+        "This report is submitted or approved: set it back to draft first."
+    ),
+    "Cette activité a déjà des TdR": "This activity already has ToR",
+    "Ces TdR ont déjà été soumis": "These ToR have already been submitted",
+    "Seuls les TdR en brouillon peuvent être modifiés": "Only draft ToR can be edited",
+    "Seuls les TdR soumis peuvent être approuvés": "Only submitted ToR can be approved",
+    "Seuls les TdR soumis peuvent être renvoyés": "Only submitted ToR can be returned",
+    "Seuls les TdR approuvés peuvent être rouverts": "Only approved ToR can be reopened",
+    "Ces TdR sont soumis ou approuvés : repassez-les en brouillon d'abord": (
+        "These ToR are submitted or approved: set them back to draft first"
+    ),
+    "Ces TdR sont soumis ou approuvés : repassez-les en brouillon d'abord.": (
+        "These ToR are submitted or approved: set them back to draft first."
+    ),
+    "Les TdR se rédigent pour une activité ou une sous-activité": (
+        "ToR are written for an activity or a sub-activity"
+    ),
+    "Brouillon introuvable": "Draft not found",
+    "Section introuvable": "Section not found",
+    "Ce brouillon est archivé : rouvrez-le pour le modifier": (
+        "This draft is archived: reopen it to edit it"
+    ),
+    "Le brouillon a été supprimé.": "The draft has been deleted.",
+    "La section a été supprimée.": "The section has been deleted.",
+    "Le texte est vide": "The text is empty",
+    "Aucune proposition en attente pour cette section": "No pending proposal for this section",
+    "Deux sections ont la même clé": "Two sections have the same key",
+    # Exécutions, pièces, envois
+    "Seule une activité peut être exécutée": "Only an activity can be carried out",
+    "Cette saisie a déjà été envoyée": "This entry has already been sent",
+    "Cette pièce a déjà été envoyée": "This attachment has already been sent",
+    "Les personnes handicapées sont comptées parmi les participants": (
+        "People with disabilities are counted among the participants"
+    ),
+    "Seul un responsable peut décider du floutage des visages": (
+        "Only a manager can decide on face blurring"
+    ),
+    "Sans consentement des personnes photographiées, les visages restent floutés": (
+        "Without the consent of the people photographed, faces stay blurred"
+    ),
+    "Seul l'auteur ou un responsable peut retirer cette pièce": (
+        "Only the author or a manager can remove this attachment"
+    ),
+    "Photo avec visages : l'original est réservé aux responsables": (
+        "Photo with faces: the original is reserved for managers"
+    ),
+    "En-tête Content-Range attendu : bytes début-fin/total": (
+        "Content-Range header expected: bytes start-end/total"
+    ),
+    "Content-Range incohérent": "Inconsistent Content-Range",
+    "Morceau trop gros": "Chunk too large",
+    "Morceau attendu à partir de l'octet {have}": "Chunk expected from byte {have}",
+    "Taille du morceau différente du Content-Range": "Chunk size differs from the Content-Range",
+    "Ce n'est pas un JPEG": "This is not a JPEG",
+    "Ce n'est pas un PNG": "This is not a PNG",
+    "Ce n'est pas un WebP": "This is not a WebP",
+    # Formulaires
+    "Des réponses ont déjà été reçues : les questions ne peuvent plus changer. Dupliquez le "
+    "formulaire pour en créer une nouvelle version.": (
+        "Responses have already been received: the questions can no longer change. Duplicate the "
+        "form to create a new version."
+    ),
+    "Ce formulaire a des réponses : seul un responsable peut le supprimer": (
+        "This form has responses: only a manager can delete it"
+    ),
+    "Ce formulaire n'accepte pas de réponses (brouillon ou clos)": (
+        "This form does not accept responses (draft or closed)"
+    ),
+    "Deux questions ont la même clé": "Two questions have the same key",
+    "« {label} » : au moins deux choix": "“{label}”: at least two choices",
+    "« {label} » : choix en double": "“{label}”: duplicate choice",
+    "« {label} » : réponse trop longue": "“{label}”: answer too long",
+    "« {label} » : un nombre est attendu": "“{label}”: a number is expected",
+    "« {label} » : un nombre entier est attendu": "“{label}”: a whole number is expected",
+    "« {label} » : oui ou non attendu": "“{label}”: yes or no expected",
+    "« {label} » : date attendue (AAAA-MM-JJ)": "“{label}”: date expected (YYYY-MM-DD)",
+    "« {label} » : choix inconnu": "“{label}”: unknown choice",
+    "« {label} » : réponse obligatoire": "“{label}”: answer required",
+    "Questions inconnues : {keys}": "Unknown questions: {keys}",
+    # Redevabilité, SMS
+    "Vous ne traitez pas ce retour": "You are not handling this feedback",
+    "Échanges réservés à qui traite ce retour": (
+        "Messages are reserved for whoever handles this feedback"
+    ),
+    "Indiquez la réponse apportée avant de clore ce retour": (
+        "Give the response provided before closing this feedback"
+    ),
+    "La réponse précède la réception": "The response is before the reception",
+    "Identifiant de saisie déjà utilisé": "Entry identifier already used",
+    "Référence déjà utilisée, réessayez": "Reference already used, try again",
+    "Retour anonyme : aucun numéro à contacter": "Anonymous feedback: no number to contact",
+    "Aucun numéro de téléphone valide pour ce retour (ex. +243990000000)": (
+        "No valid phone number for this feedback (e.g. +243990000000)"
+    ),
+    "Disponible en mode simulé seulement": "Available in simulated mode only",
+    "Retour introuvable": "Feedback not found",
+    "JSON invalide": "Invalid JSON",
+    "Jeton de vérification incorrect": "Incorrect verification token",
+    "Signature incorrecte": "Incorrect signature",
+    "Twilio est injoignable, réessayez plus tard": "Twilio is unreachable, try again later",
+    "Africa's Talking est injoignable, réessayez plus tard": (
+        "Africa's Talking is unreachable, try again later"
+    ),
+    "WhatsApp (Meta) est injoignable, réessayez plus tard": (
+        "WhatsApp (Meta) is unreachable, try again later"
+    ),
+    "Twilio a refusé l'envoi : {error}": "Twilio refused to send: {error}",
+    "Africa's Talking a refusé l'envoi : {error}": "Africa's Talking refused to send: {error}",
+    "WhatsApp (Meta) a refusé l'envoi : {error}": "WhatsApp (Meta) refused to send: {error}",
+    "Champ « {key} » absent de la requête du prestataire": (
+        "Field “{key}” missing from the provider's request"
+    ),
+    "Prestataire SMS inconnu : {name}": "Unknown SMS provider: {name}",
+    "Prestataire WhatsApp inconnu : {name}": "Unknown WhatsApp provider: {name}",
+    "Twilio n'est pas configuré : TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN et SMS_SENDER": (
+        "Twilio is not configured: TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and SMS_SENDER"
+    ),
+    "Africa's Talking n'est pas configuré : AFRICASTALKING_USERNAME et AFRICASTALKING_API_KEY": (
+        "Africa's Talking is not configured: AFRICASTALKING_USERNAME and AFRICASTALKING_API_KEY"
+    ),
+    "WhatsApp par Twilio n'est pas configuré : TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN et "
+    "TWILIO_WHATSAPP_SENDER": (
+        "WhatsApp via Twilio is not configured: TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and "
+        "TWILIO_WHATSAPP_SENDER"
+    ),
+    "WhatsApp (Meta) n'est pas configuré : META_WHATSAPP_TOKEN et META_WHATSAPP_PHONE_NUMBER_ID": (
+        "WhatsApp (Meta) is not configured: META_WHATSAPP_TOKEN and META_WHATSAPP_PHONE_NUMBER_ID"
+    ),
+    # Abonnements et paiements
+    "Formule inconnue": "Unknown plan",
+    "Option inconnue": "Unknown add-on",
+    "Pack de crédits inconnu": "Unknown credit pack",
+    "Paiement introuvable": "Payment not found",
+    "Aucun abonnement en cours à résilier": "No current subscription to cancel",
+    "Ce paiement n'est plus en attente": "This payment is no longer pending",
+    "Seul un paiement encaissé se rembourse": "Only a collected payment can be refunded",
+    "Aucun reçu : paiement non encaissé": "No receipt: payment not collected",
+    "Cette fonction fait partie de l'option « {name} ». Ajoutez-la depuis la page Abonnement.": (
+        "This feature is part of the “{name}” add-on. Add it from the Subscription page."
+    ),
+    "Cette fonction est disponible à partir de la formule {name}. Changez de formule depuis la "
+    "page Abonnement.": (
+        "This feature is available from the {name} plan. Change plans from the Subscription page."
+    ),
+    "supérieure": "higher",
+    "Équipe": "Team",
+    "Solo": "Solo",
+    "Institution": "Institution",
+    "Rédaction de projets": "Project drafting",
+    "L'abonnement de cet espace a expiré : vos données restent consultables, renouvelez-le depuis "
+    "la page Abonnement pour continuer.": (
+        "This workspace's subscription has expired: your data can still be viewed; renew it from "
+        "the Subscription page to continue."
+    ),
+    "Votre formule permet {limit} projets. Passez à une formule supérieure pour en créer "
+    "davantage.": ("Your plan allows {limit} projects. Upgrade to a higher plan to create more."),
+    "Votre formule permet {limit} membres. Passez à une formule supérieure pour en ajouter "
+    "davantage.": ("Your plan allows {limit} members. Upgrade to a higher plan to add more."),
+    "L'IA est désactivée pour cet espace (page Données personnelles) : aucun texte n'est envoyé "
+    "aux fournisseurs d'IA.": (
+        "AI is turned off for this workspace (Personal data page): no text is sent to AI providers."
+    ),
+    "L'abonnement de cet espace a expiré : renouvelez-le depuis la page Abonnement pour utiliser "
+    "l'IA.": (
+        "This workspace's subscription has expired: renew it from the Subscription page to use AI."
+    ),
+    "L'option « {name} » n'est pas active pour cet espace : ajoutez-la depuis la page Abonnement.": (
+        "The “{name}” add-on is not active for this workspace: add it from the Subscription page."
+    ),
+    "Les {included} crédits du mois de l'option « {name} » sont utilisés : ils se renouvellent le "
+    "1er du mois.": (
+        "This month's {included} credits for the “{name}” add-on are used up: they renew on the "
+        "1st of the month."
+    ),
+    "Plus de crédits disponibles : achetez un pack depuis la page Abonnement.": (
+        "No credits left: buy a pack from the Subscription page."
+    ),
+    "Les {quota} crédits IA du mois sont utilisés : ils se renouvellent le 1er du mois, ou passez "
+    "à une formule supérieure depuis la page Abonnement.": (
+        "This month's {quota} AI credits are used up: they renew on the 1st of the month, or "
+        "upgrade from the Subscription page."
+    ),
+    "Cette formule est limitée à {limit} membre(s) : retirez d'abord des membres de l'espace.": (
+        "This plan is limited to {limit} member(s): first remove members from the workspace."
+    ),
+    "Cette formule est limitée à {limit} membre(s) et l'espace en compte {members}.": (
+        "This plan is limited to {limit} member(s) and the workspace has {members}."
+    ),
+    "Une option se paie au mois ou à l'année": "An add-on is paid monthly or yearly",
+    "Cette option n'est pas encore en vente : son prix reste à fixer": (
+        "This add-on is not on sale yet: its price is still to be set"
+    ),
+    "Une option s'ajoute à une formule payée : choisissez d'abord votre formule.": (
+        "An add-on is added to a paid plan: choose your plan first."
+    ),
+    "L'abonnement de cet espace a expiré : renouvelez-le avant d'ajouter une option.": (
+        "This workspace's subscription has expired: renew it before adding an add-on."
+    ),
+    "Cette option n'est pas en cours": "This add-on is not current",
+}
+
+# Documents produits (TdR, rapports, exports, reçus), e-mails et SMS.
+TEXTS: dict[str, str] = {
+    # Comptes et e-mails
+    "Espace de {name}": "{name}'s workspace",
+    "{app} : réinitialisation du mot de passe": "{app}: password reset",
+    "Bonjour {name},\n\nPour choisir un nouveau mot de passe, ouvrez ce lien (valable {hours} heures, une seule fois) :\n{link}\n\nSi vous n'avez rien demandé, ignorez ce message.": (
+        "Hello {name},\n\nTo choose a new password, open this link (valid for {hours} hours, once only):\n{link}\n\nIf you did not ask for anything, ignore this message."
+    ),
+    # Intitulés communs
+    "Projet": "Project",
+    "Bailleur": "Donor",
+    "Activité": "Activity",
+    "Sous-activité": "Sub-activity",
+    "Statut": "Status",
+    "Approuvé le": "Approved on",
+    "Période": "Period",
+    "Rattachée à": "Under",
+    "Rattaché à": "Linked to",
+    "Dates et lieu": "Dates and place",
+    "Brouillon": "Draft",
+    "Soumis pour validation": "Submitted for approval",
+    "Approuvé": "Approved",
+    "aucun": "none",
+    " au {date}": " to {date}",
+    "du {start} au {end}": "from {start} to {end}",
+    "[À compléter]": "[To be completed]",
+    "[source introuvable]": "[source not found]",
+    "Création": "Created",
+    "Modification": "Edited",
+    "Rédigé par l'IA": "Drafted by AI",
+    "Tableaux recalculés": "Tables recalculated",
+    # Termes de référence
+    "Termes de référence": "Terms of reference",
+    "TdR : {title}": "ToR: {title}",
+    "Contexte et justification": "Background and rationale",
+    "Objectifs de l'activité": "Objectives of the activity",
+    "Résultats attendus": "Expected results",
+    "Méthodologie et déroulement": "Methodology and course of the activity",
+    "Participants et critères de sélection": "Participants and selection criteria",
+    "Lieu, dates et calendrier": "Place, dates and timetable",
+    "Budget": "Budget",
+    "Rôles et responsabilités": "Roles and responsibilities",
+    "Suivi, évaluation et indicateurs": "Monitoring, evaluation and indicators",
+    "Redevabilité envers les populations et protection": "Accountability to affected populations and protection",
+    "Risques et mesures d'atténuation": "Risks and mitigation measures",
+    "Livrables": "Deliverables",
+    "[À compléter : aucune ligne budgétaire n'est rattachée à cette activité dans le budget du projet.]": (
+        "[To be completed: no budget line is linked to this activity in the project budget.]"
+    ),
+    "| Ligne | Quantité | Coût unitaire ({currency}) | Fréquence | Montant ({currency}) |": (
+        "| Line | Quantity | Unit cost ({currency}) | Frequency | Amount ({currency}) |"
+    ),
+    " (estimation)": " (estimate)",
+    # Rapports narratifs d'activité
+    "Rapport narratif d'activité": "Activity narrative report",
+    "Rapport : {title}": "Report: {title}",
+    "Résumé": "Summary",
+    "Rappel du contexte et des objectifs": "Background and objectives",
+    "Déroulement de l'activité": "How the activity went",
+    "Participants": "Participants",
+    "Résultats obtenus : prévu et réalisé": "Results achieved: planned and actual",
+    "Écarts et explications": "Variances and explanations",
+    "Exécution budgétaire": "Budget execution",
+    "Difficultés rencontrées et solutions": "Difficulties encountered and solutions",
+    "Redevabilité : retours des participants et protection": "Accountability: participant feedback and protection",
+    "Leçons apprises et recommandations": "Lessons learned and recommendations",
+    "[À compléter : aucun participant n'a été saisi pour cette exécution.]": (
+        "[To be completed: no participants have been entered for this execution.]"
+    ),
+    "| Femmes | Hommes | Filles | Garçons | Total |": "| Women | Men | Girls | Boys | Total |",
+    "Dont {count} personne(s) en situation de handicap.": "Including {count} person(s) with disabilities.",
+    "[À compléter : aucune ligne budgétaire n'est rattachée à cette activité.]": (
+        "[To be completed: no budget line is linked to this activity.]"
+    ),
+    "| Ligne | Prévu ({c}) | Dépensé pour cette exécution ({c}) | Dépensé cumulé ({c}) | Exécution cumulée |": (
+        "| Line | Planned ({c}) | Spent for this execution ({c}) | Cumulative spent ({c}) | Cumulative execution |"
+    ),
+    "[À compléter : aucune dépense réelle n'a été saisie pour cette exécution.]": (
+        "[To be completed: no actual expense has been entered for this execution.]"
+    ),
+    "Saisie de l'exécution et notes de terrain": "Execution entry and field notes",
+    "TdR de l'activité (version {version})": "Activity ToR (version {version})",
+    "Photo : {caption}": "Photo: {caption}",
+    "sans légende": "no caption",
+    # Rapports périodiques
+    "Rapport mensuel": "Monthly report",
+    "Rapport trimestriel": "Quarterly report",
+    "Rapport annuel": "Annual report",
+    "Rapport au bailleur": "Donor report",
+    "{kind} du {start} au {end}": "{kind} from {start} to {end}",
+    "Contexte et évolution de la situation": "Context and how the situation evolved",
+    "Progrès vers les résultats": "Progress towards results",
+    "Activités réalisées sur la période": "Activities carried out during the period",
+    "Suivi des indicateurs": "Indicator monitoring",
+    "Redevabilité : plaintes et retours": "Accountability: complaints and feedback",
+    "Difficultés rencontrées et mesures prises": "Difficulties encountered and measures taken",
+    "Leçons apprises": "Lessons learned",
+    "Perspectives pour la période suivante": "Outlook for the next period",
+    "[À compléter : aucune exécution d'activité n'a été saisie sur cette période.]": (
+        "[To be completed: no activity execution has been entered for this period.]"
+    ),
+    "| Dates | Activité | Lieu | Femmes | Hommes | Enfants | Total | Rapport |": (
+        "| Dates | Activity | Place | Women | Men | Children | Total | Report |"
+    ),
+    "{count} exécution(s)": "{count} execution(s)",
+    "[À compléter : aucun indicateur n'est défini pour ce projet.]": (
+        "[To be completed: no indicator is defined for this project.]"
+    ),
+    "| Code | Indicateur | Référence | Cible | Sur la période | Cumul | Atteinte |": (
+        "| Code | Indicator | Baseline | Target | In the period | Cumulative | Achievement |"
+    ),
+    "unité ?": "unit?",
+    "[À compléter : aucun budget n'est saisi pour ce projet.]": (
+        "[To be completed: no budget has been entered for this project.]"
+    ),
+    "| Poste | Prévu ({c}) | Dépensé sur la période ({c}) | Dépensé cumulé ({c}) | Exécution |": (
+        "| Item | Planned ({c}) | Spent in the period ({c}) | Cumulative spent ({c}) | Execution |"
+    ),
+    "Coûts de support": "Support costs",
+    "Registre des plaintes et retours": "Complaints and feedback register",
+    "Leçons apprises enregistrées": "Recorded lessons learned",
+    "Rapport d'activité : {name} ({status})": "Activity report: {name} ({status})",
+    "Saisie de l'exécution : {name} (sans rapport)": "Execution entry: {name} (no report)",
+    # Export du cadre logique, du budget et des indicateurs
+    "Cadre logique": "Logical framework",
+    "Cadre logique, indicateurs et budget": "Logical framework, indicators and budget",
+    "Indicateurs": "Indicators",
+    "Objectif général": "Overall objective",
+    "Objectif spécifique / effet": "Specific objective / outcome",
+    "Résultat / extrant": "Result / output",
+    "Niveau": "Level",
+    "Intitulé": "Title",
+    "Sources de vérification": "Sources of verification",
+    "Hypothèses": "Assumptions",
+    "Code bailleur": "Donor code",
+    "Libellé": "Label",
+    "Catégorie": "Category",
+    "Quantité": "Quantity",
+    "Unité": "Unit",
+    "Coût unitaire": "Unit cost",
+    "Fréquence": "Frequency",
+    "Prévu ({c})": "Planned ({c})",
+    "Dépensé ({c})": "Spent ({c})",
+    "Estimation": "Estimate",
+    "oui": "yes",
+    "Référence": "Baseline",
+    "Cible": "Target",
+    "Atteint": "Achieved",
+    "Taux": "Rate",
+    "Désagrégations": "Disaggregations",
+    "Source": "Source",
+    "Méthode": "Method",
+    "### Cibles par période : {name}": "### Targets by period: {name}",
+    "### Taux de change": "### Exchange rates",
+    "Devise": "Currency",
+    "Valeur en {c}": "Value in {c}",
+    "À partir du": "From",
+    "Zones": "Areas",
+    "Édité le": "Issued on",
+    # Formulaires de collecte
+    "Réponses": "Responses",
+    "Date de collecte": "Collection date",
+    "Saisi par": "Entered by",
+    "Lieu": "Place",
+    "Latitude": "Latitude",
+    "Longitude": "Longitude",
+    "Oui": "Yes",
+    "Non": "No",
+    # Reçus
+    "Reçu {number}": "Receipt {number}",
+    "{app}, abonnement à la plateforme": "{app}, platform subscription",
+    "{app} · reçu {number}": "{app} · receipt {number}",
+    "Formule {plan}, facturation {cycle}": "{plan} plan, {cycle} billing",
+    "Option {addon}, facturation {cycle}": "{addon} add-on, {cycle} billing",
+    " : {count} crédits IA": ": {count} AI credits",
+    "| Désignation | Montant |": "| Description | Amount |",
+    "Total payé": "Total paid",
+    "Détail": "Details",
+    "Remboursement": "Refund",
+    "Ce paiement a été remboursé le {date}.": "This payment was refunded on {date}.",
+    " Motif : {note}": " Reason: {note}",
+    "Espace": "Workspace",
+    "Date de paiement": "Payment date",
+    "Moyen de paiement": "Payment method",
+    "Référence du paiement": "Payment reference",
+    "mensuelle": "monthly",
+    "annuelle": "annual",
+    "à l'usage": "pay-as-you-go",
+    "Paiement en ligne": "Online payment",
+    "Mobile money": "Mobile money",
+    "Virement bancaire": "Bank transfer",
+    "Espèces": "Cash",
+    "Autre": "Other",
+    # SMS envoyés aux personnes qui font un retour
+    "{name} : message reçu (réf. {reference}). Il sera traité de façon confidentielle ; vos données ne servent qu'à y répondre.{rights} Répondez à ce numéro pour ajouter des précisions.": (
+        "{name}: message received (ref. {reference}). It will be handled confidentially; your data is only used to respond to it.{rights} Reply to this number to add details."
+    ),
+    " Pour consulter ou faire effacer vos données : {contact}.": (
+        " To see or erase your data: {contact}."
+    ),
+}
+
+EN: dict[str, str] = {**ERRORS, **TEXTS}

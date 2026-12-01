@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.documents.render import Layout
+from app.i18n import tr
 from app.models import DocumentTemplate, Project
 
 SectionSpec = tuple[str, str, str]  # clé, titre, consigne
@@ -68,7 +69,10 @@ async def resolve(
 ) -> Plan:
     template = await pick(session, project, kind, template_id)
     if template is None or not template.sections:
-        return Plan(None, [(k, t, "") for k, t in builtin], layout_of(template))
+        # Sections intégrées : intitulés dans la langue du projet.
+        return Plan(
+            None, [(k, tr(t, project.language), "") for k, t in builtin], layout_of(template)
+        )
     return Plan(
         template.id,
         [(s["key"], s["title"], s.get("guidance", "")) for s in template.sections],

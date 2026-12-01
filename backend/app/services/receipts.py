@@ -5,7 +5,9 @@ from decimal import Decimal
 
 from fastapi import HTTPException, status
 
+from app.core.config import get_settings
 from app.documents.render import Layout, RenderedDocument, Section, to_pdf
+from app.i18n import resolve, tr
 from app.models import Organization, Payment, PaymentStatus
 
 PLAN_NAMES = {"solo": "Solo", "team": "Équipe", "institution": "Institution"}
@@ -20,48 +22,71 @@ METHOD_NAMES = {
 }
 
 
-def _money(amount: Decimal, currency: str) -> str:
+def _money(amount: Decimal, currency: str, language: str = "fr") -> str:
     whole, _, cents = f"{amount:,.2f}".partition(".")
+    if language == "en":
+        return f"{whole}.{cents} {currency}"
     return f"{whole.replace(',', ' ')},{cents} {currency}"
 
 
-def document(payment: Payment, organization: Organization) -> RenderedDocument:
+def document(
+    payment: Payment, organization: Organization, language: str | None = None
+) -> RenderedDocument:
+    """Reçu dans la langue demandée, par défaut celle de la personne qui le télécharge."""
+    lang = resolve(language)
+    app_name = get_settings().app_name
     paid_at = payment.paid_at or payment.created_at
-    item = f"Formule {PLAN_NAMES.get(payment.plan, payment.plan)}, facturation " + CYCLE_NAMES.get(
-        payment.cycle, payment.cycle
+    cycle = tr(CYCLE_NAMES.get(payment.cycle, payment.cycle), lang)
+    item = tr(
+        "Formule {plan}, facturation {cycle}",
+        lang,
+        plan=tr(PLAN_NAMES.get(payment.plan, payment.plan), lang),
+        cycle=cycle,
     )
     if payment.addon:
-        item = (
-            f"Option {ADDON_NAMES.get(payment.addon, payment.addon)}, facturation "
-            + CYCLE_NAMES.get(payment.cycle, payment.cycle)
+        item = tr(
+            "Option {addon}, facturation {cycle}",
+            lang,
+            addon=tr(ADDON_NAMES.get(payment.addon, payment.addon), lang),
+            cycle=cycle,
         )
     if payment.credits:
-        item += f" : {payment.credits} crédits IA"
+        item += tr(" : {count} crédits IA", lang, count=payment.credits)
+    amount = _money(payment.amount, payment.currency, lang)
     content = (
-        "| Désignation | Montant |\n|---|---|\n"
-        f"| {item} | {_money(payment.amount, payment.currency)} |\n"
-        f"| **Total payé** | **{_money(payment.amount, payment.currency)}** |"
+        tr("| Désignation | Montant |", lang) + "\n|---|---|\n"
+        f"| {item} | {amount} |\n"
+        f"| **{tr('Total payé', lang)}** | **{amount}** |"
     )
-    sections = [Section("Détail", content)]
+    sections = [Section(tr("Détail", lang), content)]
     if payment.status == PaymentStatus.REFUNDED and payment.refunded_at:
         sections.append(
             Section(
-                "Remboursement",
-                f"Ce paiement a été remboursé le {payment.refunded_at:%d/%m/%Y}."
-                + (f" Motif : {payment.note}" if payment.note else ""),
+                tr("Remboursement", lang),
+                tr(
+                    "Ce paiement a été remboursé le {date}.",
+                    lang,
+                    date=f"{payment.refunded_at:%d/%m/%Y}",
+                )
+                + (tr(" Motif : {note}", lang, note=payment.note) if payment.note else ""),
             )
         )
     return RenderedDocument(
-        title=f"Reçu {payment.receipt_number}",
-        subtitle="We MEAL, abonnement à la plateforme",
+        title=tr("Reçu {number}", lang, number=payment.receipt_number),
+        subtitle=tr("{app}, abonnement à la plateforme", lang, app=app_name),
         meta=[
-            ("Espace", organization.name),
-            ("Date de paiement", f"{paid_at:%d/%m/%Y}"),
-            ("Moyen de paiement", METHOD_NAMES.get(payment.method, payment.method)),
-            ("Référence", payment.reference),
+            (tr("Espace", lang), organization.name),
+            (tr("Date de paiement", lang), f"{paid_at:%d/%m/%Y}"),
+            (
+                tr("Moyen de paiement", lang),
+                tr(METHOD_NAMES.get(payment.method, payment.method), lang),
+            ),
+            (tr("Référence du paiement", lang), payment.reference),
         ],
         sections=sections,
-        layout=Layout(footer=f"We MEAL · reçu {payment.receipt_number}"),
+        layout=Layout(
+            footer=tr("{app} · reçu {number}", lang, app=app_name, number=payment.receipt_number)
+        ),
     )
 
 

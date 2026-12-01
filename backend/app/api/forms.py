@@ -15,6 +15,7 @@ from sqlalchemy import func, select
 from app.api.deps import AnyMember, SessionDep, plan_feature
 from app.api.projects import Collector, Planner, ProjectAdmin, _log
 from app.documents.spreadsheet import save_as_text
+from app.i18n import tr
 from app.models import CollectionForm, FormSubmission, Project, User
 from app.schemas.form import (
     FormField,
@@ -297,23 +298,28 @@ async def summary(
     return forms_svc.summarize(_fields(form), list(rows))
 
 
-def _cell(value: Any) -> Any:
+def _cell(value: Any, language: str = "fr") -> Any:
     if isinstance(value, bool):
-        return "Oui" if value else "Non"
+        return tr("Oui" if value else "Non", language)
     if isinstance(value, list):
         return ", ".join(str(v) for v in value)
     return value
 
 
 def _workbook(
-    form: CollectionForm, rows: list[tuple[FormSubmission, str]], personal: bool
+    form: CollectionForm,
+    rows: list[tuple[FormSubmission, str]],
+    personal: bool,
+    language: str = "fr",
 ) -> bytes:
     fields = [f for f in _fields(form) if personal or not f.personal]
     wb = Workbook()
     ws = wb.active
     assert ws is not None
-    ws.title = "Réponses"
-    headers = ["Date de collecte", "Saisi par", "Lieu", "Latitude", "Longitude"]
+    ws.title = tr("Réponses", language)
+    headers = [
+        tr(h, language) for h in ("Date de collecte", "Saisi par", "Lieu", "Latitude", "Longitude")
+    ]
     _sheet(ws, headers + [f.label for f in fields], [18, 20, 20, 11, 11] + [24] * len(fields))
     for submission, name in rows:
         ws.append(
@@ -323,7 +329,7 @@ def _workbook(
                 submission.location,
                 submission.latitude,
                 submission.longitude,
-                *(_cell(submission.answers.get(f.key)) for f in fields),
+                *(_cell(submission.answers.get(f.key), language) for f in fields),
             ]
         )
     _wrap(ws)
@@ -342,7 +348,7 @@ async def export_submissions(
     project = await svc.get_project(session, org_id, project_id)
     form = await _get(session, project, form_id)
     submissions = await _submissions(session, form)
-    content = await asyncio.to_thread(_workbook, form, submissions, personal)
+    content = await asyncio.to_thread(_workbook, form, submissions, personal, project.language)
     # Un export emporte les réponses hors de l'application : il est toujours journalisé.
     _log(
         session,

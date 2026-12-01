@@ -3,6 +3,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.i18n import LocalizedStr
 from app.models import TorStatus
 
 
@@ -68,7 +69,7 @@ class TorVersionOut(BaseModel):
     id: UUID
     version: int
     title: str
-    note: str
+    note: LocalizedStr
     created_by: UUID | None
     created_at: datetime
 

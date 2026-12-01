@@ -3,9 +3,15 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI, Request, Response, status
+from fastapi.exception_handlers import (
+    http_exception_handler,
+    request_validation_exception_handler,
+)
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api import (
     accountability,
@@ -34,6 +40,7 @@ from app.core.observability import (
     metrics_payload,
     setup_logging,
 )
+from app.i18n import LanguageMiddleware, translate_message
 from app.services import ratelimit
 from app.services.jobs import QueueUnavailable
 
@@ -59,6 +66,7 @@ app = FastAPI(
     redoc_url=None,
 )
 app.add_middleware(ObservabilityMiddleware)
+app.add_middleware(LanguageMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
@@ -70,7 +78,30 @@ app.add_middleware(
 
 @app.exception_handler(QueueUnavailable)
 async def queue_unavailable(_: Request, exc: QueueUnavailable) -> JSONResponse:
-    return JSONResponse({"detail": str(exc)}, status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
+    return JSONResponse(
+        {"detail": translate_message(str(exc))}, status_code=status.HTTP_503_SERVICE_UNAVAILABLE
+    )
+
+
+@app.exception_handler(StarletteHTTPException)
+async def translated_http_exception(request: Request, exc: StarletteHTTPException) -> Response:
+    """Message d'erreur dans la langue de la requête (le code le lève en français)."""
+    if isinstance(exc.detail, str):
+        exc.detail = translate_message(exc.detail)
+    return await http_exception_handler(request, exc)
+
+
+_VALUE_ERROR = "Value error, "
+
+
+@app.exception_handler(RequestValidationError)
+async def translated_validation_error(request: Request, exc: RequestValidationError) -> Response:
+    """Messages des validateurs (« Value error, La date de fin… ») dans la langue de la requête."""
+    for error in exc.errors():
+        message = error.get("msg")
+        if isinstance(message, str) and message.startswith(_VALUE_ERROR):
+            error["msg"] = _VALUE_ERROR + translate_message(message[len(_VALUE_ERROR) :])
+    return await request_validation_exception_handler(request, exc)
 
 
 api = APIRouter(prefix="/api/v1")

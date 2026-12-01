@@ -1,4 +1,5 @@
 import type { LessonIn, PeriodicKind, Project, Report } from "./api";
+import { TO_COMPLETE } from "./markdown";
 
 export const EMPTY_LESSON: LessonIn = {
   title: "",
@@ -11,7 +12,7 @@ export const EMPTY_LESSON: LessonIn = {
 
 const plain = (markdown: string) =>
   markdown
-    .replace(/\s*\[(?:[SP]\d+|source introuvable)\]/g, "")
+    .replace(/\s*\[(?:[SP]\d+|source introuvable|source not found)\]/g, "")
     .replace(/\*\*/g, "")
     .trim();
 
@@ -21,11 +22,11 @@ export function lessonFromReport(report: Report): LessonIn {
   const first = content
     .split("\n")
     .map((line) => line.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim())
-    .find((line) => line && !line.startsWith("[À compléter"));
+    .find((line) => line && !TO_COMPLETE.test(line));
   return {
     ...EMPTY_LESSON,
     title: (first ?? "").slice(0, 200),
-    description: content.startsWith("[À compléter") ? "" : content,
+    description: TO_COMPLETE.test(content) ? "" : content,
     source_report_id: report.id,
   };
 }

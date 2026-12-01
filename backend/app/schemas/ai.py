@@ -5,6 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.i18n import LocalizedStr
 from app.models import DocumentStatus, JobStatus, ProposalStatus
 
 Level = Literal["goal", "outcome", "output", "activity", "sub_activity"]
@@ -150,7 +151,7 @@ class DocumentOut(ORMModel):
     status: DocumentStatus
     page_count: int
     text_chars: int
-    error: str
+    error: LocalizedStr
     created_at: datetime
 
 
@@ -169,7 +170,7 @@ class JobOut(ORMModel):
     kind: str
     status: JobStatus
     result: dict[str, Any]
-    error: str
+    error: LocalizedStr
     created_at: datetime
     finished_at: datetime | None
 
@@ -201,7 +202,7 @@ class AiCallOut(BaseModel):
     purpose: str
     model: str
     status: str
-    error: str
+    error: LocalizedStr
     cost_usd: Decimal
     duration_ms: int
     input_tokens: int

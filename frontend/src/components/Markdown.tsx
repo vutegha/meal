@@ -1,22 +1,25 @@
 import type { ReactNode } from "react";
 
-import { parseMarkdown } from "@/lib/markdown";
+import { parseMarkdown, TO_COMPLETE } from "@/lib/markdown";
 
 /** Affiche le Markdown simple des documents rédigés (même sous-ensemble que les exports). */
 
-const MARKS = /(\[[SP]\d+\]|\[source introuvable\]|\[À compléter[^\]]*\])/;
+// Marques posées par le serveur, en français ou en anglais selon la langue du projet.
+const MARKS =
+  /(\[[SP]\d+\]|\[source (?:introuvable|not found)\]|\[(?:À compléter|To be completed)[^\]]*\])/;
+const UNKNOWN_SOURCE = /^\[source (?:introuvable|not found)\]$/;
 
 /** Renvois aux sources et manques signalés, mis en évidence pour le relecteur. */
 function Marks({ text }: { text: string }): ReactNode {
   return text.split(MARKS).map((part, index) => {
     if (index % 2 === 0) return part;
-    if (part === "[source introuvable]")
+    if (UNKNOWN_SOURCE.test(part))
       return (
         <mark key={index} className="rounded bg-red-100 px-1 text-red-800">
           {part}
         </mark>
       );
-    if (part.startsWith("[À compléter"))
+    if (TO_COMPLETE.test(part))
       return (
         <mark key={index} className="rounded bg-amber-100 px-1 text-amber-900">
           {part}
