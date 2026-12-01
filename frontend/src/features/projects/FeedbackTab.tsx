@@ -33,6 +33,7 @@ import {
   smsConfigQuery,
 } from "@/lib/queries";
 
+import { FeedbackTrendsCard } from "./FeedbackTrends";
 import { useInvalidateProject } from "./useInvalidateProject";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -691,6 +692,10 @@ export function FeedbackTab({ orgId, projectId }: { orgId: string; projectId: st
             </div>
           ))}
         </div>
+      )}
+
+      {s && s.total > 0 && (
+        <FeedbackTrendsCard orgId={orgId} projectId={projectId} canPlan={permissions.plan(role)} />
       )}
 
       <Card title={t("feedback.title")}>

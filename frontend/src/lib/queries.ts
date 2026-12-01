@@ -169,6 +169,12 @@ export const feedbackStatsQuery = (orgId: string, projectId: string) =>
     queryFn: () => accountabilityApi.feedbackStats(orgId, projectId),
   });
 
+export const feedbackTrendsQuery = (orgId: string, projectId: string) =>
+  queryOptions({
+    queryKey: [...projectKey(orgId, projectId), "feedback", "trends"],
+    queryFn: () => accountabilityApi.feedbackTrends(orgId, projectId),
+  });
+
 export const smsConfigQuery = (orgId: string) =>
   queryOptions({
     queryKey: ["orgs", orgId, "sms-config"],

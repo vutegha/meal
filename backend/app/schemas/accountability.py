@@ -52,6 +52,50 @@ class FeedbackSuggestionOut(FeedbackSuggestion):
     refused: bool = False
 
 
+class TrendTheme(BaseModel):
+    title: str
+    summary: str
+    references: list[str]
+    locations: list[str]
+    weak_signal: bool
+
+
+class TrendLesson(BaseModel):
+    title: str
+    description: str
+    recommendation: str
+
+
+class FeedbackTrendsDraft(BaseModel):
+    """Analyse proposée par le modèle léger, avant vérification des références."""
+
+    overview: str
+    themes: list[TrendTheme]
+    lessons: list[TrendLesson]
+
+
+class FeedbackTrendsIn(BaseModel):
+    # Par défaut : les 90 derniers jours.
+    period_start: date | None = None
+    period_end: date | None = None
+
+    @model_validator(mode="after")
+    def _order(self) -> "FeedbackTrendsIn":
+        if self.period_start and self.period_end and self.period_start > self.period_end:
+            raise ValueError("La fin de la période précède son début")
+        return self
+
+
+class FeedbackTrendsOut(FeedbackTrendsDraft):
+    job_id: UUID
+    generated_at: datetime | None
+    period_start: date
+    period_end: date
+    # Retours analysés (non sensibles) et retours sensibles seulement comptés.
+    analysed: int
+    sensitive: int
+
+
 class FeedbackUpdate(BaseModel):
     received_on: date | None = None
     channel: FeedbackChannel | None = None

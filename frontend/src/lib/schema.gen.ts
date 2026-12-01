@@ -827,6 +827,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/dashboard/summary": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Dashboard Summary
+     * @description Quelques phrases sur le tableau de bord affiché, tirées des seuls chiffres agrégés.
+     */
+    post: operations["dashboard_summary_api_v1_orgs__org_id__dashboard_summary_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/drafting/drafts": {
     parameters: {
       query?: never;
@@ -1692,6 +1712,32 @@ export interface paths {
     get: operations["feedback_stats_api_v1_orgs__org_id__projects__project_id__feedback_stats_get"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/feedback/trends": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Latest Feedback Trends
+     * @description Dernière analyse des tendances réussie pour le projet.
+     */
+    get: operations["latest_feedback_trends_api_v1_orgs__org_id__projects__project_id__feedback_trends_get"];
+    put?: never;
+    /**
+     * Start Feedback Trends
+     * @description Lance l'analyse des tendances des retours de la période (90 derniers jours par défaut).
+     *
+     *     Les retours sensibles ne sont pas transmis au modèle : seulement leur nombre.
+     */
+    post: operations["start_feedback_trends_api_v1_orgs__org_id__projects__project_id__feedback_trends_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -3442,6 +3488,16 @@ export interface components {
       /** Title */
       title: string;
     };
+    /**
+     * DashboardSummary
+     * @description Quelques phrases tirées des chiffres du tableau de bord (proposition de l'IA).
+     */
+    DashboardSummary: {
+      /** Concerns */
+      concerns: string[];
+      /** Highlights */
+      highlights: string[];
+    };
     /** DocumentOut */
     DocumentOut: {
       /**
@@ -4404,6 +4460,43 @@ export interface components {
        * @enum {string}
        */
       urgency: "low" | "normal" | "high";
+    };
+    /** FeedbackTrendsIn */
+    FeedbackTrendsIn: {
+      /** Period End */
+      period_end?: string | null;
+      /** Period Start */
+      period_start?: string | null;
+    };
+    /** FeedbackTrendsOut */
+    FeedbackTrendsOut: {
+      /** Analysed */
+      analysed: number;
+      /** Generated At */
+      generated_at: string | null;
+      /**
+       * Job Id
+       * Format: uuid
+       */
+      job_id: string;
+      /** Lessons */
+      lessons: components["schemas"]["TrendLesson"][];
+      /** Overview */
+      overview: string;
+      /**
+       * Period End
+       * Format: date
+       */
+      period_end: string;
+      /**
+       * Period Start
+       * Format: date
+       */
+      period_start: string;
+      /** Sensitive */
+      sensitive: number;
+      /** Themes */
+      themes: components["schemas"]["TrendTheme"][];
     };
     /** FeedbackUpdate */
     FeedbackUpdate: {
@@ -6711,6 +6804,28 @@ export interface components {
       /** Uri */
       uri: string;
     };
+    /** TrendLesson */
+    TrendLesson: {
+      /** Description */
+      description: string;
+      /** Recommendation */
+      recommendation: string;
+      /** Title */
+      title: string;
+    };
+    /** TrendTheme */
+    TrendTheme: {
+      /** Locations */
+      locations: string[];
+      /** References */
+      references: string[];
+      /** Summary */
+      summary: string;
+      /** Title */
+      title: string;
+      /** Weak Signal */
+      weak_signal: boolean;
+    };
     /** UnreadCount */
     UnreadCount: {
       /** Unread */
@@ -8416,6 +8531,44 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["OrgDashboard"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  dashboard_summary_api_v1_orgs__org_id__dashboard_summary_post: {
+    parameters: {
+      query?: {
+        year?: number | null;
+        month?: number | null;
+        zone?: string;
+        location?: string;
+        project_id?: string | null;
+        beneficiary?: ("women" | "men" | "girls" | "boys" | "with_disability") | null;
+      };
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DashboardSummary"];
         };
       };
       /** @description Validation Error */
@@ -10602,6 +10755,74 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["FeedbackStats"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  latest_feedback_trends_api_v1_orgs__org_id__projects__project_id__feedback_trends_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FeedbackTrendsOut"] | null;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  start_feedback_trends_api_v1_orgs__org_id__projects__project_id__feedback_trends_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FeedbackTrendsIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JobOut"];
         };
       };
       /** @description Validation Error */
