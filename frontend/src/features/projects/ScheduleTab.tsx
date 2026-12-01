@@ -39,6 +39,7 @@ import {
 } from "@/lib/schedule";
 
 import { TorBadge } from "./TorTab";
+import { JobProgress } from "./JobProgress";
 import { useJob } from "./useJob";
 
 /** Largeur d'un mois dans le diagramme, en pixels. */
@@ -817,11 +818,7 @@ function TorSection({
               {t("schedule.torBlank")}
             </Button>
           </div>
-          {busy && (
-            <p role="status" className="text-sm text-slate-600">
-              {t("schedule.torRunning")}
-            </p>
-          )}
+          {busy && <JobProgress label={t("schedule.torRunning")} job={job.job} />}
         </div>
       )}
       <ErrorText error={generate.error ?? job.error ?? create.error} />

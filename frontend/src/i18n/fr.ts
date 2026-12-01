@@ -112,6 +112,18 @@ export const fr = {
     closeConfirm: "Effacer définitivement l'espace « {{name}} » et toutes ses données ?",
     closeAction: "Fermer et tout effacer",
   },
+  job: {
+    queued: "En attente du service de génération…",
+    remaining: "Encore environ {{time}}",
+    almost: "Presque terminé, encore quelques instants…",
+    longer: "Plus long que d'habitude, la génération continue…",
+    elapsed: "Temps écoulé : {{time}}",
+    leave: "Vous pouvez quitter cette page : vous serez prévenu dans « À faire » à la fin.",
+    minutes_one: "{{count}} min",
+    minutes_other: "{{count}} min",
+    seconds_one: "{{count}} s",
+    seconds_other: "{{count}} s",
+  },
   notifications: {
     bell: "À faire",
     bellUnread_one: "À faire : {{count}} rappel non lu",

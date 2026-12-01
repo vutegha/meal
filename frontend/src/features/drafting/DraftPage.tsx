@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Markdown } from "@/components/Markdown";
 import { Badge, Button, Card, ErrorText } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
+import { JobProgress } from "@/features/projects/JobProgress";
 import { useJob } from "@/features/projects/useJob";
 import {
   type Draft,
@@ -180,11 +181,7 @@ function SectionCard({
           </div>
         )}
 
-        {busy && (
-          <p role="status" className="text-sm text-brand-700">
-            ✨ {t("drafting.writing")}
-          </p>
-        )}
+        {busy && <JobProgress label={`✨ ${t("drafting.writing")}`} job={job.job} />}
         <ErrorText error={job.error || write.error || accept.error || reject.error || save.error} />
 
         <div className="flex flex-wrap gap-2">

@@ -674,6 +674,15 @@ TEXTS: dict[str, str] = {
     "{project} : {document} « {title} » attend votre validation depuis le {date}.": (
         "{project}: {document} “{title}” has been awaiting your approval since {date}."
     ),
+    "l'extraction du cadre logique": "the logframe extraction",
+    "la lecture du document scanné": "reading the scanned document",
+    "la rédaction du TdR": "drafting the ToR",
+    "la rédaction du rapport d'activité": "drafting the activity report",
+    "la rédaction du rapport périodique": "drafting the periodic report",
+    "la rédaction de la section": "drafting the section",
+    "la génération": "the generation",
+    "{task} est terminée : le résultat est prêt à relire.": "{task} is finished: the result is ready for review.",
+    "{task} a échoué : relancez-la.": "{task} failed: please start it again.",
     "Le TdR": "The ToR",
     "Le rapport d'activité": "The activity report",
     "Le rapport périodique": "The periodic report",

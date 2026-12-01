@@ -19,8 +19,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.db import bind_org, system_session
 from app.llm.client import LLMError
-from app.models import Job, JobStatus
-from app.services import drafting, ocr
+from app.models import Job, JobStatus, Project
+from app.services import drafting, notifications, ocr
 from app.services.extraction import run_logframe_extraction
 from app.services.periodic import run_periodic_generation
 from app.services.report import run_report_generation
@@ -52,6 +52,44 @@ QUEUED_TOO_LONG = timedelta(hours=2)
 INTERRUPTED = "Tâche interrompue (délai dépassé ou arrêt du serveur). Relancez-la."
 NOT_STARTED = "Tâche jamais démarrée (service des tâches arrêté). Relancez-la."
 QUEUE_DOWN = "Service des tâches indisponible : réessayez dans quelques minutes."
+
+
+# Durée de départ, en secondes, tant que l'organisation n'a pas d'historique pour ce type.
+DEFAULT_SECONDS: dict[str, int] = {
+    "logframe_extraction": 150,
+    "tor_generation": 60,
+    "report_generation": 60,
+    "periodic_generation": 90,
+    "document_ocr": 60,
+    "drafting_section": 45,
+}
+# Nombre de tâches terminées prises en compte pour l'estimation.
+HISTORY = 20
+
+
+async def expected_seconds(session: AsyncSession, organization_id: Any, kind: str) -> int | None:
+    """Durée habituelle d'une tâche : médiane des dernières tâches réussies du même type dans
+    l'organisation, sinon une valeur de départ."""
+    rows = await session.execute(
+        select(Job.started_at, Job.finished_at)
+        .where(
+            Job.organization_id == organization_id,
+            Job.kind == kind,
+            Job.status == JobStatus.SUCCEEDED,
+            Job.started_at.is_not(None),
+            Job.finished_at.is_not(None),
+        )
+        .order_by(Job.finished_at.desc())
+        .limit(HISTORY)
+    )
+    durations = sorted(
+        (finished - started).total_seconds()
+        for started, finished in rows.all()
+        if finished and started
+    )
+    if not durations:
+        return DEFAULT_SECONDS.get(kind)
+    return max(1, round(durations[len(durations) // 2]))
 
 
 class QueueUnavailable(Exception):
@@ -87,7 +125,46 @@ async def run_job(job_id: UUID) -> None:
             job.status = JobStatus.FAILED
             job.error = str(exc) if isinstance(exc, LLMError) else "Erreur inattendue du serveur."
         job.finished_at = datetime.now(UTC)
+        await _notify_finished(session, job)
         await session.commit()
+
+
+# Au-delà, la personne a sans doute quitté l'écran : elle est prévenue de la fin.
+LONG_JOB = timedelta(seconds=30)
+# Onglet du projet où retrouver le résultat.
+JOB_TABS = {
+    "logframe_extraction": "documents",
+    "document_ocr": "documents",
+    "tor_generation": "tor",
+    "report_generation": "execution",
+    "periodic_generation": "reports",
+}
+
+
+async def _notify_finished(session: AsyncSession, job: Job) -> None:
+    if (
+        job.created_by is None
+        or job.started_at is None
+        or job.finished_at is None
+        or job.finished_at - job.started_at < LONG_JOB
+    ):
+        return
+    project = await session.get(Project, job.project_id) if job.project_id else None
+    kind = "job_succeeded" if job.status == JobStatus.SUCCEEDED else "job_failed"
+    await notifications.notify(
+        session,
+        organization_id=job.organization_id,
+        user_ids={job.created_by},
+        kind=kind,
+        data={
+            "project_code": project.code if project else "",
+            "job_kind": job.kind,
+            "tab": JOB_TABS.get(job.kind, ""),
+        },
+        dedup_key=f"{kind}:{job.id}",
+        project_id=project.id if project else None,
+        entity_id=job.id,
+    )
 
 
 async def abandon(job_id: UUID, message: str) -> bool:

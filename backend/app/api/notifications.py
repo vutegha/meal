@@ -24,7 +24,7 @@ def _out(n: Notification, language: str) -> NotificationOut:
         text=svc.render(n.kind, n.data, language),
         project_id=n.project_id,
         project_code=str(n.data.get("project_code", "")),
-        tab=svc.KINDS.get(n.kind),
+        tab=str(n.data.get("tab") or svc.KINDS.get(n.kind) or "") or None,
         entity_id=n.entity_id,
         urgent=n.urgent,
         created_at=n.created_at,

@@ -12,3 +12,8 @@ def test_dated_model_uses_its_own_price() -> None:
 def test_haiku_long_prompt_rate() -> None:
     assert estimate_cost("claude-haiku-5-5", 10_000, 1_000, 0, 0) == Decimal("0.0015")
     assert estimate_cost("claude-haiku-5-5", 200_000, 1_000, 0, 0) == Decimal("0.1025")
+
+
+def test_sonnet_cache_read_rate() -> None:
+    # Lecture du cache : 0,10 $ par million de jetons (et non 0,20).
+    assert estimate_cost("claude-sonnet-5-5", 0, 0, 1_000_000, 0) == Decimal("0.10")

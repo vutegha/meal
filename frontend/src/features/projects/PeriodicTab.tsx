@@ -13,6 +13,7 @@ import { periodicListQuery, periodicQuery, templatesQuery } from "@/lib/queries"
 import { DocumentEditor } from "./DocumentEditor";
 import { TorBadge } from "./TorTab";
 import { useInvalidateProject } from "./useInvalidateProject";
+import { JobProgress } from "./JobProgress";
 import { useJob } from "./useJob";
 
 const COMPUTED = new Set(["activites", "indicateurs", "budget"]);
@@ -219,11 +220,7 @@ function PeriodicView({
       <Link to="." search={{ tab: "reports" }} className="text-sm text-brand-700 hover:underline">
         ← {t("periodic.back")}
       </Link>
-      {busy && (
-        <p role="status" className="text-sm text-slate-600">
-          {t("periodic.running")}
-        </p>
-      )}
+      {busy && <JobProgress label={t("periodic.running")} job={job.job} />}
       <ErrorText error={report.error ?? generate.error ?? job.error ?? refresh.error} />
       {doc && (
         <DocumentEditor

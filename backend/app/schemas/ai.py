@@ -172,7 +172,11 @@ class JobOut(ORMModel):
     result: dict[str, Any]
     error: LocalizedStr
     created_at: datetime
+    started_at: datetime | None = None
     finished_at: datetime | None
+    # Durée habituelle de ce type de tâche dans l'organisation (médiane des dernières), pour
+    # afficher une estimation pendant l'attente.
+    expected_seconds: int | None = None
 
 
 class ProposalOut(ORMModel):

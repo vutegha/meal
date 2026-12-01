@@ -81,6 +81,9 @@ KINDS: dict[str, str] = {
     "tor_review_pending": "tor",
     "report_review_pending": "execution",
     "periodic_review_pending": "reports",
+    # Génération longue terminée : onglet donné par la tâche (data["tab"]).
+    "job_succeeded": "",
+    "job_failed": "",
 }
 # Envoyées par e-mail sans attendre le résumé du lundi.
 URGENT_KINDS = {"feedback_sensitive", "feedback_overdue"}
@@ -584,6 +587,22 @@ def render(kind: str, data: dict[str, Any], language: str) -> str:
                 start=d.get("period_start", ""),
                 end=d.get("period_end", ""),
             )
+        case "job_succeeded" | "job_failed":
+            task = {
+                "logframe_extraction": tr("l'extraction du cadre logique", language),
+                "document_ocr": tr("la lecture du document scanné", language),
+                "tor_generation": tr("la rédaction du TdR", language),
+                "report_generation": tr("la rédaction du rapport d'activité", language),
+                "periodic_generation": tr("la rédaction du rapport périodique", language),
+                "drafting_section": tr("la rédaction de la section", language),
+            }.get(str(data.get("job_kind", "")), tr("la génération", language))
+            text = (
+                tr("{task} est terminée : le résultat est prêt à relire.", language, task=task)
+                if kind == "job_succeeded"
+                else tr("{task} a échoué : relancez-la.", language, task=task)
+            )
+            text = text[:1].upper() + text[1:]
+            return f"{project} : {text}" if project else text
         case "tor_review_pending" | "report_review_pending" | "periodic_review_pending":
             document = {
                 "tor_review_pending": tr("Le TdR", language),

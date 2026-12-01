@@ -21,6 +21,7 @@ import { permissions } from "@/lib/permissions";
 import { logframeQuery, torQuery, torsQuery, torVersionsQuery } from "@/lib/queries";
 
 import { useInvalidateProject } from "./useInvalidateProject";
+import { JobProgress } from "./JobProgress";
 import { useJob } from "./useJob";
 
 const statusStyles: Record<TorStatus, string> = {
@@ -172,11 +173,7 @@ function TorList({ orgId, projectId }: { orgId: string; projectId: string }) {
   return (
     <Card title={t("tor.title")}>
       <p className="mb-2 text-sm text-slate-600">{t("tor.intro")}</p>
-      {busy && (
-        <p role="status" className="mb-2 text-sm text-slate-600">
-          {t("tor.running")}
-        </p>
-      )}
+      {busy && <JobProgress className="mb-2" label={t("tor.running")} job={job.job} />}
       <ErrorText error={generate.error ?? job.error ?? create.error} />
       {activities.length ? (
         <ul className="divide-y divide-slate-100">{activities.map(row)}</ul>

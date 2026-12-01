@@ -4920,6 +4920,8 @@ export interface components {
       created_at: string;
       /** Error */
       error: string;
+      /** Expected Seconds */
+      expected_seconds?: number | null;
       /** Finished At */
       finished_at: string | null;
       /**
@@ -4933,6 +4935,8 @@ export interface components {
       result: {
         [key: string]: unknown;
       };
+      /** Started At */
+      started_at?: string | null;
       status: components["schemas"]["JobStatus"];
     };
     /**
