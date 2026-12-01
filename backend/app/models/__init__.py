@@ -43,6 +43,7 @@ from app.models.execution import (
     ExecutionStatus,
 )
 from app.models.form import FIELD_TYPES, FORM_STATUSES, CollectionForm, FormSubmission
+from app.models.invoicing import InvoiceSettings
 from app.models.organization import (
     AuditLog,
     Membership,
@@ -81,6 +82,7 @@ __all__ = [
     "PaymentStatus",
     "PAYMENT_METHODS",
     "Subscription",
+    "InvoiceSettings",
     "FIELD_TYPES",
     "FORM_STATUSES",
     "CollectionForm",

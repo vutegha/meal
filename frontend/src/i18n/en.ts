@@ -1,4 +1,5 @@
 import type { Messages } from "./fr";
+import { invoicingEn } from "./invoicing.en";
 
 export const en: Messages = {
   app: { name: "Tracéo", tagline: "Monitoring, evaluation, accountability and learning" },
@@ -1004,6 +1005,7 @@ export const en: Messages = {
     },
   },
   offline: { badge: "Offline" },
+  invoicing: invoicingEn,
   audit: {
     "organization.created": "Organisation created",
     "organization.updated": "Organisation updated",
@@ -1439,8 +1441,8 @@ export const en: Messages = {
       failed: "Failed",
       refunded: "Refunded",
     },
-    receipt: "PDF receipt",
-    receiptOf: "Download receipt {{number}}",
+    receipt: "PDF invoice",
+    receiptOf: "Download invoice {{number}}",
     pending: {
       title: "Pending payments",
       line: "{{amount}}, {{plan}} plan ({{method}})",
@@ -1557,6 +1559,7 @@ export const en: Messages = {
       overview: "Overview",
       subscriptions: "Subscriptions",
       payments: "Payments",
+      invoicing: "Invoices",
     },
     overviewIntro: "The platform in numbers, and what needs action.",
     paymentsIntro: "Confirm a received transfer, refund, download a receipt.",

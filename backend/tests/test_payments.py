@@ -49,7 +49,10 @@ async def test_bank_transfer_waits_for_confirmation(client: AsyncClient) -> None
     assert out["subscription"]["plan"] == "team"
     assert out["subscription"]["status"] == "trialing"
     org_url = f"/api/v1/orgs/{ctx['org_id']}/billing/payments/{payment['id']}"
-    assert (await client.get(f"{org_url}/receipt.pdf", headers=ctx["headers"])).status_code == 404
+    # En attente : une facture pro forma, avec les coordonnées bancaires pour payer.
+    pro_forma = await client.get(f"{org_url}/receipt.pdf", headers=ctx["headers"])
+    assert pro_forma.status_code == 200
+    assert "pro-forma" in pro_forma.headers["content-disposition"]
 
     listing = await client.get(
         "/api/v1/admin/payments", headers=admin["headers"], params={"status": "pending"}

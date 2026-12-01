@@ -20,7 +20,10 @@ async def test_every_tenant_table_has_rls() -> None:
             )
         )
         tables: dict[str, bool] = {name: enabled for name, enabled in rows}
-    assert set(tables) - {"memberships", "subscriptions"} == set(rls.TENANT_TABLES)
+    # Hors RLS : appartenances, abonnements et paramètres de facturation (ligne de la plateforme
+    # sans organisation ; l'API filtre chaque lecture d'un client par son organisation).
+    exempt = {"memberships", "subscriptions", "invoice_settings"}
+    assert set(tables) - exempt == set(rls.TENANT_TABLES)
     assert all(tables[t] for t in rls.TENANT_TABLES)
     assert not tables["memberships"]
 

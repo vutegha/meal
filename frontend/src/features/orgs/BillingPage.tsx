@@ -18,9 +18,17 @@ import {
   type Payment,
   type Subscription,
 } from "@/lib/billing";
+import {
+  fromValues,
+  type InvoiceCustomer,
+  invoicingApi,
+  toValues,
+  type Values,
+} from "@/lib/invoicing";
 import { permissions } from "@/lib/permissions";
 import { catalogQuery, paymentsQuery, subscriptionQuery } from "@/lib/queries";
 
+import { CustomerFields } from "../admin/InvoicingPage";
 import { CycleToggle, PlanCard } from "../site/plans";
 import { useCurrentOrg } from "./useCurrentOrg";
 
@@ -271,6 +279,10 @@ function PendingPayments({
     mutationFn: (id: string) => billingApi.cancelPayment(orgId, id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["orgs", orgId, "billing"] }),
   });
+  const proForma = useMutation({
+    mutationFn: (p: Payment) =>
+      download(billingApi.receiptPath(orgId, p.id), `facture-pro-forma-${p.reference}.pdf`),
+  });
   if (!payments.length) return null;
   return (
     <Card title={t("billing.pending.title")}>
@@ -293,6 +305,14 @@ function PendingPayments({
             <Button
               variant="ghost"
               className="mt-2"
+              disabled={proForma.isPending}
+              onClick={() => proForma.mutate(p)}
+            >
+              {t("invoicing.proForma")}
+            </Button>
+            <Button
+              variant="ghost"
+              className="mt-2"
               disabled={cancel.isPending}
               onClick={() =>
                 window.confirm(t("billing.pending.confirmCancel")) && cancel.mutate(p.id)
@@ -303,7 +323,7 @@ function PendingPayments({
           </li>
         ))}
       </ul>
-      <ErrorText error={cancel.error} />
+      <ErrorText error={cancel.error ?? proForma.error} />
     </Card>
   );
 }
@@ -313,7 +333,7 @@ function Payments({ orgId, payments }: { orgId: string; payments: Payment[] | un
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
   const receipt = useMutation({
     mutationFn: (p: Payment) =>
-      download(billingApi.receiptPath(orgId, p.id), `recu-${p.receipt_number}.pdf`),
+      download(billingApi.receiptPath(orgId, p.id), `facture-${p.receipt_number}.pdf`),
   });
   return (
     <Card title={t("billing.payments")}>
@@ -596,8 +616,54 @@ export function BillingPage() {
         <>
           <ErrorText error={paymentsError} />
           <Payments orgId={orgId} payments={payments} />
+          <InvoiceDetails orgId={orgId} />
         </>
       )}
     </>
+  );
+}
+
+/** Coordonnées de l'organisation imprimées dans le bloc « Client » de ses factures. */
+function InvoiceDetails({ orgId }: { orgId: string }) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const key = ["orgs", orgId, "billing", "invoice-details"];
+  const { org } = useCurrentOrg();
+  const query = useQuery({ queryKey: key, queryFn: () => invoicingApi.details(orgId) });
+  const [values, setValues] = useState<Values | null>(null);
+  const [saved, setSaved] = useState(false);
+  const save = useMutation({
+    mutationFn: (body: Values) =>
+      invoicingApi.updateDetails(orgId, fromValues<InvoiceCustomer>(body)),
+    onSuccess: (data) => {
+      queryClient.setQueryData(key, data);
+      setSaved(true);
+    },
+  });
+  if (!query.data) return <ErrorText error={query.error} />;
+  const current = values ?? toValues(query.data);
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    setSaved(false);
+    save.mutate(current);
+  };
+  return (
+    <Card title={t("invoicing.details.title")}>
+      <p className="mb-4 text-sm text-slate-600">{t("invoicing.details.intro")}</p>
+      <form onSubmit={submit} className="space-y-4">
+        <CustomerFields values={current} namePlaceholder={org?.name} onChange={setValues} />
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" disabled={save.isPending}>
+            {t("common.save")}
+          </Button>
+          {saved && (
+            <p role="status" className="text-sm text-emerald-700">
+              {t("invoicing.saved")}
+            </p>
+          )}
+          <ErrorText error={save.error} />
+        </div>
+      </form>
+    </Card>
   );
 }

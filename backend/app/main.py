@@ -23,6 +23,7 @@ from app.api import (
     drafting,
     executions,
     forms,
+    invoicing,
     organizations,
     periodic,
     personal_data,
@@ -120,6 +121,7 @@ api.include_router(templates.router)
 api.include_router(forms.router)
 api.include_router(sms.router)
 api.include_router(admin.router)
+api.include_router(invoicing.router)
 api.include_router(personal_data.router)
 api.include_router(drafting.router)
 app.include_router(api)

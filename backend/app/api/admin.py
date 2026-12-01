@@ -40,7 +40,7 @@ from app.schemas.admin import (
     AdminSummary,
 )
 from app.schemas.billing import PaymentOut
-from app.services import audit, receipts
+from app.services import audit, invoicing
 from app.services import billing as svc
 
 router = APIRouter(prefix="/admin", tags=["administration"])
@@ -435,5 +435,5 @@ async def admin_receipt(payment_id: UUID, _: PlatformAdmin, session: SessionDep)
     payment = await _get_payment(session, payment_id)
     organization = await session.get(Organization, payment.organization_id)
     assert organization is not None
-    content = await receipts.pdf(payment, organization)
-    return Response(content, media_type="application/pdf", headers=receipts.headers(payment))
+    content = await invoicing.pdf(session, payment, organization)
+    return Response(content, media_type="application/pdf", headers=invoicing.headers(payment))

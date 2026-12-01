@@ -4,6 +4,109 @@
  */
 
 export interface paths {
+  "/api/v1/admin/invoicing": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Platform */
+    get: operations["get_platform_api_v1_admin_invoicing_get"];
+    /**
+     * Update Platform
+     * @description Remplace les valeurs de la plateforme ; un champ vide revient à la valeur par défaut.
+     */
+    put: operations["update_platform_api_v1_admin_invoicing_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/invoicing/logo": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Platform Logo */
+    get: operations["platform_logo_api_v1_admin_invoicing_logo_get"];
+    /** Upload Platform Logo */
+    put: operations["upload_platform_logo_api_v1_admin_invoicing_logo_put"];
+    post?: never;
+    /**
+     * Delete Platform Logo
+     * @description Revient au logo par défaut.
+     */
+    delete: operations["delete_platform_logo_api_v1_admin_invoicing_logo_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/invoicing/orgs/{org_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Org */
+    get: operations["get_org_api_v1_admin_invoicing_orgs__org_id__get"];
+    /** Update Org */
+    put: operations["update_org_api_v1_admin_invoicing_orgs__org_id__put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/invoicing/orgs/{org_id}/logo": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Org Logo */
+    get: operations["org_logo_api_v1_admin_invoicing_orgs__org_id__logo_get"];
+    /** Upload Org Logo */
+    put: operations["upload_org_logo_api_v1_admin_invoicing_orgs__org_id__logo_put"];
+    post?: never;
+    /**
+     * Delete Org Logo
+     * @description Revient au logo de la plateforme.
+     */
+    delete: operations["delete_org_logo_api_v1_admin_invoicing_orgs__org_id__logo_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/invoicing/preview.pdf": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Preview
+     * @description Facture d'exemple avec les valeurs appliquées (à un client, ou à la plateforme).
+     */
+    get: operations["preview_api_v1_admin_invoicing_preview_pdf_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/admin/payments": {
     parameters: {
       query?: never;
@@ -568,6 +671,27 @@ export interface paths {
     put?: never;
     /** Checkout */
     post: operations["checkout_api_v1_orgs__org_id__billing_checkout_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/billing/invoice-details": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Customer */
+    get: operations["get_customer_api_v1_orgs__org_id__billing_invoice_details_get"];
+    /**
+     * Update Customer
+     * @description Coordonnées imprimées dans le bloc « Client » des factures de l'espace.
+     */
+    put: operations["update_customer_api_v1_orgs__org_id__billing_invoice_details_put"];
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -2930,6 +3054,16 @@ export interface components {
       /** Upload Id */
       upload_id?: string | null;
     };
+    /** Body_upload_org_logo_api_v1_admin_invoicing_orgs__org_id__logo_put */
+    Body_upload_org_logo_api_v1_admin_invoicing_orgs__org_id__logo_put: {
+      /** File */
+      file: string;
+    };
+    /** Body_upload_platform_logo_api_v1_admin_invoicing_logo_put */
+    Body_upload_platform_logo_api_v1_admin_invoicing_logo_put: {
+      /** File */
+      file: string;
+    };
     /**
      * Breakdown
      * @description Une ligne de ventilation : un mois, un lieu, une zone ou un projet.
@@ -4507,6 +4641,120 @@ export interface components {
       /** Value */
       value: string;
     };
+    /**
+     * InvoiceCustomer
+     * @description Coordonnées du client imprimées sur ses factures. Nom vide : celui de l'espace.
+     */
+    InvoiceCustomer: {
+      /** Address */
+      address?: string | null;
+      /** Contact */
+      contact?: string | null;
+      /** Email */
+      email?: string | null;
+      /** Id Nat */
+      id_nat?: string | null;
+      /** Name */
+      name?: string | null;
+      /** Phone */
+      phone?: string | null;
+      /** Rccm */
+      rccm?: string | null;
+      /** Tax Number */
+      tax_number?: string | null;
+    };
+    /**
+     * InvoiceIssuer
+     * @description Éditeur de la facture. Un champ vide reprend la valeur du niveau au-dessus.
+     */
+    "InvoiceIssuer-Input": {
+      /** Bank Account Name */
+      bank_account_name?: string | null;
+      /** Bank Account Number */
+      bank_account_number?: string | null;
+      /** Bank Name */
+      bank_name?: string | null;
+      /** Bank Swift */
+      bank_swift?: string | null;
+      /** Color */
+      color?: string | null;
+      /** Company Name */
+      company_name?: string | null;
+      /** Document Title */
+      document_title?: string | null;
+      /** Emails */
+      emails?: string | null;
+      /** Footer Note */
+      footer_note?: string | null;
+      /** Head Office */
+      head_office?: string | null;
+      /** Id Nat */
+      id_nat?: string | null;
+      /** Office Address */
+      office_address?: string | null;
+      /** Phones */
+      phones?: string | null;
+      /** Rccm */
+      rccm?: string | null;
+      /** Signatory Name */
+      signatory_name?: string | null;
+      /** Signatory Title */
+      signatory_title?: string | null;
+      /** Tax Number */
+      tax_number?: string | null;
+      /** Thanks Note */
+      thanks_note?: string | null;
+      /** Vat Rate */
+      vat_rate?: number | string | null;
+      /** Website */
+      website?: string | null;
+    };
+    /**
+     * InvoiceIssuer
+     * @description Éditeur de la facture. Un champ vide reprend la valeur du niveau au-dessus.
+     */
+    "InvoiceIssuer-Output": {
+      /** Bank Account Name */
+      bank_account_name?: string | null;
+      /** Bank Account Number */
+      bank_account_number?: string | null;
+      /** Bank Name */
+      bank_name?: string | null;
+      /** Bank Swift */
+      bank_swift?: string | null;
+      /** Color */
+      color?: string | null;
+      /** Company Name */
+      company_name?: string | null;
+      /** Document Title */
+      document_title?: string | null;
+      /** Emails */
+      emails?: string | null;
+      /** Footer Note */
+      footer_note?: string | null;
+      /** Head Office */
+      head_office?: string | null;
+      /** Id Nat */
+      id_nat?: string | null;
+      /** Office Address */
+      office_address?: string | null;
+      /** Phones */
+      phones?: string | null;
+      /** Rccm */
+      rccm?: string | null;
+      /** Signatory Name */
+      signatory_name?: string | null;
+      /** Signatory Title */
+      signatory_title?: string | null;
+      /** Tax Number */
+      tax_number?: string | null;
+      /** Thanks Note */
+      thanks_note?: string | null;
+      /** Vat Rate */
+      vat_rate?: string | null;
+      /** Website */
+      website?: string | null;
+    };
     /** JobOut */
     JobOut: {
       /**
@@ -4879,6 +5127,29 @@ export interface components {
       /** Spending */
       spending: components["schemas"]["Spending"][];
     };
+    /** OrgInvoicingIn */
+    OrgInvoicingIn: {
+      customer?: components["schemas"]["InvoiceCustomer"];
+      issuer?: components["schemas"]["InvoiceIssuer-Input"];
+    };
+    /** OrgInvoicingOut */
+    OrgInvoicingOut: {
+      customer: components["schemas"]["InvoiceCustomer"];
+      effective: components["schemas"]["InvoiceIssuer-Output"];
+      /** Has Logo */
+      has_logo: boolean;
+      issuer: components["schemas"]["InvoiceIssuer-Output"];
+      /**
+       * Organization Id
+       * Format: uuid
+       */
+      organization_id: string;
+      /** Organization Name */
+      organization_name: string;
+      platform: components["schemas"]["InvoiceIssuer-Output"];
+      /** Platform Has Logo */
+      platform_has_logo: boolean;
+    };
     /** OrganizationCloseIn */
     OrganizationCloseIn: {
       /** Code */
@@ -5250,6 +5521,14 @@ export interface components {
       credit: string;
       /** Monthly */
       monthly: string;
+    };
+    /** PlatformInvoicingOut */
+    PlatformInvoicingOut: {
+      defaults: components["schemas"]["InvoiceIssuer-Output"];
+      effective: components["schemas"]["InvoiceIssuer-Output"];
+      /** Has Logo */
+      has_logo: boolean;
+      issuer: components["schemas"]["InvoiceIssuer-Output"];
     };
     /**
      * PrivacySettings
@@ -6130,6 +6409,326 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  get_platform_api_v1_admin_invoicing_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PlatformInvoicingOut"];
+        };
+      };
+    };
+  };
+  update_platform_api_v1_admin_invoicing_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InvoiceIssuer-Input"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PlatformInvoicingOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  platform_logo_api_v1_admin_invoicing_logo_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+    };
+  };
+  upload_platform_logo_api_v1_admin_invoicing_logo_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_upload_platform_logo_api_v1_admin_invoicing_logo_put"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PlatformInvoicingOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_platform_logo_api_v1_admin_invoicing_logo_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PlatformInvoicingOut"];
+        };
+      };
+    };
+  };
+  get_org_api_v1_admin_invoicing_orgs__org_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrgInvoicingOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_org_api_v1_admin_invoicing_orgs__org_id__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OrgInvoicingIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrgInvoicingOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  org_logo_api_v1_admin_invoicing_orgs__org_id__logo_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  upload_org_logo_api_v1_admin_invoicing_orgs__org_id__logo_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_upload_org_logo_api_v1_admin_invoicing_orgs__org_id__logo_put"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrgInvoicingOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_org_logo_api_v1_admin_invoicing_orgs__org_id__logo_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrgInvoicingOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  preview_api_v1_admin_invoicing_preview_pdf_get: {
+    parameters: {
+      query?: {
+        organization_id?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   list_payments_api_v1_admin_payments_get: {
     parameters: {
       query?: {
@@ -7145,6 +7744,72 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["CheckoutOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_customer_api_v1_orgs__org_id__billing_invoice_details_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InvoiceCustomer"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_customer_api_v1_orgs__org_id__billing_invoice_details_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InvoiceCustomer"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InvoiceCustomer"];
         };
       };
       /** @description Validation Error */
