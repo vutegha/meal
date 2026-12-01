@@ -17,6 +17,7 @@ const SECTIONS = [
     links: [
       { to: "/back-office/abonnements", label: "subscriptions", exact: false },
       { to: "/back-office/paiements", label: "payments", exact: false },
+      { to: "/back-office/factures", label: "invoicing", exact: false },
     ],
   },
 ] as const;

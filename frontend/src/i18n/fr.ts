@@ -1,3 +1,5 @@
+import { invoicingFr } from "./invoicing.fr";
+
 export const fr = {
   app: { name: "Tracéo", tagline: "Suivi, évaluation, redevabilité et apprentissage" },
   common: {
@@ -1020,6 +1022,7 @@ export const fr = {
     },
   },
   offline: { badge: "Hors ligne" },
+  invoicing: invoicingFr,
   audit: {
     "organization.created": "Organisation créée",
     "organization.updated": "Organisation modifiée",
@@ -1457,8 +1460,8 @@ export const fr = {
       failed: "Échoué",
       refunded: "Remboursé",
     },
-    receipt: "Reçu PDF",
-    receiptOf: "Télécharger le reçu {{number}}",
+    receipt: "Facture PDF",
+    receiptOf: "Télécharger la facture {{number}}",
     pending: {
       title: "Paiements en attente",
       line: "{{amount}}, formule {{plan}} ({{method}})",
@@ -1576,6 +1579,7 @@ export const fr = {
       overview: "Vue d'ensemble",
       subscriptions: "Abonnements",
       payments: "Paiements",
+      invoicing: "Factures",
     },
     overviewIntro: "La plateforme en chiffres, et ce qui demande une action.",
     paymentsIntro: "Confirmer un virement reçu, rembourser, télécharger un reçu.",

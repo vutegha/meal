@@ -20,7 +20,7 @@ from app.schemas.billing import (
     SubscriptionAddonOut,
     SubscriptionOut,
 )
-from app.services import audit, receipts
+from app.services import audit, invoicing
 from app.services import billing as svc
 
 router = APIRouter(tags=["abonnements"])
@@ -282,5 +282,5 @@ async def payment_receipt(
     payment = await _payment(session, org_id, payment_id)
     organization = await session.get(Organization, org_id)
     assert organization is not None
-    content = await receipts.pdf(payment, organization)
-    return Response(content, media_type="application/pdf", headers=receipts.headers(payment))
+    content = await invoicing.pdf(session, payment, organization)
+    return Response(content, media_type="application/pdf", headers=invoicing.headers(payment))

@@ -10,7 +10,8 @@ APP_ROLE = "meal_app"
 
 # Tables qui portent `organization_id` et sont filtrées. `memberships` reste hors RLS : c'est
 # elle qui permet de savoir à quelles organisations un utilisateur appartient. `subscriptions`
-# aussi : `/auth/me` lit la formule de chacune de ces organisations.
+# aussi : `/auth/me` lit la formule de chacune de ces organisations. `invoice_settings` aussi : sa
+# ligne de la plateforme n'a pas d'organisation (voir app/models/invoicing.py).
 TENANT_TABLES = (
     "audit_logs",
     "projects",

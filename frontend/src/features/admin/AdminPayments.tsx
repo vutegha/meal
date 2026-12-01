@@ -56,7 +56,12 @@ export function PaymentsView() {
   });
   const receipt = useMutation({
     mutationFn: (p: AdminPayment) =>
-      download(adminApi.receiptPath(p.id), `recu-${p.receipt_number}.pdf`),
+      download(
+        adminApi.receiptPath(p.id),
+        p.receipt_number
+          ? `facture-${p.receipt_number}.pdf`
+          : `facture-pro-forma-${p.reference}.pdf`,
+      ),
   });
 
   const tiles = data
@@ -163,13 +168,13 @@ export function PaymentsView() {
                       {t("admin.payments.confirm")}
                     </Button>
                   )}
-                  {p.receipt_number && (
+                  {(p.receipt_number || p.status === "pending") && (
                     <Button
                       variant="ghost"
                       disabled={receipt.isPending}
                       onClick={() => receipt.mutate(p)}
                     >
-                      {t("billing.receipt")}
+                      {t(p.receipt_number ? "billing.receipt" : "invoicing.proForma")}
                     </Button>
                   )}
                   {p.status === "paid" && (
