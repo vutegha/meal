@@ -24,6 +24,11 @@ ERRORS: dict[str, str] = {
         "Too many sign-in attempts. Try again in {minutes} minutes."
     ),
     "Cette adresse e-mail est déjà utilisée": "This email address is already in use",
+    # Paramètres des factures
+    "Pas de logo propre à ce client": "This customer has no logo of its own",
+    "Logo trop lourd (2 Mo au plus)": "Logo too large (2 MB max)",
+    "Le logo doit être une image PNG ou JPEG": "The logo must be a PNG or JPEG image",
+    "Aucune facture : paiement non encaissé": "No invoice: payment not received",
     "Cette formule ne correspond pas au type de compte": (
         "This plan does not match the account type"
     ),
