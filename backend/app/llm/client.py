@@ -20,6 +20,11 @@ class LLMError(Exception):
     """Échec d'un appel au modèle, avec un message présentable à l'utilisateur."""
 
 
+class ModelRefusal(LLMError):
+    """Le modèle a refusé de traiter le contenu. Pour une plainte, ce refus est lui-même un
+    signal : le texte décrit probablement des violences ou des abus."""
+
+
 @dataclass
 class LLMResult(Generic[T]):
     output: T
@@ -115,7 +120,7 @@ class AnthropicClient:
             raise LLMError("Service IA injoignable. Vérifiez la connexion réseau.") from exc
 
         if message.stop_reason == "refusal":
-            raise LLMError("Le modèle a refusé de traiter ce document.")
+            raise ModelRefusal("Le modèle a refusé de traiter ce document.")
         if message.stop_reason == "max_tokens":
             raise LLMError("La réponse du modèle a été tronquée : le document est trop volumineux.")
         if output is None:

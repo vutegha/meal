@@ -7,11 +7,11 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, Response, status
 from sqlalchemy import ColumnElement, Select, func, or_, select, true
 
+from app import i18n
 from app.api.deps import AnyMember, SessionDep, plan_feature
 from app.api.projects import Collector, Planner, ProjectAdmin, _flush, _log
 from app.core.config import get_settings
 from app.llm.client import LLMError
-from app.llm.prompts import feedback_classification as classify_prompt
 from app.models import (
     FeedbackCategory,
     FeedbackEntry,
@@ -29,7 +29,7 @@ from app.schemas.accountability import (
     FeedbackOut,
     FeedbackPage,
     FeedbackStats,
-    FeedbackSuggestion,
+    FeedbackSuggestionOut,
     FeedbackUpdate,
     LessonIn,
     LessonOut,
@@ -38,10 +38,9 @@ from app.schemas.accountability import (
     SmsSendIn,
     SmsSimulateIn,
 )
-from app.services import audit, billing, sms
+from app.services import audit, billing, notifications, sms, triage
 from app.services import feedback as fb
 from app.services import projects as svc
-from app.services.ai import call_structured
 
 router = APIRouter(prefix="/orgs/{org_id}", tags=["redevabilité"])
 PROJECT = "/projects/{project_id}"
@@ -249,41 +248,45 @@ async def create_feedback(
     await _flush(session, "Référence déjà utilisée, réessayez")
     # Pas de détail dans le journal : une plainte peut contenir des informations personnelles.
     _log(session, member, "feedback.recorded", "feedback", entry.id, {"reference": entry.reference})
+    if entry.sensitive:
+        # Signalement sensible saisi sur le terrain : les responsables sont alertés sans attendre.
+        await notifications.notify(
+            session,
+            organization_id=org_id,
+            user_ids=await notifications.members_with_roles(session, org_id, notifications.MANAGERS)
+            - {member.user_id},
+            kind="feedback_sensitive",
+            data={**notifications.feedback_data(entry, project), "channel": ""},
+            dedup_key=f"feedback_sensitive:{entry.id}",
+            project_id=project.id,
+            entity_id=entry.id,
+        )
     await session.commit()
     await session.refresh(entry)
     return fb.out(member, entry)
 
 
-@router.post(f"{PROJECT}/feedback/classify", response_model=FeedbackSuggestion)
+@router.post(f"{PROJECT}/feedback/classify", response_model=FeedbackSuggestionOut)
 async def classify_feedback(
     org_id: UUID, project_id: UUID, body: FeedbackClassifyIn, member: Collector, session: SessionDep
-) -> FeedbackSuggestion:
+) -> FeedbackSuggestionOut:
     """Propose un type, la sensibilité et l'urgence d'un retour avant son enregistrement.
 
-    Seul le texte du retour est envoyé au modèle, jamais le contact de la personne.
+    Seul le texte du retour est envoyé au modèle (numéros et adresses masqués), jamais le
+    contact de la personne. Un refus du modèle donne « sensible, urgence haute ».
     """
     project = await svc.get_project(session, org_id, project_id)
     try:
-        result = await call_structured(
+        return await triage.classify(
             session,
             organization_id=org_id,
             project_id=project.id,
-            purpose="feedback_classification",
-            prompt_version=classify_prompt.VERSION,
-            model=get_settings().llm_model_light,
-            system=classify_prompt.SYSTEM,
-            content=classify_prompt.build_content(body.description, body.channel),
-            output_type=FeedbackSuggestion,
-            effort="low",
+            description=body.description,
+            channel=body.channel,
+            language=i18n.current(),
         )
     except LLMError as exc:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
-    suggestion = result.output
-    # Une catégorie sensible l'est toujours, quoi qu'en dise le modèle.
-    if suggestion.category in fb.SENSITIVE_CATEGORIES:
-        suggestion.sensitive = True
-        suggestion.urgency = "high"
-    return suggestion
 
 
 @router.patch(f"{PROJECT}/feedback/{{feedback_id}}", response_model=FeedbackOut)

@@ -11,7 +11,7 @@ from app.api.deps import AnyMember
 from app.core.config import get_settings
 from app.core.db import system_session
 from app.schemas.accountability import ChannelConfig, SmsConfig
-from app.services import sms
+from app.services import sms, triage
 
 router = APIRouter(tags=["redevabilité"])
 
@@ -72,7 +72,10 @@ async def _receive(gateway: sms.SmsGateway, data: dict[str, Any]) -> Response:
     async with system_session() as session:
         for inbound in messages:
             await sms.route_inbound(session, inbound, gateway.name, gateway.channel)
+        created = list(session.info.get("new_feedback", []))
         await session.commit()
+    # Tri par l'IA et alerte des responsables, sans faire attendre le prestataire.
+    await triage.schedule(created)
     if gateway.name == "twilio":
         return Response(TWIML_EMPTY, media_type="application/xml")
     return Response(status_code=status.HTTP_204_NO_CONTENT)

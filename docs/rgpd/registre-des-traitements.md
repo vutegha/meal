@@ -43,6 +43,11 @@ e-mail, ni contenu saisi.
 - **Destinataires** : retours sensibles visibles seulement des responsables désignés. Le contact
   est chiffré en base, absent des listes et du cache hors ligne des téléphones ; il se lit sur
   la fiche du retour, et chaque ouverture est inscrite au journal.
+- **Tri par l'IA** (si l'IA est active pour l'espace) : le texte d'un retour reçu par SMS ou
+  WhatsApp, et celui d'un retour classé avec le bouton « ✨ », part vers le fournisseur d'IA
+  (sous-traitant) pour proposer un type, la sensibilité et l'urgence. Numéros de téléphone et
+  adresses e-mail sont masqués avant l'envoi ; le contact n'est jamais envoyé. La proposition
+  est gardée sur le retour et effacée avec lui ; la catégorie n'est changée que par une personne.
 - **Durée** : `[36]` mois après la clôture (réglable), puis anonymisation automatique ; les SMS
   qu'aucun projet ne reconnaît sont effacés après 30 jours.
 - **Information** : accusé de réception par SMS avec la phrase d'information et le contact.

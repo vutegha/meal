@@ -1671,7 +1671,8 @@ export interface paths {
      * Classify Feedback
      * @description Propose un type, la sensibilité et l'urgence d'un retour avant son enregistrement.
      *
-     *     Seul le texte du retour est envoyé au modèle, jamais le contact de la personne.
+     *     Seul le texte du retour est envoyé au modèle (numéros et adresses masqués), jamais le
+     *     contact de la personne. Un refus du modèle donne « sensible, urgence haute ».
      */
     post: operations["classify_feedback_api_v1_orgs__org_id__projects__project_id__feedback_classify_post"];
     delete?: never;
@@ -4257,6 +4258,10 @@ export interface components {
     FeedbackOut: {
       /** Activity Id */
       activity_id: string | null;
+      /** Ai Triage */
+      ai_triage?: {
+        [key: string]: unknown;
+      } | null;
       /** Anonymous */
       anonymous: boolean;
       /** Assigned To */
@@ -4380,14 +4385,16 @@ export interface components {
      * @enum {string}
      */
     FeedbackStatus: "received" | "in_progress" | "responded" | "closed";
-    /**
-     * FeedbackSuggestion
-     * @description Classement proposé par le modèle léger ; la personne qui saisit le valide.
-     */
-    FeedbackSuggestion: {
+    /** FeedbackSuggestionOut */
+    FeedbackSuggestionOut: {
       category: components["schemas"]["FeedbackCategory"];
       /** Justification */
       justification: string;
+      /**
+       * Refused
+       * @default false
+       */
+      refused: boolean;
       /** Sensitive */
       sensitive: boolean;
       /** Summary */
@@ -10558,7 +10565,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["FeedbackSuggestion"];
+          "application/json": components["schemas"]["FeedbackSuggestionOut"];
         };
       };
       /** @description Validation Error */

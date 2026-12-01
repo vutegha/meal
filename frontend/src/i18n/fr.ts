@@ -718,6 +718,13 @@ export const fr = {
     classify: "Suggérer le type avec l'IA",
     classifying: "Analyse du retour…",
     suggestionHint: "Type et confidentialité mis à jour : vérifiez avant d'enregistrer.",
+    refused:
+      "Le modèle a refusé de lire ce retour : il décrit peut-être des violences ou des abus. Traitez-le comme sensible et classez-le à la main.",
+    triage: {
+      title: "Tri automatique",
+      hint: "Proposition de l'IA à partir du message reçu : le retour reste confidentiel et à qualifier jusqu'à votre décision.",
+      apply: "Appliquer ce type",
+    },
     sensitive: "Sensible",
     urgency: { low: "Urgence faible", normal: "Urgence normale", high: "Urgence élevée" },
     empty: "Aucun retour à afficher.",

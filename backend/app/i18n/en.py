@@ -647,6 +647,12 @@ TEXTS: dict[str, str] = {
     "{project} : retour {reference} reçu par {channel}, probablement sensible. À lire en priorité (réponse attendue avant le {due_on}).": (
         "{project}: feedback {reference} received by {channel} is probably sensitive. Read it first (response due by {due_on})."
     ),
+    "{project} : retour sensible {reference} enregistré. À lire en priorité (réponse attendue avant le {due_on}).": (
+        "{project}: sensitive feedback {reference} recorded. Read it first (response due by {due_on})."
+    ),
+    "Le modèle a refusé de lire ce retour : il décrit peut-être des violences ou des abus. Traitez-le comme sensible et classez-le à la main.": (
+        "The model refused to read this feedback: it may describe violence or abuse. Treat it as sensitive and categorise it by hand."
+    ),
     "{project} : le retour {reference} attend une réponse avant le {due_on}.": (
         "{project}: feedback {reference} needs a response by {due_on}."
     ),

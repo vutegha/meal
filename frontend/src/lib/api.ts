@@ -1313,6 +1313,8 @@ export interface FeedbackEntry {
   sms_count: number;
   // Le dernier SMS de l'échange vient de la personne : elle attend une réponse.
   sms_awaiting_reply: boolean;
+  /** Tri automatique d'un retour reçu par SMS ou WhatsApp : une proposition à valider. */
+  ai_triage?: (FeedbackSuggestion & { at: string; prompt_version: string }) | null;
 }
 
 export interface FeedbackFilters {
@@ -1375,6 +1377,8 @@ export interface FeedbackSuggestion {
   urgency: "low" | "normal" | "high";
   summary: string;
   justification: string;
+  /** Le modèle a refusé de lire le retour : à traiter comme sensible et à classer à la main. */
+  refused?: boolean;
 }
 
 export interface FeedbackStats {

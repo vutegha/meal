@@ -514,6 +514,15 @@ def render(kind: str, data: dict[str, Any], language: str) -> str:
                 reference=d.get("reference", ""),
                 channel=channel,
             )
+        case "feedback_sensitive" if not channel:
+            return tr(
+                "{project} : retour sensible {reference} enregistré. À lire en priorité "
+                "(réponse attendue avant le {due_on}).",
+                language,
+                project=project,
+                reference=d.get("reference", ""),
+                due_on=d.get("due_on", ""),
+            )
         case "feedback_sensitive":
             return tr(
                 "{project} : retour {reference} reçu par {channel}, probablement sensible. "

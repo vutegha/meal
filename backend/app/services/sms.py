@@ -452,6 +452,9 @@ async def route_inbound(
             message.project_id = project.id
             message.feedback_id = entry.id
             acknowledge = entry
+            # Retours créés pendant cette requête : triés après l'enregistrement
+            # (app/services/triage.py).
+            session.info.setdefault("new_feedback", []).append(entry.id)
     session.add(message)
     await session.flush()
     if acknowledge is not None:
