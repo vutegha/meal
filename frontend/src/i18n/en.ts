@@ -659,6 +659,16 @@ export const en: Messages = {
       "Nothing to show yet: start with the logframe, or import the proposal in the Documents and AI tab.",
   },
   orgDashboard: {
+    summary: {
+      title: "Summary",
+      intro:
+        "AI sums up in a few sentences what the figures shown say: what changed and what needs attention. Only the figures are sent.",
+      run: "Summarise with AI",
+      again: "Summarise again",
+      running: "Summarising…",
+      concerns: "Points of attention",
+      hint: "Suggested by AI from the figures shown: check before reusing it.",
+    },
     title: "Organization dashboard",
     year: "Year",
     month: "Month",
@@ -701,6 +711,31 @@ export const en: Messages = {
     refresh: "Recompute tables",
   },
   feedback: {
+    trends: {
+      title: "Feedback trends",
+      intro:
+        "AI groups the last 90 days of feedback by theme, spots weak signals (the same problem in several places) and suggests lessons learned. Sensitive feedback is not sent to it: it is only counted.",
+      run: "Analyse trends",
+      again: "Run the analysis again",
+      running: "Analysing feedback…",
+      period_one:
+        "{{start}} to {{end}}: {{count}} entry analysed, {{sensitive}} sensitive entries counted but not sent.",
+      period_other:
+        "{{start}} to {{end}}: {{count}} entries analysed, {{sensitive}} sensitive entries counted but not sent.",
+      empty: "No non-sensitive feedback in this period: nothing to analyse.",
+      count_one: "{{count}} entry",
+      count_other: "{{count}} entries",
+      weakSignal: "Weak signal",
+      locations: "Places:",
+      lessons: "Suggested lessons",
+      recommendation: "Recommendation:",
+      addLesson: "Add to lessons learned",
+      lessonAdded: "Added to the project's lessons learned.",
+      lessonTag: "feedback",
+      more: "Show all themes and suggested lessons",
+      less: "Show less",
+      hint: "Suggested by AI from the feedback: check in the field before drawing conclusions.",
+    },
     showContact: "Show contact",
     title: "Complaints and community feedback",
     intro:
@@ -861,6 +896,8 @@ export const en: Messages = {
       report_generation: "Activity reports",
       periodic_generation: "Periodic reports",
       feedback_classification: "Feedback classification",
+      feedback_trends: "Feedback trends",
+      dashboard_summary: "Dashboard summary",
       document_embeddings: "Meaning-based indexing",
       search_embeddings: "Meaning-based search",
       document_ocr: "Reading scanned pages",
@@ -1112,6 +1149,7 @@ export const en: Messages = {
     "lesson.updated": "Lesson edited",
     "lesson.deleted": "Lesson deleted",
     "ai.periodic_generation_started": "AI periodic report drafting started",
+    "ai.feedback_trends_started": "AI feedback trend analysis started",
     "periodic.created": "Periodic report created",
     "periodic.generated": "Periodic report drafted by AI",
     "periodic.updated": "Periodic report edited",

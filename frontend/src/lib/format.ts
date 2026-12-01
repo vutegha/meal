@@ -21,3 +21,11 @@ export function formatRate(rate: number | null | undefined, language = "fr"): st
 export function flattenTree<T extends { children: T[] }>(nodes: T[]): T[] {
   return nodes.flatMap((node) => [node, ...flattenTree(node.children)]);
 }
+
+/** Date ISO (AAAA-MM-JJ) au format court de la langue, sans décalage de fuseau. */
+export function formatDate(value: string, language = "fr"): string {
+  const [year, month, day] = value.slice(0, 10).split("-").map(Number);
+  return new Intl.DateTimeFormat(language, { dateStyle: "medium" }).format(
+    new Date(year, month - 1, day),
+  );
+}

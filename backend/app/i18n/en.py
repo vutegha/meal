@@ -680,6 +680,7 @@ TEXTS: dict[str, str] = {
     "la rédaction du rapport d'activité": "drafting the activity report",
     "la rédaction du rapport périodique": "drafting the periodic report",
     "la rédaction de la section": "drafting the section",
+    "l'analyse des tendances des retours": "the feedback trend analysis",
     "la génération": "the generation",
     "{task} est terminée : le résultat est prêt à relire.": "{task} is finished: the result is ready for review.",
     "{task} a échoué : relancez-la.": "{task} failed: please start it again.",

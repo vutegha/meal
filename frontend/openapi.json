@@ -2191,6 +2191,31 @@
         "title": "DashboardProject",
         "type": "object"
       },
+      "DashboardSummary": {
+        "description": "Quelques phrases tirées des chiffres du tableau de bord (proposition de l'IA).",
+        "properties": {
+          "concerns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Concerns",
+            "type": "array"
+          },
+          "highlights": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Highlights",
+            "type": "array"
+          }
+        },
+        "required": [
+          "highlights",
+          "concerns"
+        ],
+        "title": "DashboardSummary",
+        "type": "object"
+      },
       "DocumentOut": {
         "properties": {
           "created_at": {
@@ -4677,6 +4702,106 @@
           "justification"
         ],
         "title": "FeedbackSuggestionOut",
+        "type": "object"
+      },
+      "FeedbackTrendsIn": {
+        "properties": {
+          "period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          }
+        },
+        "title": "FeedbackTrendsIn",
+        "type": "object"
+      },
+      "FeedbackTrendsOut": {
+        "properties": {
+          "analysed": {
+            "title": "Analysed",
+            "type": "integer"
+          },
+          "generated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generated At"
+          },
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "lessons": {
+            "items": {
+              "$ref": "#/components/schemas/TrendLesson"
+            },
+            "title": "Lessons",
+            "type": "array"
+          },
+          "overview": {
+            "title": "Overview",
+            "type": "string"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "sensitive": {
+            "title": "Sensitive",
+            "type": "integer"
+          },
+          "themes": {
+            "items": {
+              "$ref": "#/components/schemas/TrendTheme"
+            },
+            "title": "Themes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "overview",
+          "themes",
+          "lessons",
+          "job_id",
+          "generated_at",
+          "period_start",
+          "period_end",
+          "analysed",
+          "sensitive"
+        ],
+        "title": "FeedbackTrendsOut",
         "type": "object"
       },
       "FeedbackUpdate": {
@@ -11001,6 +11126,68 @@
         "title": "TotpSetupOut",
         "type": "object"
       },
+      "TrendLesson": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "recommendation": {
+            "title": "Recommendation",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "recommendation"
+        ],
+        "title": "TrendLesson",
+        "type": "object"
+      },
+      "TrendTheme": {
+        "properties": {
+          "locations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Locations",
+            "type": "array"
+          },
+          "references": {
+            "items": {
+              "type": "string"
+            },
+            "title": "References",
+            "type": "array"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "weak_signal": {
+            "title": "Weak Signal",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title",
+          "summary",
+          "references",
+          "locations",
+          "weak_signal"
+        ],
+        "title": "TrendTheme",
+        "type": "object"
+      },
       "UnreadCount": {
         "properties": {
           "unread": {
@@ -13755,6 +13942,151 @@
           }
         ],
         "summary": "Org Dashboard",
+        "tags": [
+          "tableau de bord"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/dashboard/summary": {
+      "post": {
+        "description": "Quelques phrases sur le tableau de bord affiché, tirées des seuls chiffres agrégés.",
+        "operationId": "dashboard_summary_api_v1_orgs__org_id__dashboard_summary_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 2000,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 12,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zone",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Zone",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Location",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "project_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "beneficiary",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "women",
+                    "men",
+                    "girls",
+                    "boys",
+                    "with_disability"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Beneficiary"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dashboard Summary",
         "tags": [
           "tableau de bord"
         ]
@@ -18013,6 +18345,140 @@
           }
         ],
         "summary": "Feedback Stats",
+        "tags": [
+          "redevabilité"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/feedback/trends": {
+      "get": {
+        "description": "Dernière analyse des tendances réussie pour le projet.",
+        "operationId": "latest_feedback_trends_api_v1_orgs__org_id__projects__project_id__feedback_trends_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/FeedbackTrendsOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Latest Feedback Trends Api V1 Orgs  Org Id  Projects  Project Id  Feedback Trends Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Latest Feedback Trends",
+        "tags": [
+          "redevabilité"
+        ]
+      },
+      "post": {
+        "description": "Lance l'analyse des tendances des retours de la période (90 derniers jours par défaut).\n\nLes retours sensibles ne sont pas transmis au modèle : seulement leur nombre.",
+        "operationId": "start_feedback_trends_api_v1_orgs__org_id__projects__project_id__feedback_trends_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackTrendsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Feedback Trends",
         "tags": [
           "redevabilité"
         ]

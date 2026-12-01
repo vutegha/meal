@@ -48,6 +48,11 @@ e-mail, ni contenu saisi.
   (sous-traitant) pour proposer un type, la sensibilité et l'urgence. Numéros de téléphone et
   adresses e-mail sont masqués avant l'envoi ; le contact n'est jamais envoyé. La proposition
   est gardée sur le retour et effacée avec lui ; la catégorie n'est changée que par une personne.
+- **Tendances des retours** (à la demande d'un responsable ou d'un chargé MEAL) : les retours
+  **non sensibles** de la période partent vers le fournisseur d'IA (référence, mois, type, canal,
+  lieu, texte masqué ou résumé neutre du tri) pour en tirer des thèmes et des leçons proposées.
+  Des retours sensibles, seul leur nombre par mois et par type est transmis. Le résultat est
+  gardé avec la tâche ; une leçon n'est ajoutée que par une personne.
 - **Durée** : `[36]` mois après la clôture (réglable), puis anonymisation automatique ; les SMS
   qu'aucun projet ne reconnaît sont effacés après 30 jours.
 - **Information** : accusé de réception par SMS avec la phrase d'information et le contact.

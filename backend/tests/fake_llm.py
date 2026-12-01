@@ -4,8 +4,15 @@ from pydantic import BaseModel
 
 from app.llm.client import LLMError, LLMResult, ModelRefusal
 from app.models import FeedbackCategory
-from app.schemas.accountability import FeedbackSuggestion, PeriodicDraft
+from app.schemas.accountability import (
+    FeedbackSuggestion,
+    FeedbackTrendsDraft,
+    PeriodicDraft,
+    TrendLesson,
+    TrendTheme,
+)
 from app.schemas.ai import LogframeExtraction
+from app.schemas.dashboard import DashboardSummary
 from app.schemas.drafting import SectionProposal
 from app.schemas.report import ReportDraft
 from app.schemas.tor import TorDraft
@@ -248,7 +255,41 @@ SECTION_PROPOSAL = SectionProposal(
     questions=["Quelles zones de santé sont visées ?", "Q2 ?", "Q3 ?", "Q4 de trop ?"],
 )
 
+FEEDBACK_TRENDS = FeedbackTrendsDraft(
+    overview="Les retours portent surtout sur des kits incomplets.",
+    themes=[
+        TrendTheme(
+            title="Kits incomplets",
+            summary="Plusieurs villages signalent des kits auxquels il manque des articles.",
+            # RET-9999 n'existe pas : la référence inventée doit être écartée.
+            references=["RET-0001", "RET-0002", "RET-0003", "RET-9999"],
+            locations=["Inventé"],
+            weak_signal=True,
+        ),
+        TrendTheme(
+            title="Thème sans retour réel",
+            summary="Rien.",
+            references=["RET-8888"],
+            locations=[],
+            weak_signal=False,
+        ),
+    ],
+    lessons=[
+        TrendLesson(
+            title="Vérifier les kits avant la distribution",
+            description="Trois villages ont reçu des kits incomplets.",
+            recommendation="Contrôler un échantillon de kits à la réception du fournisseur.",
+        )
+    ],
+)
+DASHBOARD_SUMMARY = DashboardSummary(
+    highlights=["12 activités réalisées en novembre, contre 8 en octobre."],
+    concerns=["2 retours sont en retard de réponse."],
+)
+
 FIXTURES: dict[type[BaseModel], BaseModel] = {
+    FeedbackTrendsDraft: FEEDBACK_TRENDS,
+    DashboardSummary: DASHBOARD_SUMMARY,
     SectionProposal: SECTION_PROPOSAL,
     OcrPage: OCR_PAGE,
     FeedbackSuggestion: FEEDBACK_SUGGESTION,

@@ -16,6 +16,8 @@ from app.models import (
     FeedbackCategory,
     FeedbackEntry,
     FeedbackStatus,
+    Job,
+    JobStatus,
     Lesson,
     Membership,
     NarrativeReport,
@@ -30,6 +32,8 @@ from app.schemas.accountability import (
     FeedbackPage,
     FeedbackStats,
     FeedbackSuggestionOut,
+    FeedbackTrendsIn,
+    FeedbackTrendsOut,
     FeedbackUpdate,
     LessonIn,
     LessonOut,
@@ -38,9 +42,11 @@ from app.schemas.accountability import (
     SmsSendIn,
     SmsSimulateIn,
 )
-from app.services import audit, billing, notifications, sms, triage
+from app.schemas.ai import JobOut
+from app.services import audit, billing, notifications, sms, trends, triage
 from app.services import feedback as fb
 from app.services import projects as svc
+from app.services.jobs import enqueue
 
 router = APIRouter(prefix="/orgs/{org_id}", tags=["redevabilité"])
 PROJECT = "/projects/{project_id}"
@@ -180,6 +186,60 @@ async def feedback_stats(
     )
     # Les chiffres couvrent tout le registre ; seul le détail des entrées sensibles est masqué.
     return fb.stats(rows, hidden=sum(1 for e in rows if not fb.can_see(member, e)))
+
+
+@router.post(f"{PROJECT}/feedback/trends", response_model=JobOut, status_code=202)
+async def start_feedback_trends(
+    org_id: UUID,
+    project_id: UUID,
+    body: FeedbackTrendsIn,
+    member: Planner,
+    session: SessionDep,
+) -> Job:
+    """Lance l'analyse des tendances des retours de la période (90 derniers jours par défaut).
+
+    Les retours sensibles ne sont pas transmis au modèle : seulement leur nombre.
+    """
+    project = await svc.get_project(session, org_id, project_id)
+    reason = await billing.ai_block_reason(session, org_id, "feedback_trends")
+    if reason:
+        raise HTTPException(status.HTTP_402_PAYMENT_REQUIRED, reason)
+    start, end = trends.period(body.period_start, body.period_end)
+    job = Job(
+        organization_id=org_id,
+        project_id=project.id,
+        kind="feedback_trends",
+        params={"start": start.isoformat(), "end": end.isoformat(), "language": i18n.current()},
+        created_by=member.user_id,
+    )
+    session.add(job)
+    await session.flush()
+    _log(session, member, "ai.feedback_trends_started", "job", job.id, {})
+    await session.commit()
+    await enqueue(job)
+    await session.refresh(job)
+    return job
+
+
+@router.get(f"{PROJECT}/feedback/trends", response_model=FeedbackTrendsOut | None)
+async def latest_feedback_trends(
+    org_id: UUID, project_id: UUID, _: AnyMember, session: SessionDep
+) -> FeedbackTrendsOut | None:
+    """Dernière analyse des tendances réussie pour le projet."""
+    project = await svc.get_project(session, org_id, project_id)
+    job = await session.scalar(
+        select(Job)
+        .where(
+            Job.project_id == project.id,
+            Job.kind == "feedback_trends",
+            Job.status == JobStatus.SUCCEEDED,
+        )
+        .order_by(Job.finished_at.desc())
+        .limit(1)
+    )
+    if job is None:
+        return None
+    return FeedbackTrendsOut(job_id=job.id, generated_at=job.finished_at, **job.result)
 
 
 @router.get(f"{PROJECT}/feedback/{{feedback_id}}", response_model=FeedbackOut)

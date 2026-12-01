@@ -1415,6 +1415,24 @@ export type LessonIn = Pick<
   "title" | "description" | "recommendation" | "tags" | "activity_id" | "source_report_id"
 >;
 
+export interface FeedbackTrends {
+  job_id: string;
+  generated_at: string | null;
+  period_start: string;
+  period_end: string;
+  analysed: number;
+  sensitive: number;
+  overview: string;
+  themes: {
+    title: string;
+    summary: string;
+    references: string[];
+    locations: string[];
+    weak_signal: boolean;
+  }[];
+  lessons: { title: string; description: string; recommendation: string }[];
+}
+
 export const accountabilityApi = {
   feedback: (orgId: string, projectId: string, filters: FeedbackFilters = {}) =>
     request<Page<FeedbackEntry>>(
@@ -1484,6 +1502,14 @@ export const accountabilityApi = {
     const base = projectId ? `${project(orgId, projectId)}/lessons` : `/orgs/${orgId}/lessons`;
     return request<Lesson[]>(`${base}${params.size ? `?${params}` : ""}`);
   },
+  /** Dernière analyse des tendances des retours (null si aucune). */
+  feedbackTrends: (orgId: string, projectId: string) =>
+    request<FeedbackTrends | null>(`${project(orgId, projectId)}/feedback/trends`),
+  startFeedbackTrends: (
+    orgId: string,
+    projectId: string,
+    body: { period_start?: string; period_end?: string } = {},
+  ) => request<Job>(`${project(orgId, projectId)}/feedback/trends`, json("POST", body)),
   addLesson: (orgId: string, projectId: string, body: LessonIn) =>
     request<Lesson>(`${project(orgId, projectId)}/lessons`, json("POST", body)),
   updateLesson: (orgId: string, projectId: string, lessonId: string, body: Partial<LessonIn>) =>
@@ -1665,12 +1691,25 @@ export interface OrgDashboard {
   by_project: DashboardBreakdown[];
 }
 
+export interface DashboardSummary {
+  highlights: string[];
+  concerns: string[];
+}
+
+function dashboardQuery(filters: DashboardFilters): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value);
+  return params.size ? `?${params}` : "";
+}
+
 export const dashboardApi = {
-  org: (orgId: string, filters: DashboardFilters) => {
-    const params = new URLSearchParams();
-    for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value);
-    return request<OrgDashboard>(`/orgs/${orgId}/dashboard${params.size ? `?${params}` : ""}`);
-  },
+  org: (orgId: string, filters: DashboardFilters) =>
+    request<OrgDashboard>(`/orgs/${orgId}/dashboard${dashboardQuery(filters)}`),
+  /** Quelques phrases tirées des chiffres affichés (IA, modèle léger). */
+  summary: (orgId: string, filters: DashboardFilters) =>
+    request<DashboardSummary>(`/orgs/${orgId}/dashboard/summary${dashboardQuery(filters)}`, {
+      method: "POST",
+    }),
 };
 
 export const notificationsApi = {

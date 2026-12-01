@@ -59,3 +59,10 @@ class OrgDashboard(BaseModel):
     by_location: list[Breakdown]
     by_zone: list[Breakdown]
     by_project: list[Breakdown]
+
+
+class DashboardSummary(BaseModel):
+    """Quelques phrases tirées des chiffres du tableau de bord (proposition de l'IA)."""
+
+    highlights: list[str]
+    concerns: list[str]

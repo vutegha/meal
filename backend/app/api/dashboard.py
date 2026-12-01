@@ -3,12 +3,18 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import Date, Integer, func, select
 
+from app import i18n
 from app.api.deps import AnyMember, SessionDep
-from app.models import ActivityExecution, BudgetLine, Expense, Project
-from app.schemas.dashboard import Beneficiary, OrgDashboard
+from app.core.config import get_settings
+from app.llm.client import LLMError
+from app.llm.prompts import dashboard_summary as prompt
+from app.models import ActivityExecution, BudgetLine, Expense, FeedbackEntry, Project
+from app.schemas.dashboard import Beneficiary, DashboardSummary, OrgDashboard
+from app.services import feedback as fb
+from app.services.ai import call_structured
 from app.services.dashboard import CATEGORIES, ExpenseRow, Filters, RunGroup, build_dashboard
 
 router = APIRouter(prefix="/orgs/{org_id}", tags=["tableau de bord"])
@@ -87,3 +93,86 @@ async def org_dashboard(
         beneficiary=beneficiary,
     )
     return build_dashboard(projects, executions, expenses, filters, years, locations)
+
+
+# Mois récents transmis pour la synthèse : assez pour comparer, peu de jetons.
+SUMMARY_MONTHS = 6
+
+
+@router.post("/dashboard/summary", response_model=DashboardSummary)
+async def dashboard_summary(
+    org_id: UUID,
+    member: AnyMember,
+    session: SessionDep,
+    year: Annotated[int | None, Query(ge=2000, le=2100)] = None,
+    month: Annotated[int | None, Query(ge=1, le=12)] = None,
+    zone: str = "",
+    location: str = "",
+    project_id: UUID | None = None,
+    beneficiary: Beneficiary | None = None,
+) -> DashboardSummary:
+    """Quelques phrases sur le tableau de bord affiché, tirées des seuls chiffres agrégés."""
+    board = await org_dashboard(
+        org_id, member, session, year, month, zone, location, project_id, beneficiary
+    )
+    entries = select(
+        FeedbackEntry.status,
+        FeedbackEntry.category,
+        FeedbackEntry.channel,
+        FeedbackEntry.sensitive,
+        FeedbackEntry.received_on,
+        FeedbackEntry.responded_on,
+        FeedbackEntry.created_by,
+        FeedbackEntry.assigned_to,
+    ).where(FeedbackEntry.organization_id == org_id)
+    if project_id:
+        entries = entries.where(FeedbackEntry.project_id == project_id)
+    rows = list((await session.execute(entries)).all())
+    stats = fb.stats(rows, hidden=0)  # type: ignore[arg-type]
+    code = next((p.code for p in board.options.projects if p.id == project_id), "")
+    data = {
+        "filtres": {
+            "annee": year,
+            "mois": month,
+            "zone": zone,
+            "lieu": location,
+            "projet": code,
+            "beneficiaires": beneficiary,
+        },
+        "projets": board.projects,
+        "projets_actifs": board.active_projects,
+        "activites_realisees": board.executions,
+        "activites_terminees": board.completed_executions,
+        "personnes": board.people.model_dump(),
+        "depenses": [s.model_dump() for s in board.spending],
+        "par_mois": [b.model_dump() for b in board.by_month[-SUMMARY_MONTHS:]],
+        "par_zone": [b.model_dump() for b in board.by_zone],
+        "par_projet": [b.model_dump() for b in board.by_project],
+        "retours": {
+            "total": stats.total,
+            "ouverts": stats.open,
+            "en_retard": stats.overdue,
+            "sensibles_ouverts": sum(
+                1 for r in rows if r.sensitive and r.status not in fb.ANSWERED
+            ),
+            "par_categorie": stats.by_category,
+        },
+    }
+    try:
+        result = await call_structured(
+            session,
+            organization_id=org_id,
+            project_id=project_id if code else None,
+            purpose="dashboard_summary",
+            prompt_version=prompt.VERSION,
+            model=get_settings().llm_model_light,
+            system=prompt.SYSTEM,
+            content=prompt.build_content(data, i18n.current()),
+            output_type=DashboardSummary,
+            effort="low",
+            max_tokens=2000,
+        )
+    except LLMError as exc:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
+    out = result.output
+    return DashboardSummary(highlights=out.highlights[:3], concerns=out.concerns[:3])

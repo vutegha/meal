@@ -669,6 +669,16 @@ export const fr = {
       "Rien à afficher pour l'instant : commencez par le cadre logique, ou importez la proposition dans l'onglet Documents et IA.",
   },
   orgDashboard: {
+    summary: {
+      title: "Synthèse",
+      intro:
+        "L'IA résume en quelques phrases ce que montrent les chiffres affichés : ce qui a changé, ce qui mérite attention. Seuls les chiffres sont transmis.",
+      run: "Résumer avec l'IA",
+      again: "Résumer à nouveau",
+      running: "Synthèse en cours…",
+      concerns: "Points d'attention",
+      hint: "Proposé par l'IA à partir des chiffres affichés : à vérifier avant de le reprendre.",
+    },
     title: "Tableau de bord de l'organisation",
     year: "Année",
     month: "Mois",
@@ -717,6 +727,31 @@ export const fr = {
     refresh: "Recalculer les tableaux",
   },
   feedback: {
+    trends: {
+      title: "Tendances des retours",
+      intro:
+        "L'IA regroupe les retours des 90 derniers jours par thème, repère les signaux faibles (le même problème dans plusieurs lieux) et propose des leçons apprises. Les retours sensibles ne lui sont pas transmis : ils sont seulement comptés.",
+      run: "Analyser les tendances",
+      again: "Relancer l'analyse",
+      running: "Analyse des retours en cours…",
+      period_one:
+        "Du {{start}} au {{end}} : {{count}} retour analysé, {{sensitive}} sensible(s) compté(s) sans être transmis.",
+      period_other:
+        "Du {{start}} au {{end}} : {{count}} retours analysés, {{sensitive}} sensible(s) compté(s) sans être transmis.",
+      empty: "Aucun retour non sensible sur la période : rien à analyser.",
+      count_one: "{{count}} retour",
+      count_other: "{{count}} retours",
+      weakSignal: "Signal faible",
+      locations: "Lieux :",
+      lessons: "Leçons proposées",
+      recommendation: "Recommandation :",
+      addLesson: "Ajouter aux leçons apprises",
+      lessonAdded: "Ajoutée aux leçons apprises du projet.",
+      lessonTag: "retours",
+      more: "Voir tous les thèmes et les leçons proposées",
+      less: "Réduire",
+      hint: "Proposé par l'IA à partir des retours : vérifiez sur le terrain avant d'en tirer des conclusions.",
+    },
     showContact: "Voir le contact",
     title: "Plaintes et retours communautaires",
     intro:
@@ -878,6 +913,8 @@ export const fr = {
       report_generation: "Rapports d'activité",
       periodic_generation: "Rapports périodiques",
       feedback_classification: "Classement des retours",
+      feedback_trends: "Tendances des retours",
+      dashboard_summary: "Synthèse du tableau de bord",
       document_embeddings: "Indexation par le sens",
       search_embeddings: "Recherche par le sens",
       document_ocr: "Lecture de pages scannées",
@@ -1129,6 +1166,7 @@ export const fr = {
     "lesson.updated": "Leçon modifiée",
     "lesson.deleted": "Leçon supprimée",
     "ai.periodic_generation_started": "Rédaction IA de rapport périodique lancée",
+    "ai.feedback_trends_started": "Analyse IA des tendances des retours lancée",
     "periodic.created": "Rapport périodique créé",
     "periodic.generated": "Rapport périodique rédigé par l'IA",
     "periodic.updated": "Rapport périodique modifié",

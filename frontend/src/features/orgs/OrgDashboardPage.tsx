@@ -1,11 +1,16 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Card, ErrorText, Select } from "@/components/ui";
+import { Button, Card, ErrorText, Select } from "@/components/ui";
 import { Kpi } from "@/features/projects/DashboardTab";
-import { BENEFICIARIES, type DashboardBreakdown, type DashboardFilters } from "@/lib/api";
+import {
+  BENEFICIARIES,
+  dashboardApi,
+  type DashboardBreakdown,
+  type DashboardFilters,
+} from "@/lib/api";
 import { formatMoney, formatNumber } from "@/lib/format";
 import { orgDashboardQuery } from "@/lib/queries";
 
@@ -60,6 +65,54 @@ function BreakdownTable({
       ) : (
         <p className="text-sm text-slate-500">{t("orgDashboard.noData")}</p>
       )}
+    </Card>
+  );
+}
+
+/** Synthèse en quelques phrases des chiffres affichés, à la demande (IA, modèle léger). */
+function SummaryCard({ orgId, filters }: { orgId: string; filters: DashboardFilters }) {
+  const { t } = useTranslation();
+  const summary = useMutation({ mutationFn: () => dashboardApi.summary(orgId, filters) });
+  const data = summary.data;
+  return (
+    <Card title={t("orgDashboard.summary.title")}>
+      {data ? (
+        <div className="space-y-3 text-sm">
+          {data.highlights.length > 0 && (
+            <ul className="list-disc space-y-1 pl-5 text-slate-700">
+              {data.highlights.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          )}
+          {data.concerns.length > 0 && (
+            <div>
+              <p className="font-medium text-amber-800">{t("orgDashboard.summary.concerns")}</p>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-slate-700">
+                {data.concerns.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <p className="text-xs text-slate-500">{t("orgDashboard.summary.hint")}</p>
+        </div>
+      ) : (
+        <p className="text-sm text-slate-600">{t("orgDashboard.summary.intro")}</p>
+      )}
+      <ErrorText error={summary.error} />
+      <div className="mt-3">
+        <Button
+          variant={data ? "ghost" : "primary"}
+          onClick={() => summary.mutate()}
+          disabled={summary.isPending}
+        >
+          ✨{" "}
+          {summary.isPending
+            ? t("orgDashboard.summary.running")
+            : t(data ? "orgDashboard.summary.again" : "orgDashboard.summary.run")}
+        </Button>
+      </div>
     </Card>
   );
 }
@@ -197,6 +250,7 @@ export function OrgDashboardPage() {
               {(filters.location || filters.beneficiary) && <p>{t("orgDashboard.spentHint")}</p>}
             </Kpi>
           </div>
+          <SummaryCard key={JSON.stringify(filters)} orgId={orgId} filters={filters} />
 
           {data.people.total > 0 && !filters.beneficiary && (
             <Card title={t("dashboard.disaggregation")}>
