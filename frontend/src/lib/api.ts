@@ -49,6 +49,30 @@ export interface Me extends User {
   totp_enabled: boolean;
   /** Administrateur sans double authentification. */
   mfa_recommended: boolean;
+  /** E-mails de notification : alertes immédiates et résumé du lundi. */
+  email_alerts: boolean;
+  email_digest: boolean;
+}
+
+/** Rappel ou alerte adressé à la personne connectée (texte composé dans sa langue). */
+export interface AppNotification {
+  id: string;
+  kind: string;
+  text: string;
+  project_id: string | null;
+  project_code: string;
+  /** Onglet du projet où agir. */
+  tab: string | null;
+  entity_id: string | null;
+  urgent: boolean;
+  created_at: string;
+  read_at: string | null;
+}
+
+export interface NotificationPage {
+  items: AppNotification[];
+  total: number;
+  unread: number;
 }
 
 export interface UserSessionInfo {
@@ -260,7 +284,11 @@ export const api = {
     language?: Language;
   }) => request<Tokens>("/auth/register", json("POST", body)),
   me: () => request<Me>("/auth/me"),
-  updateMe: (body: { language: Language | null }) => request<Me>("/auth/me", json("PATCH", body)),
+  updateMe: (body: {
+    language?: Language | null;
+    email_alerts?: boolean;
+    email_digest?: boolean;
+  }) => request<Me>("/auth/me", json("PATCH", body)),
   createOrganization: (name: string) => request<Organization>("/orgs", json("POST", { name })),
   members: (orgId: string) => request<Member[]>(`/orgs/${orgId}/members`),
   addMember: (
@@ -1636,4 +1664,18 @@ export const dashboardApi = {
     for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value);
     return request<OrgDashboard>(`/orgs/${orgId}/dashboard${params.size ? `?${params}` : ""}`);
   },
+};
+
+export const notificationsApi = {
+  list: (orgId: string, unread = false, offset = 0) =>
+    request<NotificationPage>(
+      `/orgs/${orgId}/notifications?limit=30&offset=${offset}${unread ? "&unread=true" : ""}`,
+    ),
+  count: (orgId: string) => request<{ unread: number }>(`/orgs/${orgId}/notifications/count`),
+  read: (orgId: string, id: string) =>
+    request<void>(`/orgs/${orgId}/notifications/${id}/read`, { method: "POST" }),
+  readAll: (orgId: string) =>
+    request<void>(`/orgs/${orgId}/notifications/read-all`, { method: "POST" }),
+  run: (orgId: string) =>
+    request<{ created: number }>(`/orgs/${orgId}/notifications/run`, { method: "POST" }),
 };

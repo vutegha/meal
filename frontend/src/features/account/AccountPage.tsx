@@ -27,6 +27,7 @@ export function AccountPage() {
           <LanguageSwitcher />
         </div>
       </Card>
+      <NotificationsCard alerts={me.email_alerts} digest={me.email_digest} />
       <PasswordCard />
       <TotpCard enabled={me.totp_enabled} />
       <SessionsCard />
@@ -240,6 +241,40 @@ function SessionsCard() {
       <Button variant="danger" className="mt-3" onClick={() => logoutAll.mutate()}>
         {t("account.logoutAll")}
       </Button>
+    </Card>
+  );
+}
+
+/** E-mails de notification : alertes immédiates et résumé du lundi. */
+function NotificationsCard({ alerts, digest }: { alerts: boolean; digest: boolean }) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const save = useMutation({
+    mutationFn: (body: { email_alerts?: boolean; email_digest?: boolean }) => api.updateMe(body),
+    onSuccess: (me) => queryClient.setQueryData(meQuery.queryKey, me),
+  });
+  const options = [
+    { key: "email_alerts", checked: alerts, label: t("notifications.emailAlerts") },
+    { key: "email_digest", checked: digest, label: t("notifications.emailDigest") },
+  ] as const;
+  return (
+    <Card title={t("notifications.emailTitle")}>
+      <div className="space-y-3">
+        <p className="text-sm text-slate-600">{t("notifications.emailIntro")}</p>
+        {options.map((option) => (
+          <label key={option.key} className="flex items-start gap-2 text-sm text-slate-800">
+            <input
+              type="checkbox"
+              className="mt-0.5"
+              checked={option.checked}
+              disabled={save.isPending}
+              onChange={(e) => save.mutate({ [option.key]: e.target.checked })}
+            />
+            <span>{option.label}</span>
+          </label>
+        ))}
+        <ErrorText error={save.error} />
+      </div>
     </Card>
   );
 }

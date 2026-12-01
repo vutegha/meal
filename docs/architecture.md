@@ -23,7 +23,7 @@ Ce document décrit l'architecture cible de l'application et l'état actuel de s
 ```
 
 - **API** (`backend/app`) : FastAPI async, SQLAlchemy 2 async sur asyncpg, validation Pydantic v2. Préfixe `/api/v1`.
-- **Worker** (`backend/app/workers`) : ARQ sur Redis. Tout travail long (IA, OCR, exports) passe par une tâche ; l'API renvoie immédiatement un identifiant de tâche et l'interface suit l'avancement.
+- **Worker** (`backend/app/workers`) : ARQ sur Redis. Tout travail long (IA, OCR, exports) passe par une tâche ; l'API renvoie immédiatement un identifiant de tâche et l'interface suit l'avancement. Tâches planifiées : purge des données (3 h UTC), rappels du jour (5 h UTC, `app/services/notifications.py`), alertes par e-mail (toutes les 10 minutes), résumé de la semaine (lundi 5 h 30 UTC), tâches perdues (toutes les 10 minutes).
 - **Frontend** (`frontend/`) : React 19, Vite, TanStack Router et Query, Tailwind CSS, i18next (français par défaut).
 - **Reverse proxy** : Caddy sert le frontend compilé et relaie `/api` vers l'API, HTTPS automatique en production.
 

@@ -1063,6 +1063,100 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/notifications": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Notifications
+     * @description Alertes d'abord parmi les non lues, puis les plus récentes.
+     */
+    get: operations["list_notifications_api_v1_orgs__org_id__notifications_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/notifications/count": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Unread Count
+     * @description Nombre de non lues, pour la cloche (requête légère, interrogée régulièrement).
+     */
+    get: operations["unread_count_api_v1_orgs__org_id__notifications_count_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/notifications/read-all": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Mark All Read */
+    post: operations["mark_all_read_api_v1_orgs__org_id__notifications_read_all_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/notifications/run": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Run Now
+     * @description Lance tout de suite les rappels de l'organisation (sinon : chaque matin).
+     */
+    post: operations["run_now_api_v1_orgs__org_id__notifications_run_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/notifications/{notification_id}/read": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Mark Read */
+    post: operations["mark_read_api_v1_orgs__org_id__notifications__notification_id__read_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/personal-data": {
     parameters: {
       query?: never;
@@ -4941,6 +5035,16 @@ export interface components {
     MeOut: {
       /** Email */
       email: string;
+      /**
+       * Email Alerts
+       * @default true
+       */
+      email_alerts: boolean;
+      /**
+       * Email Digest
+       * @default true
+       */
+      email_digest: boolean;
       /** Full Name */
       full_name: string;
       /**
@@ -4977,6 +5081,10 @@ export interface components {
      * @description Préférences de la personne connectée.
      */
     MeUpdate: {
+      /** Email Alerts */
+      email_alerts?: boolean | null;
+      /** Email Digest */
+      email_digest?: boolean | null;
       /** Language */
       language?: ("fr" | "en") | null;
     };
@@ -5158,6 +5266,44 @@ export interface components {
       position?: number | null;
       /** Title */
       title?: string | null;
+    };
+    /** NotificationOut */
+    NotificationOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Entity Id */
+      entity_id: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Kind */
+      kind: string;
+      /** Project Code */
+      project_code: string;
+      /** Project Id */
+      project_id: string | null;
+      /** Read At */
+      read_at: string | null;
+      /** Tab */
+      tab: string | null;
+      /** Text */
+      text: string;
+      /** Urgent */
+      urgent: boolean;
+    };
+    /** NotificationPage */
+    NotificationPage: {
+      /** Items */
+      items: components["schemas"]["NotificationOut"][];
+      /** Total */
+      total: number;
+      /** Unread */
+      unread: number;
     };
     /** OrgDashboard */
     OrgDashboard: {
@@ -5778,6 +5924,11 @@ export interface components {
       password: string;
       /** Plan */
       plan?: string | null;
+    };
+    /** RemindersRun */
+    RemindersRun: {
+      /** Created */
+      created: number;
     };
     /** ReportOut */
     ReportOut: {
@@ -6548,6 +6699,11 @@ export interface components {
       secret: string;
       /** Uri */
       uri: string;
+    };
+    /** UnreadCount */
+    UnreadCount: {
+      /** Unread */
+      unread: number;
     };
     /**
      * UploadProgress
@@ -8821,6 +8977,162 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["ResetLinkOut"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_notifications_api_v1_orgs__org_id__notifications_get: {
+    parameters: {
+      query?: {
+        unread?: boolean;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NotificationPage"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  unread_count_api_v1_orgs__org_id__notifications_count_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UnreadCount"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  mark_all_read_api_v1_orgs__org_id__notifications_read_all_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  run_now_api_v1_orgs__org_id__notifications_run_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RemindersRun"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  mark_read_api_v1_orgs__org_id__notifications__notification_id__read_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        notification_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

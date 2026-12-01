@@ -107,6 +107,21 @@ e-mail, ni contenu saisi.
 - **Durée** : trois ans après la demande (purge nocturne) ; effacement plus tôt depuis le
   back-office, à la demande de la personne.
 
+## 8. Notifications et rappels
+
+- **Finalité** : prévenir les membres de l'équipe de ce qui attend une action (retour en retard
+  ou sensible, activité sans TdR ou sans exécution, valeur d'indicateur ou rapport à rendre,
+  document à valider).
+- **Base légale** : intérêt légitime (organisation du travail) ; respect des délais de réponse
+  aux plaignants.
+- **Personnes** : membres de l'équipe destinataires.
+- **Données** : références seulement (code du projet, référence du retour, intitulé de
+  l'activité ou de l'indicateur, dates). Jamais le texte d'un retour ni le contact d'un
+  plaignant. Un retour sensible n'est signalé qu'aux responsables et à la personne attribuée.
+- **Destinataires** : la personne concernée ; e-mail (alertes, résumé du lundi) si elle l'a
+  accepté dans *Mon compte* et si SMTP est configuré.
+- **Durée** : 90 jours après lecture, un an au plus (purge nocturne).
+
 ## Exercice des droits
 
 Accès, rectification, effacement : page *Données personnelles*, « Demande d'une personne »

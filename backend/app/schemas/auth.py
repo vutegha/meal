@@ -31,6 +31,9 @@ class MeUpdate(BaseModel):
     """Préférences de la personne connectée."""
 
     language: Literal["fr", "en"] | None = None
+    # E-mails de notification : alertes immédiates et résumé du lundi.
+    email_alerts: bool | None = None
+    email_digest: bool | None = None
 
 
 class LoginIn(BaseModel):

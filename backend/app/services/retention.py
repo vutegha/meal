@@ -22,7 +22,7 @@ from app.models import (
     SmsMessage,
     UserSession,
 )
-from app.services import uploads
+from app.services import notifications, uploads
 
 # SMS qu'aucun projet n'a reconnus : gardés le temps d'un éventuel rattachement manuel.
 UNMATCHED_SMS_DAYS = 30
@@ -143,6 +143,8 @@ async def purge(session: AsyncSession, today: date | None = None) -> dict[str, A
         if deleted < PURGE_BATCH:
             break
     counts["partial_uploads"] = await asyncio.to_thread(uploads.purge_stale)
+    # Notifications anciennes (rappels lus depuis 90 jours, tous au-delà d'un an).
+    await notifications.purge_old(session, now)
     return counts
 
 

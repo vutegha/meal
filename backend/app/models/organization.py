@@ -74,6 +74,10 @@ class User(IdMixin, TimestampMixin, Base):
     totp_enabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Langue de l'interface choisie par la personne (fr, en) ; vide : celle de l'appareil.
     language: Mapped[str | None] = mapped_column(String(8))
+    # E-mails de notification : alertes sans attendre (retour sensible, délai dépassé) et
+    # résumé du lundi. Sans serveur SMTP configuré, rien ne part.
+    email_alerts: Mapped[bool] = mapped_column(default=True, server_default=true())
+    email_digest: Mapped[bool] = mapped_column(default=True, server_default=true())
 
     memberships: Mapped[list["Membership"]] = relationship(back_populates="user")
 

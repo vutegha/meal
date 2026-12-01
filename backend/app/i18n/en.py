@@ -24,6 +24,7 @@ ERRORS: dict[str, str] = {
         "Too many sign-in attempts. Try again in {minutes} minutes."
     ),
     "Cette adresse e-mail est déjà utilisée": "This email address is already in use",
+    "Notification introuvable": "Notification not found",
     # Paramètres des factures
     "Pas de logo propre à ce client": "This customer has no logo of its own",
     "Logo trop lourd (2 Mo au plus)": "Logo too large (2 MB max)",
@@ -638,6 +639,48 @@ TEXTS: dict[str, str] = {
     ),
     " Pour consulter ou faire effacer vos données : {contact}.": (
         " To see or erase your data: {contact}."
+    ),
+    # Notifications et rappels (app/services/notifications.py)
+    "{project} : nouveau retour {reference} reçu par {channel}, à qualifier.": (
+        "{project}: new feedback {reference} received by {channel}, to be categorised."
+    ),
+    "{project} : retour {reference} reçu par {channel}, probablement sensible. À lire en priorité (réponse attendue avant le {due_on}).": (
+        "{project}: feedback {reference} received by {channel} is probably sensitive. Read it first (response due by {due_on})."
+    ),
+    "{project} : le retour {reference} attend une réponse avant le {due_on}.": (
+        "{project}: feedback {reference} needs a response by {due_on}."
+    ),
+    "{project} : le retour {reference} a dépassé son délai de réponse ({due_on}).": (
+        "{project}: feedback {reference} is past its response deadline ({due_on})."
+    ),
+    "{project} : l'activité {activity} commence le {date} et n'a pas de TdR approuvé.": (
+        "{project}: activity {activity} starts on {date} and has no approved ToR."
+    ),
+    "{project} : l'activité {activity} devait se terminer le {date} ; aucune exécution n'est saisie.": (
+        "{project}: activity {activity} was due to end on {date}; no implementation has been recorded."
+    ),
+    "{project} : valeur attendue pour l'indicateur {indicator} (période du {start} au {end}).": (
+        "{project}: a value is due for indicator {indicator} (period {start} to {end})."
+    ),
+    "{project} : aucun rapport ne couvre le trimestre du {start} au {end}.": (
+        "{project}: no report covers the quarter from {start} to {end}."
+    ),
+    "{project} : {document} « {title} » attend votre validation depuis le {date}.": (
+        "{project}: {document} “{title}” has been awaiting your approval since {date}."
+    ),
+    "Le TdR": "The ToR",
+    "Le rapport d'activité": "The activity report",
+    "Le rapport périodique": "The periodic report",
+    "{app} : votre semaine ({org})": "{app}: your week ({org})",
+    "{app} : alerte ({org})": "{app}: alert ({org})",
+    "Bonjour {name},\n\nVoici ce qui attend une action dans l'espace {org} :": (
+        "Hello {name},\n\nHere is what needs action in the {org} workspace:"
+    ),
+    "Bonjour {name},\n\nUne alerte demande votre attention dans l'espace {org} :": (
+        "Hello {name},\n\nAn alert needs your attention in the {org} workspace:"
+    ),
+    "Tout voir : {link}\n\nVous recevez ce message parce que les e-mails de notification sont activés dans Mon compte. Aucun contenu de plainte ni contact n'est inclus.": (
+        "See everything: {link}\n\nYou receive this message because notification emails are turned on in My account. No complaint content or contact details are included."
     ),
 }
 

@@ -285,6 +285,10 @@ async def update_me(body: MeUpdate, user: CurrentUser, session: SessionDep) -> M
     """Préférences de la personne connectée : langue de l'interface, des e-mails et reçus."""
     if "language" in body.model_fields_set:
         user.language = body.language
+    if body.email_alerts is not None:
+        user.email_alerts = body.email_alerts
+    if body.email_digest is not None:
+        user.email_digest = body.email_digest
     await session.commit()
     return await me(user, session)
 
@@ -305,6 +309,8 @@ async def me(user: CurrentUser, session: SessionDep) -> MeOut:
         full_name=user.full_name,
         is_active=user.is_active,
         language=user.language,
+        email_alerts=user.email_alerts,
+        email_digest=user.email_digest,
         is_platform_admin=user.is_platform_admin,
         must_change_password=user.must_change_password,
         totp_enabled=user.totp_enabled_at is not None,
