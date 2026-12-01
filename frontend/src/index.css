@@ -63,3 +63,9 @@ h3 {
   outline-offset: 2px;
   border-radius: 0.25rem;
 }
+
+/* Une liste déroulante ne dépasse jamais son conteneur, même avec une option très longue
+   (titre de projet) : sinon toute la page défile en largeur sur téléphone. */
+select {
+  max-width: 100%;
+}
