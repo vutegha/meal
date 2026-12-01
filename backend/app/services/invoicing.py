@@ -57,6 +57,17 @@ DEFAULT_ISSUER = InvoiceIssuer(
     signatory_title="Admin & Fin",
     signatory_name="",
     color="#0F5F58",
+    legal_form="société à responsabilité limitée de droit congolais",
+    platform_url="www.traceo.com",
+)
+# Champs propres au site public, sans effet sur une facture.
+LEGAL_FIELDS = (
+    "legal_form",
+    "share_capital",
+    "legal_representative",
+    "privacy_contact",
+    "host",
+    "platform_url",
 )
 DEFAULT_LOGO = Path(__file__).resolve().parent.parent / "documents" / "assets" / "logo-ledinx.png"
 LOGO_MAX_BYTES = 2 * 1024 * 1024
@@ -107,6 +118,12 @@ async def settings_row(
         session.add(row)
         await session.flush()
     return row
+
+
+def offices(issuer: InvoiceIssuer) -> list[str]:
+    """Bureaux autres que le siège : un par ligne non vide."""
+    text = issuer.office_address or ""
+    return [line.strip(" ;\t") for line in text.splitlines() if line.strip(" ;\t")]
 
 
 def stored_issuer(row: InvoiceSettings | None) -> InvoiceIssuer:
@@ -352,7 +369,7 @@ def content(
         contact=lines(
             [
                 (label["head_office"], issuer.head_office),
-                (label["office"], issuer.office_address),
+                *((label["office"], office) for office in offices(issuer)),
                 (label["phone"], issuer.phones),
                 (label["email"], issuer.emails),
                 (label["website"], issuer.website),

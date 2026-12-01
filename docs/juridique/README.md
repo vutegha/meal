@@ -15,7 +15,12 @@ restent dans le texte.
 | Contrat avec les organisations partenaires | [contrat-partenaire.md](contrat-partenaire.md) | — (document à signer) |
 
 Les trois textes publics sont des fichiers Markdown lus par le site : les modifier suffit, sans
-toucher au code. Pour les traduire, ajouter `frontend/src/features/site/legal/en/<même nom>.md`.
+toucher au code. L'identité de l'éditeur n'y est pas écrite en dur : les repères `{{societe}}`,
+`{{siege}}`, `{{bureaux}}`, `{{capital}}`, `{{gerant}}`, `{{hebergeur}}`… sont remplis avec les
+valeurs de **Back-office > Factures** (valeurs de la plateforme), les mêmes que sur les
+factures. Le siège peut changer et les bureaux se listent un par ligne ; chaque ancien siège
+est gardé avec sa date et cité dans les mentions légales. Un champ vide s'affiche « à
+compléter ». Pour les traduire, ajouter `frontend/src/features/site/legal/en/<même nom>.md`.
 Tant qu'une traduction manque, le site affiche le texte français avec un avertissement : la
 version française fait foi.
 

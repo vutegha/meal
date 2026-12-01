@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal
 from uuid import UUID
 
@@ -13,7 +14,8 @@ class InvoiceIssuer(BaseModel):
     id_nat: str | None = Field(default=None, max_length=80)
     tax_number: str | None = Field(default=None, max_length=80)
     head_office: str | None = Field(default=None, max_length=300)
-    office_address: str | None = Field(default=None, max_length=300)
+    # Bureaux autres que le siège, un par ligne.
+    office_address: str | None = Field(default=None, max_length=2000)
     phones: str | None = Field(default=None, max_length=200)
     emails: str | None = Field(default=None, max_length=200)
     website: str | None = Field(default=None, max_length=200)
@@ -28,6 +30,14 @@ class InvoiceIssuer(BaseModel):
     signatory_title: str | None = Field(default=None, max_length=120)
     signatory_name: str | None = Field(default=None, max_length=120)
     color: str | None = Field(default=None, pattern=r"^#[0-9A-Fa-f]{6}$")
+    # Informations légales de l'éditeur, reprises par les mentions légales, les CGU et la
+    # licence (valeurs de la plateforme seulement : un client ne les remplace pas).
+    legal_form: str | None = Field(default=None, max_length=200)
+    share_capital: str | None = Field(default=None, max_length=120)
+    legal_representative: str | None = Field(default=None, max_length=200)
+    privacy_contact: str | None = Field(default=None, max_length=200)
+    host: str | None = Field(default=None, max_length=500)
+    platform_url: str | None = Field(default=None, max_length=200)
 
 
 class InvoiceCustomer(BaseModel):
@@ -43,6 +53,32 @@ class InvoiceCustomer(BaseModel):
     tax_number: str | None = Field(default=None, max_length=80)
 
 
+class HeadOfficeChange(BaseModel):
+    address: str
+    until: date
+
+
+class PublisherOut(BaseModel):
+    """Identité de l'éditeur affichée sur le site public : jamais les coordonnées bancaires."""
+
+    company_name: str | None
+    legal_form: str | None
+    share_capital: str | None
+    head_office: str | None
+    offices: list[str]
+    head_office_history: list[HeadOfficeChange]
+    rccm: str | None
+    id_nat: str | None
+    tax_number: str | None
+    phones: str | None
+    emails: str | None
+    website: str | None
+    legal_representative: str | None
+    privacy_contact: str | None
+    host: str | None
+    platform_url: str | None
+
+
 class PlatformInvoicingOut(BaseModel):
     # Valeurs enregistrées pour la plateforme (seulement celles qui remplacent le code).
     issuer: InvoiceIssuer
@@ -50,6 +86,7 @@ class PlatformInvoicingOut(BaseModel):
     defaults: InvoiceIssuer
     effective: InvoiceIssuer
     has_logo: bool
+    head_office_history: list[HeadOfficeChange] = Field(default_factory=list)
 
 
 class OrgInvoicingOut(BaseModel):

@@ -1,7 +1,11 @@
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { publisherQuery } from "@/lib/publisher";
+
 import { SiteLayout } from "../SiteLayout";
+import { fillPublisher } from "./fill";
 import { LegalMarkdown } from "./markdown";
 
 type LegalDocument = "mentions-legales" | "cgu" | "licence";
@@ -22,6 +26,7 @@ export function LegalPage({ document }: { document: LegalDocument }) {
   const language = i18n.resolvedLanguage ?? i18n.language ?? "fr";
   const [loaded, setLoaded] = useState<{ key: string; text: string; language: string }>();
   const key = `${language}/${document}`;
+  const publisher = useQuery(publisherQuery);
 
   useEffect(() => {
     let active = true;
@@ -33,7 +38,7 @@ export function LegalPage({ document }: { document: LegalDocument }) {
     };
   }, [document, language, key]);
 
-  const current = loaded?.key === key ? loaded : undefined;
+  const current = loaded?.key === key && !publisher.isPending ? loaded : undefined;
   return (
     <SiteLayout>
       <article className="mx-auto max-w-3xl px-4 py-14">
@@ -43,7 +48,7 @@ export function LegalPage({ document }: { document: LegalDocument }) {
           </p>
         )}
         {current ? (
-          <LegalMarkdown source={current.text} />
+          <LegalMarkdown source={fillPublisher(current.text, publisher.data)} />
         ) : (
           <p className="text-slate-500">{t("common.loading")}</p>
         )}

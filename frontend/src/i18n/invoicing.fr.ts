@@ -19,6 +19,13 @@ export const invoicingFr = {
     mentions: "T.V.A., mentions et signature",
     customer: "Coordonnées du client",
     logo: "Logo",
+    legal: "Mentions légales du site",
+  },
+  legalHint:
+    "Repris avec l'identité, le siège et les bureaux ci-dessus dans les mentions légales, les CGU et la licence du site public. Un champ vide y reste affiché « à compléter ».",
+  history: {
+    title: "Anciens sièges sociaux",
+    item: "{{address}}, jusqu'au {{date}}",
   },
   issuer: {
     company_name: "Raison sociale",
@@ -27,7 +34,7 @@ export const invoicingFr = {
     id_nat: "Id. Nat.",
     tax_number: "N° Impôt (NIF)",
     head_office: "Siège social",
-    office_address: "Adresse du bureau",
+    office_address: "Autres bureaux (un par ligne)",
     phones: "Téléphones",
     emails: "E-mails",
     website: "Site web",
@@ -42,6 +49,12 @@ export const invoicingFr = {
     signatory_title: "Fonction du signataire",
     signatory_name: "Nom du signataire",
     color: "Couleur (#RRVVBB)",
+    legal_form: "Forme juridique",
+    share_capital: "Capital social",
+    legal_representative: "Gérant(e) et directeur(trice) de la publication",
+    privacy_contact: "Contact pour les données personnelles",
+    host: "Hébergeur (nom, adresse, pays)",
+    platform_url: "Adresse du site Tracéo",
   },
   customer: {
     name: "Nom du client (raison sociale)",

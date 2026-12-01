@@ -124,6 +124,30 @@ const requests = {
   ],
 };
 
+const issuer = {
+  company_name: "LED Initiatives SARL",
+  head_office: "Kinshasa, République Démocratique du Congo",
+  office_address: "Goma, Complexe VISSO",
+  platform_url: "www.traceo.com",
+};
+const invoicingPlatform = {
+  issuer: {},
+  defaults: issuer,
+  effective: issuer,
+  has_logo: false,
+  head_office_history: [{ address: "Ancienne adresse, Kinshasa", until: "2026-11-30" }],
+};
+const invoicingOrg = {
+  organization_id: "org-2",
+  organization_name: "ONG Kivu",
+  issuer: {},
+  platform: issuer,
+  effective: issuer,
+  customer: {},
+  has_logo: false,
+  platform_has_logo: false,
+};
+
 let patched: { url: string; body: Record<string, unknown> } | null = null;
 
 function setup(admin: boolean, path = "/back-office/abonnements") {
@@ -144,6 +168,8 @@ function setup(admin: boolean, path = "/back-office/abonnements") {
       body = { ...row, ...changes, status: "active" };
     } else if (url.includes("/admin/subscriptions")) body = list;
     else if (url.includes("/admin/service-requests")) body = requests;
+    else if (url.includes("/admin/invoicing/orgs/")) body = invoicingOrg;
+    else if (url.endsWith("/admin/invoicing")) body = invoicingPlatform;
     return new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
   });
   vi.stubGlobal("fetch", fetch);
@@ -226,4 +252,20 @@ it("suit les demandes de services reçues par le site public", async () => {
   await user.selectOptions(within(card).getByLabelText("Statut"), "in_progress");
   await waitFor(() => expect(patched?.url).toContain("/api/v1/admin/service-requests/req-1"));
   expect(patched?.body).toEqual({ status: "in_progress" });
+});
+
+it("règle l'identité légale et les bureaux de l'éditeur pour la plateforme seulement", async () => {
+  setup(true, "/back-office/factures");
+  expect(await screen.findByText("Mentions légales du site")).toBeInTheDocument();
+  expect(screen.getByLabelText("Capital social")).toBeInTheDocument();
+  // Plusieurs bureaux, un par ligne.
+  expect(screen.getByLabelText("Autres bureaux (un par ligne)").tagName).toBe("TEXTAREA");
+  expect(screen.getByText(/Ancienne adresse, Kinshasa, jusqu'au/)).toBeInTheDocument();
+
+  const user = userEvent.setup();
+  await user.selectOptions(screen.getByLabelText("Paramètres de"), "org-2");
+  expect(
+    await screen.findByText(/Un champ vide reprend la valeur de la plateforme/),
+  ).toBeInTheDocument();
+  expect(screen.queryByText("Mentions légales du site")).not.toBeInTheDocument();
 });

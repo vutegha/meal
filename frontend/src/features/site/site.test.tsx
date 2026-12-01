@@ -49,12 +49,37 @@ const me = {
   ],
 };
 
+const publisher = {
+  company_name: "LED Initiatives SARL",
+  legal_form: "société à responsabilité limitée de droit congolais",
+  share_capital: null,
+  head_office: "Kinshasa, République Démocratique du Congo",
+  offices: ["Goma, Complexe VISSO", "Bukavu, avenue Kabare"],
+  head_office_history: [],
+  rccm: "20-B-00343",
+  id_nat: "01-932-N59916D",
+  tax_number: "A2032445P",
+  phones: "+243 992 405 948",
+  emails: "info@ledinitiatives.com",
+  website: "www.ledinitiatives.com",
+  legal_representative: null,
+  privacy_contact: null,
+  host: null,
+  platform_url: "www.traceo.com",
+};
+
 function setup(path: string) {
   vi.stubGlobal(
     "fetch",
     vi.fn((input: string | Request) => {
       const url = typeof input === "string" ? input : input.url;
-      const body = url.endsWith("/billing/plans") ? catalog : url.endsWith("/auth/me") ? me : [];
+      const body = url.endsWith("/billing/plans")
+        ? catalog
+        : url.endsWith("/auth/me")
+          ? me
+          : url.endsWith("/legal/publisher")
+            ? publisher
+            : [];
       return Promise.resolve(
         new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } }),
       );
@@ -146,6 +171,10 @@ it("publie les mentions légales de l'éditeur et les relie depuis le pied de pa
   expect(router.state.location.pathname).toBe("/mentions-legales");
   expect(await screen.findByRole("heading", { name: "Mentions légales" })).toBeInTheDocument();
   expect(screen.getAllByText(/LED Initiatives SARL/).length).toBeGreaterThan(0);
+  // Identité et bureaux viennent du back-office.
+  expect(screen.getByText(/bureau : Goma, Complexe VISSO/)).toBeInTheDocument();
+  expect(screen.getByText(/bureau : Bukavu, avenue Kabare/)).toBeInTheDocument();
+  expect(screen.getByText("[capital social à compléter]")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "www.traceo.com" })).toHaveAttribute(
     "href",
     "https://www.traceo.com",

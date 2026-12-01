@@ -27,7 +27,27 @@ export const ISSUER_GROUPS = [
       "color",
     ],
   },
-] as const satisfies readonly { key: string; fields: readonly (keyof InvoiceIssuer)[] }[];
+  {
+    // Mentions légales, CGU et licence du site public : valeurs de la plateforme seulement.
+    key: "legal",
+    platformOnly: true,
+    fields: [
+      "legal_form",
+      "share_capital",
+      "legal_representative",
+      "privacy_contact",
+      "host",
+      "platform_url",
+    ],
+  },
+] as const satisfies readonly {
+  key: string;
+  platformOnly?: boolean;
+  fields: readonly (keyof InvoiceIssuer)[];
+}[];
+
+/** Champs saisis sur plusieurs lignes. */
+export const MULTILINE_FIELDS: readonly string[] = ["office_address", "host"];
 
 export const CUSTOMER_FIELDS = [
   "name",

@@ -5445,6 +5445,25 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HeadOfficeChange": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "until": {
+            "format": "date",
+            "title": "Until",
+            "type": "string"
+          }
+        },
+        "required": [
+          "address",
+          "until"
+        ],
+        "title": "HeadOfficeChange",
+        "type": "object"
+      },
       "IndicatorIn": {
         "properties": {
           "aggregation": {
@@ -6267,6 +6286,18 @@
             ],
             "title": "Head Office"
           },
+          "host": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host"
+          },
           "id_nat": {
             "anyOf": [
               {
@@ -6279,10 +6310,34 @@
             ],
             "title": "Id Nat"
           },
+          "legal_form": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Form"
+          },
+          "legal_representative": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Representative"
+          },
           "office_address": {
             "anyOf": [
               {
-                "maxLength": 300,
+                "maxLength": 2000,
                 "type": "string"
               },
               {
@@ -6303,6 +6358,30 @@
             ],
             "title": "Phones"
           },
+          "platform_url": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform Url"
+          },
+          "privacy_contact": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Privacy Contact"
+          },
           "rccm": {
             "anyOf": [
               {
@@ -6314,6 +6393,18 @@
               }
             ],
             "title": "Rccm"
+          },
+          "share_capital": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Capital"
           },
           "signatory_name": {
             "anyOf": [
@@ -6519,6 +6610,18 @@
             ],
             "title": "Head Office"
           },
+          "host": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host"
+          },
           "id_nat": {
             "anyOf": [
               {
@@ -6531,10 +6634,34 @@
             ],
             "title": "Id Nat"
           },
+          "legal_form": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Form"
+          },
+          "legal_representative": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Representative"
+          },
           "office_address": {
             "anyOf": [
               {
-                "maxLength": 300,
+                "maxLength": 2000,
                 "type": "string"
               },
               {
@@ -6555,6 +6682,30 @@
             ],
             "title": "Phones"
           },
+          "platform_url": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform Url"
+          },
+          "privacy_contact": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Privacy Contact"
+          },
           "rccm": {
             "anyOf": [
               {
@@ -6566,6 +6717,18 @@
               }
             ],
             "title": "Rccm"
+          },
+          "share_capital": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Capital"
           },
           "signatory_name": {
             "anyOf": [
@@ -8806,6 +8969,13 @@
             "title": "Has Logo",
             "type": "boolean"
           },
+          "head_office_history": {
+            "items": {
+              "$ref": "#/components/schemas/HeadOfficeChange"
+            },
+            "title": "Head Office History",
+            "type": "array"
+          },
           "issuer": {
             "$ref": "#/components/schemas/InvoiceIssuer-Output"
           }
@@ -9344,6 +9514,199 @@
         ],
         "title": "ProposalStatus",
         "type": "string"
+      },
+      "PublisherOut": {
+        "description": "Identité de l'éditeur affichée sur le site public : jamais les coordonnées bancaires.",
+        "properties": {
+          "company_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Name"
+          },
+          "emails": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emails"
+          },
+          "head_office": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Head Office"
+          },
+          "head_office_history": {
+            "items": {
+              "$ref": "#/components/schemas/HeadOfficeChange"
+            },
+            "title": "Head Office History",
+            "type": "array"
+          },
+          "host": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Host"
+          },
+          "id_nat": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id Nat"
+          },
+          "legal_form": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Form"
+          },
+          "legal_representative": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Legal Representative"
+          },
+          "offices": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Offices",
+            "type": "array"
+          },
+          "phones": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phones"
+          },
+          "platform_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Platform Url"
+          },
+          "privacy_contact": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Privacy Contact"
+          },
+          "rccm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rccm"
+          },
+          "share_capital": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Share Capital"
+          },
+          "tax_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Number"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "required": [
+          "company_name",
+          "legal_form",
+          "share_capital",
+          "head_office",
+          "offices",
+          "head_office_history",
+          "rccm",
+          "id_nat",
+          "tax_number",
+          "phones",
+          "emails",
+          "website",
+          "legal_representative",
+          "privacy_contact",
+          "host",
+          "platform_url"
+        ],
+        "title": "PublisherOut",
+        "type": "object"
       },
       "RefreshIn": {
         "properties": {
@@ -13047,6 +13410,28 @@
         "summary": "Catalog",
         "tags": [
           "abonnements"
+        ]
+      }
+    },
+    "/api/v1/legal/publisher": {
+      "get": {
+        "description": "Éditeur de la plateforme, pour les mentions légales, CGU et licence (sans connexion).\n\nValeurs de la plateforme seulement, sans coordonnées bancaires ni remplacement par client.",
+        "operationId": "publisher_api_v1_legal_publisher_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublisherOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Publisher",
+        "tags": [
+          "facturation"
         ]
       }
     },

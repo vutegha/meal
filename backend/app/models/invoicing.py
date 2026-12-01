@@ -41,6 +41,11 @@ class InvoiceSettings(IdMixin, TimestampMixin, Base):
     customer: Mapped[dict[str, Any]] = mapped_column(
         JSONB, default=dict, server_default=text("'{}'::jsonb")
     )
+    # Anciennes adresses du siège ({"address", "until"}), de la plus ancienne à la plus récente :
+    # ligne de la plateforme seulement, complétée quand le siège change au back-office.
+    head_office_history: Mapped[list[dict[str, str]]] = mapped_column(
+        JSONB, default=list, server_default=text("'[]'::jsonb")
+    )
     # Logo en tête de facture, PNG réencodé à l'enregistrement (sans métadonnées).
     logo: Mapped[bytes | None] = mapped_column(LargeBinary)
     logo_type: Mapped[str] = mapped_column(String(40), server_default=text("''"))

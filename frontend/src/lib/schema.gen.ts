@@ -557,6 +557,28 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/legal/publisher": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Publisher
+     * @description Éditeur de la plateforme, pour les mentions légales, CGU et licence (sans connexion).
+     *
+     *     Valeurs de la plateforme seulement, sans coordonnées bancaires ni remplacement par client.
+     */
+    get: operations["publisher_api_v1_legal_publisher_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs": {
     parameters: {
       query?: never;
@@ -4777,6 +4799,16 @@ export interface components {
       /** Detail */
       detail?: components["schemas"]["ValidationError"][];
     };
+    /** HeadOfficeChange */
+    HeadOfficeChange: {
+      /** Address */
+      address: string;
+      /**
+       * Until
+       * Format: date
+       */
+      until: string;
+    };
     /** IndicatorIn */
     IndicatorIn: {
       /** @default sum */
@@ -5039,14 +5071,26 @@ export interface components {
       footer_note?: string | null;
       /** Head Office */
       head_office?: string | null;
+      /** Host */
+      host?: string | null;
       /** Id Nat */
       id_nat?: string | null;
+      /** Legal Form */
+      legal_form?: string | null;
+      /** Legal Representative */
+      legal_representative?: string | null;
       /** Office Address */
       office_address?: string | null;
       /** Phones */
       phones?: string | null;
+      /** Platform Url */
+      platform_url?: string | null;
+      /** Privacy Contact */
+      privacy_contact?: string | null;
       /** Rccm */
       rccm?: string | null;
+      /** Share Capital */
+      share_capital?: string | null;
       /** Signatory Name */
       signatory_name?: string | null;
       /** Signatory Title */
@@ -5085,14 +5129,26 @@ export interface components {
       footer_note?: string | null;
       /** Head Office */
       head_office?: string | null;
+      /** Host */
+      host?: string | null;
       /** Id Nat */
       id_nat?: string | null;
+      /** Legal Form */
+      legal_form?: string | null;
+      /** Legal Representative */
+      legal_representative?: string | null;
       /** Office Address */
       office_address?: string | null;
       /** Phones */
       phones?: string | null;
+      /** Platform Url */
+      platform_url?: string | null;
+      /** Privacy Contact */
+      privacy_contact?: string | null;
       /** Rccm */
       rccm?: string | null;
+      /** Share Capital */
+      share_capital?: string | null;
       /** Signatory Name */
       signatory_name?: string | null;
       /** Signatory Title */
@@ -5935,6 +5991,8 @@ export interface components {
       effective: components["schemas"]["InvoiceIssuer-Output"];
       /** Has Logo */
       has_logo: boolean;
+      /** Head Office History */
+      head_office_history?: components["schemas"]["HeadOfficeChange"][];
       issuer: components["schemas"]["InvoiceIssuer-Output"];
     };
     /**
@@ -6114,6 +6172,44 @@ export interface components {
      * @enum {string}
      */
     ProposalStatus: "pending" | "applied" | "rejected";
+    /**
+     * PublisherOut
+     * @description Identité de l'éditeur affichée sur le site public : jamais les coordonnées bancaires.
+     */
+    PublisherOut: {
+      /** Company Name */
+      company_name: string | null;
+      /** Emails */
+      emails: string | null;
+      /** Head Office */
+      head_office: string | null;
+      /** Head Office History */
+      head_office_history: components["schemas"]["HeadOfficeChange"][];
+      /** Host */
+      host: string | null;
+      /** Id Nat */
+      id_nat: string | null;
+      /** Legal Form */
+      legal_form: string | null;
+      /** Legal Representative */
+      legal_representative: string | null;
+      /** Offices */
+      offices: string[];
+      /** Phones */
+      phones: string | null;
+      /** Platform Url */
+      platform_url: string | null;
+      /** Privacy Contact */
+      privacy_contact: string | null;
+      /** Rccm */
+      rccm: string | null;
+      /** Share Capital */
+      share_capital: string | null;
+      /** Tax Number */
+      tax_number: string | null;
+      /** Website */
+      website: string | null;
+    };
     /** RefreshIn */
     RefreshIn: {
       /** Refresh Token */
@@ -8093,6 +8189,26 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Catalog"];
+        };
+      };
+    };
+  };
+  publisher_api_v1_legal_publisher_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublisherOut"];
         };
       };
     };

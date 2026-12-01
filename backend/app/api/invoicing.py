@@ -15,11 +15,13 @@ from app.api.admin import PlatformAdmin
 from app.api.deps import OrgAdmin, SessionDep
 from app.models import InvoiceSettings, Organization, Payment, PaymentStatus
 from app.schemas.invoicing import (
+    HeadOfficeChange,
     InvoiceCustomer,
     InvoiceIssuer,
     OrgInvoicingIn,
     OrgInvoicingOut,
     PlatformInvoicingOut,
+    PublisherOut,
 )
 from app.services import audit
 from app.services import invoicing as svc
@@ -36,7 +38,14 @@ async def _platform_out(session: SessionDep) -> PlatformInvoicingOut:
         defaults=svc.DEFAULT_ISSUER,
         effective=svc.merge(svc.DEFAULT_ISSUER, stored),
         has_logo=bool(row and row.logo),
+        head_office_history=_history(row),
     )
+
+
+def _history(row: InvoiceSettings | None) -> list[HeadOfficeChange]:
+    return [
+        HeadOfficeChange.model_validate(item) for item in (row.head_office_history if row else [])
+    ]
 
 
 async def _organization(session: SessionDep, org_id: UUID) -> Organization:
@@ -91,9 +100,49 @@ async def update_platform(
     """Remplace les valeurs de la plateforme ; un champ vide revient à la valeur par défaut."""
     row = await svc.settings_row(session, None, create=True)
     assert row is not None
+    before = svc.merge(svc.DEFAULT_ISSUER, svc.stored_issuer(row)).head_office
     row.issuer = _dump(body)
+    after = svc.merge(svc.DEFAULT_ISSUER, svc.stored_issuer(row)).head_office
+    if before and before != after:
+        # L'ancienne adresse reste citée dans les mentions légales, datée du changement.
+        today = datetime.now(UTC).date().isoformat()
+        row.head_office_history = [
+            *(row.head_office_history or []),
+            {"address": before, "until": today},
+        ]
     await session.commit()
     return await _platform_out(session)
+
+
+# --- Site public : identité de l'éditeur ------------------------------------------------
+
+
+@router.get("/legal/publisher", response_model=PublisherOut)
+async def publisher(session: SessionDep) -> PublisherOut:
+    """Éditeur de la plateforme, pour les mentions légales, CGU et licence (sans connexion).
+
+    Valeurs de la plateforme seulement, sans coordonnées bancaires ni remplacement par client.
+    """
+    row = await svc.settings_row(session, None)
+    issuer = svc.merge(svc.DEFAULT_ISSUER, svc.stored_issuer(row))
+    return PublisherOut(
+        company_name=issuer.company_name,
+        legal_form=issuer.legal_form,
+        share_capital=issuer.share_capital,
+        head_office=issuer.head_office,
+        offices=svc.offices(issuer),
+        head_office_history=_history(row),
+        rccm=issuer.rccm,
+        id_nat=issuer.id_nat,
+        tax_number=issuer.tax_number,
+        phones=issuer.phones,
+        emails=issuer.emails,
+        website=issuer.website,
+        legal_representative=issuer.legal_representative,
+        privacy_contact=issuer.privacy_contact,
+        host=issuer.host,
+        platform_url=issuer.platform_url,
+    )
 
 
 @router.get(f"{ADMIN}/logo")

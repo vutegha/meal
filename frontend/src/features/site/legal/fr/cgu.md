@@ -4,16 +4,16 @@ Version du [JJ mois AAAA]
 
 ## 1. Objet et acceptation
 
-Les présentes conditions générales d'utilisation (« CGU ») régissent l'accès à la plateforme Tracéo et son utilisation. La plateforme est éditée par LED Initiatives SARL, dont l'identité figure dans les [mentions légales](/mentions-legales).
+Les présentes conditions générales d'utilisation (« CGU ») régissent l'accès à la plateforme Tracéo et son utilisation. La plateforme est éditée par {{societe}}, dont l'identité figure dans les [mentions légales](/mentions-legales).
 
 En créant un compte, en rejoignant un espace sur invitation ou en utilisant la plateforme, l'utilisateur accepte les présentes CGU, la [licence d'utilisation](/licence) et prend connaissance de la page [Confidentialité](/confidentialite). Celui qui crée un espace pour une organisation déclare avoir le pouvoir de l'engager.
 
-Lorsqu'une organisation a signé un contrat avec LED Initiatives SARL, ce contrat prévaut sur les présentes CGU en cas de contradiction.
+Lorsqu'une organisation a signé un contrat avec {{societe}}, ce contrat prévaut sur les présentes CGU en cas de contradiction.
 
 ## 2. Définitions
 
 - **Plateforme** : le logiciel Tracéo, accessible en ligne et sur téléphone, et les services associés.
-- **Éditeur** : LED Initiatives SARL.
+- **Éditeur** : {{societe}}.
 - **Espace** : l'environnement isolé dans lequel un client gère ses projets. Il appartient soit à une **organisation** (plusieurs membres, avec des rôles), soit à une **personne** (compte individuel).
 - **Client** : l'organisation ou la personne titulaire d'un espace.
 - **Utilisateur** : toute personne qui se connecte, y compris les membres invités par le client.
@@ -109,4 +109,4 @@ Les présentes CGU sont soumises au droit de la République démocratique du Con
 
 ## 15. Langue et contact
 
-Les présentes CGU sont rédigées en français ; en cas de traduction, la version française prévaut. Pour toute question : info@ledinitiatives.com ou +243 992 405 948, LED Initiatives SARL, [numéro, avenue, quartier, commune], Kinshasa, République démocratique du Congo.
+Les présentes CGU sont rédigées en français ; en cas de traduction, la version française prévaut. Pour toute question : {{emails}} ou {{telephones}}, {{societe}}, {{siege}}.

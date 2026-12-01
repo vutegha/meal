@@ -19,6 +19,13 @@ export const invoicingEn: typeof invoicingFr = {
     mentions: "VAT, notes and signature",
     customer: "Customer details",
     logo: "Logo",
+    legal: "Website legal notice",
+  },
+  legalHint:
+    "Used, with the identity, head office and offices above, in the legal notice, terms of use and licence on the public website. An empty field shows there as “to be completed”.",
+  history: {
+    title: "Former head offices",
+    item: "{{address}}, until {{date}}",
   },
   issuer: {
     company_name: "Company name",
@@ -27,7 +34,7 @@ export const invoicingEn: typeof invoicingFr = {
     id_nat: "National ID",
     tax_number: "Tax number",
     head_office: "Head office",
-    office_address: "Office address",
+    office_address: "Other offices (one per line)",
     phones: "Phone numbers",
     emails: "Emails",
     website: "Website",
@@ -42,6 +49,12 @@ export const invoicingEn: typeof invoicingFr = {
     signatory_title: "Signatory's role",
     signatory_name: "Signatory's name",
     color: "Colour (#RRGGBB)",
+    legal_form: "Legal form",
+    share_capital: "Share capital",
+    legal_representative: "Manager and publication director",
+    privacy_contact: "Personal data contact",
+    host: "Hosting provider (name, address, country)",
+    platform_url: "Tracéo website address",
   },
   customer: {
     name: "Customer name (company)",
