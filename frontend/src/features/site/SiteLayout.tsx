@@ -75,7 +75,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       </header>
       <main className="flex-1">{children}</main>
       <footer className="border-t border-slate-200 bg-slate-50">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-[2fr_1fr_1fr]">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
           <div className="space-y-2">
             <Logo className="text-base" />
             <p className="max-w-sm text-slate-600">{t("site.footer.tagline")}</p>
@@ -99,6 +99,26 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               <li>
                 <Link to="/pour-qui" className="hover:text-brand-700">
                   {t("site.nav.audience")}
+                </Link>
+              </li>
+            </ul>
+          </div>
+          <div className="space-y-2">
+            <p className="font-semibold text-slate-900">{t("site.footer.legal")}</p>
+            <ul className="space-y-1 text-slate-600">
+              <li>
+                <Link to="/mentions-legales" className="hover:text-brand-700">
+                  {t("site.legal.notice")}
+                </Link>
+              </li>
+              <li>
+                <Link to="/conditions-generales" className="hover:text-brand-700">
+                  {t("site.legal.terms")}
+                </Link>
+              </li>
+              <li>
+                <Link to="/licence" className="hover:text-brand-700">
+                  {t("site.legal.licence")}
                 </Link>
               </li>
               <li>

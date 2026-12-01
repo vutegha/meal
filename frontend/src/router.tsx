@@ -56,6 +56,15 @@ const PrivacyPolicyPage = lazyRouteComponent(
   () => import("@/features/site/PrivacyPolicyPage"),
   "PrivacyPolicyPage",
 );
+const LegalNoticePage = lazyRouteComponent(
+  () => import("@/features/site/legal/LegalPage"),
+  "LegalNoticePage",
+);
+const TermsPage = lazyRouteComponent(() => import("@/features/site/legal/LegalPage"), "TermsPage");
+const LicencePage = lazyRouteComponent(
+  () => import("@/features/site/legal/LegalPage"),
+  "LicencePage",
+);
 const ForgotPasswordPage = lazyRouteComponent(
   () => import("@/features/auth/ForgotPasswordPage"),
   "ForgotPasswordPage",
@@ -157,6 +166,24 @@ const privacyPolicyRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/confidentialite",
   component: PrivacyPolicyPage,
+});
+
+const legalNoticeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/mentions-legales",
+  component: LegalNoticePage,
+});
+
+const termsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/conditions-generales",
+  component: TermsPage,
+});
+
+const licenceRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/licence",
+  component: LicencePage,
 });
 
 const loginRoute = createRoute({
@@ -408,6 +435,9 @@ const routeTree = rootRoute.addChildren([
   pricingRoute,
   audienceRoute,
   privacyPolicyRoute,
+  legalNoticeRoute,
+  termsRoute,
+  licenceRoute,
   loginRoute,
   forgotPasswordRoute,
   resetPasswordRoute,

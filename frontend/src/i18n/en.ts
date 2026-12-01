@@ -37,6 +37,10 @@ export const en: Messages = {
     createAccount: "Create an account",
     registerTitle: "Create your workspace",
     registerSubmit: "Create my account",
+    acceptTerms: "By creating an account, you accept the",
+    acceptTermsAnd: "and the",
+    termsLink: "terms of use",
+    licenceLink: "licence",
     organizationName: "Your organisation's name",
     hasAccount: "Already registered?",
     passwordHint: "At least 8 characters",
@@ -1148,7 +1152,7 @@ export const en: Messages = {
         },
         contact: {
           title: "Contact",
-          text: "Each organisation is responsible for the data in its space: contact its administrator first. For a question about the platform itself, write to the address given in your contract.",
+          text: "Each organisation is responsible for the data in its space: contact its administrator first. For a question about the platform itself, published by LED Initiatives SARL, write to the address given in the legal notice.",
         },
       },
     },
@@ -1167,7 +1171,15 @@ export const en: Messages = {
       tagline: "The MEAL platform for NGOs and field teams: plan, collect, report and learn.",
       product: "Product",
       account: "Account",
-      rights: "© {{year}} Tracéo",
+      rights: "© {{year}} Tracéo, published by LED Initiatives SARL",
+      legal: "Legal",
+    },
+    legal: {
+      notice: "Legal notice",
+      terms: "Terms of use",
+      licence: "Licence",
+      frenchOnly:
+        "This text is currently available in French only. The French version is the binding one.",
     },
     home: {
       eyebrow: "AI-assisted monitoring and evaluation",

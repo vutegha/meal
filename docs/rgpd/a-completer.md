@@ -19,6 +19,10 @@ Cocher au fur et à mesure.
 
 ## Contrats et décisions
 
+- [ ] Compléter l'identité de LED Initiatives SARL (adresse, RCCM, Id. Nat., NIF, directeur de
+  la publication, contact données personnelles) dans les textes juridiques : voir
+  [docs/juridique](../juridique/README.md).
+
 - [ ] Choisir l'hébergeur et le pays du serveur. Hors de l'Union européenne, documenter le
   transfert (clauses contractuelles types, ou décision d'adéquation).
 - [ ] Signer un contrat de sous-traitance (DPA) avec chaque service actif : hébergeur,

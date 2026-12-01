@@ -1,6 +1,7 @@
 # Analyse d'impact relative à la protection des données (AIPD)
 
-Projet d'analyse, à relire, compléter et valider par l'organisation `[nom]`, puis à revoir à
+Projet d'analyse, à relire, compléter et valider par LED Initiatives SARL, éditeur de la
+plateforme, et par chaque organisation cliente pour ses propres projets, puis à revoir à
 chaque changement important (nouveau canal de collecte, nouveau sous-traitant, nouveau pays) et
 au moins une fois par an. Version : `[date]`. Validée par : `[nom, fonction]`. Avis du délégué
 à la protection des données : `[avis, ou « non désigné »]`.

@@ -159,6 +159,17 @@ export function RegisterPage() {
         <Button type="submit" className="w-full" disabled={register.isPending}>
           {t("auth.registerSubmit")}
         </Button>
+        <p className="text-center text-xs text-slate-500">
+          {t("auth.acceptTerms")}{" "}
+          <Link to="/conditions-generales" className="text-brand-700 hover:underline">
+            {t("auth.termsLink")}
+          </Link>{" "}
+          {t("auth.acceptTermsAnd")}{" "}
+          <Link to="/licence" className="text-brand-700 hover:underline">
+            {t("auth.licenceLink")}
+          </Link>
+          .
+        </p>
       </form>
       <p className="mt-5 text-center text-sm text-slate-600">
         {t("auth.hasAccount")}{" "}
