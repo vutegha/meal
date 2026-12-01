@@ -1121,6 +1121,56 @@
         "title": "AiUsageRow",
         "type": "object"
       },
+      "AnswerSource": {
+        "properties": {
+          "document_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "kind": {
+            "enum": [
+              "data",
+              "document"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "ref": {
+            "title": "Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "kind",
+          "label"
+        ],
+        "title": "AnswerSource",
+        "type": "object"
+      },
       "ApplyLogframeIn": {
         "description": "Sous-ensemble (éventuellement corrigé) de la proposition retenu par l'utilisateur.",
         "properties": {
@@ -8854,6 +8904,32 @@
         "title": "PrivacyUpdate",
         "type": "object"
       },
+      "ProjectAnswer": {
+        "properties": {
+          "answer": {
+            "title": "Answer",
+            "type": "string"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/AnswerSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "unknown": {
+            "title": "Unknown",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "answer",
+          "unknown",
+          "sources"
+        ],
+        "title": "ProjectAnswer",
+        "type": "object"
+      },
       "ProjectIn": {
         "properties": {
           "code": {
@@ -9045,6 +9121,21 @@
           "created_at"
         ],
         "title": "ProjectOut",
+        "type": "object"
+      },
+      "ProjectQuestionIn": {
+        "properties": {
+          "question": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "ProjectQuestionIn",
         "type": "object"
       },
       "ProjectStatus": {
@@ -16199,6 +16290,75 @@
           }
         ],
         "summary": "Start Logframe Extraction",
+        "tags": [
+          "documents et IA"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/ask": {
+      "post": {
+        "description": "« Demander au projet » : une question en langage courant, une réponse appuyée sur les\nchiffres calculés par le serveur et les documents du projet, avec ses sources.",
+        "operationId": "ask_project_api_v1_orgs__org_id__projects__project_id__ask_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectQuestionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectAnswer"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask Project",
         "tags": [
           "documents et IA"
         ]

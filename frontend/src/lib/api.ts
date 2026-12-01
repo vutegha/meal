@@ -721,8 +721,23 @@ export interface AiUsage {
   recent: AiCallLog[];
 }
 
+export interface ProjectAnswer {
+  answer: string;
+  unknown: boolean;
+  sources: {
+    ref: string;
+    kind: "data" | "document";
+    label: string;
+    document_id: string | null;
+    page: number | null;
+  }[];
+}
+
 export const aiApi = {
   usage: (orgId: string) => request<AiUsage>(`/orgs/${orgId}/ai/usage`),
+  /** « Demander au projet » : réponse chiffrée avec ses sources. */
+  ask: (orgId: string, projectId: string, question: string) =>
+    request<ProjectAnswer>(`${project(orgId, projectId)}/ask`, json("POST", { question })),
   documents: (orgId: string, projectId: string) =>
     request<SourceDocument[]>(`${project(orgId, projectId)}/documents`),
   upload: (orgId: string, projectId: string, file: File) => {

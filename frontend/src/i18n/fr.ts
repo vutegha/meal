@@ -132,6 +132,16 @@ export const fr = {
     saveFirst: "Enregistrez d'abord vos modifications.",
     languages: { fr: "français", en: "anglais" },
   },
+  ask: {
+    title: "Demander au projet",
+    placeholder:
+      "Ex. Combien de femmes ont été atteintes ce trimestre ? Quelles activités sont en retard ?",
+    run: "Demander",
+    running: "Recherche…",
+    hint: "L'IA répond à partir des chiffres calculés par l'application (activités, indicateurs, budget, nombre de retours) et des documents du projet, en citant ses sources. Les contacts et le texte des plaintes ne lui sont jamais transmis.",
+    unknown: "Les données saisies ne suffisent pas pour répondre complètement.",
+    sources: "Sources :",
+  },
   notifications: {
     bell: "À faire",
     bellUnread_one: "À faire : {{count}} rappel non lu",

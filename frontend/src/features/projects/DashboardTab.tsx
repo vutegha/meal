@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Card } from "@/components/ui";
+import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
+import { permissions } from "@/lib/permissions";
 import type { Participants, Project } from "@/lib/api";
 import { flattenTree, formatMoney, formatNumber, formatRate } from "@/lib/format";
 import {
@@ -15,6 +17,7 @@ import {
   torsQuery,
 } from "@/lib/queries";
 
+import { AskProject } from "./AskProject";
 import { TorBadge } from "./TorTab";
 
 function Bar({ rate, tone = "brand" }: { rate: number | null; tone?: "brand" | "red" }) {
@@ -54,6 +57,7 @@ const PEOPLE_COLORS = ["bg-brand-700", "bg-brand-400", "bg-mango-500", "bg-slate
 export function DashboardTab({ orgId, project }: { orgId: string; project: Project }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
+  const { role } = useCurrentOrg();
   const logframe = useQuery(logframeQuery(orgId, project.id));
   const budget = useQuery(budgetSummaryQuery(orgId, project.id));
   const indicators = useQuery(indicatorsQuery(orgId, project.id));
@@ -96,6 +100,7 @@ export function DashboardTab({ orgId, project }: { orgId: string; project: Proje
 
   return (
     <>
+      {permissions.plan(role) && <AskProject orgId={orgId} projectId={project.id} />}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi label={t("dashboard.budget")} value={formatRate(budget.data?.execution_rate, lang)}>
           <Bar rate={budget.data?.execution_rate ?? 0} />

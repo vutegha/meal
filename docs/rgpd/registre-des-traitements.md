@@ -57,6 +57,11 @@ e-mail, ni contenu saisi.
   qu'aucun projet ne reconnaît sont effacés après 30 jours.
 - **Information** : accusé de réception par SMS avec la phrase d'information et le contact.
 
+- **« Demander au projet »** : la question part vers le fournisseur d'IA avec des chiffres
+  agrégés calculés par l'application (activités, indicateurs, budget, **nombre** de retours par
+  type et par mois) et les pages de documents du projet trouvées par la recherche. Ni texte de
+  plainte, ni contact, ni liste de participants. Les échanges ne sont pas conservés.
+
 ## 3. Preuves des activités (photos, listes de présence, comptes rendus)
 
 - **Finalité** : justifier les activités auprès des bailleurs, suivre les indicateurs.
