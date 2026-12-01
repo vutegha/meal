@@ -28,7 +28,7 @@ test("du site public à l'abonnement d'un compte individuel", async ({ page }) =
   await expect(page.getByText(/Essai gratuit : encore 14 jour/)).toBeVisible();
   const nav = page.getByRole("navigation");
   await expect(nav.getByRole("link", { name: "Modèles" })).toHaveCount(0);
-  await expect(nav.getByRole("link", { name: "Membres et audit" })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "Membres", exact: true })).toHaveCount(0);
 
   // Passage à l'usage : achat d'un pack de crédits (paiement simulé)
   await nav.getByRole("link", { name: "Abonnement" }).click();

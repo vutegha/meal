@@ -20,8 +20,8 @@ export default defineConfig({
         short_name: "We MEAL",
         description: "Suivi, évaluation, redevabilité et apprentissage des projets",
         lang: "fr",
-        theme_color: "#0f766e",
-        background_color: "#f8fafc",
+        theme_color: "#0f5f58",
+        background_color: "#f5f8f8",
         display: "standalone",
         start_url: "/",
         icons: [

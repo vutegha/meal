@@ -137,6 +137,8 @@ export const en: Messages = {
     logoutAll: "Sign out all my devices",
   },
   orgs: {
+    auditIntro:
+      "Who did what, and when, in this organisation: sign-ins, rights, exports and sensitive data.",
     resetLink: "Reset link",
     resetLinkReady: "Link to give to {{name}}, valid for 24 hours and usable once:",
     switch: "Organisation",
@@ -155,12 +157,21 @@ export const en: Messages = {
     noAudit: "No activity recorded.",
   },
   nav: {
+    fieldHome: "My entries",
+    audit: "Audit log",
+    main: "Main menu",
+    groups: {
+      steering: "Steering",
+      learning: "Learning",
+      tools: "Tools",
+      organization: "Organisation",
+    },
     privacy: "Personal data",
     projects: "Projects",
     dashboard: "Dashboard",
     lessons: "Lessons learned",
     templates: "Templates",
-    members: "Members and audit",
+    members: "Members",
     billing: "Subscription",
   },
   projects: {
@@ -1060,7 +1071,90 @@ export const en: Messages = {
     "evidence.deleted": "Evidence removed",
   },
   site: {
+    audience: {
+      title: "Who is We MEAL for?",
+      intro:
+        "For every team that has to show what its projects change: at headquarters, in the field and to donors.",
+      items: {
+        ngo: {
+          title: "NGOs and associations",
+          text: "One team, several projects, demanding donors.",
+          points: [
+            "Logframe, budget and indicators imported from your documents",
+            "Offline field data collection",
+            "Community complaints and feedback, including by SMS",
+            "Donor reports in Word and PDF",
+          ],
+          action: "Create my organisation's space",
+        },
+        network: {
+          title: "Networks and consortia",
+          text: "Several partners reporting on shared indicators.",
+          points: [
+            "Distinct roles for each member",
+            "Consolidated dashboard",
+            "Shared document templates",
+            "Organisation-wide lessons learned",
+          ],
+          action: "Create the network's space",
+        },
+        consultant: {
+          title: "Consultants and evaluators",
+          text: "One person, short assignments, polished deliverables.",
+          points: [
+            "Individual space, no team to manage",
+            "Assisted proposal writing",
+            "Ready-to-send exports",
+          ],
+          action: "Create my individual space",
+        },
+      },
+      rolesTitle: "Everyone sees their own work",
+      rolesIntro:
+        "In an organisation, the menu adapts to each member's role: nobody is buried under screens that do not concern them.",
+      roles: {
+        admin: "Manages the organisation, members, subscription and privacy.",
+        project_manager: "Runs projects end to end.",
+        meal_officer: "Plans monitoring, indicators and reports.",
+        finance: "Tracks budget and expenses.",
+        field_agent: "Records field data, even without network.",
+        viewer: "Reads results and reports.",
+      },
+    },
+    privacy: {
+      title: "Privacy",
+      intro:
+        "We MEAL is used to monitor projects that affect people, sometimes vulnerable ones. Here is how the platform protects their data and yours.",
+      sections: {
+        data: {
+          title: "Data we keep",
+          text: "Member accounts (name, e-mail, role), project data entered by each organisation, uploaded photos and supporting documents, and community feedback. Each organisation only sees its own data.",
+        },
+        purposes: {
+          title: "Use",
+          text: "This data is only used for monitoring, evaluation and reporting on the projects of the organisation that entered it. It is never sold or used for advertising.",
+        },
+        protection: {
+          title: "Protection",
+          text: "Role-based access, two-factor authentication, audit log, encryption of complainants' contact details, removal of photo metadata and face blurring on thumbnails. A face is only shown with the person's consent.",
+        },
+        sensitive: {
+          title: "Sensitive complaints",
+          text: "Sensitive cases are only visible to the organisation's designated managers. Other members see neither their content nor their author.",
+        },
+        rights: {
+          title: "Your rights",
+          text: 'From "My account", anyone can download their data or delete their account. An organisation can export or erase the data of a data subject.',
+        },
+        contact: {
+          title: "Contact",
+          text: "Each organisation is responsible for the data in its space: contact its administrator first. For a question about the platform itself, write to the address given in your contract.",
+        },
+      },
+    },
     nav: {
+      audience: "Who is it for?",
+      privacy: "Privacy",
       home: "Home",
       features: "Features",
       pricing: "Pricing",
@@ -1374,6 +1468,8 @@ export const en: Messages = {
       paid: "Payment received (receipt {{reference}}). The {{name}} add-on is active.",
     },
     banner: {
+      expiredMember:
+        "This space's subscription has expired. Tell your organisation's administrator so you can keep recording.",
       trial: "Free trial: {{count}} day(s) left.",
       expired: "This workspace's subscription has expired.",
       noCredits: "No AI credits left.",
@@ -1396,6 +1492,60 @@ export const en: Messages = {
         messaging: "Reply by SMS or WhatsApp to the people who sent feedback.",
       },
     },
+  },
+  access: {
+    eyebrow: "Role: {{role}}",
+    title: "This page is not meant for your role",
+    text: "If you need it, ask your organisation's administrator to change your role.",
+    back: "Back to my space",
+    readOnly: "read",
+    entry: "entry",
+    reserved: {
+      members: "The member list is managed by the administrator and project managers.",
+      billing: "The subscription is managed by the organisation's administrator.",
+      privacy: "Privacy settings are managed by the administrator.",
+      audit: "The audit log is reserved for the administrator.",
+    },
+  },
+  fieldHome: {
+    eyebrow: "My entries",
+    title: "Hello {{name}}",
+    intro:
+      "Pick a project, then what you want to record. Offline, your entries stay on the phone and are sent automatically when the network returns.",
+    allSent: "Everything is sent",
+    pendingUnknown: "Send queue unavailable on this device",
+    pendingOnline_one: "{{count}} entry being sent",
+    pendingOnline_other: "{{count}} entries being sent",
+    pendingOffline_one: "{{count}} entry waiting for the network",
+    pendingOffline_other: "{{count}} entries waiting for the network",
+    noProject: "No ongoing project yet.",
+    shortcuts: {
+      execution: "Execution and expenses",
+      forms: "Forms",
+      indicators: "Indicator values",
+      feedback: "Record a complaint",
+    },
+  },
+  backoffice: {
+    badge: "Platform back office",
+    short: "Back office",
+    open: "Back office",
+    role: "Platform administrator",
+    leave: "Leave the back office",
+    guard: "Access logged · no project data",
+    groups: { steering: "Steering", clients: "Clients" },
+    nav: {
+      overview: "Overview",
+      subscriptions: "Subscriptions",
+      payments: "Payments",
+    },
+    overviewIntro: "The platform in numbers, and what needs action.",
+    paymentsIntro: "Confirm a received transfer, refund, download a receipt.",
+    pendingTitle: "Payments to confirm",
+    watchTitle: "Subscriptions to watch",
+    seeAll: "See all",
+    nothingPending: "No pending payment.",
+    nothingToWatch: "No trial ends this week, no expired space.",
   },
   admin: {
     badge: "Administration",

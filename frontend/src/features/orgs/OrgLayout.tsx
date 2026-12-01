@@ -3,15 +3,46 @@ import { Link, Outlet, useNavigate, useParams, useRouterState } from "@tanstack/
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui";
-import { api } from "@/lib/api";
+import { NAV_GROUPS, ORG_PAGES, type OrgPage, pageAccess } from "@/lib/access";
+import { api, type Organization } from "@/lib/api";
 import { type Feature, hasFeature } from "@/lib/billing";
-import { DRAFTING, draftingRights } from "@/lib/drafting";
+import { DRAFTING } from "@/lib/drafting";
 import { countPending } from "@/lib/outbox";
+import { permissions } from "@/lib/permissions";
 import { meQuery, subscriptionQuery } from "@/lib/queries";
 import { endSession } from "@/lib/session";
 import { useOnline } from "@/lib/useOnline";
 import { useOutboxSync } from "@/lib/useOutboxSync";
+import { cn } from "@/lib/utils";
+
+/** Adresse et libellé de chaque page du menu. */
+const PAGE_LINKS: Record<OrgPage, { to: string; label: string; feature?: Feature }> = {
+  fieldHome: { to: "/orgs/$orgId/saisies", label: "nav.fieldHome" },
+  projects: { to: "/orgs/$orgId", label: "nav.projects" },
+  dashboard: { to: "/orgs/$orgId/dashboard", label: "nav.dashboard" },
+  lessons: { to: "/orgs/$orgId/lessons", label: "nav.lessons", feature: "org_lessons" },
+  drafting: { to: "/orgs/$orgId/drafting", label: "drafting.nav" },
+  templates: { to: "/orgs/$orgId/templates", label: "nav.templates", feature: "templates" },
+  members: { to: "/orgs/$orgId/members", label: "nav.members", feature: "team" },
+  billing: { to: "/orgs/$orgId/billing", label: "nav.billing" },
+  privacy: { to: "/orgs/$orgId/privacy", label: "nav.privacy" },
+  audit: { to: "/orgs/$orgId/audit", label: "nav.audit", feature: "team" },
+};
+
+/** Pages qu'au moins un rôle peut modifier : « lecture » y signale un accès restreint. */
+const editable = (page: OrgPage) => Object.values(ORG_PAGES[page]).includes("edit");
+
+/** La page du menu où se trouve l'adresse affichée (les projets englobent chaque projet). */
+function currentPage(path: string): OrgPage {
+  const match = Object.entries(PAGE_LINKS).find(
+    ([page, { to }]) =>
+      page !== "projects" &&
+      new RegExp(`^${to.replace("$orgId", "[^/]+")}(/|$)`).test(path.replace(/\/$/, "")),
+  );
+  return (match?.[0] as OrgPage | undefined) ?? "projects";
+}
 
 export function OrgLayout() {
   const { t } = useTranslation();
@@ -19,31 +50,18 @@ export function OrgLayout() {
   const queryClient = useQueryClient();
   const { orgId } = useParams({ from: "/orgs/$orgId" });
   const online = useOnline();
-  // « Projets » reste actif sur la liste et sur chaque projet.
   const path = useRouterState({ select: (state) => state.location.pathname });
-  const onProjects =
-    !/\/(lessons|templates|members|billing|privacy|account)\/?$/.test(path) &&
-    !/\/drafting(\/|$)/.test(path);
-  // Une page de projet porte un menu vertical : on lui laisse plus de largeur.
+  const active = currentPage(path);
+  // Une page de projet porte son propre menu vertical : on lui laisse plus de largeur.
   const width = /\/projects\/[^/]+/.test(path) ? "max-w-7xl" : "max-w-5xl";
   useOutboxSync();
   const { data: me } = useSuspenseQuery(meQuery);
   const org = me.organizations.find((o) => o.id === orgId);
-  const isAdmin = org?.role === "admin";
-  // Les pages réservées aux organisations n'apparaissent pas dans le menu d'un compte individuel.
-  const shows = (feature: Feature) => !org || hasFeature(org, feature);
-  const [creating, setCreating] = useState(false);
-  const [name, setName] = useState("");
-
-  const create = useMutation({
-    mutationFn: () => api.createOrganization(name),
-    onSuccess: async (org) => {
-      await queryClient.invalidateQueries({ queryKey: ["me"] });
-      setCreating(false);
-      setName("");
-      await navigate({ to: "/orgs/$orgId", params: { orgId: org.id } });
-    },
-  });
+  const role = org?.role;
+  // Le menu du téléphone s'ouvre pour la page affichée et se referme quand on en change.
+  const [menuPath, setMenuPath] = useState<string | null>(null);
+  const menuOpen = menuPath === path;
+  const setMenuOpen = (open: boolean) => setMenuPath(open ? path : null);
 
   const logout = async () => {
     // La file d'envoi est effacée avec la session : prévenir s'il reste des saisies non envoyées.
@@ -53,132 +71,243 @@ export function OrgLayout() {
     await navigate({ to: "/login" });
   };
 
+  const visible = (page: OrgPage) => {
+    if (!pageAccess(page, role)) return false;
+    const feature = PAGE_LINKS[page].feature;
+    // Les pages réservées aux organisations n'apparaissent pas dans un compte individuel.
+    return !feature || !org || hasFeature(org, feature);
+  };
+
+  const sidebar = (
+    <div className="flex h-full flex-col gap-5 overflow-y-auto px-3 py-4">
+      <Link to="/orgs/$orgId" params={{ orgId }} aria-label={t("app.name")} className="px-2">
+        <Logo className="text-base" />
+      </Link>
+      <OrgSwitcher orgs={me.organizations} current={org} />
+      <nav aria-label={t("nav.main")} className="flex flex-col gap-4">
+        {NAV_GROUPS.map((group) => {
+          const pages = group.pages.filter(visible);
+          if (pages.length === 0) return null;
+          return (
+            <div key={group.key} className="flex flex-col gap-0.5">
+              <p className="px-2 pb-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                {t(`nav.groups.${group.key}`)}
+              </p>
+              {pages.map((page) => {
+                const link = PAGE_LINKS[page];
+                const access = pageAccess(page, role);
+                return (
+                  <Link
+                    key={page}
+                    to={link.to}
+                    params={{ orgId }}
+                    // L'agent de terrain arrive sur ses saisies : « Projets » ouvre la liste.
+                    search={page === "projects" && role === "field_agent" ? { projets: true } : {}}
+                    aria-current={active === page ? "page" : undefined}
+                    className={cn(
+                      "flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm",
+                      active === page
+                        ? "bg-brand-50 font-semibold text-brand-800"
+                        : "text-slate-700 hover:bg-slate-100",
+                    )}
+                  >
+                    <span>{t(link.label)}</span>
+                    {page === "drafting" && org && !org.features.includes(DRAFTING) ? (
+                      <span className="rounded bg-mango-50 px-1 py-0.5 text-[10px] font-semibold text-mango-700 uppercase">
+                        {t("drafting.option")}
+                      </span>
+                    ) : (
+                      access === "read" &&
+                      editable(page) && (
+                        <span className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+                          {t("access.readOnly")}
+                        </span>
+                      )
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          );
+        })}
+      </nav>
+      <div className="mt-auto flex flex-col gap-1 border-t border-slate-200 pt-3 text-sm">
+        {!online && (
+          <span
+            role="status"
+            className="mb-1 self-start rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800"
+          >
+            {t("offline.badge")}
+          </span>
+        )}
+        <Link
+          to="/orgs/$orgId/account"
+          params={{ orgId }}
+          className="rounded-md px-2 py-1.5 hover:bg-slate-100 [&.active]:bg-brand-50"
+        >
+          <span className="block font-medium text-slate-900">{me.full_name}</span>
+          <span className="block text-xs text-slate-500">
+            {role ? t(`roles.${role}`) : ""} · {t("account.nav")}
+          </span>
+        </Link>
+        {me.is_platform_admin && (
+          <Link
+            to="/back-office"
+            className="rounded-md px-2 py-1.5 text-slate-700 hover:bg-slate-100"
+          >
+            {t("backoffice.open")}
+          </Link>
+        )}
+        <button
+          type="button"
+          onClick={logout}
+          className="rounded-md px-2 py-1.5 text-left text-slate-700 hover:bg-slate-100"
+        >
+          {t("common.logout")}
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen md:flex">
+      {/* Téléphone : barre du haut et menu en tiroir. */}
+      <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-2.5 md:hidden">
+        <Link to="/orgs/$orgId" params={{ orgId }} aria-label={t("app.name")}>
+          <Logo className="text-base" />
+        </Link>
+        {!online && (
+          <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+            {t("offline.badge")}
+          </span>
+        )}
+        <Button
+          variant="ghost"
+          className="ml-auto border border-slate-300"
+          aria-expanded={menuOpen}
+          aria-controls="org-menu"
+          onClick={() => setMenuOpen(!menuOpen)}
+        >
+          {t("site.nav.menu")}
+        </Button>
+      </header>
+      {menuOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-slate-900/30 md:hidden"
+          onClick={() => setMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+      <aside
+        id="org-menu"
+        className={cn(
+          "fixed inset-y-0 left-0 z-40 w-64 border-r border-slate-200 bg-white md:sticky md:top-0 md:z-auto md:block md:h-screen md:w-60 md:shrink-0",
+          menuOpen ? "block" : "hidden",
+        )}
+      >
+        {sidebar}
+      </aside>
+      <div className="min-w-0 flex-1">
+        <SecurityBanner orgId={orgId} width={width} />
+        <SubscriptionBanner org={org} width={width} />
+        <main className={`mx-auto ${width} space-y-6 px-4 py-6`}>
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}
+
+/** Organisation courante ; ouvre la liste des autres et la création d'une nouvelle. */
+function OrgSwitcher({
+  orgs,
+  current,
+}: {
+  orgs: Organization[];
+  current: Organization | undefined;
+}) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+
+  const create = useMutation({
+    mutationFn: () => api.createOrganization(name),
+    onSuccess: async (created) => {
+      await queryClient.invalidateQueries({ queryKey: ["me"] });
+      setOpen(false);
+      setName("");
+      await navigate({ to: "/orgs/$orgId", params: { orgId: created.id } });
+    },
+  });
   const submit = (event: FormEvent) => {
     event.preventDefault();
     create.mutate();
   };
 
   return (
-    <div className="min-h-screen">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
-          <span className="text-lg font-bold text-brand-700">{t("app.name")}</span>
-          {!online && (
-            <span
-              role="status"
-              className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800"
-            >
-              {t("offline.badge")}
+    <div className="rounded-lg border border-slate-200">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-label={t("orgs.switch")}
+        onClick={() => setOpen((v) => !v)}
+        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left"
+      >
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-semibold text-slate-900">
+            {current?.name ?? "—"}
+          </span>
+          {current?.plan && (
+            <span className="block truncate text-xs text-slate-500">
+              {t(`billing.plans.${current.plan}`, { defaultValue: current.plan })}
             </span>
           )}
-          <label className="sr-only" htmlFor="org-switch">
-            {t("orgs.switch")}
-          </label>
-          <select
-            id="org-switch"
-            className="rounded-md border border-slate-300 px-2 py-1.5 text-sm"
-            value={orgId}
-            onChange={(e) => navigate({ to: "/orgs/$orgId", params: { orgId: e.target.value } })}
-          >
-            {me.organizations.map((org) => (
-              <option key={org.id} value={org.id}>
-                {org.name}
-              </option>
-            ))}
-          </select>
-          <nav className="flex gap-1 text-sm">
-            <Link
-              to="/orgs/$orgId"
-              params={{ orgId }}
-              activeOptions={{ exact: true, includeSearch: false }}
-              className={`rounded-md px-2 py-1.5 text-slate-700 hover:bg-slate-100 ${
-                onProjects ? "font-semibold text-brand-800" : ""
-              }`}
-            >
-              {t("nav.projects")}
-            </Link>
-            {(
-              [
-                ["/orgs/$orgId/dashboard", "nav.dashboard", null],
-                ["/orgs/$orgId/lessons", "nav.lessons", "org_lessons"],
-                ["/orgs/$orgId/templates", "nav.templates", "templates"],
-                ["/orgs/$orgId/members", "nav.members", "team"],
-                ["/orgs/$orgId/billing", "nav.billing", null],
-                ["/orgs/$orgId/privacy", "nav.privacy", null],
-              ] as const
-            )
-              .filter(([to]) => to !== "/orgs/$orgId/privacy" || isAdmin)
-              .filter(([, , feature]) => !feature || shows(feature))
-              .map(([to, label]) => (
+        </span>
+        <span aria-hidden="true" className="text-slate-400">
+          {open ? "▴" : "▾"}
+        </span>
+      </button>
+      {open && (
+        <div className="border-t border-slate-200 p-2">
+          <ul className="flex flex-col gap-0.5">
+            {orgs.map((o) => (
+              <li key={o.id}>
                 <Link
-                  key={to}
-                  to={to}
-                  params={{ orgId }}
-                  className="rounded-md px-2 py-1.5 text-slate-700 hover:bg-slate-100 [&.active]:font-semibold [&.active]:text-brand-800"
+                  to="/orgs/$orgId"
+                  params={{ orgId: o.id }}
+                  onClick={() => setOpen(false)}
+                  aria-current={o.id === current?.id ? "true" : undefined}
+                  className={cn(
+                    "block truncate rounded-md px-2 py-1.5 text-sm hover:bg-slate-100",
+                    o.id === current?.id && "font-semibold text-brand-800",
+                  )}
                 >
-                  {t(label)}
+                  {o.name}
                 </Link>
-              ))}
-            {draftingRights.read(org?.role) && (
-              <Link
-                to="/orgs/$orgId/drafting"
-                params={{ orgId }}
-                className="rounded-md px-2 py-1.5 text-slate-700 hover:bg-slate-100 [&.active]:font-semibold [&.active]:text-brand-800"
-              >
-                {t("drafting.nav")}
-                {org && !org.features.includes(DRAFTING) && (
-                  <span className="ml-1 rounded bg-brand-50 px-1 py-0.5 text-[10px] font-medium text-brand-700 uppercase">
-                    {t("drafting.option")}
-                  </span>
-                )}
-              </Link>
-            )}
-          </nav>
-          <Button variant="ghost" onClick={() => setCreating((v) => !v)}>
-            + {t("orgs.newOrganization")}
-          </Button>
-          {/* Le nom cède la place au menu sur les écrans moyens. */}
-          <Link
-            to="/orgs/$orgId/account"
-            params={{ orgId }}
-            className="ml-auto rounded-md px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-100 [&.active]:font-semibold"
+              </li>
+            ))}
+          </ul>
+          <form
+            onSubmit={submit}
+            className="mt-2 flex flex-col gap-2 border-t border-slate-100 pt-2"
           >
-            <span className="hidden 2xl:inline">{me.full_name}</span>
-            <span className="2xl:hidden">{t("account.nav")}</span>
-          </Link>
-          {me.is_platform_admin && (
-            <Link
-              to="/admin"
-              className="rounded-md px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-100"
-            >
-              {t("admin.badge")}
-            </Link>
-          )}
-          <Button variant="ghost" onClick={logout}>
-            {t("common.logout")}
-          </Button>
-        </div>
-        {creating && (
-          <form onSubmit={submit} className={`mx-auto flex ${width} gap-2 px-4 pb-3`}>
             <input
               aria-label={t("orgs.newOrganization")}
-              className="flex-1 rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+              placeholder={t("orgs.newOrganization")}
+              className="rounded-md border border-slate-300 px-2 py-1.5 text-sm"
               required
               minLength={2}
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
-            <Button type="submit" disabled={create.isPending}>
+            <Button type="submit" size="sm" disabled={create.isPending}>
               {t("orgs.create")}
             </Button>
           </form>
-        )}
-      </header>
-      <SecurityBanner orgId={orgId} width={width} />
-      <SubscriptionBanner orgId={orgId} width={width} />
-      <main className={`mx-auto ${width} space-y-6 px-4 py-6`}>
-        <Outlet />
-      </main>
+        </div>
+      )}
     </div>
   );
 }
@@ -207,15 +336,26 @@ function SecurityBanner({ orgId, width }: { orgId: string; width: string }) {
   );
 }
 
-/** Rappel de l'essai en cours, de l'abonnement expiré ou des crédits épuisés. */
-function SubscriptionBanner({ orgId, width }: { orgId: string; width: string }) {
+/** Essai en cours, abonnement expiré ou crédits épuisés. Le détail de l'abonnement est réservé à
+ * l'administrateur ; les autres membres ne voient que l'expiration, qui bloque leur travail. */
+function SubscriptionBanner({ org, width }: { org: Organization | undefined; width: string }) {
   const { t } = useTranslation();
-  const { data: sub } = useQuery(subscriptionQuery(orgId));
+  const isAdmin = permissions.manageOrg(org?.role);
+  const { data: sub } = useQuery({
+    ...subscriptionQuery(org?.id ?? ""),
+    enabled: !!org && isAdmin,
+  });
   const [now] = useState(() => Date.now());
-  if (!sub) return null;
+  if (!org) return null;
   let text = "";
   let tone = "bg-sky-50 text-sky-900";
-  if (sub.status === "expired") {
+  if (!isAdmin) {
+    if (org.subscription_status !== "expired") return null;
+    text = t("billing.banner.expiredMember");
+    tone = "bg-red-50 text-red-900";
+  } else if (!sub) {
+    return null;
+  } else if (sub.status === "expired") {
     text = t("billing.banner.expired");
     tone = "bg-red-50 text-red-900";
   } else if (sub.status === "trialing" && sub.trial_ends_at) {
@@ -230,13 +370,15 @@ function SubscriptionBanner({ orgId, width }: { orgId: string; width: string }) 
     <div className={tone}>
       <div className={`mx-auto flex ${width} flex-wrap items-center gap-3 px-4 py-2 text-sm`}>
         <span>{text}</span>
-        <Link
-          to="/orgs/$orgId/billing"
-          params={{ orgId }}
-          className="font-medium underline underline-offset-2"
-        >
-          {t("billing.banner.action")}
-        </Link>
+        {isAdmin && (
+          <Link
+            to="/orgs/$orgId/billing"
+            params={{ orgId: org.id }}
+            className="font-medium underline underline-offset-2"
+          >
+            {t("billing.banner.action")}
+          </Link>
+        )}
       </div>
     </div>
   );

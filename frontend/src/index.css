@@ -1,14 +1,57 @@
 @import "tailwindcss";
+/* Polices embarquées dans l'application (aucun appel externe, fonctionnent hors ligne). */
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/jetbrains-mono";
 
+/* Charte We MEAL : Kivu (sarcelle profond), Lagon, Mangue (accent), Encre, Brume.
+   Les gris sont légèrement teintés de sarcelle pour s'accorder à la couleur principale. */
 @theme {
-  --color-brand-50: #f0fdfa;
-  --color-brand-100: #ccfbf1;
-  --color-brand-600: #0d9488;
-  --color-brand-700: #0f766e;
-  --color-brand-800: #115e59;
-  --color-brand-900: #134e4a;
+  --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, Consolas, monospace;
+
+  --color-brand-50: #eef7f5;
+  --color-brand-100: #d3ece8;
+  --color-brand-200: #a9d9d2;
+  --color-brand-300: #7fd3c8;
+  --color-brand-400: #3fb5a9;
+  --color-brand-500: #1a9c91;
+  --color-brand-600: #15807a;
+  --color-brand-700: #0f5f58;
+  --color-brand-800: #0c4d48;
+  --color-brand-900: #0a3d39;
+
+  --color-mango-50: #fdf5e7;
+  --color-mango-100: #fbe6c2;
+  --color-mango-300: #f0b45a;
+  --color-mango-500: #e59a2f;
+  --color-mango-600: #c97f18;
+  --color-mango-700: #9a5f10;
+
+  --color-ink: #17242a;
+  --color-mist: #eef3f2;
+
+  --color-slate-50: #f5f8f8;
+  --color-slate-100: #ebf1f0;
+  --color-slate-200: #dae4e2;
+  --color-slate-300: #c0cfcc;
+  --color-slate-400: #8fa4a3;
+  --color-slate-500: #637a7b;
+  --color-slate-600: #4a6065;
+  --color-slate-700: #354a4f;
+  --color-slate-800: #22353a;
+  --color-slate-900: #17242a;
+  --color-slate-950: #0e171a;
 }
 
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply bg-slate-50 font-sans text-slate-900 antialiased;
+}
+
+h1,
+h2,
+h3 {
+  @apply font-display;
+  text-wrap: balance;
 }

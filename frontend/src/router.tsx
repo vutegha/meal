@@ -11,8 +11,10 @@ import {
 
 import { LoginPage } from "@/features/auth/LoginPage";
 import { FeatureGate } from "@/features/orgs/FeatureGate";
+import { RoleGate } from "@/features/orgs/RoleGate";
 import { OrgLayout } from "@/features/orgs/OrgLayout";
 import { PROJECT_TABS, type ProjectTab } from "@/features/projects/tabs";
+import { homePage } from "@/lib/access";
 import type { AccountType } from "@/lib/api";
 import { type Cycle, CYCLES } from "@/lib/billing";
 import { loadProfile } from "@/lib/session";
@@ -25,7 +27,35 @@ const AccountPage = lazyRouteComponent(
   () => import("@/features/account/AccountPage"),
   "AccountPage",
 );
-const AdminPage = lazyRouteComponent(() => import("@/features/admin/AdminPage"), "AdminPage");
+const BackOfficeLayout = lazyRouteComponent(
+  () => import("@/features/admin/BackOfficeLayout"),
+  "BackOfficeLayout",
+);
+const OverviewPage = lazyRouteComponent(
+  () => import("@/features/admin/OverviewPage"),
+  "OverviewPage",
+);
+const SubscriptionsPage = lazyRouteComponent(
+  () => import("@/features/admin/SubscriptionsPage"),
+  "SubscriptionsPage",
+);
+const PaymentsPage = lazyRouteComponent(
+  () => import("@/features/admin/PaymentsPage"),
+  "PaymentsPage",
+);
+const AuditPage = lazyRouteComponent(() => import("@/features/orgs/AuditPage"), "AuditPage");
+const FieldHomePage = lazyRouteComponent(
+  () => import("@/features/orgs/FieldHomePage"),
+  "FieldHomePage",
+);
+const AudiencePage = lazyRouteComponent(
+  () => import("@/features/site/AudiencePage"),
+  "AudiencePage",
+);
+const PrivacyPolicyPage = lazyRouteComponent(
+  () => import("@/features/site/PrivacyPolicyPage"),
+  "PrivacyPolicyPage",
+);
 const ForgotPasswordPage = lazyRouteComponent(
   () => import("@/features/auth/ForgotPasswordPage"),
   "ForgotPasswordPage",
@@ -99,6 +129,8 @@ const indexRoute = createRoute({
     const me = await loadMe(context.queryClient);
     const first = me.organizations[0];
     if (first) throw redirect({ to: "/orgs/$orgId", params: { orgId: first.id } });
+    // Équipe de la plateforme sans organisation : son espace est le back-office.
+    if (me.is_platform_admin) throw redirect({ to: "/back-office" });
   },
   component: HomePage,
 });
@@ -113,6 +145,18 @@ const pricingRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/tarifs",
   component: PricingPage,
+});
+
+const audienceRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/pour-qui",
+  component: AudiencePage,
+});
+
+const privacyPolicyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/confidentialite",
+  component: PrivacyPolicyPage,
 });
 
 const loginRoute = createRoute({
@@ -150,16 +194,49 @@ const registerRoute = createRoute({
   component: RegisterPage,
 });
 
-// Administration de la plateforme ; l'API répond 404 aux autres comptes.
-const adminRoute = createRoute({
+// Back-office de la plateforme ; l'API répond 404 aux autres comptes.
+const backOfficeRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/admin",
+  path: "/back-office",
   beforeLoad: async ({ context }) => {
     requireAuth();
     const me = await loadMe(context.queryClient);
     if (!me.is_platform_admin) throw redirect({ to: "/" });
   },
-  component: AdminPage,
+  component: BackOfficeLayout,
+});
+
+const backOfficeIndexRoute = createRoute({
+  getParentRoute: () => backOfficeRoute,
+  path: "/",
+  component: OverviewPage,
+});
+
+const backOfficeSubscriptionsRoute = createRoute({
+  getParentRoute: () => backOfficeRoute,
+  path: "/abonnements",
+  component: SubscriptionsPage,
+});
+
+const backOfficePaymentsRoute = createRoute({
+  getParentRoute: () => backOfficeRoute,
+  path: "/paiements",
+  component: PaymentsPage,
+});
+
+const backOfficeAccountRoute = createRoute({
+  getParentRoute: () => backOfficeRoute,
+  path: "/compte",
+  component: AccountPage,
+});
+
+// Ancienne adresse du back-office.
+const adminRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/admin",
+  beforeLoad: () => {
+    throw redirect({ to: "/back-office" });
+  },
 });
 
 const orgRoute = createRoute({
@@ -175,22 +252,61 @@ const orgRoute = createRoute({
 const orgIndexRoute = createRoute({
   getParentRoute: () => orgRoute,
   path: "/",
+  // L'agent de terrain commence par ses saisies ; la liste des projets reste à un clic.
+  beforeLoad: async ({ context, params, search }) => {
+    if ((search as { projets?: boolean }).projets) return;
+    const me = await loadMe(context.queryClient);
+    const role = me.organizations.find((o) => o.id === params.orgId)?.role;
+    if (homePage(role) === "fieldHome")
+      throw redirect({ to: "/orgs/$orgId/saisies", params: { orgId: params.orgId } });
+  },
+  validateSearch: (search: Record<string, unknown>): { projets?: boolean } => ({
+    projets: search.projets === true ? true : undefined,
+  }),
   component: ProjectsPage,
+});
+
+const fieldHomeRoute = createRoute({
+  getParentRoute: () => orgRoute,
+  path: "/saisies",
+  component: () => (
+    <RoleGate page="fieldHome">
+      <FieldHomePage />
+    </RoleGate>
+  ),
 });
 
 const orgDashboardRoute = createRoute({
   getParentRoute: () => orgRoute,
   path: "/dashboard",
-  component: OrgDashboardPage,
+  component: () => (
+    <RoleGate page="dashboard">
+      <OrgDashboardPage />
+    </RoleGate>
+  ),
+});
+
+const auditRoute = createRoute({
+  getParentRoute: () => orgRoute,
+  path: "/audit",
+  component: () => (
+    <RoleGate page="audit">
+      <FeatureGate feature="team">
+        <AuditPage />
+      </FeatureGate>
+    </RoleGate>
+  ),
 });
 
 const membersRoute = createRoute({
   getParentRoute: () => orgRoute,
   path: "/members",
   component: () => (
-    <FeatureGate feature="team">
-      <MembersPage />
-    </FeatureGate>
+    <RoleGate page="members">
+      <FeatureGate feature="team">
+        <MembersPage />
+      </FeatureGate>
+    </RoleGate>
   ),
 });
 
@@ -198,9 +314,11 @@ const lessonsRoute = createRoute({
   getParentRoute: () => orgRoute,
   path: "/lessons",
   component: () => (
-    <FeatureGate feature="org_lessons">
-      <OrgLessonsPage />
-    </FeatureGate>
+    <RoleGate page="lessons">
+      <FeatureGate feature="org_lessons">
+        <OrgLessonsPage />
+      </FeatureGate>
+    </RoleGate>
   ),
 });
 
@@ -208,16 +326,22 @@ const templatesRoute = createRoute({
   getParentRoute: () => orgRoute,
   path: "/templates",
   component: () => (
-    <FeatureGate feature="templates">
-      <TemplatesPage />
-    </FeatureGate>
+    <RoleGate page="templates">
+      <FeatureGate feature="templates">
+        <TemplatesPage />
+      </FeatureGate>
+    </RoleGate>
   ),
 });
 
 const privacyRoute = createRoute({
   getParentRoute: () => orgRoute,
   path: "/privacy",
-  component: PrivacyPage,
+  component: () => (
+    <RoleGate page="privacy">
+      <PrivacyPage />
+    </RoleGate>
+  ),
 });
 
 const accountRoute = createRoute({
@@ -229,7 +353,11 @@ const accountRoute = createRoute({
 const billingRoute = createRoute({
   getParentRoute: () => orgRoute,
   path: "/billing",
-  component: BillingPage,
+  component: () => (
+    <RoleGate page="billing">
+      <BillingPage />
+    </RoleGate>
+  ),
 });
 
 // Module Rédaction de projets (option) : la page elle-même gère l'absence de l'option (402),
@@ -237,7 +365,11 @@ const billingRoute = createRoute({
 const draftingRoute = createRoute({
   getParentRoute: () => orgRoute,
   path: "/drafting",
-  component: DraftingPage,
+  component: () => (
+    <RoleGate page="drafting">
+      <DraftingPage />
+    </RoleGate>
+  ),
 });
 
 const draftRoute = createRoute({
@@ -274,14 +406,24 @@ const routeTree = rootRoute.addChildren([
   indexRoute,
   featuresRoute,
   pricingRoute,
+  audienceRoute,
+  privacyPolicyRoute,
   loginRoute,
   forgotPasswordRoute,
   resetPasswordRoute,
   registerRoute,
   adminRoute,
+  backOfficeRoute.addChildren([
+    backOfficeIndexRoute,
+    backOfficeSubscriptionsRoute,
+    backOfficePaymentsRoute,
+    backOfficeAccountRoute,
+  ]),
   orgRoute.addChildren([
     orgIndexRoute,
+    fieldHomeRoute,
     orgDashboardRoute,
+    auditRoute,
     lessonsRoute,
     templatesRoute,
     membersRoute,

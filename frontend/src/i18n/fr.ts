@@ -137,6 +137,8 @@ export const fr = {
     logoutAll: "Déconnecter tous mes appareils",
   },
   orgs: {
+    auditIntro:
+      "Qui a fait quoi, et quand, dans cette organisation : connexions, droits, exports et données sensibles.",
     resetLink: "Lien de réinitialisation",
     resetLinkReady:
       "Lien à transmettre à {{name}}, valable 24 heures et utilisable une seule fois :",
@@ -157,12 +159,21 @@ export const fr = {
     noAudit: "Aucune activité enregistrée.",
   },
   nav: {
+    fieldHome: "Mes saisies",
+    audit: "Journal d'audit",
+    main: "Menu principal",
+    groups: {
+      steering: "Pilotage",
+      learning: "Apprentissage",
+      tools: "Outils",
+      organization: "Organisation",
+    },
     privacy: "Données personnelles",
     projects: "Projets",
     dashboard: "Tableau de bord",
     lessons: "Leçons apprises",
     templates: "Modèles",
-    members: "Membres et audit",
+    members: "Membres",
     billing: "Abonnement",
   },
   projects: {
@@ -1076,7 +1087,90 @@ export const fr = {
     "evidence.deleted": "Preuve retirée",
   },
   site: {
+    audience: {
+      title: "Pour qui est We MEAL ?",
+      intro:
+        "Pour toutes les équipes qui doivent montrer ce que leurs projets changent : au siège, sur le terrain et auprès des bailleurs.",
+      items: {
+        ngo: {
+          title: "ONG et associations",
+          text: "Une équipe, plusieurs projets, des bailleurs exigeants.",
+          points: [
+            "Cadre logique, budget et indicateurs importés de vos documents",
+            "Collecte terrain hors connexion",
+            "Plaintes et retours des communautés, y compris par SMS",
+            "Rapports bailleurs en Word et PDF",
+          ],
+          action: "Créer l'espace de mon organisation",
+        },
+        network: {
+          title: "Réseaux et consortiums",
+          text: "Plusieurs partenaires qui rapportent sur des indicateurs communs.",
+          points: [
+            "Rôles distincts pour chaque membre",
+            "Tableau de bord consolidé",
+            "Modèles de documents partagés",
+            "Leçons apprises à l'échelle de l'organisation",
+          ],
+          action: "Créer l'espace du réseau",
+        },
+        consultant: {
+          title: "Consultants et évaluateurs",
+          text: "Une personne, des missions courtes, des livrables soignés.",
+          points: [
+            "Espace individuel, sans équipe à gérer",
+            "Rédaction de propositions assistée",
+            "Exports prêts à envoyer",
+          ],
+          action: "Créer mon espace individuel",
+        },
+      },
+      rolesTitle: "Chacun voit son travail",
+      rolesIntro:
+        "Dans une organisation, le menu s'adapte au rôle de chaque membre : personne n'est noyé sous des écrans qui ne le concernent pas.",
+      roles: {
+        admin: "Gère l'organisation, les membres, l'abonnement et la confidentialité.",
+        project_manager: "Pilote les projets de bout en bout.",
+        meal_officer: "Planifie le suivi, les indicateurs et les rapports.",
+        finance: "Suit le budget et les dépenses.",
+        field_agent: "Saisit les données du terrain, même sans réseau.",
+        viewer: "Consulte les résultats et les rapports.",
+      },
+    },
+    privacy: {
+      title: "Confidentialité",
+      intro:
+        "We MEAL sert à suivre des projets qui touchent des personnes, parfois vulnérables. Voici comment la plateforme protège leurs données et les vôtres.",
+      sections: {
+        data: {
+          title: "Données conservées",
+          text: "Les comptes des membres (nom, e-mail, rôle), les données des projets saisies par chaque organisation, les photos et justificatifs déposés, et les retours des communautés. Chaque organisation ne voit que ses propres données.",
+        },
+        purposes: {
+          title: "Usage",
+          text: "Ces données servent uniquement au suivi, à l'évaluation et aux rapports des projets de l'organisation qui les a saisies. Elles ne sont ni vendues ni utilisées pour de la publicité.",
+        },
+        protection: {
+          title: "Protection",
+          text: "Accès par rôle, double authentification, journal d'audit, chiffrement des coordonnées des plaignants, suppression des métadonnées des photos et floutage des visages sur les vignettes. Un visage n'est montré qu'avec le consentement de la personne.",
+        },
+        sensitive: {
+          title: "Plaintes sensibles",
+          text: "Les cas sensibles ne sont visibles que des responsables désignés de l'organisation. Les autres membres n'en voient ni le contenu ni l'auteur.",
+        },
+        rights: {
+          title: "Vos droits",
+          text: "Depuis « Mon compte », chacun peut télécharger ses données ou supprimer son compte. Une organisation peut exporter ou effacer les données d'une personne concernée.",
+        },
+        contact: {
+          title: "Contact",
+          text: "Chaque organisation est responsable des données de son espace : adressez-vous d'abord à son administrateur. Pour une question sur la plateforme elle-même, écrivez à l'adresse indiquée dans votre contrat.",
+        },
+      },
+    },
     nav: {
+      audience: "Pour qui ?",
+      privacy: "Confidentialité",
       home: "Accueil",
       features: "Fonctionnalités",
       pricing: "Tarifs",
@@ -1393,6 +1487,8 @@ export const fr = {
       paid: "Paiement reçu (reçu {{reference}}). L'option {{name}} est active.",
     },
     banner: {
+      expiredMember:
+        "L'abonnement de cet espace a expiré. Prévenez l'administrateur de votre organisation pour continuer à saisir.",
       trial: "Essai gratuit : encore {{count}} jour(s).",
       expired: "L'abonnement de cet espace a expiré.",
       noCredits: "Plus de crédits IA disponibles.",
@@ -1416,6 +1512,60 @@ export const fr = {
         messaging: "Répondez par SMS ou WhatsApp aux personnes qui ont envoyé un retour.",
       },
     },
+  },
+  access: {
+    eyebrow: "Rôle : {{role}}",
+    title: "Cette page n'est pas prévue pour votre rôle",
+    text: "Si vous en avez besoin, demandez à l'administrateur de votre organisation de changer votre rôle.",
+    back: "Retour à mon espace",
+    readOnly: "lecture",
+    entry: "saisie",
+    reserved: {
+      members: "La liste des membres est gérée par l'administrateur et le chef de projet.",
+      billing: "L'abonnement est géré par l'administrateur de l'organisation.",
+      privacy: "Les réglages de confidentialité sont gérés par l'administrateur.",
+      audit: "Le journal d'audit est réservé à l'administrateur.",
+    },
+  },
+  fieldHome: {
+    eyebrow: "Mes saisies",
+    title: "Bonjour {{name}}",
+    intro:
+      "Choisissez un projet puis ce que vous voulez saisir. Hors connexion, vos saisies restent sur le téléphone et partent d'elles-mêmes au retour du réseau.",
+    allSent: "Tout est envoyé",
+    pendingUnknown: "File d'envoi indisponible sur cet appareil",
+    pendingOnline_one: "{{count}} saisie en cours d'envoi",
+    pendingOnline_other: "{{count}} saisies en cours d'envoi",
+    pendingOffline_one: "{{count}} saisie attend le réseau",
+    pendingOffline_other: "{{count}} saisies attendent le réseau",
+    noProject: "Aucun projet en cours pour l'instant.",
+    shortcuts: {
+      execution: "Exécution et dépenses",
+      forms: "Formulaires",
+      indicators: "Valeurs d'indicateurs",
+      feedback: "Enregistrer une plainte",
+    },
+  },
+  backoffice: {
+    badge: "Back-office plateforme",
+    short: "Back-office",
+    open: "Back-office",
+    role: "Administrateur de la plateforme",
+    leave: "Quitter le back-office",
+    guard: "Accès tracé · aucune donnée de projet",
+    groups: { steering: "Pilotage", clients: "Clients" },
+    nav: {
+      overview: "Vue d'ensemble",
+      subscriptions: "Abonnements",
+      payments: "Paiements",
+    },
+    overviewIntro: "La plateforme en chiffres, et ce qui demande une action.",
+    paymentsIntro: "Confirmer un virement reçu, rembourser, télécharger un reçu.",
+    pendingTitle: "Paiements à confirmer",
+    watchTitle: "Abonnements à surveiller",
+    seeAll: "Tout voir",
+    nothingPending: "Aucun paiement en attente.",
+    nothingToWatch: "Aucun essai ne finit cette semaine, aucun espace expiré.",
   },
   admin: {
     badge: "Administration",

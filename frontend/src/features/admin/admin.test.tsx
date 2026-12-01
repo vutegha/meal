@@ -105,7 +105,7 @@ const catalog = {
 
 let patched: { url: string; body: Record<string, unknown> } | null = null;
 
-function setup(admin: boolean) {
+function setup(admin: boolean, path = "/back-office/abonnements") {
   tokenStore.set({ access_token: "a", refresh_token: "r" });
   patched = null;
   const fetch = vi.fn(async (input: string | Request) => {
@@ -126,7 +126,7 @@ function setup(admin: boolean) {
   });
   vi.stubGlobal("fetch", fetch);
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: ["/admin"] }));
+  const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [path] }));
   render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
@@ -142,9 +142,9 @@ afterEach(() => {
 
 it("liste les abonnements et modifie celui d'un espace", async () => {
   setup(true);
-  expect(
-    await screen.findByRole("heading", { name: "Administration de la plateforme" }),
-  ).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { level: 1, name: "Abonnements" })).toBeInTheDocument();
+  // Le back-office porte un bandeau permanent qui le distingue d'un espace client.
+  expect(screen.getAllByText("Back-office plateforme")[0]).toBeInTheDocument();
   const line = (await screen.findByText("ONG Kivu")).closest("tr")!;
   expect(within(line).getByText("Expirée")).toBeInTheDocument();
 
@@ -161,16 +161,15 @@ it("liste les abonnements et modifie celui d'un espace", async () => {
   expect(patched?.body).toEqual({ plan: "institution", status: "active", note: "Virement reçu" });
 });
 
-it("renvoie les autres comptes vers l'accueil", async () => {
-  const { router } = setup(false);
+it("renvoie les autres comptes vers leur espace", async () => {
+  const { router } = setup(false, "/admin");
   await waitFor(() => expect(router.state.location.pathname).toBe("/orgs/org-1"));
 });
 
-it("confirme un virement reçu depuis l'onglet Paiements", async () => {
-  setup(true);
+it("confirme un virement reçu depuis la page Paiements", async () => {
+  setup(true, "/back-office/paiements");
   vi.stubGlobal("prompt", () => "Reçu sur le compte");
   const user = userEvent.setup();
-  await user.click(await screen.findByRole("tab", { name: "Paiements" }));
   const line = (await screen.findByText("WM-1A2B3C4D")).closest("tr")!;
   expect(within(line).getByText("En attente")).toBeInTheDocument();
   await user.click(
@@ -178,4 +177,14 @@ it("confirme un virement reçu depuis l'onglet Paiements", async () => {
   );
   await waitFor(() => expect(patched?.url).toContain("/api/v1/admin/payments/pay-1/confirm"));
   expect(patched?.body).toEqual({ note: "Reçu sur le compte" });
+});
+
+it("redirige l'ancienne adresse vers la vue d'ensemble du back-office", async () => {
+  const { router } = setup(true, "/admin");
+  await waitFor(() => expect(router.state.location.pathname).toBe("/back-office"));
+  expect(
+    await screen.findByRole("heading", { level: 1, name: "Vue d'ensemble" }),
+  ).toBeInTheDocument();
+  // Les espaces à relancer sont listés, sans aucune donnée de projet.
+  expect((await screen.findAllByText("ONG Kivu")).length).toBeGreaterThan(0);
 });

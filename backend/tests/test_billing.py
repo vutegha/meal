@@ -179,7 +179,8 @@ async def test_checkout_activates_and_extends(client: AsyncClient) -> None:
         f"{url}/checkout", headers=viewer_headers, json={"plan": "team", "cycle": "monthly"}
     )
     assert r.status_code == 403
-    assert (await client.get(url, headers=viewer_headers)).status_code == 200
+    # Le détail de l'abonnement est réservé aux administrateurs de l'organisation.
+    assert (await client.get(url, headers=viewer_headers)).status_code == 403
 
     # Passer à une formule individuelle exige de n'être plus qu'un membre
     r = await client.post(

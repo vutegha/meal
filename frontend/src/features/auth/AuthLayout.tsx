@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Logo } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 
 export function AuthLayout({
@@ -18,8 +19,8 @@ export function AuthLayout({
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
       <div className={cn("w-full space-y-6", wide ? "max-w-lg" : "max-w-sm")}>
         <div className="text-center">
-          <Link to="/" className="text-2xl font-bold text-brand-700">
-            {t("app.name")}
+          <Link to="/" aria-label={t("app.name")} className="inline-block">
+            <Logo className="text-2xl [&_svg]:size-9" />
           </Link>
           <p className="text-sm text-slate-500">{t("app.tagline")}</p>
         </div>
