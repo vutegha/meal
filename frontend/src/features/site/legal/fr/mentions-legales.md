@@ -4,7 +4,7 @@ Version du [JJ mois AAAA]
 
 ## Éditeur
 
-La plateforme Tracéo, accessible à l'adresse [https://www.nom-de-domaine], est éditée par :
+La plateforme Tracéo, accessible à l'adresse [www.traceo.com](https://www.traceo.com), est éditée par LED Initiatives ([www.ledinitiatives.com](https://www.ledinitiatives.com)) :
 
 - **LED Initiatives SARL** [dénomination exacte à vérifier au RCCM : le compte bancaire est au nom de « Leadership Entrepreneuriat et Développement SARL »], société à responsabilité limitée de droit congolais, régie par l'Acte uniforme OHADA relatif au droit des sociétés commerciales et du groupement d'intérêt économique ;
 - capital social : [montant et devise] ;
@@ -31,7 +31,7 @@ Toute reproduction, représentation, adaptation ou extraction, totale ou partiel
 
 Les contenus déposés par les organisations clientes (documents de projet, données de terrain, rapports, photos) restent leur propriété.
 
-[À vérifier : dépôt de la marque « Tracéo » et disponibilité du nom de domaine.]
+[À vérifier : dépôt de la marque « Tracéo » et enregistrement du domaine traceo.com au nom de LED Initiatives SARL.]
 
 ## Données personnelles
 

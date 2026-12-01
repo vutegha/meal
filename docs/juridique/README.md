@@ -34,7 +34,8 @@ RAWBANK. Il reste :
 - [ ] Nom du gérant ou de la gérante (directeur de la publication, signataire des contrats).
 - [ ] Courriel dédié aux données personnelles (sinon info@ledinitiatives.com) ; délégué à la
   protection des données (ou « non désigné »).
-- [ ] Nom de domaine de Tracéo.
+- [x] Nom de domaine de Tracéo : www.traceo.com (« powered by LED Initiatives »). Vérifier
+  qu'il est enregistré au nom de LED Initiatives SARL.
 - [ ] Hébergeur : nom, adresse, pays des serveurs (à reporter aussi dans
   [docs/rgpd/sous-traitants.md](../rgpd/sous-traitants.md)).
 - [ ] Numéro mobile money pour l'annexe 3 du contrat.

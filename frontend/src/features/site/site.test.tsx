@@ -146,6 +146,14 @@ it("publie les mentions légales de l'éditeur et les relie depuis le pied de pa
   expect(router.state.location.pathname).toBe("/mentions-legales");
   expect(await screen.findByRole("heading", { name: "Mentions légales" })).toBeInTheDocument();
   expect(screen.getAllByText(/LED Initiatives SARL/).length).toBeGreaterThan(0);
+  expect(screen.getByRole("link", { name: "www.traceo.com" })).toHaveAttribute(
+    "href",
+    "https://www.traceo.com",
+  );
+  expect(screen.getByRole("link", { name: "LED Initiatives" })).toHaveAttribute(
+    "href",
+    "https://www.ledinitiatives.com",
+  );
   // Les informations encore manquantes restent visibles comme telles.
   expect(document.querySelectorAll("mark[data-placeholder]").length).toBeGreaterThan(0);
 });
