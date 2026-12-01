@@ -82,7 +82,9 @@ function CurrentPlan({ sub }: { sub: Subscription }) {
     <Card>
       <p className="text-sm text-slate-500">{t("billing.current")}</p>
       <div className="mt-1 flex flex-wrap items-center gap-2">
-        <h1 className="text-xl font-semibold">{t(`billing.plans.${sub.plan}`)}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          {t(`billing.plans.${sub.plan}`)}
+        </h1>
         <Badge tone={STATUS_TONE[sub.status]}>{t(`billing.status.${sub.status}`)}</Badge>
         <Badge tone={sub.account_type === "individual" ? "info" : "brand"}>
           {t(`billing.accountType.${sub.account_type}`)}

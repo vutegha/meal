@@ -15,7 +15,7 @@ export function AccountPage() {
   const { data: me } = useSuspenseQuery(meQuery);
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-semibold">{t("account.title")}</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t("account.title")}</h1>
       {me.must_change_password && (
         <p role="status" className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
           {t("account.mustChange")}
