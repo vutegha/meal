@@ -39,6 +39,28 @@ def _unique(fields: list[FormField]) -> list[FormField]:
     return fields
 
 
+class DraftField(BaseModel):
+    """Question proposée par l'IA, avant contrôle (la clé est calculée par le serveur)."""
+
+    label: str
+    type: FieldType
+    required: bool
+    options: list[str]
+    hint: str
+    personal: bool
+
+
+class FormDraft(BaseModel):
+    title: str
+    description: str
+    fields: list[DraftField]
+
+
+class FormGenerateIn(BaseModel):
+    request: str = Field(min_length=10, max_length=2000)
+    activity_id: UUID | None = None
+
+
 class FormIn(BaseModel):
     title: str = Field(min_length=3, max_length=300)
     description: str = Field(default="", max_length=4000)

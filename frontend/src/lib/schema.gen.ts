@@ -1827,6 +1827,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/forms/generate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Generate Form
+     * @description Propose un formulaire à partir d'une demande en langage courant (et des TdR de
+     *     l'activité choisie). Rien n'est enregistré : la proposition s'ouvre dans l'éditeur.
+     */
+    post: operations["generate_form_api_v1_orgs__org_id__projects__project_id__forms_generate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/forms/{form_id}": {
     parameters: {
       query?: never;
@@ -2533,6 +2554,43 @@ export interface paths {
     };
     /** List Versions */
     get: operations["list_versions_api_v1_orgs__org_id__projects__project_id__tors__tor_id__versions_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/translations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Start Translation
+     * @description Traduit le document dans l'autre langue ; l'original n'est pas modifié.
+     */
+    post: operations["start_translation_api_v1_orgs__org_id__projects__project_id__translations_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/translations/{job_id}/export.{fmt}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Export Translation */
+    get: operations["export_translation_api_v1_orgs__org_id__projects__project_id__translations__job_id__export__fmt__get"];
     put?: never;
     post?: never;
     delete?: never;
@@ -4585,6 +4643,13 @@ export interface components {
        * @enum {string}
        */
       type: "text" | "number" | "integer" | "select" | "multiselect" | "yesno" | "date";
+    };
+    /** FormGenerateIn */
+    FormGenerateIn: {
+      /** Activity Id */
+      activity_id?: string | null;
+      /** Request */
+      request: string;
     };
     /** FormIn */
     FormIn: {
@@ -6803,6 +6868,24 @@ export interface components {
       secret: string;
       /** Uri */
       uri: string;
+    };
+    /** TranslationIn */
+    TranslationIn: {
+      /**
+       * Document
+       * @enum {string}
+       */
+      document: "tor" | "report" | "periodic";
+      /**
+       * Document Id
+       * Format: uuid
+       */
+      document_id: string;
+      /**
+       * Target
+       * @enum {string}
+       */
+      target: "fr" | "en";
     };
     /** TrendLesson */
     TrendLesson: {
@@ -11112,6 +11195,42 @@ export interface operations {
       };
     };
   };
+  generate_form_api_v1_orgs__org_id__projects__project_id__forms_generate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FormGenerateIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormIn"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   get_form_api_v1_orgs__org_id__projects__project_id__forms__form_id__get: {
     parameters: {
       query?: never;
@@ -13007,6 +13126,76 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["TorVersionOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  start_translation_api_v1_orgs__org_id__projects__project_id__translations_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TranslationIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JobOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  export_translation_api_v1_orgs__org_id__projects__project_id__translations__job_id__export__fmt__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        job_id: string;
+        fmt: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
         };
       };
       /** @description Validation Error */

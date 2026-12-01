@@ -13,6 +13,7 @@ import { DocumentEditor } from "./DocumentEditor";
 import { LessonForm } from "./LessonsTab";
 import { useInvalidateProject } from "./useInvalidateProject";
 import { JobProgress } from "./JobProgress";
+import { TranslateButton } from "./TranslateButton";
 import { useJob } from "./useJob";
 
 // Sections calculées depuis les données saisies (voir backend/app/services/report.py).
@@ -166,9 +167,17 @@ export function ReportPanel({
         onChanged={invalidate}
         toolbar={
           canPlan && (
-            <Button variant="ghost" onClick={() => setAddingLesson(!addingLesson)}>
-              💡 {t("lessons.fromReport")}
-            </Button>
+            <>
+              <Button variant="ghost" onClick={() => setAddingLesson(!addingLesson)}>
+                💡 {t("lessons.fromReport")}
+              </Button>
+              <TranslateButton
+                orgId={orgId}
+                projectId={projectId}
+                document="report"
+                documentId={report.data.id}
+              />
+            </>
           )
         }
       >

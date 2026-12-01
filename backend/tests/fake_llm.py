@@ -1,3 +1,4 @@
+import json
 from typing import Any, TypeVar
 
 from pydantic import BaseModel
@@ -11,9 +12,10 @@ from app.schemas.accountability import (
     TrendLesson,
     TrendTheme,
 )
-from app.schemas.ai import LogframeExtraction
+from app.schemas.ai import LogframeExtraction, TranslatedDocument
 from app.schemas.dashboard import DashboardSummary
 from app.schemas.drafting import SectionProposal
+from app.schemas.form import DraftField, FormDraft
 from app.schemas.report import ReportDraft
 from app.schemas.tor import TorDraft
 from app.services.ocr import OcrPage
@@ -287,7 +289,62 @@ DASHBOARD_SUMMARY = DashboardSummary(
     concerns=["2 retours sont en retard de réponse."],
 )
 
+FORM_DRAFT = FormDraft(
+    title="Suivi post-distribution des kits",
+    description="À remplir auprès des ménages un mois après la distribution.",
+    fields=[
+        DraftField(
+            label="Le ménage a-t-il reçu le kit complet ?",
+            type="yesno",
+            required=True,
+            options=[],
+            hint="",
+            personal=False,
+        ),
+        DraftField(
+            label="Articles manquants",
+            type="multiselect",
+            required=False,
+            options=["Bâche", "Jerrican", "Savon", "Bâche", "Autre"],
+            hint="Plusieurs réponses possibles.",
+            personal=False,
+        ),
+        # Un choix unique sans choix : transformé en question libre.
+        DraftField(
+            label="Articles manquants",
+            type="select",
+            required=False,
+            options=["Seul"],
+            hint="",
+            personal=False,
+        ),
+        DraftField(label="  ", type="text", required=False, options=[], hint="", personal=False),
+        DraftField(
+            label="Téléphone du chef de ménage",
+            type="text",
+            required=False,
+            options=["inutile"],
+            hint="",
+            personal=True,
+        ),
+    ],
+)
+
+
+def _translate(content: list[dict[str, Any]]) -> TranslatedDocument:
+    """Traduction simulée : chaque texte du document reçu, préfixé de « EN »."""
+    text = content[0]["text"]
+    document = json.loads(text[text.index("<document>") + 10 : text.index("</document>")])
+    return TranslatedDocument(
+        title=f"EN {document['title']}",
+        subtitle=f"EN {document['subtitle']}",
+        meta=[{**m, "label": f"EN {m['label']}"} for m in document["meta"]],
+        sections=[{**s, "title": f"EN {s['title']}"} for s in document["sections"]],
+    )
+
+
 FIXTURES: dict[type[BaseModel], BaseModel] = {
+    FormDraft: FORM_DRAFT,
     FeedbackTrendsDraft: FEEDBACK_TRENDS,
     DashboardSummary: DASHBOARD_SUMMARY,
     SectionProposal: SECTION_PROPOSAL,
@@ -324,7 +381,10 @@ class FakeLLM:
             raise LLMError(self.error)
         if self.refuse:
             raise ModelRefusal("Le modèle a refusé de traiter ce document.")
-        fixture = self.outputs.get(output_type, FIXTURES[output_type])
+        if output_type is TranslatedDocument and output_type not in self.outputs:
+            fixture: BaseModel = _translate(content)
+        else:
+            fixture = self.outputs.get(output_type, FIXTURES[output_type])
         return LLMResult(
             output=output_type.model_validate(fixture.model_dump()),
             model=model,

@@ -12,13 +12,16 @@ from fastapi import APIRouter, HTTPException, Query, Response, status
 from openpyxl import Workbook
 from sqlalchemy import func, select
 
+from app import i18n
 from app.api.deps import AnyMember, SessionDep, plan_feature
 from app.api.projects import Collector, Planner, ProjectAdmin, _log
 from app.documents.spreadsheet import save_as_text
 from app.i18n import tr
+from app.llm.client import LLMError
 from app.models import CollectionForm, FormSubmission, Project, User
 from app.schemas.form import (
     FormField,
+    FormGenerateIn,
     FormIn,
     FormOut,
     FormSummary,
@@ -26,6 +29,7 @@ from app.schemas.form import (
     SubmissionIn,
     SubmissionOut,
 )
+from app.services import form_generation
 from app.services import forms as forms_svc
 from app.services import projects as svc
 from app.services.export import _sheet, _wrap
@@ -107,6 +111,22 @@ async def create_form(
     await session.commit()
     await session.refresh(form)
     return _out(form, 0)
+
+
+@router.post("/generate", response_model=FormIn, dependencies=[plan_feature("forms")])
+async def generate_form(
+    org_id: UUID, project_id: UUID, body: FormGenerateIn, _: Planner, session: SessionDep
+) -> FormIn:
+    """Propose un formulaire à partir d'une demande en langage courant (et des TdR de
+    l'activité choisie). Rien n'est enregistré : la proposition s'ouvre dans l'éditeur."""
+    project = await svc.get_project(session, org_id, project_id)
+    activity = await svc.get_node(session, project, body.activity_id) if body.activity_id else None
+    try:
+        return await form_generation.generate(
+            session, project, body.request, activity, i18n.current()
+        )
+    except LLMError as exc:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
 
 
 @router.get("/{form_id}", response_model=FormOut)

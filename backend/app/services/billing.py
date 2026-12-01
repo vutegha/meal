@@ -62,7 +62,13 @@ def payment_instructions() -> str:
 # Appels IA décomptés en crédits sur les formules à l'usage. La lecture de pages scannées, la
 # classification d'un retour et la recherche sont incluses.
 CREDIT_PURPOSES = frozenset(
-    {"logframe_extraction", "tor_generation", "report_generation", "periodic_generation"}
+    {
+        "logframe_extraction",
+        "tor_generation",
+        "report_generation",
+        "periodic_generation",
+        "document_translation",
+    }
 )
 
 
