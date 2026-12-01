@@ -6,6 +6,7 @@ import { Logo } from "@/components/Logo";
 import { buttonVariants } from "@/components/ui/button";
 import { tokenStore } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 /** Accent mangue : réservé aux appels à l'action du site public. */
 export const cta = "bg-mango-500 text-ink hover:bg-mango-300";
@@ -56,10 +57,14 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             <Logo />
           </Link>
           <nav className="hidden items-center gap-1 md:flex">{links}</nav>
-          <div className="ml-auto hidden items-center gap-1 md:flex">{account}</div>
+          <div className="ml-auto hidden items-center gap-1 md:flex">
+            <LanguageSwitcher className="mr-2" />
+            {account}
+          </div>
+          <LanguageSwitcher className="ml-auto md:hidden" />
           <button
             type="button"
-            className={cn(buttonVariants({ variant: "outline" }), "ml-auto md:hidden")}
+            className={cn(buttonVariants({ variant: "outline" }), "ml-2 md:hidden")}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
           >

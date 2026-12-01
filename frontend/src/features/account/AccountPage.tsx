@@ -7,6 +7,7 @@ import { Button, Card, ErrorText, Field } from "@/components/ui";
 import { api, type TotpSetup } from "@/lib/api";
 import { meQuery } from "@/lib/queries";
 import { endSession } from "@/lib/session";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 /** Mon compte : mot de passe, double authentification et sessions ouvertes. */
 export function AccountPage() {
@@ -20,6 +21,12 @@ export function AccountPage() {
           {t("account.mustChange")}
         </p>
       )}
+      <Card title={t("language.title")}>
+        <div className="space-y-3">
+          <p className="text-sm text-slate-600">{t("language.intro")}</p>
+          <LanguageSwitcher />
+        </div>
+      </Card>
       <PasswordCard />
       <TotpCard enabled={me.totp_enabled} />
       <SessionsCard />

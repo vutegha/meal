@@ -50,3 +50,6 @@ export function parseMarkdown(markdown: string): Block[] {
   close();
   return blocks;
 }
+
+/** Section ou passage « à compléter », marqué par le serveur en français ou en anglais. */
+export const TO_COMPLETE = /^\[(?:À compléter|To be completed)/;

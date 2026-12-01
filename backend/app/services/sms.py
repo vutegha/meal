@@ -23,6 +23,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
+from app.i18n import tr
 from app.models import (
     FeedbackCategory,
     FeedbackChannel,
@@ -494,15 +495,25 @@ async def _acknowledge(
 
 
 def acknowledgement_text(organization: Organization, reference: str) -> str:
+    """Accusé de réception, dans la langue de l'organisation (la personne n'a pas de compte)."""
+    lang = organization.default_language
     rights = (
-        f" Pour consulter ou faire effacer vos données : {organization.privacy_contact}."
+        tr(
+            " Pour consulter ou faire effacer vos données : {contact}.",
+            lang,
+            contact=organization.privacy_contact,
+        )
         if organization.privacy_contact
         else ""
     )
-    return (
-        f"{organization.name} : message reçu (réf. {reference}). Il sera traité de façon "
-        f"confidentielle ; vos données ne servent qu'à y répondre.{rights} "
-        "Répondez à ce numéro pour ajouter des précisions."
+    return tr(
+        "{name} : message reçu (réf. {reference}). Il sera traité de façon confidentielle ; vos "
+        "données ne servent qu'à y répondre.{rights} Répondez à ce numéro pour ajouter des "
+        "précisions.",
+        lang,
+        name=organization.name,
+        reference=reference,
+        rights=rights,
     )
 
 

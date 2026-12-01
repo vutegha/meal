@@ -6167,6 +6167,17 @@
             "title": "Is Platform Admin",
             "type": "boolean"
           },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
           "mfa_recommended": {
             "default": false,
             "title": "Mfa Recommended",
@@ -6199,6 +6210,28 @@
           "organizations"
         ],
         "title": "MeOut",
+        "type": "object"
+      },
+      "MeUpdate": {
+        "description": "Préférences de la personne connectée.",
+        "properties": {
+          "language": {
+            "anyOf": [
+              {
+                "enum": [
+                  "fr",
+                  "en"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          }
+        },
+        "title": "MeUpdate",
         "type": "object"
       },
       "MemberIn": {
@@ -8208,6 +8241,21 @@
             "minLength": 1,
             "title": "Full Name",
             "type": "string"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "enum": [
+                  "fr",
+                  "en"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
           },
           "organization_name": {
             "anyOf": [
@@ -10408,6 +10456,51 @@
           }
         ],
         "summary": "Me",
+        "tags": [
+          "auth"
+        ]
+      },
+      "patch": {
+        "description": "Préférences de la personne connectée : langue de l'interface, des e-mails et reçus.",
+        "operationId": "update_me_api_v1_auth_me_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Me",
         "tags": [
           "auth"
         ]

@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 
 from app.api.deps import AnyMember, SessionDep, require_membership
 from app.api.projects import _log
+from app.i18n import tr
 from app.models import DocumentTemplate, Membership, Role
 from app.schemas.template import (
     BuiltinSection,
@@ -28,7 +29,7 @@ Manager = Annotated[Membership, Depends(require_membership(Role.ADMIN, Role.PROJ
 
 
 def _builtin(sections: list[tuple[str, str]], computed: set[str]) -> list[BuiltinSection]:
-    return [BuiltinSection(key=k, title=t, computed=k in computed) for k, t in sections]
+    return [BuiltinSection(key=k, title=tr(t), computed=k in computed) for k, t in sections]
 
 
 @router.get("/builtin", response_model=BuiltinTemplates)

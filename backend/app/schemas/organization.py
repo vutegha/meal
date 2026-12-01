@@ -73,6 +73,8 @@ class UserOut(ORMModel):
 
 class MeOut(UserOut):
     is_platform_admin: bool
+    # Langue de l'interface choisie par la personne ; None : celle de l'appareil.
+    language: str | None = None
     organizations: list[MyOrganizationOut]
     must_change_password: bool = False
     totp_enabled: bool = False

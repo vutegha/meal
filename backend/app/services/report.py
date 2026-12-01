@@ -14,6 +14,7 @@ from sqlalchemy.orm import selectinload
 from app.core.config import get_settings
 from app.documents.render import Figure, RenderedDocument, Section
 from app.documents.storage import get_storage
+from app.i18n import tr
 from app.llm.client import LLMError
 from app.llm.prompts import narrative_report as prompt
 from app.models import (
@@ -35,7 +36,7 @@ from app.schemas.report import ReportDraft
 from app.services import audit, templates
 from app.services import projects as svc
 from app.services.ai import call_structured
-from app.services.tor import TO_COMPLETE, activity_lines, fmt
+from app.services.tor import activity_lines, fmt, to_complete
 
 REPORT_SECTIONS: list[tuple[str, str]] = [
     ("resume", "Résumé"),
@@ -112,29 +113,32 @@ def reportable_photos(execution: ActivityExecution) -> list[Evidence]:
     ][:MAX_FIGURES]
 
 
-def participants_markdown(execution: ActivityExecution) -> str:
+def participants_markdown(execution: ActivityExecution, language: str = "fr") -> str:
     p = Participants.model_validate(execution.participants)
     if p.total == 0:
-        return "[À compléter : aucun participant n'a été saisi pour cette exécution.]"
+        return tr("[À compléter : aucun participant n'a été saisi pour cette exécution.]", language)
     table = "\n".join(
         [
-            "| Femmes | Hommes | Filles | Garçons | Total |",
+            tr("| Femmes | Hommes | Filles | Garçons | Total |", language),
             "|---|---|---|---|---|",
             f"| {p.women} | {p.men} | {p.girls} | {p.boys} | **{p.total}** |",
         ]
     )
     if p.with_disability:
-        table += f"\n\nDont {p.with_disability} personne(s) en situation de handicap."
+        table += "\n\n" + tr(
+            "Dont {count} personne(s) en situation de handicap.", language, count=p.with_disability
+        )
     return table
 
 
 async def budget_markdown(
     session: AsyncSession, project: Project, execution: ActivityExecution
 ) -> str:
+    lang = project.language
     activity = await session.get_one(LogframeNode, execution.activity_id)
     lines = await activity_lines(session, activity)
     if not lines:
-        return "[À compléter : aucune ligne budgétaire n'est rattachée à cette activité.]"
+        return tr("[À compléter : aucune ligne budgétaire n'est rattachée à cette activité.]", lang)
     ids = [line.id for line in lines]
     here = dict(
         (
@@ -156,25 +160,32 @@ async def budget_markdown(
     )
     c = project.currency
     rows = [
-        f"| Ligne | Prévu ({c}) | Dépensé pour cette exécution ({c}) | Dépensé cumulé ({c}) "
-        "| Exécution cumulée |",
+        tr(
+            "| Ligne | Prévu ({c}) | Dépensé pour cette exécution ({c}) | Dépensé cumulé ({c}) "
+            "| Exécution cumulée |",
+            lang,
+            c=c,
+        ),
         "|---|---|---|---|---|",
     ]
     for line in lines:
         spent = total_spent.get(line.id, Decimal(0))
-        rate = f"{fmt(spent / line.planned * 100, 0)} %" if line.planned else "–"
+        rate = f"{fmt(spent / line.planned * 100, 0, lang)} %" if line.planned else "–"
         rows.append(
-            f"| {line.donor_line_code} {line.label} | {fmt(line.planned)} "
-            f"| {fmt(here.get(line.id, Decimal(0)))} | {fmt(spent)} | {rate} |"
+            f"| {line.donor_line_code} {line.label} | {fmt(line.planned, language=lang)} "
+            f"| {fmt(here.get(line.id, Decimal(0)), language=lang)} "
+            f"| {fmt(spent, language=lang)} | {rate} |"
         )
     table = "\n".join(rows)
     if not here:
-        table += "\n\n[À compléter : aucune dépense réelle n'a été saisie pour cette exécution.]"
+        table += "\n\n" + tr(
+            "[À compléter : aucune dépense réelle n'a été saisie pour cette exécution.]", lang
+        )
     return table
 
 
 async def build_sources(
-    session: AsyncSession, execution: ActivityExecution
+    session: AsyncSession, execution: ActivityExecution, language: str = "fr"
 ) -> tuple[list[dict[str, Any]], list[str]]:
     """Sources numérotées (S pour les textes, P pour les photos) et leur texte pour le modèle."""
     sources: list[dict[str, Any]] = []
@@ -194,7 +205,9 @@ async def build_sources(
             f"Notes de l'équipe : {execution.notes or 'aucune'}",
         ]
     )
-    sources.append({"ref": "S1", "label": "Saisie de l'exécution et notes de terrain"})
+    sources.append(
+        {"ref": "S1", "label": tr("Saisie de l'exécution et notes de terrain", language)}
+    )
     blocks.append(f'<source ref="S1">\n{field_notes}\n</source>')
 
     tor = await session.scalar(
@@ -202,7 +215,12 @@ async def build_sources(
     )
     if tor is not None:
         ref = f"S{len(sources) + 1}"
-        sources.append({"ref": ref, "label": f"TdR de l'activité (version {tor.version})"})
+        sources.append(
+            {
+                "ref": ref,
+                "label": tr("TdR de l'activité (version {version})", language, version=tor.version),
+            }
+        )
         body = "\n\n".join(f"## {s['title']}\n{s['content']}" for s in tor.sections)
         blocks.append(f'<source ref="{ref}" type="tdr">\n{body[:MAX_SOURCE_CHARS]}\n</source>')
 
@@ -227,7 +245,10 @@ async def build_sources(
     for index, photo in enumerate(reportable_photos(execution), start=1):
         ref = f"P{index}"
         caption = photo.caption or "sans légende"
-        sources.append({"ref": ref, "label": f"Photo : {caption}", "evidence_id": str(photo.id)})
+        label = tr(
+            "Photo : {caption}", language, caption=photo.caption or tr("sans légende", language)
+        )
+        sources.append({"ref": ref, "label": label, "evidence_id": str(photo.id)})
         taken = f", prise le {photo.taken_at:%d/%m/%Y}" if photo.taken_at else ""
         blocks.append(f'<source ref="{ref}" type="photo">Légende : {caption}{taken}</source>')
     return sources, blocks
@@ -266,9 +287,10 @@ async def build_context(
     return "\n".join(parts)
 
 
-def check_refs(content: str, known: set[str]) -> str:
+def check_refs(content: str, known: set[str], language: str = "fr") -> str:
     """Signale les renvois vers des sources inconnues, pour que le relecteur les voie."""
-    return _REF.sub(lambda m: m[0] if m[1] in known else "[source introuvable]", content)
+    unknown = tr("[source introuvable]", language)
+    return _REF.sub(lambda m: m[0] if m[1] in known else unknown, content)
 
 
 async def run_report_generation(session: AsyncSession, job: Job) -> dict[str, Any]:
@@ -280,7 +302,8 @@ async def run_report_generation(session: AsyncSession, job: Job) -> dict[str, An
     if report is not None and report.status != ReportStatus.DRAFT:
         raise LLMError("Ce rapport est soumis ou approuvé : repassez-le en brouillon d'abord.")
 
-    sources, blocks = await build_sources(session, execution)
+    lang = project.language
+    sources, blocks = await build_sources(session, execution, lang)
     context = await build_context(session, project, execution, blocks)
     plan = await templates.resolve(
         session, project, "report", REPORT_SECTIONS, report.template_id if report else None
@@ -299,12 +322,12 @@ async def run_report_generation(session: AsyncSession, job: Job) -> dict[str, An
     )
     draft = result.output
     known = {s["ref"] for s in sources}
-    written = {s.key: check_refs(s.content.strip(), known) for s in draft.sections}
+    written = {s.key: check_refs(s.content.strip(), known, lang) for s in draft.sections}
     computed = {
-        "participants": participants_markdown(execution),
+        "participants": participants_markdown(execution, lang),
         "budget": await budget_markdown(session, project, execution),
     }
-    sections = templates.assemble(plan, {**written, **computed}, TO_COMPLETE)
+    sections = templates.assemble(plan, {**written, **computed}, to_complete(lang))
 
     indicators = {
         i.code: i
@@ -336,7 +359,7 @@ async def run_report_generation(session: AsyncSession, job: Job) -> dict[str, An
         session.add(report)
     else:
         report.version += 1
-    report.title = (draft.title or f"Rapport : {execution.title}")[:300]
+    report.title = (draft.title or tr("Rapport : {title}", lang, title=execution.title))[:300]
     report.sections = sections
     report.template_id = plan.template_id
     report.sources = sources
@@ -369,20 +392,25 @@ def _to_jpeg(data: bytes) -> bytes:
 async def render_document(
     session: AsyncSession, project: Project, report: NarrativeReport
 ) -> RenderedDocument:
+    lang = project.language
     execution = await get_execution(session, project, report.execution_id)
     activity = await session.get_one(LogframeNode, execution.activity_id)
     period = execution.start_date.strftime("%d/%m/%Y")
     if execution.end_date and execution.end_date != execution.start_date:
-        period += f" au {execution.end_date:%d/%m/%Y}"
+        period += tr(" au {date}", lang, date=f"{execution.end_date:%d/%m/%Y}")
+    status = tr(STATUS_LABELS[report.status], lang)
     meta = [
-        ("Projet", f"{project.title} ({project.code})"),
-        ("Bailleur", project.donor or "–"),
-        ("Activité", f"{activity.code} {activity.title}".strip()),
-        ("Dates et lieu", f"{period}{', ' + execution.location if execution.location else ''}"),
-        ("Statut", f"{STATUS_LABELS[report.status]}, version {report.version}"),
+        (tr("Projet", lang), f"{project.title} ({project.code})"),
+        (tr("Bailleur", lang), project.donor or "–"),
+        (tr("Activité", lang), f"{activity.code} {activity.title}".strip()),
+        (
+            tr("Dates et lieu", lang),
+            f"{period}{', ' + execution.location if execution.location else ''}",
+        ),
+        (tr("Statut", lang), f"{status}, version {report.version}"),
     ]
     if report.approved_at:
-        meta.append(("Approuvé le", report.approved_at.strftime("%d/%m/%Y")))
+        meta.append((tr("Approuvé le", lang), report.approved_at.strftime("%d/%m/%Y")))
     sections = [Section(s["title"], s["content"]) for s in report.sections]
     if report.sources:
         sections.append(
@@ -397,7 +425,7 @@ async def render_document(
         figures.append(Figure(data, f"P{index} : {photo.caption or photo.filename}"))
     return RenderedDocument(
         title=report.title,
-        subtitle="Rapport narratif d'activité",
+        subtitle=tr("Rapport narratif d'activité", lang),
         meta=meta,
         sections=sections,
         figures=figures,

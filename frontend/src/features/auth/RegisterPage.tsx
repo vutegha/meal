@@ -11,6 +11,7 @@ import { startSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 import { AuthLayout } from "./AuthLayout";
+import { currentLanguage } from "@/i18n";
 
 const DEFAULT_PLAN: Record<AccountType, string> = { individual: "solo", organization: "team" };
 
@@ -49,6 +50,7 @@ export function RegisterPage() {
         account_type: accountType,
         plan,
         cycle,
+        language: currentLanguage(),
       }),
     onSuccess: async (tokens) => {
       await startSession(queryClient, tokens);

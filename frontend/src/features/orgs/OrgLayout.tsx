@@ -16,6 +16,7 @@ import { endSession } from "@/lib/session";
 import { useOnline } from "@/lib/useOnline";
 import { useOutboxSync } from "@/lib/useOutboxSync";
 import { cn } from "@/lib/utils";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 /** Adresse et libellé de chaque page du menu. */
 const PAGE_LINKS: Record<OrgPage, { to: string; label: string; feature?: Feature }> = {
@@ -140,6 +141,7 @@ export function OrgLayout() {
             {t("offline.badge")}
           </span>
         )}
+        <LanguageSwitcher className="mb-1 self-start" />
         <Link
           to="/orgs/$orgId/account"
           params={{ orgId }}

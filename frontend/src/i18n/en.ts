@@ -17,6 +17,12 @@ export const en: Messages = {
     next: "Next",
     search: "Search",
   },
+  language: {
+    label: "Language",
+    title: "Language",
+    intro:
+      "Language of the interface, your emails and your receipts, remembered on all your devices. A project's documents (ToR, reports, exports) follow the language chosen for the project.",
+  },
   auth: {
     otpCode: "Verification code",
     otpHint: "The 6 digits shown by your authenticator app.",

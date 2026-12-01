@@ -72,6 +72,8 @@ class User(IdMixin, TimestampMixin, Base):
     # Double authentification (TOTP) : secret chiffré (core/crypto.py), actif une fois confirmé.
     totp_secret: Mapped[str | None] = mapped_column(String(255))
     totp_enabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Langue de l'interface choisie par la personne (fr, en) ; vide : celle de l'appareil.
+    language: Mapped[str | None] = mapped_column(String(8))
 
     memberships: Mapped[list["Membership"]] = relationship(back_populates="user")
 

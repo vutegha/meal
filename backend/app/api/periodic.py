@@ -19,7 +19,7 @@ from app.services import periodic as periodic_svc
 from app.services import projects as svc
 from app.services import templates, workflow
 from app.services.jobs import enqueue
-from app.services.tor import TO_COMPLETE
+from app.services.tor import to_complete
 
 router = APIRouter(prefix="/orgs/{org_id}/projects/{project_id}", tags=["rapports périodiques"])
 
@@ -66,8 +66,10 @@ async def create_periodic(
         period_start=body.period_start,
         period_end=body.period_end,
         instructions=body.instructions,
-        title=periodic_svc.default_title(body.kind, body.period_start, body.period_end),
-        sections=templates.assemble(plan, computed, TO_COMPLETE),
+        title=periodic_svc.default_title(
+            body.kind, body.period_start, body.period_end, project.language
+        ),
+        sections=templates.assemble(plan, computed, to_complete(project.language)),
         template_id=plan.template_id,
         created_by=member.user_id,
     )

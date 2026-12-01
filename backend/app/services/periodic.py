@@ -13,6 +13,7 @@ from sqlalchemy.types import Date
 
 from app.core.config import get_settings
 from app.documents.render import RenderedDocument, Section
+from app.i18n import tr
 from app.llm.client import LLMError
 from app.llm.prompts import periodic_report as prompt
 from app.models import (
@@ -39,7 +40,7 @@ from app.services import projects as svc
 from app.services.ai import call_structured
 from app.services.report import COMPUTED as REPORT_COMPUTED
 from app.services.report import STATUS_LABELS, check_refs
-from app.services.tor import TO_COMPLETE, fmt
+from app.services.tor import fmt, to_complete
 
 PERIODIC_SECTIONS: list[tuple[str, str]] = [
     ("resume", "Résumé"),
@@ -77,8 +78,14 @@ def day(value: date) -> str:
     return value.strftime("%d/%m/%Y")
 
 
-def default_title(kind: PeriodicKind, start: date, end: date) -> str:
-    return f"{KIND_LABELS[kind]} du {day(start)} au {day(end)}"
+def default_title(kind: PeriodicKind, start: date, end: date, language: str = "fr") -> str:
+    return tr(
+        "{kind} du {start} au {end}",
+        language,
+        kind=tr(KIND_LABELS[kind], language),
+        start=day(start),
+        end=day(end),
+    )
 
 
 async def get_periodic(
@@ -133,11 +140,15 @@ def activities_markdown(
     executions: list[ActivityExecution],
     nodes: dict[UUID, LogframeNode],
     reports: dict[UUID, NarrativeReport],
+    language: str = "fr",
 ) -> str:
     if not executions:
-        return "[À compléter : aucune exécution d'activité n'a été saisie sur cette période.]"
+        return tr(
+            "[À compléter : aucune exécution d'activité n'a été saisie sur cette période.]",
+            language,
+        )
     rows = [
-        "| Dates | Activité | Lieu | Femmes | Hommes | Enfants | Total | Rapport |",
+        tr("| Dates | Activité | Lieu | Femmes | Hommes | Enfants | Total | Rapport |", language),
         "|---|---|---|---|---|---|---|---|",
     ]
     total = Counter[str]()
@@ -153,10 +164,11 @@ def activities_markdown(
         rows.append(
             f"| {dates} | {label.strip()} | {execution.location or '–'} | {p.women} | {p.men} "
             f"| {p.girls + p.boys} | {p.total} "
-            f"| {STATUS_LABELS[report.status] if report else 'aucun'} |"
+            f"| {tr(STATUS_LABELS[report.status] if report else 'aucun', language)} |"
         )
+    executed = tr("{count} exécution(s)", language, count=len(executions))
     rows.append(
-        f"| **Total** | {len(executions)} exécution(s) | | {total['women']} | {total['men']} "
+        f"| **Total** | {executed} | | {total['women']} | {total['men']} "
         f"| {total['children']} | **{total['all']}** | |"
     )
     return "\n".join(rows)
@@ -165,25 +177,27 @@ def activities_markdown(
 async def indicators_markdown(
     session: AsyncSession, project: Project, start: date, end: date
 ) -> str:
+    lang = project.language
     indicators = await svc.list_indicators(session, project.id, with_values=True)
     if not indicators:
-        return "[À compléter : aucun indicateur n'est défini pour ce projet.]"
+        return tr("[À compléter : aucun indicateur n'est défini pour ce projet.]", lang)
     rows = [
-        "| Code | Indicateur | Référence | Cible | Sur la période | Cumul | Atteinte |",
+        tr("| Code | Indicateur | Référence | Cible | Sur la période | Cumul | Atteinte |", lang),
         "|---|---|---|---|---|---|---|",
     ]
 
     def show(value: Decimal | None) -> str:
-        return fmt(value) if value is not None else "–"
+        return fmt(value, language=lang) if value is not None else "–"
 
     for indicator in indicators:
         in_period = [v for v in indicator.values if start <= v.period_end <= end]
         to_date = [v for v in indicator.values if v.period_end <= end]
         period_value, _ = svc.achievement(indicator, in_period)
         cumul, rate = svc.achievement(indicator, to_date)
-        percent = f"{fmt(Decimal(str(rate)) * 100, 0)} %" if rate is not None else "–"
+        percent = f"{fmt(Decimal(str(rate)) * 100, 0, lang)} %" if rate is not None else "–"
+        unit = indicator.unit or tr("unité ?", lang)
         rows.append(
-            f"| {indicator.code or '–'} | {indicator.name} ({indicator.unit or 'unité ?'}) "
+            f"| {indicator.code or '–'} | {indicator.name} ({unit}) "
             f"| {show(indicator.baseline)} | {show(indicator.target)} | {show(period_value)} "
             f"| {show(cumul)} | {percent} |"
         )
@@ -191,11 +205,12 @@ async def indicators_markdown(
 
 
 async def budget_markdown(session: AsyncSession, project: Project, start: date, end: date) -> str:
+    lang = project.language
     lines = list(
         await session.scalars(select(BudgetLine).where(BudgetLine.project_id == project.id))
     )
     if not lines:
-        return "[À compléter : aucun budget n'est saisi pour ce projet.]"
+        return tr("[À compléter : aucun budget n'est saisi pour ce projet.]", lang)
     nodes = {n.id: n for n in await svc.list_nodes(session, project.id)}
     spent = await session.execute(
         select(
@@ -219,29 +234,36 @@ async def budget_markdown(session: AsyncSession, project: Project, start: date, 
         cumul_spent[line.activity_id] += cumul
 
     def pct(done: Decimal, total: Decimal) -> str:
-        return f"{fmt(done / total * 100, 0)} %" if total else "–"
+        return f"{fmt(done / total * 100, 0, lang)} %" if total else "–"
+
+    def num(value: Decimal) -> str:
+        return fmt(value, language=lang)
 
     c = project.currency
     rows = [
-        f"| Poste | Prévu ({c}) | Dépensé sur la période ({c}) | Dépensé cumulé ({c}) "
-        "| Exécution |",
+        tr(
+            "| Poste | Prévu ({c}) | Dépensé sur la période ({c}) | Dépensé cumulé ({c}) "
+            "| Exécution |",
+            lang,
+            c=c,
+        ),
         "|---|---|---|---|---|",
     ]
     order = sorted(planned, key=lambda a: (a is None, nodes[a].code if a in nodes else ""))
     for activity_id in order:
         node = nodes.get(activity_id) if activity_id else None
-        label = f"{node.code} {node.title}" if node else "Coûts de support"
+        label = f"{node.code} {node.title}" if node else tr("Coûts de support", lang)
         rows.append(
-            f"| {label} | {fmt(planned[activity_id])} | {fmt(period_spent[activity_id])} "
-            f"| {fmt(cumul_spent[activity_id])} "
+            f"| {label} | {num(planned[activity_id])} | {num(period_spent[activity_id])} "
+            f"| {num(cumul_spent[activity_id])} "
             f"| {pct(cumul_spent[activity_id], planned[activity_id])} |"
         )
     total_planned = sum(planned.values(), Decimal(0))
     total_period = sum(period_spent.values(), Decimal(0))
     total_cumul = sum(cumul_spent.values(), Decimal(0))
     rows.append(
-        f"| **Total** | **{fmt(total_planned)}** | **{fmt(total_period)}** "
-        f"| **{fmt(total_cumul)}** | **{pct(total_cumul, total_planned)}** |"
+        f"| **Total** | **{num(total_planned)}** | **{num(total_period)}** "
+        f"| **{num(total_cumul)}** | **{pct(total_cumul, total_planned)}** |"
     )
     return "\n".join(rows)
 
@@ -253,7 +275,7 @@ async def computed_sections(
     nodes = {n.id: n for n in await svc.list_nodes(session, project.id)}
     reports = await reports_for(session, executions)
     return {
-        "activites": activities_markdown(executions, nodes, reports),
+        "activites": activities_markdown(executions, nodes, reports, project.language),
         "indicateurs": await indicators_markdown(session, project, start, end),
         "budget": await budget_markdown(session, project, start, end),
     }
@@ -281,6 +303,7 @@ def _clip(text: str) -> str:
 async def build_sources(
     session: AsyncSession, project: Project, start: date, end: date
 ) -> tuple[list[dict[str, Any]], list[str]]:
+    lang = project.language
     sources: list[dict[str, Any]] = []
     blocks: list[str] = []
 
@@ -304,14 +327,19 @@ async def build_sources(
                 if s["key"] not in REPORT_COMPUTED
             )
             add(
-                f"Rapport d'activité : {name} ({STATUS_LABELS[report.status].lower()})",
+                tr(
+                    "Rapport d'activité : {name} ({status})",
+                    lang,
+                    name=name,
+                    status=tr(STATUS_LABELS[report.status], lang).lower(),
+                ),
                 "rapport_activite",
                 f"Activité : {name}, {day(execution.start_date)}, {execution.location}\n{body}",
             )
         else:
             p = Participants.model_validate(execution.participants)
             add(
-                f"Saisie de l'exécution : {name} (sans rapport)",
+                tr("Saisie de l'exécution : {name} (sans rapport)", lang, name=name),
                 "execution",
                 f"Activité : {name}\nDates : {day(execution.start_date)}\n"
                 f"Lieu : {execution.location or 'non précisé'}\n"
@@ -354,7 +382,7 @@ async def build_sources(
             if e.response:
                 line += f" → Réponse : {e.response[:300]}"
             lines.append(line)
-        add("Registre des plaintes et retours", "retours", "\n".join(lines))
+        add(tr("Registre des plaintes et retours", lang), "retours", "\n".join(lines))
 
     lessons = list(
         await session.scalars(
@@ -369,7 +397,7 @@ async def build_sources(
     )
     if lessons:
         add(
-            "Leçons apprises enregistrées",
+            tr("Leçons apprises enregistrées", lang),
             "lecons",
             "\n".join(
                 f"- {x.title} : {x.description} Recommandation : {x.recommendation}".strip()
@@ -443,9 +471,10 @@ async def run_periodic_generation(session: AsyncSession, job: Job) -> dict[str, 
         effort="medium",
     )
     draft = result.output
+    lang = project.language
     known = {s["ref"] for s in sources}
-    written = {s.key: check_refs(s.content.strip(), known) for s in draft.sections}
-    report.sections = templates.assemble(plan, {**written, **computed}, TO_COMPLETE)
+    written = {s.key: check_refs(s.content.strip(), known, lang) for s in draft.sections}
+    report.sections = templates.assemble(plan, {**written, **computed}, to_complete(lang))
     report.template_id = plan.template_id
     report.sources = sources
     report.missing_information = draft.missing_information
@@ -467,14 +496,19 @@ async def run_periodic_generation(session: AsyncSession, job: Job) -> dict[str, 
 
 
 def render_document(project: Project, report: PeriodicReport) -> RenderedDocument:
+    lang = project.language
+    period = tr(
+        "du {start} au {end}", lang, start=day(report.period_start), end=day(report.period_end)
+    )
+    status = tr(STATUS_LABELS[report.status], lang)
     meta = [
-        ("Projet", f"{project.title} ({project.code})"),
-        ("Bailleur", project.donor or "–"),
-        ("Période", f"du {day(report.period_start)} au {day(report.period_end)}"),
-        ("Statut", f"{STATUS_LABELS[report.status]}, version {report.version}"),
+        (tr("Projet", lang), f"{project.title} ({project.code})"),
+        (tr("Bailleur", lang), project.donor or "–"),
+        (tr("Période", lang), period),
+        (tr("Statut", lang), f"{status}, version {report.version}"),
     ]
     if report.approved_at:
-        meta.append(("Approuvé le", report.approved_at.strftime("%d/%m/%Y")))
+        meta.append((tr("Approuvé le", lang), report.approved_at.strftime("%d/%m/%Y")))
     sections = [Section(s["title"], s["content"]) for s in report.sections]
     if report.sources:
         sections.append(
@@ -483,5 +517,8 @@ def render_document(project: Project, report: PeriodicReport) -> RenderedDocumen
             )
         )
     return RenderedDocument(
-        title=report.title, subtitle=KIND_LABELS[report.kind], meta=meta, sections=sections
+        title=report.title,
+        subtitle=tr(KIND_LABELS[report.kind], lang),
+        meta=meta,
+        sections=sections,
     )

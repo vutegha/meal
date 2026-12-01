@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.documents.render import RenderedDocument, Section
+from app.i18n import tr
 from app.llm.client import LLMError
 from app.llm.prompts import tor_generation as prompt
 from app.models import (
@@ -47,6 +48,13 @@ DEFAULT_SECTIONS: list[tuple[str, str]] = [
 ]
 BUDGET_KEY = "budget"
 TO_COMPLETE = "[À compléter]"
+
+
+def to_complete(language: str) -> str:
+    """Marque d'une section à compléter (l'interface la met en évidence)."""
+    return tr(TO_COMPLETE, language)
+
+
 STATUS_LABELS = {
     TorStatus.DRAFT: "Brouillon",
     TorStatus.SUBMITTED: "Soumis pour validation",
@@ -60,9 +68,12 @@ def blank_sections(plan: templates.Plan, budget: str) -> list[dict[str, Any]]:
     return templates.assemble(plan, {BUDGET_KEY: budget}, "")
 
 
-def fmt(value: Decimal | float, decimals: int = 2) -> str:
-    """Nombre au format français : espace pour les milliers, virgule décimale."""
-    text = f"{Decimal(str(value)):,.{decimals}f}".replace(",", " ").replace(".", ",")
+def fmt(value: Decimal | float, decimals: int = 2, language: str = "fr") -> str:
+    """Nombre au format de la langue : « 1 234,5 » en français, « 1,234.5 » en anglais."""
+    text = f"{Decimal(str(value)):,.{decimals}f}"
+    if language == "en":
+        return text.removesuffix(".00") if decimals == 2 else text
+    text = text.replace(",", " ").replace(".", ",")
     return text.removesuffix(",00") if decimals == 2 else text
 
 
@@ -115,27 +126,32 @@ async def activity_lines(session: AsyncSession, activity: LogframeNode) -> list[
     return list(rows)
 
 
-def budget_markdown(lines: list[BudgetLine], currency: str) -> str:
+def budget_markdown(lines: list[BudgetLine], currency: str, language: str = "fr") -> str:
     if not lines:
-        return (
+        return tr(
             "[À compléter : aucune ligne budgétaire n'est rattachée à cette activité dans le "
-            "budget du projet.]"
+            "budget du projet.]",
+            language,
         )
     rows = [
-        f"| Ligne | Quantité | Coût unitaire ({currency}) | Fréquence | Montant ({currency}) |",
+        tr(
+            "| Ligne | Quantité | Coût unitaire ({currency}) | Fréquence | Montant ({currency}) |",
+            language,
+            currency=currency,
+        ),
         "|---|---|---|---|---|",
     ]
     for line in lines:
         label = f"{line.donor_line_code} {line.label}".strip()
         if line.is_estimate:
-            label += " (estimation)"
-        quantity = f"{fmt(line.quantity)} {line.unit}".strip()
+            label += tr(" (estimation)", language)
+        quantity = f"{fmt(line.quantity, language=language)} {line.unit}".strip()
         rows.append(
-            f"| {label} | {quantity} | {fmt(line.unit_cost)} | {fmt(line.frequency)} "
-            f"| {fmt(line.planned)} |"
+            f"| {label} | {quantity} | {fmt(line.unit_cost, language=language)} "
+            f"| {fmt(line.frequency, language=language)} | {fmt(line.planned, language=language)} |"
         )
     total = sum((line.planned for line in lines), Decimal(0))
-    rows.append(f"| **Total** | | | | **{fmt(total)}** |")
+    rows.append(f"| **Total** | | | | **{fmt(total, language=language)}** |")
     return "\n".join(rows)
 
 
@@ -215,9 +231,11 @@ async def build_context(
     return "\n".join(parts)
 
 
-def merge_sections(plan: templates.Plan, draft: TorDraft, budget: str) -> list[dict[str, Any]]:
+def merge_sections(
+    plan: templates.Plan, draft: TorDraft, budget: str, language: str = "fr"
+) -> list[dict[str, Any]]:
     written = {section.key: section.content.strip() for section in draft.sections}
-    return templates.assemble(plan, {**written, BUDGET_KEY: budget}, TO_COMPLETE)
+    return templates.assemble(plan, {**written, BUDGET_KEY: budget}, to_complete(language))
 
 
 async def run_tor_generation(session: AsyncSession, job: Job) -> dict[str, Any]:
@@ -247,8 +265,12 @@ async def run_tor_generation(session: AsyncSession, job: Job) -> dict[str, Any]:
         effort="medium",
     )
     draft = result.output
+    lang = project.language
     sections = merge_sections(
-        plan, draft, budget_markdown(await activity_lines(session, activity), project.currency)
+        plan,
+        draft,
+        budget_markdown(await activity_lines(session, activity), project.currency, lang),
+        lang,
     )
     if tor is None:
         tor = TermsOfReference(
@@ -260,7 +282,7 @@ async def run_tor_generation(session: AsyncSession, job: Job) -> dict[str, Any]:
         session.add(tor)
     else:
         tor.version += 1
-    tor.title = draft.title[:300] or f"TdR : {activity.title}"[:300]
+    tor.title = draft.title[:300] or tr("TdR : {title}", lang, title=activity.title)[:300]
     tor.sections = sections
     tor.template_id = plan.template_id
     tor.missing_information = draft.missing_information
@@ -282,21 +304,23 @@ async def run_tor_generation(session: AsyncSession, job: Job) -> dict[str, Any]:
 async def render_document(
     session: AsyncSession, project: Project, tor: TermsOfReference
 ) -> RenderedDocument:
+    lang = project.language
     activity = await session.get_one(LogframeNode, tor.activity_id)
     parent = await session.get(LogframeNode, activity.parent_id) if activity.parent_id else None
     meta = [
-        ("Projet", f"{project.title} ({project.code})"),
-        ("Bailleur", project.donor or "–"),
-        ("Activité", f"{activity.code} {activity.title}".strip()),
+        (tr("Projet", lang), f"{project.title} ({project.code})"),
+        (tr("Bailleur", lang), project.donor or "–"),
+        (tr("Activité", lang), f"{activity.code} {activity.title}".strip()),
     ]
     if parent:
-        meta.append(("Rattachée à", f"{parent.code} {parent.title}".strip()))
-    meta.append(("Statut", f"{STATUS_LABELS[tor.status]}, version {tor.version}"))
+        meta.append((tr("Rattachée à", lang), f"{parent.code} {parent.title}".strip()))
+    status = tr(STATUS_LABELS[tor.status], lang)
+    meta.append((tr("Statut", lang), f"{status}, version {tor.version}"))
     if tor.approved_at:
-        meta.append(("Approuvé le", tor.approved_at.strftime("%d/%m/%Y")))
+        meta.append((tr("Approuvé le", lang), tor.approved_at.strftime("%d/%m/%Y")))
     return RenderedDocument(
         title=tor.title,
-        subtitle="Termes de référence",
+        subtitle=tr("Termes de référence", lang),
         meta=meta,
         sections=[Section(s["title"], s["content"]) for s in tor.sections],
     )

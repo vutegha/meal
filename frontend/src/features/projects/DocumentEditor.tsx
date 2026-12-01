@@ -80,7 +80,7 @@ export function DocumentEditor({
   const dirty =
     title !== doc.title || sections.some((s, i) => s.content !== doc.sections[i]?.content);
   const dates = new Intl.DateTimeFormat(i18n.language, { dateStyle: "short", timeStyle: "short" });
-  const unknownRefs = sections.some((s) => s.content.includes("[source introuvable]"));
+  const unknownRefs = sections.some((s) => /\[source (?:introuvable|not found)\]/.test(s.content));
 
   const saveMutation = useMutation({
     mutationFn: () => save({ title, sections }),
