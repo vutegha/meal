@@ -4,7 +4,10 @@ import { useTranslation } from "react-i18next";
 
 import { buttonVariants } from "@/components/ui/button";
 import { catalogQuery } from "@/lib/queries";
+import { type Service, SERVICES } from "@/lib/services";
 import { cn } from "@/lib/utils";
+
+import { ServiceIcon } from "./ServiceIcon";
 
 import { cta, SectionTitle, SiteLayout } from "./SiteLayout";
 
@@ -120,7 +123,29 @@ export function HomePage() {
         </p>
       </section>
 
-      <section className="px-4 pb-20">
+      <section className="border-y border-slate-200 bg-slate-50 px-4 py-16">
+        <SectionTitle title={t("site.services.homeTitle")} intro={t("site.services.homeIntro")} />
+        <ul className="mx-auto mt-10 grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {SERVICES.slice(0, 4).map((key) => (
+            <ServiceTeaser key={key} service={key} />
+          ))}
+        </ul>
+        <ul className="mx-auto mt-4 grid max-w-6xl gap-4 sm:grid-cols-3">
+          {SERVICES.slice(4).map((key) => (
+            <ServiceTeaser key={key} service={key} />
+          ))}
+        </ul>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link to="/services" className={buttonVariants({ variant: "outline" })}>
+            {t("site.services.ctaAll")}
+          </Link>
+          <Link to="/services" hash="demande" className={cn(buttonVariants(), cta)}>
+            {t("site.services.ctaQuote")}
+          </Link>
+        </div>
+      </section>
+
+      <section className="px-4 pb-20 pt-16">
         <div className="mx-auto max-w-4xl rounded-2xl bg-brand-700 px-6 py-12 text-center text-white">
           <h2 className="text-2xl font-bold tracking-tight">{t("site.home.finalTitle")}</h2>
           <p className="mx-auto mt-3 max-w-xl text-brand-50">{t("site.home.finalText")}</p>
@@ -136,5 +161,28 @@ export function HomePage() {
         </div>
       </section>
     </SiteLayout>
+  );
+}
+
+function ServiceTeaser({ service }: { service: Service }) {
+  const { t } = useTranslation();
+  return (
+    <li>
+      <Link
+        to="/services"
+        search={{ service }}
+        className="flex h-full gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-brand-600"
+      >
+        <ServiceIcon service={service} className="size-6 shrink-0 text-brand-700" />
+        <span>
+          <span className="block font-semibold text-slate-900">
+            {t(`site.services.items.${service}.title`)}
+          </span>
+          <span className="mt-1 block text-sm text-slate-600">
+            {t(`site.services.items.${service}.text`)}
+          </span>
+        </span>
+      </Link>
+    </li>
   );
 }

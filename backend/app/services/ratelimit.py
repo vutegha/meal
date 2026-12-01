@@ -47,8 +47,8 @@ async def failures(key: str) -> int:
     return count if until > time.monotonic() else 0
 
 
-async def add_failure(key: str) -> None:
-    window = get_settings().login_window_minutes * 60
+async def add_failure(key: str, window_seconds: int | None = None) -> None:
+    window = window_seconds or get_settings().login_window_minutes * 60
     if not _use_memory():
         try:
             async with _client().pipeline(transaction=True) as pipe:

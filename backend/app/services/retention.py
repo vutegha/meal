@@ -18,6 +18,7 @@ from app.models import (
     FeedbackStatus,
     Organization,
     PasswordReset,
+    ServiceRequest,
     SmsMessage,
     UserSession,
 )
@@ -36,6 +37,9 @@ ACCESS_ACTIONS = (
     "form.exported",
 )
 ERASED = "[Contenu effacé : données personnelles]"
+# Demandes de services (site public) : trois ans après la demande, délai d'usage pour un
+# contact commercial resté sans suite.
+SERVICE_REQUESTS_DAYS = 3 * 365
 # Lignes effacées par transaction lors des purges volumineuses.
 PURGE_BATCH = 5000
 
@@ -113,6 +117,12 @@ async def purge(session: AsyncSession, today: date | None = None) -> dict[str, A
         )
     )
     counts["password_resets"] = result.rowcount  # type: ignore[attr-defined]
+    result = await session.execute(
+        delete(ServiceRequest).where(
+            ServiceRequest.created_at < now - timedelta(days=SERVICE_REQUESTS_DAYS)
+        )
+    )
+    counts["service_requests"] = result.rowcount  # type: ignore[attr-defined]
 
     # Journal des consultations : la table qui grandit le plus vite (une ligne par fiche
     # ouverte). Effacé par lots validés un à un : jamais de long verrou ni de grosse transaction.

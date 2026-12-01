@@ -18,6 +18,7 @@ import { homePage } from "@/lib/access";
 import type { AccountType } from "@/lib/api";
 import { type Cycle, CYCLES } from "@/lib/billing";
 import { loadProfile } from "@/lib/session";
+import { isService, type Service } from "@/lib/services";
 import { tokenStore } from "@/lib/tokens";
 
 // Chaque page est un fichier JavaScript à part, chargé quand on l'ouvre : le premier affichage
@@ -115,6 +116,14 @@ const FeaturesPage = lazyRouteComponent(
 );
 const HomePage = lazyRouteComponent(() => import("@/features/site/HomePage"), "HomePage");
 const PricingPage = lazyRouteComponent(() => import("@/features/site/PricingPage"), "PricingPage");
+const ServicesPage = lazyRouteComponent(
+  () => import("@/features/site/ServicesPage"),
+  "ServicesPage",
+);
+const ServiceRequestsPage = lazyRouteComponent(
+  () => import("@/features/admin/ServiceRequestsPage"),
+  "ServiceRequestsPage",
+);
 
 interface RouterContext {
   queryClient: QueryClient;
@@ -158,6 +167,16 @@ const pricingRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/tarifs",
   component: PricingPage,
+});
+
+// Services de conseil de l'éditeur ; `service` préremplit la demande de devis.
+const servicesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/services",
+  validateSearch: (search: Record<string, unknown>): { service?: Service } => ({
+    service: isService(search.service) ? search.service : undefined,
+  }),
+  component: ServicesPage,
 });
 
 const audienceRoute = createRoute({
@@ -259,6 +278,12 @@ const backOfficeInvoicingRoute = createRoute({
   getParentRoute: () => backOfficeRoute,
   path: "/factures",
   component: InvoicingPage,
+});
+
+const backOfficeRequestsRoute = createRoute({
+  getParentRoute: () => backOfficeRoute,
+  path: "/demandes",
+  component: ServiceRequestsPage,
 });
 
 const backOfficeAccountRoute = createRoute({
@@ -444,6 +469,7 @@ const routeTree = rootRoute.addChildren([
   featuresRoute,
   pricingRoute,
   audienceRoute,
+  servicesRoute,
   privacyPolicyRoute,
   legalNoticeRoute,
   termsRoute,
@@ -458,6 +484,7 @@ const routeTree = rootRoute.addChildren([
     backOfficeSubscriptionsRoute,
     backOfficePaymentsRoute,
     backOfficeInvoicingRoute,
+    backOfficeRequestsRoute,
     backOfficeAccountRoute,
   ]),
   orgRoute.addChildren([

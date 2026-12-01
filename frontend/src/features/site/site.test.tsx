@@ -176,3 +176,41 @@ it("affiche les conditions générales et la licence, liées depuis l'inscriptio
     await screen.findByRole("heading", { name: "Licence d'utilisation du logiciel Tracéo" }),
   ).toBeInTheDocument();
 });
+
+it("présente les services de conseil et envoie une demande de devis", async () => {
+  const router = setup("/");
+  const user = userEvent.setup();
+  expect(
+    await screen.findByRole("heading", { name: "Besoin d'un appui d'experts ?" }),
+  ).toBeInTheDocument();
+  await user.click(screen.getAllByRole("link", { name: "Services" })[0]);
+  expect(router.state.location.pathname).toBe("/services");
+  const impact = await screen.findByRole("article", { name: "Études d'impact" });
+  expect(within(impact).getByText(/Enquêtes ménages/)).toBeInTheDocument();
+  for (const name of ["Rédaction de projets", "Évaluations", "Accompagnement au changement"])
+    expect(screen.getByRole("article", { name })).toBeInTheDocument();
+
+  // « Demander ce service » préremplit le formulaire.
+  await user.click(within(impact).getByRole("link", { name: /Demander ce service/ }));
+  expect(router.state.location.search).toEqual({ service: "impact_study" });
+  expect(await screen.findByLabelText("Service souhaité")).toHaveValue("impact_study");
+
+  await user.type(screen.getByLabelText("Nom complet"), "Awa Kahindo");
+  await user.type(screen.getByLabelText("E-mail"), "awa@espoir.org");
+  await user.type(screen.getByLabelText("Votre besoin"), "Étude d'impact d'un projet WASH à Goma.");
+  await user.click(screen.getByRole("checkbox"));
+  await user.click(screen.getByRole("button", { name: "Envoyer la demande" }));
+  expect(await screen.findByText("Merci, votre demande est bien envoyée.")).toBeInTheDocument();
+
+  const calls = vi.mocked(fetch).mock.calls.map(([input]) => input as Request);
+  const sent = calls.find((r) => typeof r !== "string" && r.url.endsWith("/service-requests"));
+  expect(sent?.method).toBe("POST");
+  expect(await sent?.json()).toMatchObject({
+    service: "impact_study",
+    full_name: "Awa Kahindo",
+    email: "awa@espoir.org",
+    consent: true,
+    website: "",
+    language: "fr",
+  });
+});

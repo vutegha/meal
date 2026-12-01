@@ -1100,6 +1100,133 @@ export const fr = {
     "evidence.deleted": "Preuve retirée",
   },
   site: {
+    services: {
+      nav: "Services",
+      footerTitle: "Services",
+      eyebrow: "Services de conseil",
+      title: "Des spécialistes du MEAL à vos côtés, au-delà de la plateforme",
+      intro:
+        "LED Initiatives, l'éditeur de Tracéo, accompagne les ONG, les agences des Nations unies, les bailleurs et les institutions publiques : conception de projets, suivi-évaluation, études et conduite du changement, sur le terrain comme à distance.",
+      ctaQuote: "Demander un devis",
+      ctaAll: "Voir tous les services",
+      otherTitle: "Un besoin qui ne figure pas ici ?",
+      otherText:
+        "Suivi de projets, études de marché, appui à la redevabilité, rédaction de rapports… Décrivez-nous votre besoin : nous vous dirons comment nous pouvons aider.",
+      requestThis: "Demander ce service",
+      homeTitle: "Besoin d'un appui d'experts ?",
+      homeIntro:
+        "En plus de la plateforme, notre équipe réalise pour vous les prestations qui demandent un regard extérieur.",
+      items: {
+        meal_system: {
+          title: "Dispositif MEAL sur mesure",
+          text: "Concevoir ou remettre à plat le système de suivi-évaluation d'un projet ou d'une organisation.",
+          points: [
+            "Théorie du changement et cadre logique",
+            "Indicateurs, plan MEAL et outils de collecte",
+            "Mise en place et paramétrage de Tracéo",
+          ],
+        },
+        proposal_writing: {
+          title: "Rédaction de projets",
+          text: "Répondre aux appels à propositions avec un dossier solide et cohérent.",
+          points: [
+            "Analyse de l'appel et des critères du bailleur",
+            "Note conceptuelle et proposition complète",
+            "Cadre logique, budget et relecture avant dépôt",
+          ],
+        },
+        evaluation: {
+          title: "Évaluations",
+          text: "Mesurer ce qu'un projet a produit et en tirer des recommandations utiles.",
+          points: [
+            "Études de base, évaluations à mi-parcours et finales",
+            "Critères CAD-OCDE, méthodes mixtes",
+            "Collecte terrain, analyse et restitution",
+          ],
+        },
+        impact_study: {
+          title: "Études d'impact",
+          text: "Établir les effets durables d'une intervention sur les personnes et leur milieu.",
+          points: [
+            "Impact social, économique et environnemental",
+            "Enquêtes ménages, groupes de comparaison, analyse de contribution",
+            "Études de faisabilité et de marché",
+          ],
+        },
+        change_management: {
+          title: "Accompagnement au changement",
+          text: "Aider une organisation à évoluer : nouvelle stratégie, nouveaux outils, nouvelles pratiques.",
+          points: [
+            "Diagnostic organisationnel",
+            "Planification stratégique et gouvernance",
+            "Conduite du changement et adoption des outils numériques",
+          ],
+        },
+        training: {
+          title: "Formation et renforcement des capacités",
+          text: "Former les équipes pour qu'elles gagnent en autonomie.",
+          points: [
+            "Suivi-évaluation et gestion axée sur les résultats",
+            "Redevabilité et gestion des plaintes",
+            "Collecte numérique et prise en main de Tracéo",
+          ],
+        },
+        consulting: {
+          title: "Conseil et assistance technique",
+          text: "Un appui ponctuel ou dans la durée, là où votre équipe en a besoin.",
+          points: [
+            "Revue de dispositif et audit qualité des données",
+            "Rapportage aux bailleurs",
+            "Appui à la capitalisation et aux leçons apprises",
+          ],
+        },
+        other: {
+          title: "Autre demande",
+          text: "",
+          points: [],
+        },
+      },
+      approachTitle: "Comment nous travaillons",
+      approach: {
+        listen: {
+          title: "Premier échange",
+          text: "Un entretien sans engagement pour comprendre votre besoin, le contexte et les délais.",
+        },
+        offer: {
+          title: "Offre sur mesure",
+          text: "Une proposition technique et financière, avec la méthode, l'équipe et le calendrier.",
+        },
+        deliver: {
+          title: "Réalisation",
+          text: "Un point de contact unique et des étapes de validation avec votre équipe.",
+        },
+        transfer: {
+          title: "Restitution et transfert",
+          text: "Des livrables clairs, une restitution et, si vous le souhaitez, le suivi dans Tracéo.",
+        },
+      },
+      form: {
+        title: "Demander un devis",
+        intro: "Décrivez votre besoin : nous vous répondons sous deux jours ouvrés.",
+        service: "Service souhaité",
+        fullName: "Nom complet",
+        organization: "Organisation",
+        email: "E-mail",
+        phone: "Téléphone (facultatif)",
+        country: "Pays (facultatif)",
+        message: "Votre besoin",
+        messageHint: "Contexte, zone d'intervention, calendrier, budget indicatif…",
+        consent:
+          "J'accepte que ces informations servent à répondre à ma demande, comme décrit dans la",
+        consentLink: "politique de confidentialité",
+        submit: "Envoyer la demande",
+        sending: "Envoi…",
+        successTitle: "Merci, votre demande est bien envoyée.",
+        successText: "Notre équipe vous répond sous deux jours ouvrés à l'adresse indiquée.",
+        another: "Envoyer une autre demande",
+        direct: "Vous préférez écrire directement ?",
+      },
+    },
     audience: {
       title: "À qui sert Tracéo ?",
       intro:
@@ -1574,12 +1701,32 @@ export const fr = {
     role: "Administrateur de la plateforme",
     leave: "Quitter le back-office",
     guard: "Accès tracé · aucune donnée de projet",
-    groups: { steering: "Pilotage", clients: "Clients" },
+    groups: { steering: "Pilotage", clients: "Clients", consulting: "Conseil" },
+    requests: {
+      nav: "Demandes de services",
+      intro: "Demandes de devis reçues par la page Services du site public.",
+      status: {
+        all: "Toutes",
+        new: "Nouvelle",
+        in_progress: "En cours",
+        closed: "Clôturée",
+      },
+      empty: "Aucune demande pour le moment.",
+      received: "Reçue le {{date}}",
+      note: "Note interne",
+      notePlaceholder: "Suite donnée, devis envoyé…",
+      save: "Enregistrer",
+      delete: "Effacer",
+      deleteConfirm: "Effacer définitivement cette demande ? À faire si la personne le demande.",
+      reply: "Répondre par e-mail",
+      statusLabel: "Statut",
+    },
     nav: {
       overview: "Vue d'ensemble",
       subscriptions: "Abonnements",
       payments: "Paiements",
       invoicing: "Factures",
+      requests: "Demandes de services",
     },
     overviewIntro: "La plateforme en chiffres, et ce qui demande une action.",
     paymentsIntro: "Confirmer un virement reçu, rembourser, télécharger un reçu.",

@@ -326,6 +326,14 @@ ERRORS: dict[str, str] = {
     ),
     "Disponible en mode simulé seulement": "Available in simulated mode only",
     "Retour introuvable": "Feedback not found",
+    # Demandes de services (site public)
+    "Demande introuvable": "Request not found",
+    "Acceptez que vos coordonnées servent à vous répondre.": (
+        "Please agree that your contact details are used to reply to you."
+    ),
+    "Trop de demandes envoyées. Réessayez plus tard ou écrivez-nous par e-mail.": (
+        "Too many requests sent. Try again later or email us."
+    ),
     "JSON invalide": "Invalid JSON",
     "Jeton de vérification incorrect": "Incorrect verification token",
     "Signature incorrecte": "Incorrect signature",
