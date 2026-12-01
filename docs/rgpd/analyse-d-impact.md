@@ -8,7 +8,7 @@ au moins une fois par an. Version : `[date]`. Validée par : `[nom, fonction]`. 
 ## 1. Pourquoi une AIPD est nécessaire
 
 Elle est obligatoire quand un traitement remplit au moins deux des critères des autorités
-européennes. We MEAL en remplit plusieurs :
+européennes. Tracéo en remplit plusieurs :
 
 - **Personnes vulnérables** : bénéficiaires de l'aide humanitaire, enfants, personnes déplacées.
 - **Données sensibles** : plaintes pour exploitation et abus sexuels, violences, santé, handicap.

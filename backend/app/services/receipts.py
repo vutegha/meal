@@ -53,7 +53,7 @@ def document(payment: Payment, organization: Organization) -> RenderedDocument:
         )
     return RenderedDocument(
         title=f"Reçu {payment.receipt_number}",
-        subtitle="We MEAL, abonnement à la plateforme",
+        subtitle="Tracéo, abonnement à la plateforme",
         meta=[
             ("Espace", organization.name),
             ("Date de paiement", f"{paid_at:%d/%m/%Y}"),
@@ -61,7 +61,7 @@ def document(payment: Payment, organization: Organization) -> RenderedDocument:
             ("Référence", payment.reference),
         ],
         sections=sections,
-        layout=Layout(footer=f"We MEAL · reçu {payment.receipt_number}"),
+        layout=Layout(footer=f"Tracéo · reçu {payment.receipt_number}"),
     )
 
 

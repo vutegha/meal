@@ -184,7 +184,7 @@ async def forgot_password(body: PasswordForgotIn, request: Request, session: Ses
     link = settings.public_url.rstrip("/") + passwords.reset_path(token)
     await mailer.send(
         user.email,
-        "We MEAL : réinitialisation du mot de passe",
+        "Tracéo : réinitialisation du mot de passe",
         f"Bonjour {user.full_name},\n\nPour choisir un nouveau mot de passe, ouvrez ce lien "
         f"(valable {settings.password_reset_hours} heures, une seule fois) :\n{link}\n\n"
         "Si vous n'avez rien demandé, ignorez ce message.",

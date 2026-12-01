@@ -14,7 +14,7 @@ MIN_SECRET_LENGTH = 32
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    app_name: str = "We MEAL"
+    app_name: str = "Tracéo"
     environment: str = "development"
     database_url: str = "postgresql+asyncpg://meal:meal@localhost:5432/meal"
     # Rôle non propriétaire endossé par l'API pour que la Row Level Security s'applique.

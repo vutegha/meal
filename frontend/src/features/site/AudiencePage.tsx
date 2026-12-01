@@ -12,7 +12,7 @@ const AUDIENCES = [
   { key: "consultant", type: "individual" },
 ] as const;
 
-/** « Pour qui ? » : les publics de We MEAL et la formule qui convient à chacun. */
+/** « Pour qui ? » : les publics de Tracéo et la formule qui convient à chacun. */
 export function AudiencePage() {
   const { t } = useTranslation();
   return (
