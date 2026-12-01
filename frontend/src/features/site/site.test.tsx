@@ -138,3 +138,33 @@ it("compare les fonctions de chaque formule", async () => {
   ]);
   expect(screen.getAllByText("Dès la formule Institution").length).toBeGreaterThan(0);
 });
+
+it("publie les mentions légales de l'éditeur et les relie depuis le pied de page", async () => {
+  const router = setup("/");
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("link", { name: "Mentions légales" }));
+  expect(router.state.location.pathname).toBe("/mentions-legales");
+  expect(await screen.findByRole("heading", { name: "Mentions légales" })).toBeInTheDocument();
+  expect(screen.getAllByText(/LED Initiatives SARL/).length).toBeGreaterThan(0);
+  // Les informations encore manquantes restent visibles comme telles.
+  expect(document.querySelectorAll("mark[data-placeholder]").length).toBeGreaterThan(0);
+});
+
+it("affiche les conditions générales et la licence, liées depuis l'inscription", async () => {
+  const router = setup("/register");
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("link", { name: "conditions générales d'utilisation" }));
+  expect(router.state.location.pathname).toBe("/conditions-generales");
+  expect(
+    await screen.findByRole("heading", { name: "Conditions générales d'utilisation" }),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByRole("heading", { name: "5. Essai, formules et paiement" }),
+  ).toBeInTheDocument();
+
+  await user.click(screen.getAllByRole("link", { name: "licence d'utilisation" })[0]);
+  expect(router.state.location.pathname).toBe("/licence");
+  expect(
+    await screen.findByRole("heading", { name: "Licence d'utilisation du logiciel Tracéo" }),
+  ).toBeInTheDocument();
+});

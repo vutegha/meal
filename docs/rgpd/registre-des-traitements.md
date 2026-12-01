@@ -1,6 +1,14 @@
 # Registre des traitements
 
-Responsable de traitement : `[nom de l'organisation, adresse]`.
+Éditeur et exploitant de la plateforme : LED Initiatives SARL, `[adresse]`, Lubumbashi,
+République démocratique du Congo (RCCM `[numéro]`, Id. Nat. `[numéro]`).
+
+Rôles : pour les traitements 1 à 6 menés dans un espace, l'organisation cliente est responsable
+de traitement et LED Initiatives SARL son sous-traitant (accord de traitement des données en
+annexe 1 du [contrat partenaire](../juridique/contrat-partenaire.md)). Pour les comptes,
+l'abonnement et la facturation, LED Initiatives SARL est responsable de traitement.
+
+Responsable de traitement (organisation cliente qui reprend ce registre) : `[nom de l'organisation, adresse]`.
 Contact pour les droits des personnes : `[e-mail ou téléphone]`, repris dans l'accusé de
 réception des SMS (page *Données personnelles*).
 Délégué à la protection des données : `[nom, ou « non désigné »]`.
