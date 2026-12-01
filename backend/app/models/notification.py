@@ -43,4 +43,7 @@ class Notification(IdMixin, TimestampMixin, Base):
     # Alerte (retour sensible, délai dépassé) : envoyée aussi par e-mail sans attendre.
     urgent: Mapped[bool] = mapped_column(default=False)
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Alerte ou résumé envoyé (le nom date de l'époque où seul l'e-mail existait).
     emailed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Canal par lequel l'alerte est partie : whatsapp, sms ou email.
+    sent_channel: Mapped[str] = mapped_column(String(20), default="", server_default="")

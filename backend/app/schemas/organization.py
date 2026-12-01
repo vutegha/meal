@@ -77,6 +77,8 @@ class MeOut(UserOut):
     language: str | None = None
     email_alerts: bool = True
     email_digest: bool = True
+    phone: str = ""
+    phone_alerts: bool = False
     organizations: list[MyOrganizationOut]
     must_change_password: bool = False
     totp_enabled: bool = False

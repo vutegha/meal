@@ -168,7 +168,7 @@ async def test_sms_permissions_and_errors(
 
     # Prestataire réel sans identifiants : l'échec est enregistré et lisible.
     monkeypatch.setattr(get_settings(), "sms_provider", "twilio")
-    r = await client.post(url, headers=h, json={"body": "Bonjour"})
+    r = await client.post(url, headers=h, json={"body": "Bonjour", "channel": "sms"})
     assert r.status_code == 201 and r.json()["status"] == "failed"
     assert "TWILIO_ACCOUNT_SID" in r.json()["error"]
     simulate = await client.post(f"{url}/simulate", headers=h, json={"body": "ok"})
@@ -267,9 +267,9 @@ async def test_meta_whatsapp_webhook(
     ctx, base, _ = await setup(client)
     settings = get_settings()
     monkeypatch.setattr(settings, "whatsapp_provider", "meta")
-    monkeypatch.setattr(settings, "meta_whatsapp_token", "jeton")
-    monkeypatch.setattr(settings, "meta_whatsapp_phone_number_id", "123")
-    monkeypatch.setattr(settings, "meta_app_secret", "secret-app")
+    monkeypatch.setattr(settings, "whatsapp_token", "jeton")
+    monkeypatch.setattr(settings, "whatsapp_phone_number_id", "123")
+    monkeypatch.setattr(settings, "whatsapp_app_secret", "secret-app")
     whatsapp = webhook.replace("/sms/", "/whatsapp/")
 
     params = {"hub.mode": "subscribe", "hub.verify_token": "secret-de-test", "hub.challenge": "42"}
@@ -340,7 +340,10 @@ async def test_whatsapp_adapters() -> None:
 
     meta_gateway = sms.MetaWhatsAppGateway("jeton", "123", transport=httpx.MockTransport(meta))
     assert (await meta_gateway.send("+243990000001", "Salut")).provider_message_id == "wamid.9"
-    assert sent["json"]["to"] == "243990000001" and sent["json"]["text"] == {"body": "Salut"}
+    assert sent["json"]["to"] == "243990000001" and sent["json"]["text"] == {
+        "preview_url": False,
+        "body": "Salut",
+    }
 
     with pytest.raises(sms.SmsError, match="TWILIO_WHATSAPP_SENDER"):
         sms.get_gateway(Settings(whatsapp_provider="twilio"), "whatsapp")

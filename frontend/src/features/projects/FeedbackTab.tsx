@@ -15,8 +15,8 @@ import {
   type FeedbackIn,
   type FeedbackStatus,
   type FeedbackSuggestion,
-  MESSAGE_CHANNELS,
-  type MessageChannel,
+  SEND_CHANNELS,
+  type SendChannel,
   SENSITIVE_CATEGORIES,
 } from "@/lib/api";
 import { flattenTree, formatRate } from "@/lib/format";
@@ -70,6 +70,7 @@ function FeedbackForm({
     activity_id: null,
     anonymous: false,
     contact: "",
+    whatsapp_consent: "",
     client_uuid: newId(),
   }));
   const [suggestion, setSuggestion] = useState<FeedbackSuggestion | null>(null);
@@ -211,7 +212,9 @@ function FeedbackForm({
           <input
             type="checkbox"
             checked={entry.anonymous}
-            onChange={(e) => set({ anonymous: e.target.checked, contact: "" })}
+            onChange={(e) =>
+              set({ anonymous: e.target.checked, contact: "", whatsapp_consent: "" })
+            }
           />
           {t("feedback.anonymous")}
         </label>
@@ -226,6 +229,17 @@ function FeedbackForm({
           </div>
         )}
       </div>
+      {!entry.anonymous && entry.contact.trim() && (
+        <label className="flex items-start gap-2 text-sm text-slate-700">
+          <input
+            type="checkbox"
+            className="mt-0.5"
+            checked={entry.whatsapp_consent === "yes"}
+            onChange={(e) => set({ whatsapp_consent: e.target.checked ? "yes" : "" })}
+          />
+          <span>{t("feedback.sms.consentAsk")}</span>
+        </label>
+      )}
       <ErrorText error={save.error} />
       <div className="flex gap-2">
         <Button type="submit" disabled={save.isPending}>
@@ -351,11 +365,11 @@ function SmsThread({
   const config = useQuery(smsConfigQuery(orgId));
   const thread = useQuery(feedbackSmsQuery(orgId, projectId, entry.id));
   const [text, setText] = useState("");
-  // Par défaut, on répond sur le canal du dernier message reçu de la personne.
-  const [picked, setPicked] = useState<MessageChannel | null>(null);
-  const lastInbound = [...(thread.data ?? [])].reverse().find((m) => m.direction === "inbound");
-  const channel = picked ?? lastInbound?.channel ?? "sms";
-  const channelConfig = config.data?.channels.find((c) => c.channel === channel);
+  // Par défaut : canal de la plateforme (WhatsApp), avec repli SMS.
+  const [channel, setChannel] = useState<SendChannel>("auto");
+  const effective = channel === "auto" ? (config.data?.default_channel ?? "whatsapp") : channel;
+  const channelConfig = config.data?.channels.find((c) => c.channel === effective);
+  const consent = entry.whatsapp_consent ?? "";
   const times = new Intl.DateTimeFormat(i18n.language, { dateStyle: "short", timeStyle: "short" });
   const refresh = () =>
     queryClient.invalidateQueries({
@@ -370,7 +384,12 @@ function SmsThread({
   });
   const simulate = useMutation({
     mutationFn: (body: string) =>
-      accountabilityApi.simulateSmsReply(orgId, projectId, entry.id, body, channel),
+      accountabilityApi.simulateSmsReply(orgId, projectId, entry.id, body, effective),
+    onSuccess: refresh,
+  });
+  const recordConsent = useMutation({
+    mutationFn: (value: "yes" | "") =>
+      accountabilityApi.updateFeedback(orgId, projectId, entry.id, { whatsapp_consent: value }),
     onSuccess: refresh,
   });
   const askSimulated = () => {
@@ -388,9 +407,22 @@ function SmsThread({
           </span>
         )}
       </p>
+      <p className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+        <span>{t(`feedback.sms.consent.${consent || "unknown"}`)}</span>
+        {consent !== "yes" && consent !== "no" && (
+          <button
+            type="button"
+            className="font-medium text-brand-700 hover:underline"
+            disabled={recordConsent.isPending}
+            onClick={() => recordConsent.mutate("yes")}
+          >
+            {t("feedback.sms.recordConsent")}
+          </button>
+        )}
+      </p>
       {channelConfig?.simulated && (
         <p className="rounded-md border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800">
-          {t(`feedback.sms.simulated.${channel}`)}
+          {t(`feedback.sms.simulated.${effective}`)}
         </p>
       )}
       {channelConfig?.error && <p className="text-xs text-red-700">{channelConfig.error}</p>}
@@ -448,25 +480,31 @@ function SmsThread({
               value={text}
               onChange={(e) => setText(e.target.value)}
             />
-            <ErrorText error={send.error ?? simulate.error} />
+            <ErrorText error={send.error ?? simulate.error ?? recordConsent.error} />
             <div className="flex flex-wrap items-center gap-2">
               <div
                 role="radiogroup"
                 aria-label={t("feedback.sms.channel")}
                 className="inline-flex rounded-md border border-slate-300 bg-white p-0.5"
               >
-                {MESSAGE_CHANNELS.map((value) => (
+                {SEND_CHANNELS.map((value) => (
                   <button
                     key={value}
                     type="button"
                     role="radio"
                     aria-checked={channel === value}
-                    onClick={() => setPicked(value)}
+                    onClick={() => setChannel(value)}
                     className={`rounded px-2.5 py-1 text-xs font-medium ${
                       channel === value ? "bg-brand-600 text-white" : "text-slate-600"
                     }`}
                   >
-                    {t(`feedback.sms.channels.${value}`)}
+                    {value === "auto"
+                      ? t("feedback.sms.auto", {
+                          channel: t(
+                            `feedback.sms.channels.${config.data?.default_channel ?? "whatsapp"}`,
+                          ),
+                        })
+                      : t(`feedback.sms.channels.${value}`)}
                   </button>
                 ))}
               </div>

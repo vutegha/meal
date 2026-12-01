@@ -144,21 +144,15 @@ Pour mesurer la qualité du prompt d'extraction (appel réel, quelques centimes)
 cd backend && uv run python -m app.llm.evals.run
 ```
 
-## SMS et WhatsApp des plaintes et retours
+## WhatsApp (canal par défaut), SMS et e-mail
 
-Depuis le registre des plaintes et retours, la personne qui traite un retour peut écrire par SMS ou par WhatsApp au contact enregistré et lire ses réponses dans le même fil (on répond par défaut sur le canal du dernier message reçu). La passerelle SMS se choisit avec `SMS_PROVIDER` :
+WhatsApp est le canal de messagerie par défaut : pour écrire aux personnes qui font un retour (registre des plaintes et retours) et pour les alertes urgentes des utilisateurs qui ont donné leur numéro et leur accord dans *Mon compte*. Si WhatsApp n'est pas possible (pas d'accord de la personne, hors de la fenêtre de 24 h sans modèle approuvé, échec), le message part par SMS, puis, pour les alertes, par e-mail. Le canal par défaut, les replis et les modèles WhatsApp se règlent dans **Back-office › Messagerie**, qui montre aussi l'état de la configuration, vérifie le numéro auprès de Meta et envoie des messages d'essai.
 
-- `simulated` (par défaut) : aucun SMS ne part, l'envoi est enregistré comme réussi et un bouton permet de simuler la réponse de la personne ;
-- `twilio` : renseignez `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` et `SMS_SENDER` (numéro Twilio) ;
-- `africastalking` : renseignez `AFRICASTALKING_USERNAME` (`sandbox` pour le bac à sable), `AFRICASTALKING_API_KEY` et, si besoin, `SMS_SENDER`.
+- **WhatsApp** (`WHATSAPP_PROVIDER=auto` par défaut) : WhatsApp Cloud API de Meta dès que `WHATSAPP_TOKEN` et `WHATSAPP_PHONE_NUMBER_ID` sont renseignés, avec `WHATSAPP_APP_SECRET` (signature des notifications) et `WHATSAPP_VERIFY_TOKEN`. URL de rappel à déclarer chez Meta : `https://<domaine>/api/v1/whatsapp/webhook` (champ `messages` : messages reçus et accusés remis/lu/échec). Pas à pas complet, tunnel pour le poste local et modèles à faire approuver : [docs/messagerie/guide-whatsapp-meta.md](docs/messagerie/guide-whatsapp-meta.md). `twilio` (`TWILIO_WHATSAPP_SENDER`) et `simulated` restent possibles ; les anciens noms `META_*` sont encore lus.
+- **SMS** (`SMS_PROVIDER`) : `simulated` (par défaut, aucun SMS ne part et un bouton simule la réponse), `twilio` (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `SMS_SENDER`) ou `africastalking` (`AFRICASTALKING_USERNAME`, `AFRICASTALKING_API_KEY`, `SMS_SENDER` facultatif). Réception : `https://<domaine>/api/v1/sms/inbound/<SMS_WEBHOOK_TOKEN>`.
+- **E-mail** : `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` ; essai avec `docker compose exec api python -m app.scripts.test_email vous@exemple.org`. Voir [docs/messagerie/e-mails-smtp.md](docs/messagerie/e-mails-smtp.md).
 
-La passerelle WhatsApp se choisit avec `WHATSAPP_PROVIDER` :
-
-- `simulated` (par défaut) : aucun message ne part ;
-- `twilio` : `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` et `TWILIO_WHATSAPP_SENDER` (numéro WhatsApp Twilio, `+14155238886` pour le bac à sable) ;
-- `meta` (WhatsApp Cloud API) : `META_WHATSAPP_TOKEN`, `META_WHATSAPP_PHONE_NUMBER_ID` et, conseillé, `META_APP_SECRET` pour contrôler la signature des notifications. Hors des 24 h qui suivent le dernier message de la personne, Meta n'accepte qu'un modèle de message approuvé : l'envoi libre est alors refusé et l'erreur s'affiche dans le fil.
-
-Pour recevoir les SMS, choisissez un secret `SMS_WEBHOOK_TOKEN` et déclarez chez le prestataire l'URL `https://<domaine>/api/v1/sms/inbound/<SMS_WEBHOOK_TOKEN>` ; pour WhatsApp, `https://<domaine>/api/v1/whatsapp/inbound/<SMS_WEBHOOK_TOKEN>` (chez Meta, le jeton de vérification est ce même secret). Un SMS ou message WhatsApp reçu d'un numéro à qui l'équipe a déjà écrit rejoint l'échange du retour concerné ; un SMS qui commence par le code d'un projet (ex. « RES-NK-01 Le point d'eau est en panne ») crée un nouveau retour dans ce projet, canal SMS, à qualifier. Les autres SMS sont conservés sans être rattachés à une organisation.
+Un message reçu d'un numéro à qui l'équipe a écrit depuis moins de 30 jours rejoint l'échange du retour concerné ; un message qui commence par le code d'un projet (ex. « RES-NK-01 Le point d'eau est en panne ») crée un nouveau retour dans ce projet, à qualifier. Écrire sur WhatsApp vaut accord pour la réponse ; « STOP » le retire. Hors des 24 h qui suivent le dernier message de la personne, le modèle de relance l'invite à répondre et le texte de l'équipe part dès sa réponse. Les numéros des échanges sont chiffrés en base.
 
 ## Formules et administration des abonnements
 

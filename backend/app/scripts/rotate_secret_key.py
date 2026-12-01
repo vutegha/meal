@@ -1,6 +1,7 @@
 """Change de SECRET_KEY sans perdre ce qui est chiffré avec elle.
 
-Le contact des plaignants, les secrets de double authentification et l'empreinte qui permet de
+Le contact des plaignants, les numéros des échanges SMS et WhatsApp, le téléphone des
+utilisateurs, les secrets de double authentification et l'empreinte qui permet de
 retrouver un numéro dépendent de SECRET_KEY. Après avoir mis la nouvelle valeur dans `.env` et
 redémarré, lancer :
 
@@ -16,6 +17,7 @@ import asyncio
 import getpass
 import os
 import sys
+from typing import Any
 
 from sqlalchemy import Text, column, select, table, update
 
@@ -28,6 +30,42 @@ from app.models import User
 feedback = table(
     "feedback_entries", column("id"), column("contact", Text), column("contact_index", Text)
 )
+# Numéros des échanges SMS et WhatsApp, et téléphone des utilisateurs (alertes).
+messages = table("sms_messages", column("id"), column("phone", Text), column("phone_index", Text))
+users = table("users", column("id"), column("phone", Text))
+
+
+async def _rotate_column(
+    session: Any,
+    tbl: Any,
+    name: str,
+    index_name: str | None,
+    old_key: str,
+    new_key: str,
+    counts: dict[str, int],
+) -> None:
+    value_col = tbl.c[name]
+    index_col = tbl.c[index_name] if index_name else None
+    columns = [tbl.c.id, value_col] + ([index_col] if index_col is not None else [])
+    for row in (await session.execute(select(*columns).where(value_col != ""))).all():
+        stored = row[1]
+        plain = crypto.read_field(stored, new_key)
+        value = stored
+        if plain is None or not stored.startswith(crypto.FIELD_PREFIX):
+            plain = crypto.read_field(stored, old_key)
+            if plain is None:
+                counts["unreadable"] += 1
+                continue
+            value = crypto.encrypt_field(plain, new_key)
+        values: dict[str, str] = {name: value}
+        if index_name:
+            values[index_name] = crypto.phone_index(plain, new_key)
+            if value == stored and values[index_name] == row[2]:
+                continue
+        elif value == stored:
+            continue
+        await session.execute(update(tbl).where(tbl.c.id == row[0]).values(**values))
+        counts["contacts"] += 1
 
 
 async def rotate(old_key: str) -> dict[str, int]:
@@ -68,6 +106,8 @@ async def rotate(old_key: str) -> dict[str, int]:
                 .values(contact=value, contact_index=index)
             )
             counts["contacts"] += 1
+        await _rotate_column(session, messages, "phone", "phone_index", old_key, new_key, counts)
+        await _rotate_column(session, users, "phone", None, old_key, new_key, counts)
         await session.commit()
     return counts
 

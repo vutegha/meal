@@ -107,6 +107,80 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/admin/messaging": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Overview */
+    get: operations["overview_api_v1_admin_messaging_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/messaging/check": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Check
+     * @description Interroge Meta : numéro (nom affiché, qualité, vérification) et modèles du compte.
+     */
+    post: operations["check_api_v1_admin_messaging_check_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/messaging/settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update Settings */
+    put: operations["update_settings_api_v1_admin_messaging_settings_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/messaging/test": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Send Test
+     * @description Envoi d'essai à un numéro ou une adresse donnés par l'équipe de la plateforme.
+     */
+    post: operations["send_test_api_v1_admin_messaging_test_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/admin/payments": {
     parameters: {
       query?: never;
@@ -1799,9 +1873,10 @@ export interface paths {
     put?: never;
     /**
      * Send Feedback Sms
-     * @description Envoie un SMS ou un message WhatsApp à la personne.
+     * @description Écrit à la personne : WhatsApp par défaut, repli SMS (app/services/messaging.py).
      *
-     *     Un échec du prestataire est enregistré et renvoyé tel quel.
+     *     Un échec du prestataire est enregistré et renvoyé tel quel ; le dernier message de
+     *     l'envoi est renvoyé (l'échange complet se relit avec GET).
      */
     post: operations["send_feedback_sms_api_v1_orgs__org_id__projects__project_id__feedback__feedback_id__sms_post"];
     delete?: never;
@@ -3537,6 +3612,15 @@ export interface components {
       /** Simulated */
       simulated: boolean;
     };
+    /** ChannelCount */
+    ChannelCount: {
+      /** Channel */
+      channel: string;
+      /** Count */
+      count: number;
+      /** Status */
+      status: string;
+    };
     /** CheckoutIn */
     CheckoutIn: {
       /**
@@ -3795,6 +3879,23 @@ export interface components {
       title?: string | null;
       /** Zones */
       zones?: string[] | null;
+    };
+    /** EmailStatus */
+    EmailStatus: {
+      /** Configured */
+      configured: boolean;
+      /** Host */
+      host: string;
+      /** Password Set */
+      password_set: boolean;
+      /** Port */
+      port: number;
+      /** Security */
+      security: string;
+      /** Sender */
+      sender: string;
+      /** User Set */
+      user_set: boolean;
     };
     /** ErasureIn */
     ErasureIn: {
@@ -4369,6 +4470,12 @@ export interface components {
       received_on?: string;
       /** Sensitive */
       sensitive?: boolean | null;
+      /**
+       * Whatsapp Consent
+       * @default
+       * @enum {string}
+       */
+      whatsapp_consent: "" | "yes" | "no";
     };
     /** FeedbackMatch */
     FeedbackMatch: {
@@ -4489,6 +4596,11 @@ export interface components {
        * Format: date-time
        */
       updated_at: string;
+      /**
+       * Whatsapp Consent
+       * @default
+       */
+      whatsapp_consent: string;
     };
     /**
      * FeedbackPage
@@ -4618,6 +4730,8 @@ export interface components {
       /** Sensitive */
       sensitive?: boolean | null;
       status?: components["schemas"]["FeedbackStatus"] | null;
+      /** Whatsapp Consent */
+      whatsapp_consent?: ("" | "yes" | "no") | null;
     };
     /** FieldSummary */
     FieldSummary: {
@@ -5277,6 +5391,16 @@ export interface components {
       /** Organizations */
       organizations: components["schemas"]["MyOrganizationOut"][];
       /**
+       * Phone
+       * @default
+       */
+      phone: string;
+      /**
+       * Phone Alerts
+       * @default false
+       */
+      phone_alerts: boolean;
+      /**
        * Totp Enabled
        * @default false
        */
@@ -5293,6 +5417,10 @@ export interface components {
       email_digest?: boolean | null;
       /** Language */
       language?: ("fr" | "en") | null;
+      /** Phone */
+      phone?: string | null;
+      /** Phone Alerts */
+      phone_alerts?: boolean | null;
     };
     /** MemberIn */
     MemberIn: {
@@ -5339,6 +5467,108 @@ export interface components {
       id: string;
       /** Is Active */
       is_active: boolean;
+    };
+    /** MessagingCheck */
+    MessagingCheck: {
+      /**
+       * Error
+       * @default
+       */
+      error: string;
+      /** Ok */
+      ok: boolean;
+      /** Phone */
+      phone?: {
+        [key: string]: unknown;
+      };
+      /** Templates */
+      templates?: {
+        [key: string]: unknown;
+      }[];
+      /**
+       * Templates Error
+       * @default
+       */
+      templates_error: string;
+    };
+    /** MessagingOverview */
+    MessagingOverview: {
+      email: components["schemas"]["EmailStatus"];
+      /** Last 30 Days */
+      last_30_days: components["schemas"]["ChannelCount"][];
+      /** Meta Status Url */
+      meta_status_url: string;
+      settings: components["schemas"]["MessagingSettingsIO"];
+      sms: components["schemas"]["SmsStatus"];
+      /** Users With Phone Alerts */
+      users_with_phone_alerts: number;
+      whatsapp: components["schemas"]["WhatsAppStatus"];
+    };
+    /** MessagingSettingsIO */
+    MessagingSettingsIO: {
+      /**
+       * Default Channel
+       * @default whatsapp
+       * @enum {string}
+       */
+      default_channel: "whatsapp" | "sms";
+      /**
+       * Fallback Email
+       * @default true
+       */
+      fallback_email: boolean;
+      /**
+       * Fallback Sms
+       * @default true
+       */
+      fallback_sms: boolean;
+      /**
+       * Template Alert
+       * @default
+       */
+      template_alert: string;
+      /**
+       * Template Followup
+       * @default
+       */
+      template_followup: string;
+      /** Template Languages */
+      template_languages?: string[];
+    };
+    /** MessagingTestIn */
+    MessagingTestIn: {
+      /**
+       * Channel
+       * @enum {string}
+       */
+      channel: "whatsapp" | "sms" | "email";
+      /**
+       * Language
+       * @default
+       */
+      language: string;
+      /**
+       * Template
+       * @default
+       */
+      template: string;
+      /** To */
+      to: string;
+    };
+    /** MessagingTestOut */
+    MessagingTestOut: {
+      /**
+       * Detail
+       * @default
+       */
+      detail: string;
+      /** Ok */
+      ok: boolean;
+      /**
+       * Provider Message Id
+       * @default
+       */
+      provider_message_id: string;
     };
     /** MyOrganizationOut */
     MyOrganizationOut: {
@@ -6468,6 +6698,12 @@ export interface components {
     SmsConfig: {
       /** Channels */
       channels: components["schemas"]["ChannelConfig"][];
+      /**
+       * Default Channel
+       * @default whatsapp
+       * @enum {string}
+       */
+      default_channel: "sms" | "whatsapp";
       /** Inbound Enabled */
       inbound_enabled: boolean;
       /** Sender */
@@ -6510,6 +6746,13 @@ export interface components {
       sent_by: string | null;
       /** Status */
       status: string;
+      /** Status At */
+      status_at?: string | null;
+      /**
+       * Template
+       * @default
+       */
+      template: string;
     };
     /** SmsSendIn */
     SmsSendIn: {
@@ -6517,10 +6760,10 @@ export interface components {
       body: string;
       /**
        * Channel
-       * @default sms
+       * @default auto
        * @enum {string}
        */
-      channel: "sms" | "whatsapp";
+      channel: "auto" | "sms" | "whatsapp";
       /** To */
       to?: string | null;
     };
@@ -6534,6 +6777,18 @@ export interface components {
        * @enum {string}
        */
       channel: "sms" | "whatsapp";
+    };
+    /** SmsStatus */
+    SmsStatus: {
+      /**
+       * Error
+       * @default
+       */
+      error: string;
+      /** Provider */
+      provider: string;
+      /** Simulated */
+      simulated: boolean;
     };
     /** Spending */
     Spending: {
@@ -6986,6 +7241,32 @@ export interface components {
       /** Error Type */
       type: string;
     };
+    /** WhatsAppStatus */
+    WhatsAppStatus: {
+      /** Api Version */
+      api_version: string;
+      /** App Secret Set */
+      app_secret_set: boolean;
+      /** Business Account Id Set */
+      business_account_id_set: boolean;
+      /**
+       * Error
+       * @default
+       */
+      error: string;
+      /** Phone Number Id Set */
+      phone_number_id_set: boolean;
+      /** Provider */
+      provider: string;
+      /** Token Set */
+      token_set: boolean;
+      /** Verify Token Set */
+      verify_token_set: boolean;
+      /** Webhook Ready */
+      webhook_ready: boolean;
+      /** Webhook Url */
+      webhook_url: string;
+    };
     /** WriteSectionIn */
     WriteSectionIn: {
       /**
@@ -7310,6 +7591,112 @@ export interface operations {
         };
         content: {
           "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  overview_api_v1_admin_messaging_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MessagingOverview"];
+        };
+      };
+    };
+  };
+  check_api_v1_admin_messaging_check_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MessagingCheck"];
+        };
+      };
+    };
+  };
+  update_settings_api_v1_admin_messaging_settings_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MessagingSettingsIO"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MessagingSettingsIO"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  send_test_api_v1_admin_messaging_test_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MessagingTestIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MessagingTestOut"];
         };
       };
       /** @description Validation Error */
