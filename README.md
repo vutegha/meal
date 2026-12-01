@@ -176,6 +176,14 @@ cd backend
 uv run python -m app.scripts.platform_admin personne@exemple.org            # --revoke pour retirer
 ```
 
+Pour un compte dédié à l'administration, sans organisation, créez-le avec `--create` : le mot de passe initial est demandé à la saisie (ou lu sur l'entrée standard), jamais passé dans la commande, et doit être changé à la première connexion. En production, le back-office exige ensuite d'activer la double authentification depuis la page Compte du back-office.
+
+```bash
+cd backend
+uv run python -m app.scripts.platform_admin admin@exemple.org --create --name "Administration"
+# Avec Docker : docker compose exec api python -m app.scripts.platform_admin admin@exemple.org --create
+```
+
 ## Tests et qualité
 
 ```bash
