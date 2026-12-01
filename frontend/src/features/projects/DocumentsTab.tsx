@@ -11,6 +11,7 @@ import { documentsQuery, proposalsQuery } from "@/lib/queries";
 
 import { ProposalReview } from "./ProposalReview";
 import { useInvalidateProject } from "./useInvalidateProject";
+import { JobProgress } from "./JobProgress";
 import { useJob } from "./useJob";
 
 export const ACCEPT = ".pdf,.docx,.xlsx,.txt,.md,.jpg,.jpeg,.png";
@@ -266,9 +267,7 @@ export function DocumentsTab({ orgId, project }: { orgId: string; project: Proje
               ✨ {t("proposal.extract")}
             </Button>
             {running && (
-              <span role="status" className="text-sm text-slate-600">
-                {t("proposal.running")}
-              </span>
+              <JobProgress className="w-full sm:w-80" label={t("proposal.running")} job={job.job} />
             )}
             {readyCount === 0 && (
               <span className="text-sm text-slate-500">{t("proposal.needDocument")}</span>

@@ -603,7 +603,10 @@ export interface Job {
   result: Record<string, unknown>;
   error: string;
   created_at: string;
+  started_at?: string | null;
   finished_at: string | null;
+  /** Durée habituelle de ce type de tâche, en secondes (tant qu'elle n'est pas finie). */
+  expected_seconds?: number | null;
 }
 
 interface Sourced {

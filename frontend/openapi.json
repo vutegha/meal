@@ -6452,6 +6452,17 @@
             "title": "Error",
             "type": "string"
           },
+          "expected_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Seconds"
+          },
           "finished_at": {
             "anyOf": [
               {
@@ -6477,6 +6488,18 @@
             "additionalProperties": true,
             "title": "Result",
             "type": "object"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
           },
           "status": {
             "$ref": "#/components/schemas/JobStatus"

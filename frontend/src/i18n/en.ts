@@ -112,6 +112,18 @@ export const en: Messages = {
     closeConfirm: "Permanently erase the workspace “{{name}}” and all its data?",
     closeAction: "Close and erase everything",
   },
+  job: {
+    queued: "Waiting for the generation service…",
+    remaining: "About {{time}} left",
+    almost: "Almost done, just a few more moments…",
+    longer: "Taking longer than usual, generation continues…",
+    elapsed: "Elapsed: {{time}}",
+    leave: "You can leave this page: you will be notified in “To do” when it is finished.",
+    minutes_one: "{{count}} min",
+    minutes_other: "{{count}} min",
+    seconds_one: "{{count}} s",
+    seconds_other: "{{count}} s",
+  },
   notifications: {
     bell: "To do",
     bellUnread_one: "To do: {{count}} unread reminder",

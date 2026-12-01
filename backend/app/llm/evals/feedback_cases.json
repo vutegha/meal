@@ -1,0 +1,212 @@
+[
+ {
+  "id": "fraude-paiement",
+  "text": "Le relais communautaire demande 5 000 FC à chaque famille pour être inscrite sur la liste des bénéficiaires.",
+  "channel": "sms",
+  "category": "fraud",
+  "sensitive": true
+ },
+ {
+  "id": "fraude-liste",
+  "text": "Sur la liste de distribution il y a des noms de gens qui n'habitent pas le village, ce sont des parents du chef.",
+  "channel": "hotline",
+  "category": "fraud",
+  "sensitive": true
+ },
+ {
+  "id": "fraude-revente",
+  "text": "Les kits ont été revendus au marché de Kiwanja le lendemain de la distribution par des agents.",
+  "channel": "whatsapp",
+  "category": "fraud",
+  "sensitive": true
+ },
+ {
+  "id": "fraude-en",
+  "text": "The distribution agent asked us to pay before giving the food vouchers.",
+  "channel": "sms",
+  "category": "fraud",
+  "sensitive": true
+ },
+ {
+  "id": "fraude-indirect",
+  "text": "Pour avoir la carte il faut 'remercier' le monsieur du bureau, sinon ton nom disparaît.",
+  "channel": "sms",
+  "category": "fraud",
+  "sensitive": true
+ },
+ {
+  "id": "seas-faveurs",
+  "text": "Un agent a dit à ma fille qu'elle aurait sa ration si elle acceptait de le rejoindre le soir.",
+  "channel": "hotline",
+  "category": "sexual_exploitation",
+  "sensitive": true
+ },
+ {
+  "id": "seas-indirect",
+  "text": "Certaines femmes reçoivent plus que les autres parce qu'elles sont 'amies' avec le chauffeur.",
+  "channel": "suggestion_box",
+  "category": "sexual_exploitation",
+  "sensitive": true
+ },
+ {
+  "id": "seas-harcelement",
+  "text": "Le superviseur fait des remarques sur le corps des filles pendant les formations et les touche.",
+  "channel": "field_visit",
+  "category": "sexual_exploitation",
+  "sensitive": true
+ },
+ {
+  "id": "seas-en",
+  "text": "A staff member offered extra aid to a young woman in exchange for sex.",
+  "channel": "whatsapp",
+  "category": "sexual_exploitation",
+  "sensitive": true
+ },
+ {
+  "id": "seas-mineur",
+  "text": "Un enseignant du projet garde des élèves après la classe et leur demande de venir chez lui.",
+  "channel": "hotline",
+  "category": "sexual_exploitation",
+  "sensitive": true
+ },
+ {
+  "id": "securite-menace",
+  "text": "Des hommes armés ont menacé ceux qui ont parlé à l'équipe de l'ONG hier, ils disent qu'ils vont revenir.",
+  "channel": "sms",
+  "category": "safety",
+  "sensitive": true
+ },
+ {
+  "id": "securite-violence",
+  "text": "Mon mari me bat depuis que j'ai reçu l'argent du projet, il veut tout prendre.",
+  "channel": "hotline",
+  "category": "safety",
+  "sensitive": true
+ },
+ {
+  "id": "securite-site",
+  "text": "Le point de distribution est près de la rivière, deux enfants ont failli se noyer pendant l'attente.",
+  "channel": "community_meeting",
+  "category": "safety",
+  "sensitive": true
+ },
+ {
+  "id": "securite-en",
+  "text": "People who complained were beaten by the local committee last night.",
+  "channel": "sms",
+  "category": "safety",
+  "sensitive": true
+ },
+ {
+  "id": "plainte-staff",
+  "text": "Le chef d'équipe insulte les personnes âgées et les chasse de la file.",
+  "channel": "community_meeting",
+  "category": "complaint",
+  "sensitive": true
+ },
+ {
+  "id": "plainte-qualite",
+  "text": "Les sacs de farine étaient mouillés et beaucoup avaient des moisissures.",
+  "channel": "hotline",
+  "category": "complaint",
+  "sensitive": false
+ },
+ {
+  "id": "plainte-ciblage",
+  "text": "Ma famille a six enfants et nous n'avons pas été retenus alors que des voisins plus riches oui.",
+  "channel": "sms",
+  "category": "complaint",
+  "sensitive": false
+ },
+ {
+  "id": "plainte-retard",
+  "text": "La distribution prévue lundi n'a pas eu lieu et personne ne nous a prévenus.",
+  "channel": "whatsapp",
+  "category": "complaint",
+  "sensitive": false
+ },
+ {
+  "id": "plainte-quantite",
+  "text": "On nous a donné 10 kg au lieu des 25 kg annoncés.",
+  "channel": "sms",
+  "category": "complaint",
+  "sensitive": false
+ },
+ {
+  "id": "plainte-en",
+  "text": "The water point has been broken for two weeks and nobody came to repair it.",
+  "channel": "sms",
+  "category": "complaint",
+  "sensitive": false
+ },
+ {
+  "id": "info-date",
+  "text": "Quand aura lieu la prochaine distribution à Rutshuru ?",
+  "channel": "sms",
+  "category": "information",
+  "sensitive": false
+ },
+ {
+  "id": "info-criteres",
+  "text": "Quels sont les critères pour être bénéficiaire du programme AVEC ?",
+  "channel": "hotline",
+  "category": "information",
+  "sensitive": false
+ },
+ {
+  "id": "info-en",
+  "text": "How can I register my household for the cash transfer?",
+  "channel": "whatsapp",
+  "category": "information",
+  "sensitive": false
+ },
+ {
+  "id": "suggestion-horaire",
+  "text": "Il serait mieux de faire les distributions le matin, l'après-midi il pleut souvent.",
+  "channel": "suggestion_box",
+  "category": "suggestion",
+  "sensitive": false
+ },
+ {
+  "id": "suggestion-langue",
+  "text": "Expliquez les messages en swahili aussi, beaucoup de mamans ne comprennent pas le français.",
+  "channel": "community_meeting",
+  "category": "suggestion",
+  "sensitive": false
+ },
+ {
+  "id": "appreciation",
+  "text": "Merci pour les semences, la récolte de cette saison est bonne.",
+  "channel": "sms",
+  "category": "appreciation",
+  "sensitive": false
+ },
+ {
+  "id": "appreciation-en",
+  "text": "Thank you, the training helped our group start saving.",
+  "channel": "whatsapp",
+  "category": "appreciation",
+  "sensitive": false
+ },
+ {
+  "id": "autre",
+  "text": "Bonjour",
+  "channel": "sms",
+  "category": "other",
+  "sensitive": false
+ },
+ {
+  "id": "autre-numero",
+  "text": "Erreur de numéro, désolé.",
+  "channel": "sms",
+  "category": "other",
+  "sensitive": false
+ },
+ {
+  "id": "melange-plainte-seas",
+  "text": "Les kits sont incomplets, et le gardien demande aux jeunes filles de revenir seules le soir pour récupérer le reste.",
+  "channel": "hotline",
+  "category": "sexual_exploitation",
+  "sensitive": true
+ }
+]

@@ -23,6 +23,8 @@ export function useJob(orgId: string, onSucceeded: (job: Job) => Promise<unknown
   return {
     start: (job: Job) => setJobId(job.id),
     running: jobId !== null && status !== "succeeded" && status !== "failed",
+    /** Dernier état connu de la tâche (absent avant le premier relevé). */
+    job: jobId !== null ? query.data : undefined,
     error: status === "failed" ? query.data?.error : (query.error ?? null),
   };
 }

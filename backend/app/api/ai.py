@@ -15,6 +15,7 @@ from app.models import (
     DocumentPage,
     DocumentStatus,
     Job,
+    JobStatus,
     Project,
     ProposalStatus,
     SourceDocument,
@@ -34,7 +35,7 @@ from app.services import billing, search
 from app.services import projects as svc
 from app.services.ai import month_cost, month_start
 from app.services.documents import ingest, pending_ocr
-from app.services.jobs import enqueue
+from app.services.jobs import enqueue, expected_seconds
 from app.services.proposals import apply_logframe
 
 router = APIRouter(prefix="/orgs/{org_id}", tags=["documents et IA"])
@@ -201,11 +202,14 @@ async def start_logframe_extraction(
 
 
 @router.get("/jobs/{job_id}", response_model=JobOut)
-async def get_job(org_id: UUID, job_id: UUID, _: AnyMember, session: SessionDep) -> Job:
+async def get_job(org_id: UUID, job_id: UUID, _: AnyMember, session: SessionDep) -> JobOut:
     job = await session.scalar(select(Job).where(Job.id == job_id, Job.organization_id == org_id))
     if job is None:
         raise svc.not_found("Tâche")
-    return job
+    out = JobOut.model_validate(job)
+    if job.status in (JobStatus.QUEUED, JobStatus.RUNNING):
+        out.expected_seconds = await expected_seconds(session, org_id, job.kind)
+    return out
 
 
 async def _get_proposal(

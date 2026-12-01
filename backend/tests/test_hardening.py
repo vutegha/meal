@@ -15,7 +15,7 @@ from sqlalchemy import select
 from app.core.config import get_settings
 from app.core.db import role_problems, system_session
 from app.documents.filetypes import DOCX, XLSX, ImageTooLarge, open_image, sniff
-from app.models import Evidence, Job, JobStatus, SourceDocument
+from app.models import Evidence, Job, JobStatus, SourceDocument, User
 from app.services import jobs
 from tests.conftest import register
 from tests.test_admin import platform_admin
@@ -238,3 +238,46 @@ def test_redis_password_is_added_to_the_address() -> None:
     settings = Settings(redis_url="redis://redis:6379/0", redis_password="a b/c")
     assert settings.redis_dsn == "redis://:a%20b%2Fc@redis:6379/0"
     assert Settings(redis_url="redis://redis:6379/0").redis_dsn == "redis://redis:6379/0"
+
+
+async def test_long_job_notifies_its_author_and_estimates_duration(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx = await register(client, "longues@x.org")
+    async with system_session() as session:
+        user_id = await session.scalar(select(User.id).where(User.email == "longues@x.org"))
+        assert await jobs.expected_seconds(session, UUID(ctx["org_id"]), "tor_generation") == 60
+        assert await jobs.expected_seconds(session, UUID(ctx["org_id"]), "essai") is None
+
+    async def slow(session: Any, job: Job) -> dict[str, Any]:
+        # Tâche commencée il y a deux minutes.
+        job.started_at = datetime.now(UTC) - timedelta(minutes=2)
+        return {}
+
+    monkeypatch.setitem(jobs.HANDLERS, "essai", slow)
+    job_id = await new_job(ctx["org_id"], created_by=user_id)
+    await jobs.run_job(job_id)
+    page = (
+        await client.get(f"/api/v1/orgs/{ctx['org_id']}/notifications", headers=ctx["headers"])
+    ).json()
+    [done] = page["items"]
+    assert done["kind"] == "job_succeeded" and done["entity_id"] == str(job_id)
+    async with system_session() as session:
+        assert await jobs.expected_seconds(session, UUID(ctx["org_id"]), "essai") == 120
+
+    # Une tâche courte : la personne attend le résultat à l'écran, pas de notification.
+    monkeypatch.setitem(jobs.HANDLERS, "essai", lambda session, job: _empty())
+    await jobs.run_job(await new_job(ctx["org_id"], created_by=user_id))
+    page = (
+        await client.get(f"/api/v1/orgs/{ctx['org_id']}/notifications", headers=ctx["headers"])
+    ).json()
+    assert page["total"] == 1
+
+    # L'estimation est renvoyée tant que la tâche attend.
+    waiting = await new_job(ctx["org_id"], created_by=user_id)
+    r = await client.get(f"/api/v1/orgs/{ctx['org_id']}/jobs/{waiting}", headers=ctx["headers"])
+    assert r.json()["expected_seconds"] in (60, 120) and r.json()["started_at"] is None
+
+
+async def _empty() -> dict[str, Any]:
+    return {}

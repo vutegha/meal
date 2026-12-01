@@ -12,6 +12,7 @@ import { executionReportsQuery, reportQuery } from "@/lib/queries";
 import { DocumentEditor } from "./DocumentEditor";
 import { LessonForm } from "./LessonsTab";
 import { useInvalidateProject } from "./useInvalidateProject";
+import { JobProgress } from "./JobProgress";
 import { useJob } from "./useJob";
 
 // Sections calculées depuis les données saisies (voir backend/app/services/report.py).
@@ -123,11 +124,7 @@ export function ReportPanel({
 
   const status = (
     <>
-      {busy && (
-        <p role="status" className="mb-2 text-sm text-slate-600">
-          {t("report.running")}
-        </p>
-      )}
+      {busy && <JobProgress className="mb-2" label={t("report.running")} job={job.job} />}
       <ErrorText error={generate.error ?? job.error} />
     </>
   );
