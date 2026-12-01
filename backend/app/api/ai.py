@@ -5,10 +5,12 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, UploadFile, status
 from sqlalchemy import func, literal_column, select
 
+from app import i18n
 from app.api.deps import AnyMember, OrgAdmin, SessionDep
 from app.api.projects import Planner, _log
 from app.core.config import get_settings
 from app.documents.storage import get_storage
+from app.llm.client import LLMError
 from app.models import (
     AiCall,
     AiProposal,
@@ -31,7 +33,8 @@ from app.schemas.ai import (
     ProposalOut,
     SearchHit,
 )
-from app.services import billing, search
+from app.schemas.question import ProjectAnswer, ProjectQuestionIn
+from app.services import billing, project_question, search
 from app.services import projects as svc
 from app.services.ai import month_cost, month_start
 from app.services.documents import ingest, pending_ocr
@@ -162,6 +165,22 @@ async def search_documents(
         for h in hits
         if h.page_id in rows
     ]
+
+
+@router.post(f"{PROJECT}/ask", response_model=ProjectAnswer)
+async def ask_project(
+    org_id: UUID, project_id: UUID, body: ProjectQuestionIn, _: Planner, session: SessionDep
+) -> ProjectAnswer:
+    """« Demander au projet » : une question en langage courant, une réponse appuyée sur les
+    chiffres calculés par le serveur et les documents du projet, avec ses sources."""
+    project = await svc.get_project(session, org_id, project_id)
+    try:
+        answer = await project_question.answer(session, project, body.question, i18n.current())
+    except LLMError as exc:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
+    # Embeddings calculés pendant la recherche : conservés pour les suivantes.
+    await session.commit()
+    return answer
 
 
 # --- Extraction et propositions ---------------------------------------------------

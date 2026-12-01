@@ -132,6 +132,15 @@ export const en: Messages = {
     saveFirst: "Save your changes first.",
     languages: { fr: "French", en: "English" },
   },
+  ask: {
+    title: "Ask the project",
+    placeholder: "E.g. How many women were reached this quarter? Which activities are late?",
+    run: "Ask",
+    running: "Searching…",
+    hint: "AI answers from the figures computed by the app (activities, indicators, budget, feedback counts) and the project documents, citing its sources. Contacts and complaint texts are never sent to it.",
+    unknown: "The data entered is not enough for a complete answer.",
+    sources: "Sources:",
+  },
   notifications: {
     bell: "To do",
     bellUnread_one: "To do: {{count}} unread reminder",

@@ -16,6 +16,7 @@ from app.schemas.ai import LogframeExtraction, TranslatedDocument
 from app.schemas.dashboard import DashboardSummary
 from app.schemas.drafting import SectionProposal
 from app.schemas.form import DraftField, FormDraft
+from app.schemas.question import AnswerDraft
 from app.schemas.report import ReportDraft
 from app.schemas.tor import TorDraft
 from app.services.ocr import OcrPage
@@ -343,7 +344,14 @@ def _translate(content: list[dict[str, Any]]) -> TranslatedDocument:
     )
 
 
+PROJECT_ANSWER = AnswerDraft(
+    answer="Le budget prévoit 19 200 USD pour la formation [D4], selon la proposition [S1]. "
+    "Une source inventée [S9].",
+    unknown=False,
+)
+
 FIXTURES: dict[type[BaseModel], BaseModel] = {
+    AnswerDraft: PROJECT_ANSWER,
     FormDraft: FORM_DRAFT,
     FeedbackTrendsDraft: FEEDBACK_TRENDS,
     DashboardSummary: DASHBOARD_SUMMARY,

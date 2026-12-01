@@ -1326,6 +1326,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/ask": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Ask Project
+     * @description « Demander au projet » : une question en langage courant, une réponse appuyée sur les
+     *     chiffres calculés par le serveur et les documents du projet, avec ses sources.
+     */
+    post: operations["ask_project_api_v1_orgs__org_id__projects__project_id__ask_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/budget/lines": {
     parameters: {
       query?: never;
@@ -3157,6 +3178,22 @@ export interface components {
       label: string;
       /** Output Tokens */
       output_tokens: number;
+    };
+    /** AnswerSource */
+    AnswerSource: {
+      /** Document Id */
+      document_id?: string | null;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "data" | "document";
+      /** Label */
+      label: string;
+      /** Page */
+      page?: number | null;
+      /** Ref */
+      ref: string;
     };
     /**
      * ApplyLogframeIn
@@ -5925,6 +5962,15 @@ export interface components {
       /** Sms Acknowledgement */
       sms_acknowledgement?: boolean | null;
     };
+    /** ProjectAnswer */
+    ProjectAnswer: {
+      /** Answer */
+      answer: string;
+      /** Sources */
+      sources: components["schemas"]["AnswerSource"][];
+      /** Unknown */
+      unknown: boolean;
+    };
     /** ProjectIn */
     ProjectIn: {
       /** Code */
@@ -6006,6 +6052,11 @@ export interface components {
       title: string;
       /** Zones */
       zones: string[];
+    };
+    /** ProjectQuestionIn */
+    ProjectQuestionIn: {
+      /** Question */
+      question: string;
     };
     /**
      * ProjectStatus
@@ -9779,6 +9830,42 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["JobOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  ask_project_api_v1_orgs__org_id__projects__project_id__ask_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ProjectQuestionIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProjectAnswer"];
         };
       };
       /** @description Validation Error */
