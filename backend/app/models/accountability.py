@@ -198,6 +198,10 @@ class FeedbackEntry(IdMixin, TimestampMixin, Base):
         ForeignKey("users.id", ondelete="SET NULL"), index=True
     )
     client_uuid: Mapped[UUID | None] = mapped_column(unique=True)
+    # Tri automatique d'un retour reçu par SMS ou WhatsApp (app/services/triage.py) :
+    # {category, sensitive, urgency, summary, justification, refused, prompt_version, at}.
+    # Une proposition seulement : la catégorie n'est changée que par une personne.
+    ai_triage: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     # Contenu personnel effacé (délai de conservation ou demande d'effacement) ; la catégorie,
     # le statut et les dates restent pour les statistiques.
     anonymized_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

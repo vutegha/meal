@@ -179,7 +179,8 @@ function FeedbackForm({
               </p>
               <p className="text-slate-700">{suggestion.summary}</p>
               <p className="text-xs text-slate-500">
-                {suggestion.justification} {t("feedback.suggestionHint")}
+                {suggestion.refused ? t("feedback.refused") : suggestion.justification}{" "}
+                {t("feedback.suggestionHint")}
               </p>
             </div>
           )}
@@ -553,6 +554,9 @@ function FeedbackItem({
         </span>
       </div>
       <p className="mt-1 text-sm whitespace-pre-line text-slate-800">{entry.description}</p>
+      {entry.ai_triage && entry.category === "other" && (
+        <TriageNote orgId={orgId} projectId={projectId} entry={entry} canApply={canHandle} />
+      )}
       <p className="mt-1 text-xs text-slate-500">
         {activity && `${activity} · `}
         {entry.anonymous
@@ -821,5 +825,57 @@ export function FeedbackTab({ orgId, projectId }: { orgId: string; projectId: st
         )}
       </Card>
     </>
+  );
+}
+
+/** Proposition du tri automatique d'un retour reçu par SMS ou WhatsApp, tant qu'il n'est pas
+ * qualifié. Appliquer change le type ; la confidentialité reste (catégorie sensible) ou se
+ * décide ensuite dans « Traiter ». */
+function TriageNote({
+  orgId,
+  projectId,
+  entry,
+  canApply,
+}: {
+  orgId: string;
+  projectId: string;
+  entry: FeedbackEntry;
+  canApply: boolean;
+}) {
+  const { t } = useTranslation();
+  const invalidate = useInvalidateProject(orgId, projectId);
+  const triage = entry.ai_triage!;
+  const apply = useMutation({
+    mutationFn: () =>
+      accountabilityApi.updateFeedback(orgId, projectId, entry.id, { category: triage.category }),
+    onSuccess: invalidate,
+  });
+  return (
+    <div className="mt-2 rounded-md border border-brand-100 bg-brand-50/50 p-2.5 text-sm">
+      <p className="font-medium text-brand-900">
+        ✨ {t("feedback.triage.title")} : {t(`feedback.categories.${triage.category}`)}
+        {triage.sensitive && ` · 🔒 ${t("feedback.sensitive")}`}
+        {" · "}
+        <span className={triage.urgency === "high" ? "text-red-700" : ""}>
+          {t(`feedback.urgency.${triage.urgency}`)}
+        </span>
+      </p>
+      {triage.summary && <p className="text-slate-700">{triage.summary}</p>}
+      <p className="text-xs text-slate-500">
+        {triage.refused ? t("feedback.refused") : triage.justification} {t("feedback.triage.hint")}
+      </p>
+      {canApply && triage.category !== "other" && (
+        <Button
+          size="sm"
+          variant="ghost"
+          className="mt-1"
+          disabled={apply.isPending}
+          onClick={() => apply.mutate()}
+        >
+          {t("feedback.triage.apply")}
+        </Button>
+      )}
+      <ErrorText error={apply.error} />
+    </div>
   );
 }

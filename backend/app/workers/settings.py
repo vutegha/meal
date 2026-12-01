@@ -9,7 +9,7 @@ from arq.connections import RedisSettings
 from app.core.config import get_settings
 from app.core.db import check_role, system_session
 from app.core.observability import init_sentry, setup_logging
-from app.services import notifications
+from app.services import notifications, triage
 from app.services.jobs import JOB_TIMEOUT, fail_stale, run_job
 from app.services.retention import purge
 
@@ -30,6 +30,10 @@ async def reminders_task(ctx: dict[str, Any]) -> None:
         await session.commit()
         await notifications.send_alert_emails(session)
         await session.commit()
+
+
+async def triage_feedback_task(ctx: dict[str, Any], feedback_ids: list[str]) -> None:
+    await triage.run_triage([UUID(i) for i in feedback_ids])
 
 
 async def alert_emails_task(ctx: dict[str, Any]) -> None:
@@ -56,7 +60,7 @@ async def startup(ctx: dict[str, Any]) -> None:
 
 class WorkerSettings:
     on_startup = startup
-    functions = [run_job_task]
+    functions = [run_job_task, triage_feedback_task]
     cron_jobs = [
         # Durées de conservation des données personnelles, chaque nuit.
         cron(purge_task, hour=3, minute=0, run_at_startup=False),

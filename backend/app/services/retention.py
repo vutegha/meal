@@ -55,6 +55,7 @@ async def anonymize_feedback(session: AsyncSession, entries: list[FeedbackEntry]
         entry.contact = ""
         entry.response = ""
         entry.location = ""
+        entry.ai_triage = None
         entry.anonymized_at = now
     await session.execute(
         delete(SmsMessage).where(SmsMessage.feedback_id.in_([e.id for e in entries]))

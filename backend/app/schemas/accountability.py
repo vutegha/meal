@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -47,6 +47,11 @@ class FeedbackSuggestion(BaseModel):
     justification: str
 
 
+class FeedbackSuggestionOut(FeedbackSuggestion):
+    # Le modèle a refusé de lire le retour : traité comme sensible et urgent, à classer à la main.
+    refused: bool = False
+
+
 class FeedbackUpdate(BaseModel):
     received_on: date | None = None
     channel: FeedbackChannel | None = None
@@ -90,6 +95,8 @@ class FeedbackOut(BaseModel):
     due_on: date
     overdue: bool
     response_days: int | None
+    # Tri automatique d'un retour reçu par SMS ou WhatsApp (proposition, pas une décision).
+    ai_triage: dict[str, Any] | None = None
     # Contact connu et lisible par la personne connectée (la valeur est sur la fiche seulement).
     has_contact: bool = False
     # Échange par SMS avec la personne : nombre de messages, dernier message venu d'elle.

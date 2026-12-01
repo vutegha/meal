@@ -4320,6 +4320,18 @@
             ],
             "title": "Activity Id"
           },
+          "ai_triage": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Triage"
+          },
           "anonymous": {
             "title": "Anonymous",
             "type": "boolean"
@@ -4625,8 +4637,7 @@
         "title": "FeedbackStatus",
         "type": "string"
       },
-      "FeedbackSuggestion": {
-        "description": "Classement proposé par le modèle léger ; la personne qui saisit le valide.",
+      "FeedbackSuggestionOut": {
         "properties": {
           "category": {
             "$ref": "#/components/schemas/FeedbackCategory"
@@ -4634,6 +4645,11 @@
           "justification": {
             "title": "Justification",
             "type": "string"
+          },
+          "refused": {
+            "default": false,
+            "title": "Refused",
+            "type": "boolean"
           },
           "sensitive": {
             "title": "Sensitive",
@@ -4660,7 +4676,7 @@
           "summary",
           "justification"
         ],
-        "title": "FeedbackSuggestion",
+        "title": "FeedbackSuggestionOut",
         "type": "object"
       },
       "FeedbackUpdate": {
@@ -17854,7 +17870,7 @@
     },
     "/api/v1/orgs/{org_id}/projects/{project_id}/feedback/classify": {
       "post": {
-        "description": "Propose un type, la sensibilité et l'urgence d'un retour avant son enregistrement.\n\nSeul le texte du retour est envoyé au modèle, jamais le contact de la personne.",
+        "description": "Propose un type, la sensibilité et l'urgence d'un retour avant son enregistrement.\n\nSeul le texte du retour est envoyé au modèle (numéros et adresses masqués), jamais le\ncontact de la personne. Un refus du modèle donne « sensible, urgence haute ».",
         "operationId": "classify_feedback_api_v1_orgs__org_id__projects__project_id__feedback_classify_post",
         "parameters": [
           {
@@ -17893,7 +17909,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FeedbackSuggestion"
+                  "$ref": "#/components/schemas/FeedbackSuggestionOut"
                 }
               }
             },

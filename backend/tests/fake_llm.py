@@ -2,7 +2,7 @@ from typing import Any, TypeVar
 
 from pydantic import BaseModel
 
-from app.llm.client import LLMError, LLMResult
+from app.llm.client import LLMError, LLMResult, ModelRefusal
 from app.models import FeedbackCategory
 from app.schemas.accountability import FeedbackSuggestion, PeriodicDraft
 from app.schemas.ai import LogframeExtraction
@@ -262,6 +262,10 @@ FIXTURES: dict[type[BaseModel], BaseModel] = {
 class FakeLLM:
     def __init__(self, error: str | None = None) -> None:
         self.error = error
+        # Le modèle refuse de traiter le contenu (stop_reason « refusal »).
+        self.refuse = False
+        # Réponses propres à un test, à la place de FIXTURES.
+        self.outputs: dict[type[BaseModel], BaseModel] = {}
         self.calls: list[dict[str, Any]] = []
 
     async def structured(
@@ -277,8 +281,11 @@ class FakeLLM:
         self.calls.append({"model": model, "system": system, "content": content})
         if self.error:
             raise LLMError(self.error)
+        if self.refuse:
+            raise ModelRefusal("Le modèle a refusé de traiter ce document.")
+        fixture = self.outputs.get(output_type, FIXTURES[output_type])
         return LLMResult(
-            output=output_type.model_validate(FIXTURES[output_type].model_dump()),
+            output=output_type.model_validate(fixture.model_dump()),
             model=model,
             input_tokens=12_000,
             output_tokens=3_000,

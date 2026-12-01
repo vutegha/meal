@@ -702,6 +702,13 @@ export const en: Messages = {
     classify: "Suggest the type with AI",
     classifying: "Analysing feedback…",
     suggestionHint: "Type and confidentiality updated: check before saving.",
+    refused:
+      "The model refused to read this feedback: it may describe violence or abuse. Treat it as sensitive and categorise it by hand.",
+    triage: {
+      title: "Automatic triage",
+      hint: "AI suggestion based on the message received: the feedback stays confidential and to be categorised until you decide.",
+      apply: "Apply this type",
+    },
     sensitive: "Sensitive",
     urgency: { low: "Low urgency", normal: "Normal urgency", high: "High urgency" },
     empty: "No feedback to show.",
