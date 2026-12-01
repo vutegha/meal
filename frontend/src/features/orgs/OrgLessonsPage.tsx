@@ -40,7 +40,7 @@ export function OrgLessonsPage() {
           />
           <select
             aria-label={t("lessons.project")}
-            className="rounded-md border border-slate-300 px-3 py-2 text-sm"
+            className="w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm sm:w-auto sm:max-w-xs"
             value={projectId}
             onChange={(e) => setProjectId(e.target.value)}
           >

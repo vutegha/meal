@@ -4,6 +4,7 @@ import { lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button, Card, ErrorText } from "@/components/ui";
+import { controlClass } from "@/components/ui/input";
 import { download, projectsApi } from "@/lib/api";
 import { FeatureGate } from "@/features/orgs/FeatureGate";
 import { NotForRole } from "@/features/orgs/RoleGate";
@@ -14,7 +15,7 @@ import { permissions } from "@/lib/permissions";
 import { projectQuery } from "@/lib/queries";
 
 import { StatusBadge } from "./StatusBadge";
-import { TAB_FEATURES, TAB_GROUPS } from "./tabs";
+import { type ProjectTab, TAB_FEATURES, TAB_GROUPS } from "./tabs";
 
 // Onglets chargés à la demande : ouvrir un projet ne télécharge que l'onglet affiché.
 const BudgetTab = lazy(() => import("./BudgetTab").then((m) => ({ default: m.BudgetTab })));
@@ -119,9 +120,32 @@ export function ProjectPage() {
         <ErrorText error={exportFile.error} />
       </Card>
 
-      <div className="flex flex-col gap-6 md:flex-row md:items-start">
+      <div className="flex flex-col gap-4 md:flex-row md:items-start md:gap-6">
+        {/* Téléphone : une liste déroulante groupée plutôt qu'une bande d'onglets qui défile
+            hors de l'écran (plus de dix onglets, la plupart invisibles). */}
+        <select
+          aria-label={p.title}
+          className={`${controlClass} font-medium md:hidden`}
+          value={tab}
+          onChange={(e) => navigate({ to: ".", search: { tab: e.target.value as ProjectTab } })}
+        >
+          {TAB_GROUPS.map((group) => {
+            const tabs = group.tabs.filter((key) => tabAccess(key, role));
+            if (tabs.length === 0) return null;
+            return (
+              <optgroup key={group.key} label={t(`projects.tabGroups.${group.key}`)}>
+                {tabs.map((key) => (
+                  <option key={key} value={key}>
+                    {t(`projects.tabs.${key}`)}
+                    {locked(key) ? " 🔒" : ""}
+                  </option>
+                ))}
+              </optgroup>
+            );
+          })}
+        </select>
         <nav
-          className="-mx-4 overflow-x-auto px-4 md:sticky md:top-4 md:mx-0 md:w-56 md:shrink-0 md:overflow-visible md:px-0"
+          className="hidden md:sticky md:top-4 md:mx-0 md:w-56 md:shrink-0 md:overflow-visible md:block md:px-0"
           aria-label={p.title}
         >
           <div className="flex gap-1 whitespace-nowrap md:flex-col md:gap-4 md:whitespace-normal md:rounded-xl md:border md:border-slate-200 md:bg-white md:p-2">
