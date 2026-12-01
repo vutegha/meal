@@ -1,5 +1,5 @@
 export const fr = {
-  app: { name: "We MEAL", tagline: "Suivi, évaluation, redevabilité et apprentissage" },
+  app: { name: "Tracéo", tagline: "Suivi, évaluation, redevabilité et apprentissage" },
   common: {
     email: "Adresse e-mail",
     password: "Mot de passe",
@@ -1088,7 +1088,7 @@ export const fr = {
   },
   site: {
     audience: {
-      title: "Pour qui est We MEAL ?",
+      title: "À qui sert Tracéo ?",
       intro:
         "Pour toutes les équipes qui doivent montrer ce que leurs projets changent : au siège, sur le terrain et auprès des bailleurs.",
       items: {
@@ -1140,7 +1140,7 @@ export const fr = {
     privacy: {
       title: "Confidentialité",
       intro:
-        "We MEAL sert à suivre des projets qui touchent des personnes, parfois vulnérables. Voici comment la plateforme protège leurs données et les vôtres.",
+        "Tracéo sert à suivre des projets qui touchent des personnes, parfois vulnérables. Voici comment la plateforme protège leurs données et les vôtres.",
       sections: {
         data: {
           title: "Données conservées",
@@ -1184,17 +1184,17 @@ export const fr = {
         "La plateforme MEAL des ONG et des équipes de terrain : planifier, collecter, rapporter et apprendre.",
       product: "Produit",
       account: "Compte",
-      rights: "© {{year}} We MEAL",
+      rights: "© {{year}} Tracéo",
     },
     home: {
       eyebrow: "Suivi-évaluation assisté par l'IA",
       title: "Du document de projet au rapport final, sans ressaisie",
       subtitle:
-        "We MEAL lit vos propositions, cadres logiques et budgets, prépare les termes de référence de chaque activité, collecte les données sur le terrain même sans connexion et rédige des rapports dont chaque phrase renvoie à sa source.",
+        "Tracéo lit vos propositions, cadres logiques et budgets, prépare les termes de référence de chaque activité, collecte les données sur le terrain même sans connexion et rédige des rapports dont chaque phrase renvoie à sa source.",
       ctaPrimary: "Commencer gratuitement",
       ctaSecondary: "Voir les tarifs",
       trialNote: "{{days}} jours d'essai gratuit, sans carte bancaire.",
-      previewAlt: "Tableau de bord d'un projet dans We MEAL",
+      previewAlt: "Tableau de bord d'un projet dans Tracéo",
       cycleTitle: "Tout le cycle du projet, au même endroit",
       cycleIntro:
         "Chaque étape reprend ce que la précédente a produit : rien n'est saisi deux fois, rien ne se perd entre le bureau et le terrain.",
@@ -1248,7 +1248,7 @@ export const fr = {
     features: {
       title: "Fonctionnalités",
       intro:
-        "We MEAL couvre le suivi, l'évaluation, la redevabilité et l'apprentissage d'un projet, de sa proposition à son rapport final.",
+        "Tracéo couvre le suivi, l'évaluation, la redevabilité et l'apprentissage d'un projet, de sa proposition à son rapport final.",
       groups: {
         plan: {
           title: "Planification",

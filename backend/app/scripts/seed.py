@@ -115,7 +115,7 @@ async def seed(session: AsyncSession) -> str | None:
         organization_id=org.id,
         code="RES-NK-01",
         title="Résilience économique des ménages au Nord-Kivu",
-        description="Projet de démonstration de We MEAL.",
+        description="Projet de démonstration de Tracéo.",
         donor="Bailleur de démonstration",
         start_date=date(2026, 1, 1),
         end_date=date(2027, 12, 31),
