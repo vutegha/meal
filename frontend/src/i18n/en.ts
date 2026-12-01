@@ -1172,6 +1172,7 @@ export const en: Messages = {
       product: "Product",
       account: "Account",
       rights: "© {{year}} Tracéo, published by LED Initiatives SARL",
+      poweredBy: "Powered by",
       legal: "Legal",
     },
     legal: {

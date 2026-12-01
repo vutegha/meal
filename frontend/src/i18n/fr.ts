@@ -1189,6 +1189,7 @@ export const fr = {
       product: "Produit",
       account: "Compte",
       rights: "© {{year}} Tracéo, édité par LED Initiatives SARL",
+      poweredBy: "Powered by",
       legal: "Informations légales",
     },
     legal: {
