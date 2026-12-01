@@ -181,7 +181,7 @@ export function DraftingPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">{t("drafting.title")}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t("drafting.title")}</h1>
         {draftingRights.write(role) && !creating && (
           <Button className="ml-auto" onClick={() => setCreating(true)}>
             + {t("drafting.new")}

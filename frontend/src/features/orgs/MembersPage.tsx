@@ -17,7 +17,9 @@ export function MembersPage() {
   return (
     <>
       <Card>
-        <h1 className="text-xl font-semibold">{t("orgs.welcome", { name: org.name })}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          {t("orgs.welcome", { name: org.name })}
+        </h1>
         <p className="mt-1 text-sm text-slate-600">
           {t("orgs.yourRole", { role: t(`roles.${org.role}`) })}
         </p>

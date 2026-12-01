@@ -310,7 +310,7 @@ export function DraftPage() {
         ← {t("drafting.title")}
       </Link>
       <div className="flex flex-wrap items-center gap-2">
-        <h1 className="text-xl font-semibold">{data.title}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">{data.title}</h1>
         <Badge tone="brand">{t(`drafting.kinds.${data.kind}`)}</Badge>
         {archived && <Badge>{t("drafting.archived")}</Badge>}
         <span className="text-xs text-slate-500">

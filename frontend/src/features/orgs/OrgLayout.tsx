@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, Outlet, useNavigate, useParams, useRouterState } from "@tanstack/react-router";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Logo } from "@/components/Logo";
@@ -63,6 +63,14 @@ export function OrgLayout() {
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const menuOpen = menuPath === path;
   const setMenuOpen = (open: boolean) => setMenuPath(open ? path : null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuPath(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   const logout = async () => {
     // La file d'envoi est effacée avec la session : prévenir s'il reste des saisies non envoyées.
@@ -81,7 +89,13 @@ export function OrgLayout() {
 
   const sidebar = (
     <div className="flex h-full flex-col gap-5 overflow-y-auto px-3 py-4">
-      <Link to="/orgs/$orgId" params={{ orgId }} aria-label={t("app.name")} className="px-2">
+      <Link
+        to="/orgs/$orgId"
+        params={{ orgId }}
+        aria-label={t("app.name")}
+        // Sur téléphone, le logo est déjà dans la barre du haut.
+        className="hidden px-2 md:block"
+      >
         <Logo className="text-base" />
       </Link>
       <OrgSwitcher orgs={me.organizations} current={org} />
@@ -91,7 +105,7 @@ export function OrgLayout() {
           if (pages.length === 0) return null;
           return (
             <div key={group.key} className="flex flex-col gap-0.5">
-              <p className="px-2 pb-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+              <p className="px-2 pb-1 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                 {t(`nav.groups.${group.key}`)}
               </p>
               {pages.map((page) => {
@@ -120,7 +134,7 @@ export function OrgLayout() {
                     ) : (
                       access === "read" &&
                       editable(page) && (
-                        <span className="text-[10px] font-semibold tracking-wide text-slate-400 uppercase">
+                        <span className="text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
                           {t("access.readOnly")}
                         </span>
                       )
@@ -136,7 +150,7 @@ export function OrgLayout() {
         {!online && (
           <span
             role="status"
-            className="mb-1 self-start rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800"
+            className="mb-1 self-start rounded bg-mango-100 px-2 py-0.5 text-xs font-medium text-mango-700"
           >
             {t("offline.badge")}
           </span>
@@ -174,12 +188,12 @@ export function OrgLayout() {
   return (
     <div className="min-h-screen md:flex">
       {/* Téléphone : barre du haut et menu en tiroir. */}
-      <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-2.5 md:hidden">
+      <header className="sticky top-0 z-50 flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-4 md:hidden">
         <Link to="/orgs/$orgId" params={{ orgId }} aria-label={t("app.name")}>
           <Logo className="text-base" />
         </Link>
         {!online && (
-          <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+          <span className="rounded bg-mango-100 px-2 py-0.5 text-xs font-medium text-mango-700">
             {t("offline.badge")}
           </span>
         )}
@@ -195,7 +209,7 @@ export function OrgLayout() {
       </header>
       {menuOpen && (
         <div
-          className="fixed inset-0 z-30 bg-slate-900/30 md:hidden"
+          className="fixed inset-x-0 top-14 bottom-0 z-30 bg-slate-900/30 md:hidden"
           onClick={() => setMenuOpen(false)}
           aria-hidden="true"
         />
@@ -203,7 +217,7 @@ export function OrgLayout() {
       <aside
         id="org-menu"
         className={cn(
-          "fixed inset-y-0 left-0 z-40 w-64 border-r border-slate-200 bg-white md:sticky md:top-0 md:z-auto md:block md:h-screen md:w-60 md:shrink-0",
+          "fixed top-14 bottom-0 left-0 z-40 w-72 max-w-[85vw] border-r border-slate-200 bg-white shadow-xl md:sticky md:top-0 md:z-auto md:block md:h-screen md:w-60 md:shrink-0 md:shadow-none",
           menuOpen ? "block" : "hidden",
         )}
       >
@@ -321,7 +335,7 @@ function SecurityBanner({ orgId, width }: { orgId: string; width: string }) {
   const onAccount = useRouterState({ select: (s) => s.location.pathname.endsWith("/account") });
   if (onAccount || !(me.must_change_password || me.mfa_recommended)) return null;
   return (
-    <div className="bg-amber-50 text-amber-900">
+    <div className="bg-mango-50 text-mango-700">
       <div className={`mx-auto flex ${width} flex-wrap items-center gap-3 px-4 py-2 text-sm`}>
         <span>
           {me.must_change_password ? t("account.mustChange") : t("account.mfaRecommended")}
@@ -350,7 +364,7 @@ function SubscriptionBanner({ org, width }: { org: Organization | undefined; wid
   const [now] = useState(() => Date.now());
   if (!org) return null;
   let text = "";
-  let tone = "bg-sky-50 text-sky-900";
+  let tone = "bg-brand-50 text-brand-900";
   if (!isAdmin) {
     if (org.subscription_status !== "expired") return null;
     text = t("billing.banner.expiredMember");
@@ -365,7 +379,7 @@ function SubscriptionBanner({ org, width }: { org: Organization | undefined; wid
     text = t("billing.banner.trial", { count: days });
   } else if (sub.cycle === "usage" && sub.credits === 0) {
     text = t("billing.banner.noCredits");
-    tone = "bg-amber-50 text-amber-900";
+    tone = "bg-mango-50 text-mango-700";
   }
   if (!text) return null;
   return (

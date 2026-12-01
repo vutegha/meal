@@ -75,7 +75,7 @@ export function ProjectPage() {
         <div className="flex flex-wrap items-start gap-3">
           <div className="min-w-0 basis-full sm:basis-auto sm:flex-1">
             <p className="font-mono text-xs text-slate-500">{p.code}</p>
-            <h1 className="text-xl font-semibold">{p.title}</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">{p.title}</h1>
             <p className="mt-1 text-sm text-slate-600">
               {[
                 p.donor,
