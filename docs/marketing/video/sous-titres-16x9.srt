@@ -1,0 +1,40 @@
+1
+00:00:00,500 --> 00:00:05,801
+Rapports en retard. Données éparpillées dans des fichiers Excel. Plaintes restées sans réponse.
+
+2
+00:00:07,200 --> 00:00:13,059
+Voici Tracéo : le suivi et l'évaluation de vos projets, du document de projet jusqu'au rapport final.
+
+3
+00:00:14,660 --> 00:00:20,500
+Importez votre document de projet. Tracéo en tire le cadre logique, les indicateurs et le budget.
+
+4
+00:00:21,500 --> 00:00:28,239
+Pour chaque activité, l'intelligence artificielle rédige les termes de référence. Votre équipe relit, puis approuve.
+
+5
+00:00:29,240 --> 00:00:33,917
+Sur le terrain, vos agents saisissent les données sur leur téléphone, même sans connexion.
+
+6
+00:00:34,920 --> 00:00:42,088
+Les communautés vous écrivent par WhatsApp ou par SMS. Tracéo trie les plaintes et signale tout de suite les cas sensibles.
+
+7
+00:00:43,090 --> 00:00:49,417
+Le tableau de bord suit vos indicateurs et votre budget en temps réel, avec une synthèse claire pour vos bailleurs.
+
+8
+00:00:50,420 --> 00:00:54,068
+Une question ? Demandez à votre projet : la réponse cite ses sources.
+
+9
+00:00:55,670 --> 00:01:03,108
+Bilingue français et anglais. Utilisable hors ligne. Conforme au RGPD. Exports Word, PDF et Excel.
+
+10
+00:01:04,910 --> 00:01:10,376
+Tracéo. Moins d'administratif, plus d'impact. Essayez-le gratuitement pendant quatorze jours.
+
