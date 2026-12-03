@@ -58,7 +58,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3">
           <Link to="/" aria-label={t("app.name")} className="mr-4">
-            <Logo subtitle />
+            <Logo />
           </Link>
           <nav className="hidden items-center gap-1 md:flex">{links}</nav>
           <div className="ml-auto hidden items-center gap-1 md:flex">
@@ -86,7 +86,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <footer className="border-t border-slate-200 bg-slate-50">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
           <div className="space-y-2">
-            <Logo subtitle className="text-base" />
+            <Logo className="text-base" />
             <p className="max-w-sm text-slate-600">{t("site.footer.tagline")}</p>
             <p className="text-slate-500">
               {t("site.footer.rights", { year: new Date().getFullYear() })}

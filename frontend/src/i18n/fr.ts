@@ -1,7 +1,7 @@
 import { invoicingFr } from "./invoicing.fr";
 
 export const fr = {
-  app: { name: "Suivéo", tagline: "Suivi, évaluation, redevabilité et apprentissage" },
+  app: { name: "Tracéo", tagline: "Suivi, évaluation, redevabilité et apprentissage" },
   common: {
     email: "Adresse e-mail",
     password: "Mot de passe",
@@ -1243,7 +1243,7 @@ export const fr = {
       eyebrow: "Services de conseil",
       title: "Des spécialistes du MEAL à vos côtés, au-delà de la plateforme",
       intro:
-        "LED Initiatives, l'éditeur de Suivéo, accompagne les ONG, les agences des Nations unies, les bailleurs et les institutions publiques : conception de projets, suivi-évaluation, études et conduite du changement, sur le terrain comme à distance.",
+        "LED Initiatives, l'éditeur de Tracéo, accompagne les ONG, les agences des Nations unies, les bailleurs et les institutions publiques : conception de projets, suivi-évaluation, études et conduite du changement, sur le terrain comme à distance.",
       ctaQuote: "Demander un devis",
       ctaAll: "Voir tous les services",
       otherTitle: "Un besoin qui ne figure pas ici ?",
@@ -1260,7 +1260,7 @@ export const fr = {
           points: [
             "Théorie du changement et cadre logique",
             "Indicateurs, plan MEAL et outils de collecte",
-            "Mise en place et paramétrage de Suivéo",
+            "Mise en place et paramétrage de Tracéo",
           ],
         },
         proposal_writing: {
@@ -1305,7 +1305,7 @@ export const fr = {
           points: [
             "Suivi-évaluation et gestion axée sur les résultats",
             "Redevabilité et gestion des plaintes",
-            "Collecte numérique et prise en main de Suivéo",
+            "Collecte numérique et prise en main de Tracéo",
           ],
         },
         consulting: {
@@ -1339,7 +1339,7 @@ export const fr = {
         },
         transfer: {
           title: "Restitution et transfert",
-          text: "Des livrables clairs, une restitution et, si vous le souhaitez, le suivi dans Suivéo.",
+          text: "Des livrables clairs, une restitution et, si vous le souhaitez, le suivi dans Tracéo.",
         },
       },
       form: {
@@ -1365,7 +1365,7 @@ export const fr = {
       },
     },
     audience: {
-      title: "À qui sert Suivéo ?",
+      title: "À qui sert Tracéo ?",
       intro:
         "Pour toutes les équipes qui doivent montrer ce que leurs projets changent : au siège, sur le terrain et auprès des bailleurs.",
       items: {
@@ -1417,7 +1417,7 @@ export const fr = {
     privacy: {
       title: "Confidentialité",
       intro:
-        "Suivéo sert à suivre des projets qui touchent des personnes, parfois vulnérables. Voici comment la plateforme protège leurs données et les vôtres.",
+        "Tracéo sert à suivre des projets qui touchent des personnes, parfois vulnérables. Voici comment la plateforme protège leurs données et les vôtres.",
       sections: {
         data: {
           title: "Données conservées",
@@ -1461,7 +1461,7 @@ export const fr = {
         "La plateforme MEAL des ONG et des équipes de terrain : planifier, collecter, rapporter et apprendre.",
       product: "Produit",
       account: "Compte",
-      rights: "© {{year}} Suivéo, édité par LED Initiatives SARL",
+      rights: "© {{year}} Tracéo, édité par LED Initiatives SARL",
       poweredBy: "Powered by",
       legal: "Informations légales",
     },
@@ -1475,11 +1475,11 @@ export const fr = {
       eyebrow: "Suivi-évaluation assisté par l'IA",
       title: "Du document de projet au rapport final, sans ressaisie",
       subtitle:
-        "Suivéo lit vos propositions, cadres logiques et budgets, prépare les termes de référence de chaque activité, collecte les données sur le terrain même sans connexion et rédige des rapports dont chaque phrase renvoie à sa source.",
+        "Tracéo lit vos propositions, cadres logiques et budgets, prépare les termes de référence de chaque activité, collecte les données sur le terrain même sans connexion et rédige des rapports dont chaque phrase renvoie à sa source.",
       ctaPrimary: "Commencer gratuitement",
       ctaSecondary: "Voir les tarifs",
       trialNote: "{{days}} jours d'essai gratuit, sans carte bancaire.",
-      previewAlt: "Tableau de bord d'un projet dans Suivéo",
+      previewAlt: "Tableau de bord d'un projet dans Tracéo",
       cycleTitle: "Tout le cycle du projet, au même endroit",
       cycleIntro:
         "Chaque étape reprend ce que la précédente a produit : rien n'est saisi deux fois, rien ne se perd entre le bureau et le terrain.",
@@ -1533,7 +1533,7 @@ export const fr = {
     features: {
       title: "Fonctionnalités",
       intro:
-        "Suivéo couvre le suivi, l'évaluation, la redevabilité et l'apprentissage d'un projet, de sa proposition à son rapport final.",
+        "Tracéo couvre le suivi, l'évaluation, la redevabilité et l'apprentissage d'un projet, de sa proposition à son rapport final.",
       groups: {
         plan: {
           title: "Planification",

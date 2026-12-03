@@ -99,7 +99,7 @@ async def create_service_request(
     ]
     await mailer.send(
         settings.services_contact_email,
-        f"Suivéo : demande de devis ({SERVICE_LABELS[entry.service]})",
+        f"Tracéo : demande de devis ({SERVICE_LABELS[entry.service]})",
         "\n".join(lines),
     )
     return ServiceRequestCreated(id=entry.id)
