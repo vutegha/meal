@@ -52,6 +52,9 @@ export interface Me extends User {
   /** E-mails de notification : alertes immédiates et résumé du lundi. */
   email_alerts: boolean;
   email_digest: boolean;
+  /** Téléphone des alertes (WhatsApp, repli SMS), et accord pour les y recevoir. */
+  phone?: string;
+  phone_alerts?: boolean;
 }
 
 /** Rappel ou alerte adressé à la personne connectée (texte composé dans sa langue). */
@@ -288,6 +291,8 @@ export const api = {
     language?: Language | null;
     email_alerts?: boolean;
     email_digest?: boolean;
+    phone?: string;
+    phone_alerts?: boolean;
   }) => request<Me>("/auth/me", json("PATCH", body)),
   createOrganization: (name: string) => request<Organization>("/orgs", json("POST", { name })),
   members: (orgId: string) => request<Member[]>(`/orgs/${orgId}/members`),
@@ -1318,6 +1323,8 @@ export interface FeedbackEntry {
   contact: string;
   /** Un contact existe et la personne connectée peut le lire. */
   has_contact: boolean;
+  /** Accord pour être contacté sur WhatsApp : "yes", "no" (STOP) ou "" (pas demandé). */
+  whatsapp_consent?: WhatsAppConsent;
   status: FeedbackStatus;
   assigned_to: string | null;
   response: string;
@@ -1345,8 +1352,11 @@ export interface FeedbackFilters {
   offset?: number;
 }
 
+export type WhatsAppConsent = "" | "yes" | "no";
 export type MessageChannel = "sms" | "whatsapp";
-export const MESSAGE_CHANNELS: MessageChannel[] = ["sms", "whatsapp"];
+/** « auto » : canal par défaut de la plateforme (WhatsApp), repli SMS. */
+export type SendChannel = "auto" | MessageChannel;
+export const SEND_CHANNELS: SendChannel[] = ["auto", "whatsapp", "sms"];
 
 export interface SmsMessage {
   id: string;
@@ -1358,6 +1368,9 @@ export interface SmsMessage {
   status: string;
   provider: string;
   error: string;
+  /** Modèle WhatsApp approuvé utilisé (invitation à répondre hors fenêtre de 24 h). */
+  template: string;
+  status_at?: string | null;
   sent_by: string | null;
   created_at: string;
 }
@@ -1373,6 +1386,8 @@ export interface SmsConfig {
   channels: ChannelConfig[];
   sender: string;
   inbound_enabled: boolean;
+  /** Canal par défaut choisi dans le back-office. */
+  default_channel: MessageChannel;
 }
 
 export interface FeedbackIn {
@@ -1386,6 +1401,7 @@ export interface FeedbackIn {
   activity_id: string | null;
   anonymous: boolean;
   contact: string;
+  whatsapp_consent?: WhatsAppConsent;
   client_uuid: string;
 }
 
@@ -1475,7 +1491,13 @@ export const accountabilityApi = {
     body: Partial<
       Pick<
         FeedbackEntry,
-        "status" | "assigned_to" | "response" | "responded_on" | "category" | "sensitive"
+        | "status"
+        | "assigned_to"
+        | "response"
+        | "responded_on"
+        | "category"
+        | "sensitive"
+        | "whatsapp_consent"
       >
     >,
   ) =>
@@ -1493,7 +1515,7 @@ export const accountabilityApi = {
     projectId: string,
     feedbackId: string,
     body: string,
-    channel: MessageChannel,
+    channel: SendChannel,
   ) =>
     request<SmsMessage>(
       `${project(orgId, projectId)}/feedback/${feedbackId}/sms`,

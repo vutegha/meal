@@ -128,6 +128,10 @@ const ServiceRequestsPage = lazyRouteComponent(
   () => import("@/features/admin/ServiceRequestsPage"),
   "ServiceRequestsPage",
 );
+const MessagingPage = lazyRouteComponent(
+  () => import("@/features/admin/MessagingPage"),
+  "MessagingPage",
+);
 
 interface RouterContext {
   queryClient: QueryClient;
@@ -288,6 +292,12 @@ const backOfficeRequestsRoute = createRoute({
   getParentRoute: () => backOfficeRoute,
   path: "/demandes",
   component: ServiceRequestsPage,
+});
+
+const backOfficeMessagingRoute = createRoute({
+  getParentRoute: () => backOfficeRoute,
+  path: "/messagerie",
+  component: MessagingPage,
 });
 
 const backOfficeAccountRoute = createRoute({
@@ -495,6 +505,7 @@ const routeTree = rootRoute.addChildren([
     backOfficePaymentsRoute,
     backOfficeInvoicingRoute,
     backOfficeRequestsRoute,
+    backOfficeMessagingRoute,
     backOfficeAccountRoute,
   ]),
   orgRoute.addChildren([

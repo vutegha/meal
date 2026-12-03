@@ -6,7 +6,9 @@
   exécution saisie, valeur d'indicateur attendue, rapport trimestriel à rendre, TdR ou rapport
   soumis qui attend sa validation.
 - `send_alert_emails` envoie sans attendre les alertes (retour sensible, délai dépassé) aux
-  personnes qui l'ont accepté ; `send_weekly_digest` (lundi) résume le reste.
+  personnes qui l'ont accepté : sur WhatsApp (repli SMS) pour qui a donné son numéro et son
+  accord, sinon par e-mail (app/services/messaging.py) ; `send_weekly_digest` (lundi) résume le
+  reste par e-mail.
 
 Une notification ne contient que des références (codes, intitulés, dates), jamais le texte d'un
 retour ni le contact d'une personne : elle peut donc partir par e-mail.
@@ -17,7 +19,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -44,7 +46,7 @@ from app.models import (
     User,
 )
 from app.services import feedback as fb
-from app.services import mailer
+from app.services import mailer, messaging, sms
 
 # Rappel « à rendre bientôt » d'un retour : la veille et le jour de l'échéance.
 FEEDBACK_DUE_SOON_DAYS = 1
@@ -660,9 +662,14 @@ async def _email(
     return await mailer.send(user.email, subject, f"{intro}\n\n{lines}\n\n{footer}")
 
 
+def _phone_channels_ready() -> bool:
+    return sms.real_gateway("whatsapp") is not None or sms.real_gateway("sms") is not None
+
+
 async def send_alert_emails(session: AsyncSession) -> int:
-    """Alertes pas encore envoyées, groupées par personne et organisation."""
-    if not mailer.enabled():
+    """Alertes pas encore envoyées, groupées par personne et organisation : WhatsApp ou SMS
+    pour qui l'a accepté, sinon (ou en cas d'échec) e-mail."""
+    if not mailer.enabled() and not _phone_channels_ready():
         return 0
     rows = await session.execute(
         select(Notification, User, Organization)
@@ -672,12 +679,23 @@ async def send_alert_emails(session: AsyncSession) -> int:
             Notification.urgent.is_(True),
             Notification.emailed_at.is_(None),
             Notification.read_at.is_(None),
-            User.email_alerts.is_(True),
+            or_(User.email_alerts.is_(True), User.phone_alerts.is_(True)),
             User.is_active.is_(True),
         )
         .order_by(Notification.created_at)
     )
     return await _send_grouped(session, list(rows.all()), digest=False)
+
+
+async def _alert_by_phone(
+    session: AsyncSession, user: User, org: Organization, items: list[Notification]
+) -> str | None:
+    language = user.language or org.default_language or "fr"
+    text = render(items[0].kind, items[0].data, language)
+    if len(items) > 1:
+        text += tr(" (+{count} autres alertes)", language, count=len(items) - 1)
+    text = f"{org.name} : {text}"
+    return await messaging.alert_by_phone(session, user, text, _link(org.id), language)
 
 
 async def _send_grouped(
@@ -690,13 +708,29 @@ async def _send_grouped(
         groups.setdefault((row[1].id, row[2].id), []).append(row)
     sent = 0
     now = datetime.now(UTC)
+    config = await messaging.load_settings(session) if not digest else None
     for group in groups.values():
         items = [n for n, _, _ in group]
         _, user, org = group[0]
-        if await _email(session, user, org, items[:30], digest):
+        channel: str | None = None
+        if not digest:
+            channel = await _alert_by_phone(session, user, org, items)
+        wants_email = user.email_digest if digest else user.email_alerts
+        # Qui a choisi le téléphone ne reçoit l'e-mail qu'en repli (si le back-office l'admet).
+        if channel is None and not digest and user.phone_alerts and user.phone:
+            wants_email = wants_email and bool(config and config.fallback_email)
+        if (
+            channel is None
+            and wants_email
+            and mailer.enabled()
+            and await _email(session, user, org, items[:30], digest)
+        ):
+            channel = "email"
+        if channel is not None:
             sent += 1
             for n in items:
                 n.emailed_at = now
+                n.sent_channel = channel
     await session.flush()
     return sent
 

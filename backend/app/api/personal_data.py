@@ -79,7 +79,9 @@ async def search_person(
     if named:
         feedback_filter.append(FeedbackEntry.id.in_(named))
     if phone:
-        phone_ids = select(SmsMessage.feedback_id).where(SmsMessage.phone == phone)
+        phone_ids = select(SmsMessage.feedback_id).where(
+            SmsMessage.phone_index == phone_index(phone)
+        )
         feedback_filter += [
             FeedbackEntry.contact_index == phone_index(phone),
             FeedbackEntry.id.in_(phone_ids),

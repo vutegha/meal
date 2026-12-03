@@ -18,26 +18,12 @@ from sqlalchemy import (
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.engine import Dialect
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy.types import TypeDecorator
 
-from app.core.crypto import decrypt_field, encrypt_field, phone_index
+from app.core.crypto import phone_index
 from app.core.db import Base, IdMixin, TimestampMixin
 from app.models.report import ReportStatus
-
-
-class EncryptedText(TypeDecorator[str]):
-    """Texte chiffré à l'écriture et déchiffré à la lecture (app/core/crypto.py)."""
-
-    impl = Text
-    cache_ok = True
-
-    def process_bind_param(self, value: str | None, dialect: Dialect) -> str | None:
-        return None if value is None else encrypt_field(value)
-
-    def process_result_value(self, value: str | None, dialect: Dialect) -> str | None:
-        return None if value is None else decrypt_field(value)
+from app.models.types import EncryptedText
 
 
 def _enum(cls: type[enum.Enum], name: str) -> Enum:
@@ -185,6 +171,11 @@ class FeedbackEntry(IdMixin, TimestampMixin, Base):
     # volée. `contact_index` permet de retrouver un numéro sans le garder en clair.
     contact: Mapped[str] = mapped_column(EncryptedText, default="")
     contact_index: Mapped[str] = mapped_column(String(40), default="", index=True)
+    # Accord de la personne pour recevoir des messages WhatsApp (règle de Meta pour tout
+    # message dont elle n'est pas à l'origine) : "yes", "no" (elle a répondu STOP) ou "" (pas
+    # demandé). Écrire en premier sur WhatsApp est un accord ; STOP le retire.
+    whatsapp_consent: Mapped[str] = mapped_column(String(10), default="", server_default="")
+    whatsapp_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     status: Mapped[FeedbackStatus] = mapped_column(
         _enum(FeedbackStatus, "feedback_status"), default=FeedbackStatus.RECEIVED
     )
@@ -238,10 +229,17 @@ class SmsMessage(IdMixin, TimestampMixin, Base):
     channel: Mapped[str] = mapped_column(String(20), default="sms")
     direction: Mapped[SmsDirection] = mapped_column(_enum(SmsDirection, "sms_direction"))
     # Numéro de la personne (destinataire ou expéditeur), normalisé : « +243990000000 ».
-    phone: Mapped[str] = mapped_column(String(32), index=True)
+    # Chiffré en base comme le contact des retours ; `phone_index` permet de le retrouver.
+    phone: Mapped[str] = mapped_column(EncryptedText)
+    phone_index: Mapped[str] = mapped_column(String(40), default="", index=True)
     body: Mapped[str] = mapped_column(Text)
-    # queued, sent, failed pour un envoi ; received pour une réception.
+    # Envoi : queued, pending (attend que la personne réponde sur WhatsApp), sent, delivered,
+    # read, failed ; réception : received.
     status: Mapped[str] = mapped_column(String(20))
+    # Modèle WhatsApp approuvé utilisé (hors de la fenêtre de 24 h), sinon vide.
+    template: Mapped[str] = mapped_column(String(100), default="", server_default="")
+    # Dernier changement de statut annoncé par le prestataire (remis, lu, échec).
+    status_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     provider: Mapped[str] = mapped_column(String(30))
     provider_message_id: Mapped[str] = mapped_column(String(100), default="")
     error: Mapped[str] = mapped_column(Text, default="")
@@ -281,3 +279,9 @@ class Lesson(IdMixin, TimestampMixin, Base):
 @event.listens_for(FeedbackEntry, "before_update")
 def _index_contact(_: Any, __: Any, entry: FeedbackEntry) -> None:
     entry.contact_index = phone_index(entry.contact or "")
+
+
+@event.listens_for(SmsMessage, "before_insert")
+@event.listens_for(SmsMessage, "before_update")
+def _index_phone(_: Any, __: Any, message: SmsMessage) -> None:
+    message.phone_index = phone_index(message.phone or "")

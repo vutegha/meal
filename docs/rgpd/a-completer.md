@@ -31,6 +31,10 @@ Cocher au fur et à mesure.
 - [ ] Décider, espace par espace, si l'IA est utilisée (page *Données personnelles*).
 - [ ] Écrire la phrase d'information de l'accusé de réception des SMS, dans la langue des
   communautés (page *Données personnelles*).
+- [ ] WhatsApp : accepter les conditions de la WhatsApp Business Platform et le DPA de Meta
+  dans le Business Manager, et former les équipes à demander et noter l'accord WhatsApp des
+  personnes rencontrées hors WhatsApp (case sur la fiche du retour). Guide :
+  [docs/messagerie](../messagerie/guide-whatsapp-meta.md).
 
 ## Réglages du serveur (`.env`)
 

@@ -29,6 +29,8 @@ class FeedbackIn(BaseModel):
     activity_id: UUID | None = None
     anonymous: bool = False
     contact: str = Field(default="", max_length=300)
+    # Accord de la personne pour être contactée sur WhatsApp : "yes", "no" ou "" (pas demandé).
+    whatsapp_consent: Literal["", "yes", "no"] = ""
     client_uuid: UUID | None = None
 
 
@@ -106,6 +108,7 @@ class FeedbackUpdate(BaseModel):
     activity_id: UUID | None = None
     anonymous: bool | None = None
     contact: str | None = Field(default=None, max_length=300)
+    whatsapp_consent: Literal["", "yes", "no"] | None = None
     status: FeedbackStatus | None = None
     assigned_to: UUID | None = None
     response: str | None = Field(default=None, max_length=10_000)
@@ -127,6 +130,7 @@ class FeedbackOut(BaseModel):
     activity_id: UUID | None
     anonymous: bool
     contact: str
+    whatsapp_consent: str = ""
     status: FeedbackStatus
     assigned_to: UUID | None
     response: str
@@ -172,7 +176,8 @@ class FeedbackStats(BaseModel):
 
 class SmsSendIn(BaseModel):
     body: str = Field(min_length=1, max_length=640)
-    channel: Literal["sms", "whatsapp"] = "sms"
+    # "auto" : canal par défaut de la plateforme (WhatsApp), repli SMS.
+    channel: Literal["auto", "sms", "whatsapp"] = "auto"
     # Laissé vide : le contact enregistré sur le retour.
     to: str | None = Field(default=None, max_length=40)
 
@@ -194,6 +199,9 @@ class SmsOut(BaseModel):
     status: str
     provider: str
     error: LocalizedStr
+    # Modèle WhatsApp approuvé utilisé (invitation à répondre hors de la fenêtre de 24 h).
+    template: str = ""
+    status_at: datetime | None = None
     sent_by: UUID | None
     created_at: datetime
 
@@ -211,6 +219,8 @@ class SmsConfig(BaseModel):
     channels: list[ChannelConfig]
     sender: str
     inbound_enabled: bool
+    # Canal choisi par défaut pour écrire à une personne (back-office) : whatsapp ou sms.
+    default_channel: Literal["sms", "whatsapp"] = "whatsapp"
 
 
 # --- Leçons apprises -----------------------------------------------------------------

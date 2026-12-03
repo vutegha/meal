@@ -10,8 +10,8 @@ Sans clé ou avec le mode « simulated », aucun envoi n'a lieu.
 | Voyage AI (États-Unis) | Extraits de texte pour la recherche | Recherche sémantique | Même réglage ; ou `VOYAGE_API_KEY` vide |
 | Twilio (États-Unis) | Numéro et texte des SMS ou WhatsApp | Plaintes par SMS | `SMS_PROVIDER` / `WHATSAPP_PROVIDER` à `simulated` |
 | Africa's Talking (Kenya) | Numéro et texte des SMS | Plaintes par SMS | `SMS_PROVIDER` à `simulated` |
-| Meta, WhatsApp Cloud API (États-Unis) | Numéro et texte des messages | Plaintes par WhatsApp | `WHATSAPP_PROVIDER` à `simulated` |
-| Fournisseur SMTP `[nom]` | Adresse e-mail, lien de réinitialisation | Mot de passe oublié | `SMTP_HOST` vide |
+| Meta Platforms Ireland / WhatsApp Cloud API (serveurs aux États-Unis et ailleurs) | Numéro et texte des échanges avec les plaignants ; pour les utilisateurs qui l'ont accepté, numéro et texte des alertes (références seulement, jamais le contenu d'une plainte) | Canal par défaut des échanges et des alertes | `WHATSAPP_PROVIDER` à `simulated`, ou canal par défaut « SMS » dans le back-office |
+| Fournisseur SMTP `[nom]` | Adresse e-mail, lien de réinitialisation, alertes et résumé (références seulement) | Mot de passe oublié, notifications | `SMTP_HOST` vide |
 | Suivi des erreurs (Sentry, ou GlitchTip auto-hébergé) `[nom, pays]` | Type d'erreur, route, pile d'appels ; ni corps de requête, ni utilisateur, ni variables | Erreur du serveur | `SENTRY_DSN` vide |
 | Stockage des copies de sauvegarde `[nom, pays]` | Sauvegardes chiffrées (illisibles sans la phrase de passe) | Chaque nuit | `BACKUP_COPY_CMD` vide |
 

@@ -167,6 +167,13 @@ export const fr = {
       "Les rappels apparaissent dans « À faire ». Vous pouvez aussi les recevoir par e-mail, si la plateforme est configurée pour en envoyer. Les e-mails ne contiennent que des références, jamais le texte d'une plainte ni un contact.",
     emailAlerts: "Alertes sans attendre : retour sensible reçu, délai de réponse dépassé",
     emailDigest: "Résumé de la semaine, le lundi matin",
+    phoneTitle: "Alertes sur WhatsApp",
+    phoneIntro:
+      "Recevez les alertes urgentes (retour sensible, délai dépassé) sur WhatsApp, avec repli par SMS puis par e-mail. Votre numéro est chiffré et ne sert qu'à ces alertes ; décochez la case pour les arrêter à tout moment.",
+    phone: "Numéro de téléphone",
+    phoneHint: "Avec l'indicatif du pays, ex. +243 99 000 0000",
+    phoneSave: "Enregistrer le numéro",
+    phoneAlerts: "J'accepte de recevoir les alertes sur WhatsApp ou par SMS à ce numéro",
   },
   account: {
     title: "Mon compte",
@@ -829,7 +836,7 @@ export const fr = {
     sms: {
       open_one: "{{count}} message",
       open_other: "{{count}} messages",
-      start: "Écrire par SMS ou WhatsApp",
+      start: "Écrire par WhatsApp ou SMS",
       awaiting: "Nouveau message",
       title: "Échange par SMS et WhatsApp avec la personne",
       empty: "Aucun message pour l'instant.",
@@ -850,7 +857,25 @@ export const fr = {
       simulateReply: "Simuler une réponse de la personne",
       simulatePrompt: "Texte de la réponse simulée",
       failed: "Échec de l'envoi",
-      status: { queued: "En file", sent: "Envoyé", failed: "Échec", received: "Reçu" },
+      status: {
+        queued: "En file",
+        pending: "En attente de sa réponse",
+        sent: "Envoyé",
+        delivered: "Remis",
+        read: "Lu",
+        failed: "Échec",
+        received: "Reçu",
+      },
+      auto: "Auto ({{channel}}, repli SMS)",
+      consentAsk:
+        "La personne accepte d'être contactée sur WhatsApp (accord demandé et noté, règle de Meta)",
+      consent: {
+        yes: "WhatsApp : la personne a donné son accord.",
+        no: "WhatsApp : la personne a répondu STOP ; les messages partent par SMS.",
+        unknown:
+          "WhatsApp : accord pas encore donné. Sans lui, le message part par SMS, sauf si la personne vous a écrit sur WhatsApp depuis moins de 24 h.",
+      },
+      recordConsent: "Noter son accord WhatsApp",
     },
     channels: {
       hotline: "Ligne téléphonique",
@@ -1813,7 +1838,67 @@ export const fr = {
     role: "Administrateur de la plateforme",
     leave: "Quitter le back-office",
     guard: "Accès tracé · aucune donnée de projet",
-    groups: { steering: "Pilotage", clients: "Clients", consulting: "Conseil" },
+    groups: {
+      steering: "Pilotage",
+      clients: "Clients",
+      consulting: "Conseil",
+      platform: "Plateforme",
+    },
+    messaging: {
+      intro:
+        "WhatsApp est le canal par défaut pour écrire aux personnes qui font un retour et pour les alertes des utilisateurs, avec repli par SMS puis par e-mail. Les jetons restent dans le fichier .env ; seuls les réglages sans secret se changent ici.",
+      whatsappTitle: "WhatsApp (WhatsApp Business Platform de Meta)",
+      provider: "Prestataire",
+      providers: {
+        meta: "Meta (WhatsApp Cloud API)",
+        twilio: "Twilio",
+        africastalking: "Africa's Talking",
+        simulated: "Simulé : aucun message ne part réellement",
+      },
+      webhook: "URL de rappel à déclarer chez Meta (Webhooks › Callback URL)",
+      webhookReady:
+        "Prête : jeton de vérification et secret de l'application renseignés. Abonnez le champ « messages ».",
+      webhookMissing:
+        "Pas encore prête : il faut WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_APP_SECRET et WHATSAPP_VERIFY_TOKEN dans .env, puis redémarrer.",
+      check: "Vérifier la connexion à Meta",
+      checking: "Vérification…",
+      metaStatus: "État des services Meta (metastatus.com)",
+      connected: "Connecté : {{name}} ({{phone}})",
+      quality: "Qualité du numéro selon Meta : {{value}}",
+      last30: "WhatsApp, 30 derniers jours :",
+      guide:
+        "Pas à pas pour créer l'application Meta, obtenir le numéro et le jeton permanent, déclarer l'URL et faire approuver les modèles : docs/messagerie/guide-whatsapp-meta.md.",
+      settingsTitle: "Réglages",
+      defaultChannel: "Canal par défaut",
+      fallbackSms:
+        "Repli par SMS si WhatsApp n'est pas possible (pas d'accord, hors fenêtre de 24 h, échec)",
+      fallbackEmail:
+        "Repli par e-mail pour les alertes des utilisateurs si WhatsApp et SMS échouent",
+      templateFollowup: "Modèle de relance d'un plaignant",
+      templateFollowupHint:
+        "Nom exact du modèle approuvé chez Meta. {{1}} = organisation, {{2}} = référence du retour.",
+      templateAlert: "Modèle d'alerte d'un utilisateur",
+      templateAlertHint: "{{1}} = texte de l'alerte, {{2}} = lien vers « À faire ».",
+      templateLanguages: "Langues des modèles",
+      templateLanguagesHint:
+        "Codes séparés par des virgules (ex. fr, en) ; la première sert par défaut.",
+      save: "Enregistrer",
+      saved: "Réglages enregistrés.",
+      fallbacksTitle: "Canaux de repli",
+      email: "E-mail",
+      sender: "Expéditeur",
+      emailMissing: "SMTP_HOST n'est pas renseigné : aucun e-mail ne part.",
+      phoneUsers_one: "{{count}} utilisateur reçoit ses alertes sur son téléphone.",
+      phoneUsers_other: "{{count}} utilisateurs reçoivent leurs alertes sur leur téléphone.",
+      testTitle: "Envoi d'essai",
+      testIntro:
+        "Sur WhatsApp, Meta n'accepte qu'un modèle approuvé pour un premier message : laissez vide pour envoyer « hello_world », le modèle d'essai fourni par Meta.",
+      testChannel: "Canal",
+      testTo: "Destinataire (numéro ou adresse e-mail)",
+      testTemplate: "Modèle WhatsApp",
+      testSend: "Envoyer l'essai",
+      testOk: "Envoyé. Vérifiez la réception.",
+    },
     requests: {
       nav: "Demandes de services",
       intro: "Demandes de devis reçues par la page Services du site public.",
@@ -1839,6 +1924,7 @@ export const fr = {
       payments: "Paiements",
       invoicing: "Factures",
       requests: "Demandes de services",
+      messaging: "Messagerie",
     },
     overviewIntro: "La plateforme en chiffres, et ce qui demande une action.",
     paymentsIntro: "Confirmer un virement reçu, rembourser, télécharger un reçu.",

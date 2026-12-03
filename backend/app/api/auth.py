@@ -28,7 +28,7 @@ from app.schemas.auth import (
     TotpSetupOut,
 )
 from app.schemas.organization import MeOut, my_organization
-from app.services import accounts, billing, mailer, passwords, ratelimit, sessions
+from app.services import accounts, billing, mailer, passwords, ratelimit, sessions, sms
 from app.services.organizations import create_organization
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -289,6 +289,28 @@ async def update_me(body: MeUpdate, user: CurrentUser, session: SessionDep) -> M
         user.email_alerts = body.email_alerts
     if body.email_digest is not None:
         user.email_digest = body.email_digest
+    if body.phone is not None:
+        phone = sms.normalize_phone(body.phone) if body.phone.strip() else ""
+        if phone is None:
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
+                "Numéro de téléphone invalide : indiquez-le avec l'indicatif du pays "
+                "(ex. +243990000000)",
+            )
+        if phone != user.phone:
+            user.phone = phone
+            # Nouveau numéro : l'accord donné pour l'ancien ne vaut pas pour lui.
+            user.phone_alerts = False
+            user.phone_alerts_consent_at = None
+    if body.phone_alerts is not None:
+        if body.phone_alerts and not user.phone:
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
+                "Indiquez d'abord votre numéro de téléphone",
+            )
+        if body.phone_alerts != user.phone_alerts:
+            user.phone_alerts = body.phone_alerts
+            user.phone_alerts_consent_at = datetime.now(UTC) if body.phone_alerts else None
     await session.commit()
     return await me(user, session)
 
@@ -311,6 +333,8 @@ async def me(user: CurrentUser, session: SessionDep) -> MeOut:
         language=user.language,
         email_alerts=user.email_alerts,
         email_digest=user.email_digest,
+        phone=user.phone or "",
+        phone_alerts=user.phone_alerts,
         is_platform_admin=user.is_platform_admin,
         must_change_password=user.must_change_password,
         totp_enabled=user.totp_enabled_at is not None,

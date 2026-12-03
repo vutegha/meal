@@ -24,6 +24,10 @@ const SECTIONS = [
     key: "consulting",
     links: [{ to: "/back-office/demandes", label: "requests", exact: false }],
   },
+  {
+    key: "platform",
+    links: [{ to: "/back-office/messagerie", label: "messaging", exact: false }],
+  },
 ] as const;
 
 /** Back-office de la plateforme : habillage sombre et bandeau permanent, pour ne jamais le
