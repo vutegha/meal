@@ -22,7 +22,7 @@ export function AuthLayout({
       <div className={cn("w-full space-y-6", wide ? "max-w-lg" : "max-w-sm")}>
         <div className="text-center">
           <Link to="/" aria-label={t("app.name")} className="inline-block">
-            <Logo subtitle className="text-2xl [&_svg]:size-9" />
+            <Logo className="text-2xl [&_svg]:size-9" />
           </Link>
           <p className="text-sm text-slate-500">{t("app.tagline")}</p>
         </div>

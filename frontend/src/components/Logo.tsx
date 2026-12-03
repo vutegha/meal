@@ -1,8 +1,5 @@
 import { cn } from "@/lib/utils";
 
-/** Sous-titre du nom, identique dans toutes les langues. */
-export const SUBTITLE = "MEAL Tracking System";
-
 const ARCS = [-80, 10, 100, 190];
 
 /** Icône « boucle MEAL » : quatre arcs (suivi, évaluation, redevabilité, apprentissage) autour
@@ -32,24 +29,17 @@ export function LogoMark({ className, mono = false }: { className?: string; mono
   );
 }
 
-/** Logo complet : icône et nom « Suivéo » (le é en accent mangue).
- * `tone="light"` pour un fond sombre ; `subtitle` ajoute « MEAL Tracking System » sous le nom. */
+/** Logo complet : icône et nom « Tracéo » (le é, accent mangue, rappelle le tracé).
+ * `tone="light"` pour un fond sombre. */
 export function Logo({
   className,
   tone = "dark",
   mono = false,
-  subtitle = false,
 }: {
   className?: string;
   tone?: "dark" | "light";
   mono?: boolean;
-  subtitle?: boolean;
 }) {
-  const name = (
-    <span className={tone === "light" ? "text-white" : "text-brand-700"}>
-      Suiv<span className={tone === "light" ? "text-mango-300" : "text-mango-600"}>é</span>o
-    </span>
-  );
   return (
     <span
       className={cn(
@@ -59,21 +49,9 @@ export function Logo({
       )}
     >
       <LogoMark mono={mono} className={mono ? "text-mango-500" : undefined} />
-      {subtitle ? (
-        <span className="flex flex-col leading-none">
-          {name}
-          <span
-            className={cn(
-              "mt-1 font-sans text-[0.5em] font-semibold uppercase tracking-[0.14em]",
-              tone === "light" ? "text-white/70" : "text-slate-500",
-            )}
-          >
-            {SUBTITLE}
-          </span>
-        </span>
-      ) : (
-        name
-      )}
+      <span className={tone === "light" ? "text-white" : "text-brand-700"}>
+        Trac<span className={tone === "light" ? "text-mango-300" : "text-mango-600"}>é</span>o
+      </span>
     </span>
   );
 }

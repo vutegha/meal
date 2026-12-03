@@ -49,7 +49,7 @@ class FakeMeta:
             return {"messages": [{"id": f"wamid.out{self.count}"}]}
         if path.endswith("/message_templates"):
             return {"data": [{"name": "suivi_retour", "language": "fr", "status": "APPROVED"}]}
-        return {"display_phone_number": "+243 81 000 0000", "verified_name": "Suivéo"}
+        return {"display_phone_number": "+243 81 000 0000", "verified_name": "Tracéo"}
 
     @property
     def sent(self) -> list[dict[str, Any]]:
@@ -316,7 +316,7 @@ async def test_user_phone_alerts(client: AsyncClient, meta: FakeMeta) -> None:
 
     async with system_session() as session:
         await messaging.save_settings(
-            session, messaging.MessagingSettings(template_alert="alerte_suiveo")
+            session, messaging.MessagingSettings(template_alert="alerte_traceo")
         )
         await session.commit()
 
@@ -339,7 +339,7 @@ async def test_user_phone_alerts(client: AsyncClient, meta: FakeMeta) -> None:
             assert await notifications.send_alert_emails(session) == 1
             await session.commit()
     template = meta.sent[-1]["template"]
-    assert template["name"] == "alerte_suiveo"
+    assert template["name"] == "alerte_traceo"
     alert_text, link = (p["text"] for p in template["components"][0]["parameters"])
     assert "RET-" in alert_text and "avariés" not in alert_text and "811" not in alert_text
     assert link.endswith("/notifications")
@@ -389,7 +389,7 @@ async def test_back_office_messaging(
     )
 
     check = (await client.post(f"{url}/check", headers=h)).json()
-    assert check["ok"] is True and check["phone"]["verified_name"] == "Suivéo"
+    assert check["ok"] is True and check["phone"]["verified_name"] == "Tracéo"
     assert check["templates"][0]["name"] == "suivi_retour"
 
     r = await client.post(

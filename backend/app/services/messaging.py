@@ -1,4 +1,4 @@
-"""Messagerie de Suivéo : WhatsApp par défaut, repli SMS puis e-mail.
+"""Messagerie de Tracéo : WhatsApp par défaut, repli SMS puis e-mail.
 
 - Échanges avec la personne à l'origine d'un retour (`send_to_complainant`) : WhatsApp d'abord.
   Dans les 24 h qui suivent son dernier message WhatsApp, le texte part tel quel. Au-delà, Meta
