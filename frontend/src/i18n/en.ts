@@ -2,7 +2,7 @@ import type { Messages } from "./fr";
 import { invoicingEn } from "./invoicing.en";
 
 export const en: Messages = {
-  app: { name: "Tracéo", tagline: "Monitoring, evaluation, accountability and learning" },
+  app: { name: "Suivéo", tagline: "Monitoring, evaluation, accountability and learning" },
   common: {
     email: "Email address",
     password: "Password",
@@ -1225,7 +1225,7 @@ export const en: Messages = {
       eyebrow: "Consulting services",
       title: "MEAL specialists at your side, beyond the platform",
       intro:
-        "LED Initiatives, the publisher of Tracéo, supports NGOs, UN agencies, donors and public institutions with project design, monitoring and evaluation, studies and change management, in the field or remotely.",
+        "LED Initiatives, the publisher of Suivéo, supports NGOs, UN agencies, donors and public institutions with project design, monitoring and evaluation, studies and change management, in the field or remotely.",
       ctaQuote: "Request a quote",
       ctaAll: "See all services",
       otherTitle: "Need something not listed here?",
@@ -1242,7 +1242,7 @@ export const en: Messages = {
           points: [
             "Theory of change and logical framework",
             "Indicators, MEAL plan and data collection tools",
-            "Setting up and configuring Tracéo",
+            "Setting up and configuring Suivéo",
           ],
         },
         proposal_writing: {
@@ -1287,7 +1287,7 @@ export const en: Messages = {
           points: [
             "Monitoring, evaluation and results-based management",
             "Accountability and complaints handling",
-            "Digital data collection and getting started with Tracéo",
+            "Digital data collection and getting started with Suivéo",
           ],
         },
         consulting: {
@@ -1321,7 +1321,7 @@ export const en: Messages = {
         },
         transfer: {
           title: "Debriefing and handover",
-          text: "Clear deliverables, a debriefing and, if you wish, follow-up in Tracéo.",
+          text: "Clear deliverables, a debriefing and, if you wish, follow-up in Suivéo.",
         },
       },
       form: {
@@ -1346,7 +1346,7 @@ export const en: Messages = {
       },
     },
     audience: {
-      title: "Who is Tracéo for?",
+      title: "Who is Suivéo for?",
       intro:
         "For every team that has to show what its projects change: at headquarters, in the field and to donors.",
       items: {
@@ -1398,7 +1398,7 @@ export const en: Messages = {
     privacy: {
       title: "Privacy",
       intro:
-        "Tracéo is used to monitor projects that affect people, sometimes vulnerable ones. Here is how the platform protects their data and yours.",
+        "Suivéo is used to monitor projects that affect people, sometimes vulnerable ones. Here is how the platform protects their data and yours.",
       sections: {
         data: {
           title: "Data we keep",
@@ -1441,7 +1441,7 @@ export const en: Messages = {
       tagline: "The MEAL platform for NGOs and field teams: plan, collect, report and learn.",
       product: "Product",
       account: "Account",
-      rights: "© {{year}} Tracéo, published by LED Initiatives SARL",
+      rights: "© {{year}} Suivéo, published by LED Initiatives SARL",
       poweredBy: "Powered by",
       legal: "Legal",
     },
@@ -1456,11 +1456,11 @@ export const en: Messages = {
       eyebrow: "AI-assisted monitoring and evaluation",
       title: "From project document to final report, with no re-typing",
       subtitle:
-        "Tracéo reads your proposals, logframes and budgets, drafts the terms of reference for each activity, collects field data even offline and writes reports in which every sentence points to its source.",
+        "Suivéo reads your proposals, logframes and budgets, drafts the terms of reference for each activity, collects field data even offline and writes reports in which every sentence points to its source.",
       ctaPrimary: "Start for free",
       ctaSecondary: "See pricing",
       trialNote: "{{days}}-day free trial, no credit card.",
-      previewAlt: "A project dashboard in Tracéo",
+      previewAlt: "A project dashboard in Suivéo",
       cycleTitle: "The whole project cycle, in one place",
       cycleIntro:
         "Each step builds on what the previous one produced: nothing is typed twice, nothing gets lost between the office and the field.",
@@ -1514,7 +1514,7 @@ export const en: Messages = {
     features: {
       title: "Features",
       intro:
-        "Tracéo covers monitoring, evaluation, accountability and learning for a project, from proposal to final report.",
+        "Suivéo covers monitoring, evaluation, accountability and learning for a project, from proposal to final report.",
       groups: {
         plan: {
           title: "Planning",

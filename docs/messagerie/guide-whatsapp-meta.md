@@ -1,6 +1,6 @@
-# Brancher WhatsApp (WhatsApp Business Platform de Meta) sur Tracéo
+# Brancher WhatsApp (WhatsApp Business Platform de Meta) sur Suivéo
 
-WhatsApp est le canal de messagerie **par défaut** de Tracéo :
+WhatsApp est le canal de messagerie **par défaut** de Suivéo :
 
 - pour écrire aux personnes qui font un retour ou une plainte (registre de la redevabilité) ;
 - pour les **alertes urgentes** des utilisateurs qui ont donné leur numéro dans *Mon compte*.
@@ -8,7 +8,7 @@ WhatsApp est le canal de messagerie **par défaut** de Tracéo :
 Si WhatsApp n'est pas possible (pas d'accord de la personne, hors de la fenêtre de 24 h sans
 modèle, échec chez Meta), le message part **par SMS**, puis, pour les alertes, **par e-mail**.
 
-Tracéo utilise l'API officielle de Meta, la *WhatsApp Cloud API*
+Suivéo utilise l'API officielle de Meta, la *WhatsApp Cloud API*
 ([documentation](https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started)).
 Ce guide va de zéro à un numéro qui envoie et reçoit. Comptez une heure, plus le délai
 d'approbation des modèles par Meta (de quelques minutes à 24 h).
@@ -24,7 +24,7 @@ d'approbation des modèles par Meta (de quelques minutes à 24 h).
   vérification. Il ne doit pas être utilisé dans l'application WhatsApp ou WhatsApp Business ;
   sinon, supprimez d'abord ce compte WhatsApp dans l'application (Paramètres › Compte ›
   Supprimer mon compte).
-- Une **adresse publique en HTTPS** pour le serveur Tracéo (ex. `https://www.traceo.com`). Sur
+- Une **adresse publique en HTTPS** pour le serveur Suivéo (ex. `https://www.suiveo.com`). Sur
   le PC de développement, voir l'étape 6 (tunnel).
 
 > Conseil : faites la **vérification d'entreprise** (Paramètres de l'entreprise › Centre de
@@ -39,7 +39,7 @@ d'approbation des modèles par Meta (de quelques minutes à 24 h).
    **Créer une app**.
 2. Cas d'utilisation : **« Communiquer avec vos clients sur WhatsApp »** (*Connect with
    customers through WhatsApp*). Type d'app : **Entreprise**.
-3. Nom de l'app : `Tracéo` ; adresse e-mail de contact ; choisissez le **portefeuille
+3. Nom de l'app : `Suivéo` ; adresse e-mail de contact ; choisissez le **portefeuille
    d'entreprise** de LED Initiatives.
 4. Dans le tableau de bord de l'app, ouvrez **WhatsApp › Configuration de l'API** (*API Setup*).
    Meta crée automatiquement :
@@ -64,7 +64,7 @@ message** : vous recevez le modèle `hello_world`. Le branchement fonctionne cô
 
 1. Toujours dans **WhatsApp › Configuration de l'API**, cliquez sur **Ajouter un numéro de
    téléphone**.
-2. **Nom affiché** : celui que verront les personnes, par exemple `Tracéo` ou le nom de
+2. **Nom affiché** : celui que verront les personnes, par exemple `Suivéo` ou le nom de
    l'organisation. Il doit correspondre à l'entreprise (règles de Meta sur les noms affichés).
 3. Catégorie : *Organisation à but non lucratif* ou *Services professionnels* ; courte
    description.
@@ -84,12 +84,12 @@ Le jeton de la page *Configuration de l'API* expire après 24 h. Pour le serveur
 jeton **sans expiration**, attaché à un *utilisateur système*.
 
 1. Ouvrez [business.facebook.com/settings](https://business.facebook.com/settings) ›
-   **Utilisateurs › Utilisateurs système** › **Ajouter**. Nom : `traceo-serveur`, rôle :
+   **Utilisateurs › Utilisateurs système** › **Ajouter**. Nom : `suiveo-serveur`, rôle :
    **Administrateur**.
 2. Sélectionnez cet utilisateur › **Attribuer des éléments** :
-   - **Apps** › `Tracéo` › *Contrôle total* ;
+   - **Apps** › `Suivéo` › *Contrôle total* ;
    - **Comptes WhatsApp** › votre compte WhatsApp Business › *Contrôle total*.
-3. **Générer un nouveau jeton** : app `Tracéo`, expiration **Jamais**, autorisations
+3. **Générer un nouveau jeton** : app `Suivéo`, expiration **Jamais**, autorisations
    `whatsapp_business_messaging` et `whatsapp_business_management`.
 4. Copiez le jeton **tout de suite** (Meta ne le remontre plus) dans `WHATSAPP_TOKEN`.
 
@@ -101,7 +101,7 @@ jeton **sans expiration**, attaché à un *utilisateur système*.
 ## 4. Récupérer le secret de l'application et choisir le jeton de vérification
 
 - **Secret de l'application** : tableau de bord de l'app › **Paramètres de l'app › Général** ›
-  *Clé secrète* › **Afficher**. Copiez-la dans `WHATSAPP_APP_SECRET`. Tracéo s'en sert pour
+  *Clé secrète* › **Afficher**. Copiez-la dans `WHATSAPP_APP_SECRET`. Suivéo s'en sert pour
   vérifier la signature (`X-Hub-Signature-256`) de chaque notification : sans elle, l'URL de
   réception refuse tout.
 - **Jeton de vérification** : une valeur que vous inventez, recopiée chez Meta à l'étape 6.
@@ -127,7 +127,7 @@ WHATSAPP_BUSINESS_ACCOUNT_ID=987654321 # étape 1
 WHATSAPP_APP_SECRET=abcdef...          # étape 4
 WHATSAPP_VERIFY_TOKEN=...              # étape 4
 WHATSAPP_API_VERSION=v23.0
-PUBLIC_URL=https://www.traceo.com      # ou l'adresse du tunnel (étape 6)
+PUBLIC_URL=https://www.suiveo.com      # ou l'adresse du tunnel (étape 6)
 ```
 
 - `WHATSAPP_PROVIDER=auto` : WhatsApp (Meta) dès que le jeton et l'identifiant du numéro sont
@@ -145,7 +145,7 @@ docker compose up -d
 `docker compose restart` ne relit **pas** le fichier `.env` : utilisez `up -d`, qui recrée
 l'API et le worker avec les nouvelles valeurs.
 
-Vérifiez dans Tracéo : **Back-office › Messagerie**. Les cinq variables doivent être au vert ;
+Vérifiez dans Suivéo : **Back-office › Messagerie**. Les cinq variables doivent être au vert ;
 cliquez sur **Vérifier la connexion à Meta** : le nom et le numéro s'affichent, avec la liste
 des modèles.
 
@@ -153,15 +153,15 @@ des modèles.
 
 ## 6. Déclarer l'URL de réception (webhook)
 
-Meta appelle Tracéo à chaque message reçu et à chaque accusé (envoyé, remis, lu, échec).
+Meta appelle Suivéo à chaque message reçu et à chaque accusé (envoyé, remis, lu, échec).
 
 ### En production
 
 1. Tableau de bord de l'app › **WhatsApp › Configuration** › **Webhook** › **Modifier**.
-2. **URL de rappel** : `https://www.traceo.com/api/v1/whatsapp/webhook` (l'adresse exacte est
+2. **URL de rappel** : `https://www.suiveo.com/api/v1/whatsapp/webhook` (l'adresse exacte est
    affichée dans Back-office › Messagerie).
 3. **Jeton de vérification** : la valeur de `WHATSAPP_VERIFY_TOKEN`.
-4. **Vérifier et enregistrer**. Meta appelle l'URL ; Tracéo répond si le jeton correspond.
+4. **Vérifier et enregistrer**. Meta appelle l'URL ; Suivéo répond si le jeton correspond.
 5. **Champs du webhook** › **Gérer** › abonnez **`messages`** (il apporte à la fois les
    messages reçus et les statuts de remise).
 
@@ -197,7 +197,7 @@ et déclarez `https://xxxx-yyyy.trycloudflare.com/api/v1/whatsapp/webhook` chez 
 Tant que l'app Meta est en mode **Développement**, seuls les numéros de test et les
 administrateurs de l'app sont joignables. Pour écrire à tout le monde : en haut du tableau de
 bord, passez le mode de l'app à **En ligne** (*Live*). Meta demande l'adresse de la **politique
-de confidentialité** : celle du site Tracéo (lien en pied de page).
+de confidentialité** : celle du site Suivéo (lien en pied de page).
 
 ---
 
@@ -206,7 +206,7 @@ de confidentialité** : celle du site Tracéo (lien en pied de page).
 **Règle de Meta** : on répond librement pendant les **24 h** qui suivent le dernier message de
 la personne. Au-delà, ou pour écrire en premier, seul un **modèle approuvé** est accepté.
 
-Tracéo utilise deux modèles. Créez-les dans le **Gestionnaire WhatsApp** ›
+Suivéo utilise deux modèles. Créez-les dans le **Gestionnaire WhatsApp** ›
 [Modèles de message](https://business.facebook.com/wa/manage/message-templates/) ›
 **Créer un modèle** :
 
@@ -222,21 +222,21 @@ Tracéo utilise deux modèles. Créez-les dans le **Gestionnaire WhatsApp** ›
 - Exemples demandés par Meta : `{{1}}` = `ONG Exemple`, `{{2}}` = `RET-0001`.
 
 Quand l'équipe écrit à une personne hors de la fenêtre de 24 h (et qu'elle a donné son accord),
-Tracéo envoie ce modèle, garde le texte de l'équipe « en attente de sa réponse », et l'envoie
+Suivéo envoie ce modèle, garde le texte de l'équipe « en attente de sa réponse », et l'envoie
 **automatiquement** dès que la personne répond. Le modèle ne contient ni le texte de la plainte
 ni aucune donnée sensible.
 
 ### Modèle d'alerte d'un utilisateur
 
-- Catégorie : **Utilitaire** ; nom : `alerte_traceo` ; langue : **Français**.
+- Catégorie : **Utilitaire** ; nom : `alerte_suiveo` ; langue : **Français**.
 - Corps :
 
   ```text
-  Alerte Tracéo : {{1}}. Pour la traiter, ouvrez {{2}} (connexion requise).
+  Alerte Suivéo : {{1}}. Pour la traiter, ouvrez {{2}} (connexion requise).
   ```
 
 - Exemples : `{{1}}` = `KIW : le retour RET-0004 a dépassé son délai de réponse`, `{{2}}` =
-  `https://www.traceo.com/orgs/…/notifications`.
+  `https://www.suiveo.com/orgs/…/notifications`.
 
 Pour des utilisateurs anglophones, créez les **mêmes noms** en langue **Anglais** :
 
@@ -245,14 +245,14 @@ Hello, {{1}} has a reply about your message (ref. {{2}}). Reply to this message 
 ```
 
 ```text
-Tracéo alert: {{1}}. To handle it, open {{2}} (sign-in required).
+Suivéo alert: {{1}}. To handle it, open {{2}} (sign-in required).
 ```
 
 Meta interdit une variable tout au début ou tout à la fin du corps : gardez les phrases
 ci-dessus telles quelles.
 
 Une fois les modèles **Approuvés** : **Back-office › Messagerie › Réglages**, saisissez
-`suivi_retour` et `alerte_traceo`, langues `fr, en`, puis **Enregistrer**. (On peut aussi les
+`suivi_retour` et `alerte_suiveo`, langues `fr, en`, puis **Enregistrer**. (On peut aussi les
 mettre dans `.env` : `WHATSAPP_TEMPLATE_FOLLOWUP`, `WHATSAPP_TEMPLATE_ALERT`,
 `WHATSAPP_TEMPLATE_LANGUAGE=fr,en` ; le back-office l'emporte.)
 
@@ -279,7 +279,7 @@ mettre dans `.env` : `WHATSAPP_TEMPLATE_FOLLOWUP`, `WHATSAPP_TEMPLATE_ALERT`,
 - Une personne qui **écrit la première** sur WhatsApp accepte la réponse.
 - Pour une personne rencontrée autrement (réunion, ligne d'écoute), demandez son accord et
   cochez **« La personne accepte d'être contactée sur WhatsApp »** dans la fiche. Sans accord,
-  Tracéo écrit par SMS.
+  Suivéo écrit par SMS.
 - **STOP** (ou ARRÊT) retire l'accord.
 - Les numéros sont **chiffrés** en base. Les alertes aux utilisateurs ne contiennent que des
   références (code du projet, référence, dates), jamais le texte d'une plainte ni un contact.

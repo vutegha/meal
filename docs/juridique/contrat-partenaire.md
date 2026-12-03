@@ -1,4 +1,4 @@
-# Contrat d'abonnement et de services — Plateforme Tracéo
+# Contrat d'abonnement et de services — Plateforme Suivéo
 
 **Projet de contrat**, version du [JJ mois AAAA], à faire relire par un juriste avant toute
 signature. Les passages `[entre crochets]` sont à compléter ou à arbitrer.
@@ -25,7 +25,7 @@ ensemble « les Parties ».
 
 ## Préambule
 
-L'Éditeur conçoit et exploite Tracéo, une plateforme en ligne de suivi, d'évaluation, de
+L'Éditeur conçoit et exploite Suivéo, une plateforme en ligne de suivi, d'évaluation, de
 redevabilité et d'apprentissage (MEAL) destinée aux organisations qui mettent en œuvre des
 projets de développement ou d'aide humanitaire.
 
@@ -71,7 +71,7 @@ le même sens dans le présent contrat. En outre :
 ## Article 2 — Objet
 
 Le contrat fixe les conditions dans lesquelles l'Éditeur fournit au Partenaire l'accès à la
-plateforme Tracéo selon la formule et les options choisies, les prestations d'accompagnement
+plateforme Suivéo selon la formule et les options choisies, les prestations d'accompagnement
 prévues aux conditions particulières, et le traitement des données personnelles pour le compte
 du Partenaire.
 

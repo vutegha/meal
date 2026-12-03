@@ -4,7 +4,7 @@ Version du [JJ mois AAAA]
 
 ## Éditeur
 
-La plateforme Tracéo, accessible à l'adresse [www.traceo.com](https://www.traceo.com), est éditée par LED Initiatives ([www.ledinitiatives.com](https://www.ledinitiatives.com)) :
+La plateforme Suivéo, accessible à l'adresse [www.suiveo.com](https://www.suiveo.com), est éditée par LED Initiatives ([www.ledinitiatives.com](https://www.ledinitiatives.com)) :
 
 - **LED Initiatives SARL** [dénomination exacte à vérifier au RCCM : le compte bancaire est au nom de « Leadership Entrepreneuriat et Développement SARL »], société à responsabilité limitée de droit congolais, régie par l'Acte uniforme OHADA relatif au droit des sociétés commerciales et du groupement d'intérêt économique ;
 - capital social : [montant et devise] ;
@@ -25,13 +25,13 @@ La plateforme et ses données sont hébergées par [nom de l'hébergeur, forme j
 
 ## Propriété intellectuelle
 
-Le logiciel Tracéo, son code, sa structure, ses bases de données, ses textes, son logo, sa charte graphique et la marque « Tracéo » sont la propriété exclusive de LED Initiatives SARL, sous réserve des composants libres de tiers, qui restent soumis à leurs propres licences. Ils sont protégés par la législation congolaise sur le droit d'auteur et la propriété industrielle et par les conventions internationales auxquelles la République démocratique du Congo est partie.
+Le logiciel Suivéo, son code, sa structure, ses bases de données, ses textes, son logo, sa charte graphique et la marque « Suivéo » sont la propriété exclusive de LED Initiatives SARL, sous réserve des composants libres de tiers, qui restent soumis à leurs propres licences. Ils sont protégés par la législation congolaise sur le droit d'auteur et la propriété industrielle et par les conventions internationales auxquelles la République démocratique du Congo est partie.
 
 Toute reproduction, représentation, adaptation ou extraction, totale ou partielle, sans autorisation écrite de LED Initiatives SARL est interdite, en dehors de l'usage prévu par la [licence d'utilisation](/licence) et les [conditions générales d'utilisation](/conditions-generales).
 
 Les contenus déposés par les organisations clientes (documents de projet, données de terrain, rapports, photos) restent leur propriété.
 
-[À vérifier : dépôt de la marque « Tracéo » et enregistrement du domaine traceo.com au nom de LED Initiatives SARL.]
+[À vérifier : dépôt de la marque « Suivéo » et enregistrement du domaine suiveo.com au nom de LED Initiatives SARL.]
 
 ## Données personnelles
 

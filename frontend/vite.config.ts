@@ -16,8 +16,8 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg"],
       manifest: {
-        name: "Tracéo",
-        short_name: "Tracéo",
+        name: "Suivéo · MEAL Tracking System",
+        short_name: "Suivéo",
         description: "Suivi, évaluation, redevabilité et apprentissage des projets",
         lang: "fr",
         theme_color: "#0f5f58",

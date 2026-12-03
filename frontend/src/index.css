@@ -4,7 +4,7 @@
 @import "@fontsource-variable/bricolage-grotesque";
 @import "@fontsource-variable/jetbrains-mono";
 
-/* Charte Tracéo : Kivu (sarcelle profond), Lagon, Mangue (accent), Encre, Brume.
+/* Charte Suivéo : Kivu (sarcelle profond), Lagon, Mangue (accent), Encre, Brume.
    Les gris sont légèrement teintés de sarcelle pour s'accorder à la couleur principale. */
 @theme {
   --font-sans: "Inter Variable", "Segoe UI", system-ui, sans-serif;

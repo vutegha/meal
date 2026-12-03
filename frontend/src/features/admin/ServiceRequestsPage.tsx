@@ -81,7 +81,7 @@ function RequestCard({ item }: { item: ServiceRequest }) {
     dateStyle: "medium",
     timeStyle: "short",
   });
-  const subject = encodeURIComponent(`Tracéo : ${t(`site.services.items.${item.service}.title`)}`);
+  const subject = encodeURIComponent(`Suivéo : ${t(`site.services.items.${item.service}.title`)}`);
 
   return (
     <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
