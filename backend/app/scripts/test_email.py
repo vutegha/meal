@@ -30,7 +30,7 @@ def main() -> None:
     message = mailer.build(
         sys.argv[1],
         f"{settings.app_name} : essai d'envoi",
-        "Cet e-mail confirme que les réglages SMTP de Tracéo fonctionnent.",
+        "Cet e-mail confirme que les réglages SMTP de Suivéo fonctionnent.",
     )
     try:
         mailer.send_now(message)

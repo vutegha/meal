@@ -1,6 +1,6 @@
 # E-mails : réglages SMTP
 
-Tracéo envoie des e-mails par un serveur SMTP pour :
+Suivéo envoie des e-mails par un serveur SMTP pour :
 
 - le lien **« Mot de passe oublié »** ;
 - les **alertes urgentes** (retour sensible, délai dépassé) des personnes qui n'ont pas choisi
@@ -17,10 +17,10 @@ Les reçus et factures ne partent pas par e-mail : ils se téléchargent en PDF.
 | `SMTP_HOST` | Serveur SMTP. **Vide : aucun e-mail ne part.** | `mail.ledinitiatives.com` |
 | `SMTP_PORT` | Port | `587` (STARTTLS) ou `465` (SSL) |
 | `SMTP_SECURITY` | `auto` (SSL sur 465, STARTTLS sinon), `starttls`, `ssl` ou `none` | `auto` |
-| `SMTP_USER` | Identifiant (souvent l'adresse complète). Vide : pas d'authentification | `no-reply@traceo.com` |
+| `SMTP_USER` | Identifiant (souvent l'adresse complète). Vide : pas d'authentification | `no-reply@suiveo.com` |
 | `SMTP_PASSWORD` | Mot de passe (ou « mot de passe d'application ») | |
-| `SMTP_FROM` | Expéditeur affiché. Vide : `SMTP_USER` | `Tracéo <no-reply@traceo.com>` |
-| `PUBLIC_URL` | Adresse du site, reprise dans les liens des e-mails | `https://www.traceo.com` |
+| `SMTP_FROM` | Expéditeur affiché. Vide : `SMTP_USER` | `Suivéo <no-reply@suiveo.com>` |
+| `PUBLIC_URL` | Adresse du site, reprise dans les liens des e-mails | `https://www.suiveo.com` |
 
 Ces noms sont exactement ceux lus par le serveur (`backend/app/core/config.py`) et transmis à
 l'API et au worker par `docker-compose.yml`. Une variable mal orthographiée (ex. `STMP_HOST`,

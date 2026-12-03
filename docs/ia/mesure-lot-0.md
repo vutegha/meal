@@ -1,6 +1,6 @@
 # Lot 0 : mesurer l'IA avec la vraie clé
 
-Toutes les fonctions IA de Tracéo ont été testées avec un modèle simulé. Ce lot les fait tourner
+Toutes les fonctions IA de Suivéo ont été testées avec un modèle simulé. Ce lot les fait tourner
 sur 3 à 5 vrais projets pour relever les coûts, les durées et la qualité, puis recalibrer les
 crédits, les plafonds et le choix des modèles. Budget à prévoir : quelques dollars.
 

@@ -1,4 +1,4 @@
-# Architecture de Tracéo
+# Architecture de Suivéo
 
 Ce document décrit l'architecture cible de l'application et l'état actuel de sa mise en œuvre. Le cahier des charges complet est dans [prompt-lancement.md](prompt-lancement.md) ; le modèle de données dans [data-model.md](data-model.md) ; le découpage en tickets dans [roadmap.md](roadmap.md) ; les décisions dans [adr/](adr/).
 

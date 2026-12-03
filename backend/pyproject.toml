@@ -1,7 +1,7 @@
 [project]
 name = "wemeal-backend"
 version = "0.1.0"
-description = "API de Tracéo"
+description = "API de Suivéo"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115",
