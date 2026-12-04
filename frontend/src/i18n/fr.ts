@@ -1472,9 +1472,10 @@ export const fr = {
       frenchOnly: "Ce texte n'existe qu'en français pour le moment.",
     },
     home: {
-      title: "Du document de projet au rapport final, sans ressaisie",
+      title:
+        "Tout en un seul outil, du projet à la décision, sans ressaisie : vous pilotez, Tracéo fait le travail lourd.",
       subtitle:
-        "Tracéo lit vos propositions, cadres logiques et budgets, prépare les termes de référence de chaque activité, collecte les données sur le terrain même sans connexion et rédige des rapports dont chaque phrase renvoie à sa source.",
+        "Déposez votre document de projet : Tracéo IA extrait le cadre logique et les activités, propose TdR et approche de mise en œuvre localisée, suit indicateurs et budget en temps réel, organise collecte, redevabilité et apprentissage, et transforme vos leçons apprises en notes techniques contextuelles. Pour les ONG comme pour les entreprises.",
       ctaPrimary: "Commencer gratuitement",
       ctaSecondary: "Voir les tarifs",
       trialNote: "{{days}} jours d'essai gratuit, sans carte bancaire.",

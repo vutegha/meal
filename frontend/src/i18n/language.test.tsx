@@ -72,11 +72,13 @@ afterEach(async () => {
 
 it("passe le site en anglais et retient le choix sur l'appareil", async () => {
   setup("/");
-  await screen.findByRole("heading", { name: /Du document de projet au rapport final/ });
+  await screen.findByRole("heading", { name: /Tout en un seul outil, du projet à la décision/ });
   const user = userEvent.setup();
   await user.click(screen.getAllByRole("button", { name: "English" })[0]);
   expect(
-    await screen.findByRole("heading", { name: /From project document to final report/ }),
+    await screen.findByRole("heading", {
+      name: /Everything in one tool, from project to decision/,
+    }),
   ).toBeInTheDocument();
   expect(currentLanguage()).toBe("en");
   expect(storedLanguage()).toBe("en");

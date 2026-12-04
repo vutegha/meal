@@ -78,7 +78,7 @@ afterEach(() => {
 it("présente l'application aux visiteurs sur la page d'accueil", async () => {
   setup("/");
   expect(
-    await screen.findByRole("heading", { name: /Du document de projet au rapport final/ }),
+    await screen.findByRole("heading", { name: /Tout en un seul outil, du projet à la décision/ }),
   ).toBeInTheDocument();
   expect(screen.getAllByRole("link", { name: "Tarifs" })[0]).toHaveAttribute("href", "/tarifs");
 });

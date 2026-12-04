@@ -1453,9 +1453,10 @@ export const en: Messages = {
         "This text is currently available in French only. The French version is the binding one.",
     },
     home: {
-      title: "From project document to final report, with no re-typing",
+      title:
+        "Everything in one tool, from project to decision, with no re-typing: you lead, Tracéo does the heavy lifting.",
       subtitle:
-        "Tracéo reads your proposals, logframes and budgets, drafts the terms of reference for each activity, collects field data even offline and writes reports in which every sentence points to its source.",
+        "Upload your project document: Tracéo AI extracts the logframe and activities, proposes terms of reference and a localised implementation approach, tracks indicators and budget in real time, organises data collection, accountability and learning, and turns your lessons learned into context-specific technical notes. For NGOs and companies alike.",
       ctaPrimary: "Start for free",
       ctaSecondary: "See pricing",
       trialNote: "{{days}}-day free trial, no credit card.",
