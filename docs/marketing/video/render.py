@@ -412,13 +412,13 @@ def scene_cta(t, dur):
         bw = tw + 110
         d.rounded_rectangle([W / 2 - bw / 2, by - 40 + 15 * (1 - q), W / 2 + bw / 2, by + 40 + 15 * (1 - q)], radius=40, fill=MANGUE + (int(255 * q),))
         d.text((W / 2, by + 15 * (1 - q)), label, font=f, fill=ENCRE + (int(255 * q),), anchor="mm")
-        d.text((W / 2, by + 85), "Sans carte bancaire · Pour les ONG et les projets de développement", font=font("med", 28 if V else 26), fill=(185, 230, 224, int(255 * q)), anchor="mm")
+        d.text((W / 2, by + 95), "www.traceo.ledinitiatives.com", font=font("bold", 44 if V else 46), fill=WHITE + (int(255 * q),), anchor="mm")
         im.alpha_composite(layer)
     r = ease((t - 3.6) / 0.6)
     if r > 0:
         layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(layer)
-        d.text((W / 2, H - (80 if V else 140)), "Une solution LED Initiatives  ·  www.ledinitiatives.com", font=font("med", 28), fill=(220, 232, 230, int(220 * r)), anchor="mm")
+        d.text((W / 2, H - (55 if V else 140)), "Sans carte bancaire  ·  Une solution LED Initiatives", font=font("med", 26), fill=(220, 232, 230, int(220 * r)), anchor="mm")
         im.alpha_composite(layer)
     return im
 
@@ -495,8 +495,36 @@ def build():
     scenes.append(("s7", dur("s7"), make_feature("04  Rapporter", ["Vos indicateurs", "en temps réel"], ["Tableau de bord, budget et synthèse", "claire pour vos bailleurs."], [(b7, bx, by, 0.3)])))
 
     b8 = Browser(SH + "demander.png", BW, BH, start=(0, 0, 1), end=(0.2, 0.08, 0.7))
-    scenes.append(("s8", dur("s8", 0.6), make_feature("Apprendre", ["Demandez", "à votre projet"], ["Des réponses qui citent", "leurs sources."], [(b8, bx, by, 0.3)])))
+    scenes.append(("s8", dur("s8", 0.6), make_feature("Interroger", ["Demandez", "à votre projet"], ["Des réponses qui citent", "leurs sources."], [(b8, bx, by, 0.3)])))
 
+    # Apprentissage : leçons localisées, puis note conceptuelle proposée à partir d'elles
+    if V:
+        bl = Browser(SH + "lecons.png", 940, 620, start=(0.1, 0, 0.9), end=(0.2, 0.08, 0.62))
+        bn = Browser(SH + "note-conceptuelle.png", 940, 620, start=(0.12, 0.25, 0.75), end=(0.2, 0.36, 0.62))
+        dev11 = [(bl, 860, 140, 0.3), (bn, 920, 400, 0.42 * (pad_in + VO["s11"] + pad_out + 0.6))]
+        tag_xy = (1440, 330)
+    else:
+        bl = Browser(SH + "lecons.png", 1000, 760, start=(0.12, 0, 0.75), end=(0.2, 0.08, 0.55))
+        bn = Browser(SH + "note-conceptuelle.png", 1000, 760, start=(0.15, 0.25, 0.7), end=(0.2, 0.36, 0.55))
+        dev11 = [(bl, 40, 640, 0.3), (bn, 40, 1060, 0.42 * (pad_in + VO["s11"] + pad_out + 0.6))]
+        tag_xy = (560, 1000)
+
+    def soon_tag(im, t, dur):
+        p = ease((t - dev11[1][3] - 0.5) / 0.5)
+        if p <= 0:
+            return
+        x, y = tag_xy
+        label = "Agent IA · idées de projets"
+        f = font("bold", 26)
+        w = f.getlength(label) + 60
+        layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        yy = y + 15 * (1 - p)
+        d.rounded_rectangle([x, yy, x + w, yy + 54], radius=27, fill=MANGUE + (int(255 * p),))
+        d.text((x + 30, yy + 27), label, font=f, fill=ENCRE + (int(255 * p),), anchor="lm")
+        im.alpha_composite(layer)
+
+    scenes.append(("s11", dur("s11", 0.6), make_feature("Apprendre", ["Des leçons", "aux notes", "conceptuelles"], ["Leçons apprises par zone ; l'agent IA", "en tire des idées de projets."], dev11, soon_tag)))
     scenes.append(("s9", dur("s9", 0.8), scene_features))
     scenes.append(("s10", dur("s10", 2.8), scene_cta))
     return scenes
