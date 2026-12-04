@@ -1473,9 +1473,9 @@ export const fr = {
     },
     home: {
       title:
-        "Tout en un seul outil, du projet à la décision, sans ressaisie : vous pilotez, Tracéo fait le travail lourd.",
+        "Tout en un seul outil, du projet à la décision : vous pilotez, Tracéo fait le travail lourd.",
       subtitle:
-        "Déposez votre document de projet : Tracéo IA extrait le cadre logique et les activités, propose TdR et approche de mise en œuvre localisée, suit indicateurs et budget en temps réel, organise collecte, redevabilité et apprentissage, et transforme vos leçons apprises en notes techniques contextuelles. Pour les ONG comme pour les entreprises.",
+        "Tracéo IA lit votre document de projet et en tire cadre logique, activités, TdR et approche de mise en œuvre localisée. Suivez indicateurs et budget en temps réel, collectez sur le terrain, rendez compte aux communautés, et transformez vos leçons apprises en notes techniques adaptées au contexte. Pour les ONG et les entreprises.",
       ctaPrimary: "Commencer gratuitement",
       ctaSecondary: "Voir les tarifs",
       trialNote: "{{days}} jours d'essai gratuit, sans carte bancaire.",
