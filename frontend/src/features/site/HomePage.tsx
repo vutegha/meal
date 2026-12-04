@@ -24,10 +24,7 @@ export function HomePage() {
       <section className="overflow-hidden bg-gradient-to-b from-brand-50 via-white to-white px-4 pt-16 pb-12">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
           <div>
-            <p className="text-sm font-semibold tracking-wide text-brand-700 uppercase">
-              {t("site.home.eyebrow")}
-            </p>
-            <h1 className="mt-3 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
+            <h1 className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
               {t("site.home.title")}
             </h1>
             <p className="mt-5 text-lg text-slate-600">{t("site.home.subtitle")}</p>

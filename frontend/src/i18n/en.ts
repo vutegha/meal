@@ -1453,10 +1453,10 @@ export const en: Messages = {
         "This text is currently available in French only. The French version is the binding one.",
     },
     home: {
-      eyebrow: "AI-assisted monitoring and evaluation",
-      title: "From project document to final report, with no re-typing",
+      title:
+        "Everything in one tool, from project to decision: you lead, Tracéo does the heavy lifting.",
       subtitle:
-        "Tracéo reads your proposals, logframes and budgets, drafts the terms of reference for each activity, collects field data even offline and writes reports in which every sentence points to its source.",
+        "Tracéo AI reads your project document and proposes the logframe, activities, terms of reference and a localised implementation approach. Track indicators and budget in real time, collect data in the field, report back to communities, and turn your lessons learned into technical notes adapted to the context. For NGOs and companies.",
       ctaPrimary: "Start for free",
       ctaSecondary: "See pricing",
       trialNote: "{{days}}-day free trial, no credit card.",
