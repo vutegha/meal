@@ -2,8 +2,8 @@ import json, sys, numpy as np, soundfile as sf, subprocess
 from scipy.signal import resample_poly
 FMT=sys.argv[1]
 tl=json.load(open(f'timeline-{FMT}.json')); total=tl['total']; SR=48000
-subprocess.run(['python3','music.py',str(total),'music.wav'],check=True)
-mus,_=sf.read('music.wav'); n=len(mus)
+subprocess.run(['python3','music.py',str(total),f'music-{FMT}.wav'],check=True)
+mus,_=sf.read(f'music-{FMT}.wav'); n=len(mus)
 vo=np.zeros(n); duck=np.zeros(n)
 srt=[]
 texts=json.load(open('vo_texts.json'))

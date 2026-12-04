@@ -31,10 +31,14 @@ Le tableau de bord suit vos indicateurs et votre budget en temps réel, avec une
 Une question ? Demandez à votre projet : la réponse cite ses sources.
 
 9
-00:00:55,670 --> 00:01:03,108
-Bilingue français et anglais. Utilisable hors ligne. Conforme au RGPD. Exports Word, PDF et Excel.
+00:00:55,670 --> 00:01:03,683
+Chaque leçon apprise est classée par zone. L'agent IA de Tracéo en tire des notes conceptuelles qui répondent aux besoins réels des communautés.
 
 10
-00:01:04,910 --> 00:01:10,376
-Tracéo. Moins d'administratif, plus d'impact. Essayez-le gratuitement pendant quatorze jours.
+00:01:05,280 --> 00:01:12,718
+Bilingue français et anglais. Utilisable hors ligne. Conforme au RGPD. Exports Word, PDF et Excel.
+
+11
+00:01:14,520 --> 00:01:21,888
+Tracéo. Moins d'administratif, plus d'impact. Essayez-le gratuitement sur traceo.ledinitiatives.com.
 
