@@ -1441,7 +1441,7 @@ export const en: Messages = {
       tagline: "The MEAL platform for NGOs and field teams: plan, collect, report and learn.",
       product: "Product",
       account: "Account",
-      rights: "© {{year}} Tracéo, published by LED Initiatives SARL",
+      rights: "© {{year}} Tracéo, published by {{company}}",
       poweredBy: "Powered by",
       legal: "Legal",
     },

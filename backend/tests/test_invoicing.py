@@ -177,3 +177,65 @@ async def test_logos(client: AsyncClient) -> None:
 
     r = await client.delete("/api/v1/admin/invoicing/logo", headers=admin["headers"])
     assert r.json()["has_logo"] is False
+
+
+async def test_publisher_is_public_and_follows_the_back_office(client: AsyncClient) -> None:
+    r = await client.get("/api/v1/legal/publisher")
+    assert r.status_code == 200, r.text
+    data = r.json()
+    assert data["company_name"] == "LED Initiatives SARL"
+    assert data["head_office"].startswith("Kinshasa")
+    assert any("Complexe VISSO" in office for office in data["offices"])
+    assert data["platform_url"] == "www.traceo.com"
+    assert data["head_office_history"] == []
+    # Jamais de coordonnées bancaires sur le site public.
+    assert "RAWBANK" not in r.text and "01067212001" not in r.text
+
+    admin = await platform_admin(client)
+    r = await client.put(
+        "/api/v1/admin/invoicing",
+        json={
+            "head_office": "Av. de la Justice 10, Gombe, Kinshasa",
+            "office_address": (
+                "Bureau de Goma, Av. du Port 12\nBureau de Lubumbashi, Av. Mama Yemo 5"
+            ),
+            "share_capital": "10 000 USD",
+            "legal_representative": "Jean Exemple, gérant",
+        },
+        headers=admin["headers"],
+    )
+    assert r.status_code == 200, r.text
+    assert [h["address"] for h in r.json()["head_office_history"]] == [
+        "Kinshasa, République Démocratique du Congo"
+    ]
+
+    data = (await client.get("/api/v1/legal/publisher")).json()
+    assert data["head_office"] == "Av. de la Justice 10, Gombe, Kinshasa"
+    assert data["offices"] == [
+        "Bureau de Goma, Av. du Port 12",
+        "Bureau de Lubumbashi, Av. Mama Yemo 5",
+    ]
+    assert data["share_capital"] == "10 000 USD"
+    assert data["legal_representative"] == "Jean Exemple, gérant"
+    assert len(data["head_office_history"]) == 1
+
+    # Enregistrer sans changer le siège n'ajoute rien à l'historique.
+    r = await client.put(
+        "/api/v1/admin/invoicing",
+        json={"head_office": "Av. de la Justice 10, Gombe, Kinshasa"},
+        headers=admin["headers"],
+    )
+    assert len(r.json()["head_office_history"]) == 1
+
+
+async def test_invoice_lists_every_office(client: AsyncClient) -> None:
+    admin = await platform_admin(client)
+    await client.put(
+        "/api/v1/admin/invoicing",
+        json={"office_address": "Goma, Complexe VISSO\nBukavu, Av. Kabare 3"},
+        headers=admin["headers"],
+    )
+    ctx = await register(client, "offices@x.org", org="ONG Bureaux")
+    payment = (await announce(client, ctx, plan="team", cycle="annual"))["payment"]
+    text = await receipt(client, ctx, payment["id"])
+    assert "Goma, Complexe VISSO" in text and "Bukavu, Av. Kabare 3" in text

@@ -3,6 +3,7 @@ import { type ChangeEvent, type FormEvent, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button, Card, ErrorText, Field, Select } from "@/components/ui";
+import { Textarea } from "@/components/ui/input";
 import { download, fetchBlob } from "@/lib/api";
 import {
   CUSTOMER_FIELDS,
@@ -11,6 +12,7 @@ import {
   type InvoiceIssuer,
   invoicingApi,
   ISSUER_GROUPS,
+  MULTILINE_FIELDS,
   type OrgInvoicing,
   type PlatformInvoicing,
   toValues,
@@ -75,6 +77,7 @@ function PlatformSettings() {
     <>
       <p className="text-sm text-slate-600">{t("invoicing.platformHint")}</p>
       <IssuerForm
+        platform
         initial={toValues(data.issuer)}
         placeholders={toValues(data.defaults)}
         pending={save.isPending}
@@ -85,6 +88,20 @@ function PlatformSettings() {
           save.mutate(values);
         }}
       />
+      {data.head_office_history && data.head_office_history.length > 0 && (
+        <Card title={t("invoicing.history.title")}>
+          <ul className="space-y-1 text-sm text-slate-700">
+            {data.head_office_history.map((change) => (
+              <li key={`${change.address}-${change.until}`}>
+                {t("invoicing.history.item", {
+                  address: change.address,
+                  date: new Date(change.until).toLocaleDateString(),
+                })}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       <LogoCard
         hasOwn={data.has_logo}
         imagePath={invoicingApi.platformLogoPath}
@@ -188,6 +205,7 @@ export function CustomerFields({
 }
 
 function IssuerForm({
+  platform = false,
   initial,
   placeholders,
   pending,
@@ -195,6 +213,7 @@ function IssuerForm({
   message,
   onSubmit,
 }: {
+  platform?: boolean;
   initial: Values;
   placeholders: Values;
   pending: boolean;
@@ -210,20 +229,37 @@ function IssuerForm({
   };
   return (
     <form onSubmit={submit} className="space-y-6">
-      {ISSUER_GROUPS.map((group) => (
+      {ISSUER_GROUPS.filter((group) => platform || !("platformOnly" in group)).map((group) => (
         <Card key={group.key} title={t(`invoicing.groups.${group.key}`)}>
+          {"platformOnly" in group && (
+            <p className="mb-3 text-sm text-slate-600">{t("invoicing.legalHint")}</p>
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
-            {group.fields.map((field) => (
-              <Field
-                key={field}
-                label={t(`invoicing.issuer.${field}`)}
-                hint={field === "vat_rate" ? t("invoicing.issuer.vat_hint") : undefined}
-                inputMode={field === "vat_rate" ? "decimal" : undefined}
-                value={values[field] ?? ""}
-                placeholder={placeholders[field] ?? ""}
-                onChange={(e) => setValues({ ...values, [field]: e.target.value })}
-              />
-            ))}
+            {group.fields.map((field) =>
+              MULTILINE_FIELDS.includes(field) ? (
+                <label key={field} className="block text-sm sm:col-span-2">
+                  <span className="mb-1 block font-medium text-slate-700">
+                    {t(`invoicing.issuer.${field}`)}
+                  </span>
+                  <Textarea
+                    rows={3}
+                    value={values[field] ?? ""}
+                    placeholder={placeholders[field] ?? ""}
+                    onChange={(e) => setValues({ ...values, [field]: e.target.value })}
+                  />
+                </label>
+              ) : (
+                <Field
+                  key={field}
+                  label={t(`invoicing.issuer.${field}`)}
+                  hint={field === "vat_rate" ? t("invoicing.issuer.vat_hint") : undefined}
+                  inputMode={field === "vat_rate" ? "decimal" : undefined}
+                  value={values[field] ?? ""}
+                  placeholder={placeholders[field] ?? ""}
+                  onChange={(e) => setValues({ ...values, [field]: e.target.value })}
+                />
+              ),
+            )}
           </div>
         </Card>
       ))}

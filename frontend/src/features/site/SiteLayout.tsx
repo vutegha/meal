@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -5,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Logo } from "@/components/Logo";
 import { buttonVariants } from "@/components/ui/button";
 import { SERVICES } from "@/lib/services";
+import { publisherQuery } from "@/lib/publisher";
 import { tokenStore } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -21,6 +23,12 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const signedIn = !!tokenStore.get();
+  // Éditeur réglé au back-office (Factures), avec les valeurs de la facture modèle en attendant.
+  const publisher = useQuery(publisherQuery).data;
+  const company = publisher?.company_name || "LED Initiatives SARL";
+  const brand = company.replace(/\s+SARL$/i, "");
+  const site = publisher?.website || "www.ledinitiatives.com";
+  const website = /^https?:\/\//.test(site) ? site : `https://${site}`;
 
   const links = (
     <>
@@ -89,17 +97,17 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             <Logo className="text-base" />
             <p className="max-w-sm text-slate-600">{t("site.footer.tagline")}</p>
             <p className="text-slate-500">
-              {t("site.footer.rights", { year: new Date().getFullYear() })}
+              {t("site.footer.rights", { year: new Date().getFullYear(), company })}
             </p>
             <p className="text-slate-500">
               {t("site.footer.poweredBy")}{" "}
               <a
-                href="https://www.ledinitiatives.com"
+                href={website}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-medium text-brand-700 hover:underline"
               >
-                LED Initiatives
+                {brand}
               </a>
             </p>
           </div>

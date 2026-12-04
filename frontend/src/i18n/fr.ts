@@ -1461,7 +1461,7 @@ export const fr = {
         "La plateforme MEAL des ONG et des équipes de terrain : planifier, collecter, rapporter et apprendre.",
       product: "Produit",
       account: "Compte",
-      rights: "© {{year}} Tracéo, édité par LED Initiatives SARL",
+      rights: "© {{year}} Tracéo, édité par {{company}}",
       poweredBy: "Powered by",
       legal: "Informations légales",
     },
