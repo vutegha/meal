@@ -68,6 +68,24 @@ const publisher = {
   platform_url: "www.traceo.com",
 };
 
+const showcase = {
+  references: [
+    { id: "r1", name: "UCBC", website: "https://ucbc.org", logo_url: "/public/references/r1/logo" },
+  ],
+  testimonials: [
+    {
+      id: "t1",
+      author_name: "Awa K.",
+      role_fr: "Responsable MEAL",
+      role_en: "MEAL lead",
+      organization: "ONG Espoir",
+      quote_fr: "Un outil qui nous fait gagner du temps.",
+      quote_en: "",
+      photo_url: null,
+    },
+  ],
+};
+
 function setup(path: string) {
   vi.stubGlobal(
     "fetch",
@@ -79,7 +97,9 @@ function setup(path: string) {
           ? me
           : url.endsWith("/legal/publisher")
             ? publisher
-            : [];
+            : url.endsWith("/public/showcase")
+              ? showcase
+              : [];
       return Promise.resolve(
         new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } }),
       );
@@ -106,6 +126,16 @@ it("présente l'application aux visiteurs sur la page d'accueil", async () => {
     await screen.findByRole("heading", { name: /Tout en un seul outil, du projet à la décision/ }),
   ).toBeInTheDocument();
   expect(screen.getAllByRole("link", { name: "Tarifs" })[0]).toHaveAttribute("href", "/tarifs");
+});
+
+it("montre les organisations de référence et les avis d'experts venus de la base", async () => {
+  setup("/");
+  expect(await screen.findByRole("img", { name: "UCBC" })).toHaveAttribute(
+    "src",
+    "/api/v1/public/references/r1/logo",
+  );
+  expect(screen.getByText("Un outil qui nous fait gagner du temps.")).toBeInTheDocument();
+  expect(screen.getByText("Responsable MEAL, ONG Espoir")).toBeInTheDocument();
 });
 
 it("affiche les formules selon le cycle et mène à l'inscription", async () => {

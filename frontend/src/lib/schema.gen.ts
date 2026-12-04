@@ -293,6 +293,131 @@ export interface paths {
     patch: operations["update_service_request_api_v1_admin_service_requests__request_id__patch"];
     trace?: never;
   };
+  "/api/v1/admin/showcase": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Showcase */
+    get: operations["list_showcase_api_v1_admin_showcase_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/showcase/references": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create Reference */
+    post: operations["create_reference_api_v1_admin_showcase_references_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/showcase/references/{reference_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update Reference */
+    put: operations["update_reference_api_v1_admin_showcase_references__reference_id__put"];
+    post?: never;
+    /** Delete Reference */
+    delete: operations["delete_reference_api_v1_admin_showcase_references__reference_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/showcase/references/{reference_id}/logo": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Admin Logo */
+    get: operations["admin_logo_api_v1_admin_showcase_references__reference_id__logo_get"];
+    /** Upload Logo */
+    put: operations["upload_logo_api_v1_admin_showcase_references__reference_id__logo_put"];
+    post?: never;
+    /** Delete Logo */
+    delete: operations["delete_logo_api_v1_admin_showcase_references__reference_id__logo_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/showcase/testimonials": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create Testimonial */
+    post: operations["create_testimonial_api_v1_admin_showcase_testimonials_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/showcase/testimonials/{testimonial_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update Testimonial */
+    put: operations["update_testimonial_api_v1_admin_showcase_testimonials__testimonial_id__put"];
+    post?: never;
+    /** Delete Testimonial */
+    delete: operations["delete_testimonial_api_v1_admin_showcase_testimonials__testimonial_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/showcase/testimonials/{testimonial_id}/photo": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Admin Photo */
+    get: operations["admin_photo_api_v1_admin_showcase_testimonials__testimonial_id__photo_get"];
+    /** Upload Photo */
+    put: operations["upload_photo_api_v1_admin_showcase_testimonials__testimonial_id__photo_put"];
+    post?: never;
+    /** Delete Photo */
+    delete: operations["delete_photo_api_v1_admin_showcase_testimonials__testimonial_id__photo_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/admin/subscriptions": {
     parameters: {
       query?: never;
@@ -2817,6 +2942,23 @@ export interface paths {
     patch: operations["update_template_api_v1_orgs__org_id__templates__template_id__patch"];
     trace?: never;
   };
+  "/api/v1/public/references/{reference_id}/logo": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Public Logo */
+    get: operations["public_logo_api_v1_public_references__reference_id__logo_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/public/service-requests": {
     parameters: {
       query?: never;
@@ -2828,6 +2970,40 @@ export interface paths {
     put?: never;
     /** Create Service Request */
     post: operations["create_service_request_api_v1_public_service_requests_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public/showcase": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Showcase */
+    get: operations["showcase_api_v1_public_showcase_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public/testimonials/{testimonial_id}/photo": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Public Photo */
+    get: operations["public_photo_api_v1_public_testimonials__testimonial_id__photo_get"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -3442,8 +3618,18 @@ export interface components {
       /** Upload Id */
       upload_id?: string | null;
     };
+    /** Body_upload_logo_api_v1_admin_showcase_references__reference_id__logo_put */
+    Body_upload_logo_api_v1_admin_showcase_references__reference_id__logo_put: {
+      /** File */
+      file: string;
+    };
     /** Body_upload_org_logo_api_v1_admin_invoicing_orgs__org_id__logo_put */
     Body_upload_org_logo_api_v1_admin_invoicing_orgs__org_id__logo_put: {
+      /** File */
+      file: string;
+    };
+    /** Body_upload_photo_api_v1_admin_showcase_testimonials__testimonial_id__photo_put */
+    Body_upload_photo_api_v1_admin_showcase_testimonials__testimonial_id__photo_put: {
       /** File */
       file: string;
     };
@@ -6402,6 +6588,42 @@ export interface components {
      * @enum {string}
      */
     ProposalStatus: "pending" | "applied" | "rejected";
+    /** PublicReference */
+    PublicReference: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Logo Url */
+      logo_url: string | null;
+      /** Name */
+      name: string;
+      /** Website */
+      website: string;
+    };
+    /** PublicTestimonial */
+    PublicTestimonial: {
+      /** Author Name */
+      author_name: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Organization */
+      organization: string;
+      /** Photo Url */
+      photo_url: string | null;
+      /** Quote En */
+      quote_en: string;
+      /** Quote Fr */
+      quote_fr: string;
+      /** Role En */
+      role_en: string;
+      /** Role Fr */
+      role_fr: string;
+    };
     /**
      * PublisherOut
      * @description Identité de l'éditeur affichée sur le site public : jamais les coordonnées bancaires.
@@ -6439,6 +6661,49 @@ export interface components {
       tax_number: string | null;
       /** Website */
       website: string | null;
+    };
+    /** ReferenceIn */
+    ReferenceIn: {
+      /** Name */
+      name: string;
+      /**
+       * Position
+       * @default 0
+       */
+      position: number;
+      /**
+       * Published
+       * @default false
+       */
+      published: boolean;
+      /**
+       * Website
+       * @default
+       */
+      website: string;
+    };
+    /** ReferenceOut */
+    ReferenceOut: {
+      /** Has Logo */
+      has_logo: boolean;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Position */
+      position: number;
+      /** Published */
+      published: boolean;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Website */
+      website: string;
     };
     /** RefreshIn */
     RefreshIn: {
@@ -6790,6 +7055,20 @@ export interface components {
       /** User Agent */
       user_agent: string;
     };
+    /** ShowcaseAdminOut */
+    ShowcaseAdminOut: {
+      /** References */
+      references: components["schemas"]["ReferenceOut"][];
+      /** Testimonials */
+      testimonials: components["schemas"]["TestimonialOut"][];
+    };
+    /** ShowcaseOut */
+    ShowcaseOut: {
+      /** References */
+      references: components["schemas"]["PublicReference"][];
+      /** Testimonials */
+      testimonials: components["schemas"]["PublicTestimonial"][];
+    };
     /** SmsConfig */
     SmsConfig: {
       /** Channels */
@@ -7118,6 +7397,84 @@ export interface components {
       name?: string | null;
       /** Sections */
       sections?: components["schemas"]["TemplateSection"][] | null;
+    };
+    /** TestimonialIn */
+    TestimonialIn: {
+      /** Author Name */
+      author_name: string;
+      /**
+       * Consent
+       * @default false
+       */
+      consent: boolean;
+      /**
+       * Organization
+       * @default
+       */
+      organization: string;
+      /**
+       * Position
+       * @default 0
+       */
+      position: number;
+      /**
+       * Published
+       * @default false
+       */
+      published: boolean;
+      /**
+       * Quote En
+       * @default
+       */
+      quote_en: string;
+      /**
+       * Quote Fr
+       * @default
+       */
+      quote_fr: string;
+      /**
+       * Role En
+       * @default
+       */
+      role_en: string;
+      /**
+       * Role Fr
+       * @default
+       */
+      role_fr: string;
+    };
+    /** TestimonialOut */
+    TestimonialOut: {
+      /** Author Name */
+      author_name: string;
+      /** Consent */
+      consent: boolean;
+      /** Has Photo */
+      has_photo: boolean;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Organization */
+      organization: string;
+      /** Position */
+      position: number;
+      /** Published */
+      published: boolean;
+      /** Quote En */
+      quote_en: string;
+      /** Quote Fr */
+      quote_fr: string;
+      /** Role En */
+      role_en: string;
+      /** Role Fr */
+      role_fr: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
     };
     /** TokenPair */
     TokenPair: {
@@ -8021,6 +8378,414 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ServiceRequestOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_showcase_api_v1_admin_showcase_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ShowcaseAdminOut"];
+        };
+      };
+    };
+  };
+  create_reference_api_v1_admin_showcase_references_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReferenceIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReferenceOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_reference_api_v1_admin_showcase_references__reference_id__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reference_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReferenceIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReferenceOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_reference_api_v1_admin_showcase_references__reference_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reference_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  admin_logo_api_v1_admin_showcase_references__reference_id__logo_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reference_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  upload_logo_api_v1_admin_showcase_references__reference_id__logo_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reference_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_upload_logo_api_v1_admin_showcase_references__reference_id__logo_put"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReferenceOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_logo_api_v1_admin_showcase_references__reference_id__logo_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reference_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReferenceOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_testimonial_api_v1_admin_showcase_testimonials_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TestimonialIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TestimonialOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_testimonial_api_v1_admin_showcase_testimonials__testimonial_id__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        testimonial_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TestimonialIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TestimonialOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_testimonial_api_v1_admin_showcase_testimonials__testimonial_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        testimonial_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  admin_photo_api_v1_admin_showcase_testimonials__testimonial_id__photo_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        testimonial_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  upload_photo_api_v1_admin_showcase_testimonials__testimonial_id__photo_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        testimonial_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_upload_photo_api_v1_admin_showcase_testimonials__testimonial_id__photo_put"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TestimonialOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_photo_api_v1_admin_showcase_testimonials__testimonial_id__photo_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        testimonial_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TestimonialOut"];
         };
       };
       /** @description Validation Error */
@@ -14061,6 +14826,37 @@ export interface operations {
       };
     };
   };
+  public_logo_api_v1_public_references__reference_id__logo_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reference_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   create_service_request_api_v1_public_service_requests_post: {
     parameters: {
       query?: never;
@@ -14081,6 +14877,57 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ServiceRequestCreated"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  showcase_api_v1_public_showcase_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ShowcaseOut"];
+        };
+      };
+    };
+  };
+  public_photo_api_v1_public_testimonials__testimonial_id__photo_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        testimonial_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
         };
       };
       /** @description Validation Error */
