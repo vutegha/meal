@@ -6,6 +6,7 @@ Application web pour faciliter les activités MEAL (suivi, évaluation, redevabi
 - Architecture : [docs/architecture.md](docs/architecture.md)
 - Modèle de données : [docs/data-model.md](docs/data-model.md)
 - Tickets et avancement : [docs/roadmap.md](docs/roadmap.md)
+- IA : évaluation et propositions d'amélioration : [docs/ia/evaluation-et-propositions.md](docs/ia/evaluation-et-propositions.md)
 
 ## Démarrer avec Docker
 
