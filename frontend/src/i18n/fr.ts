@@ -1472,9 +1472,9 @@ export const fr = {
       frenchOnly: "Ce texte n'existe qu'en français pour le moment.",
     },
     home: {
-      title: "Du terrain à la décision, sans surcharge de travail",
+      title: "Du document de projet au rapport final, sans ressaisie",
       subtitle:
-        "ONG ou entreprise, réunissez collecte hors ligne, retours WhatsApp, tableau de bord et leçons apprises en un seul outil. Fini les ressaisies et les tableaux à consolider : Tracéo IA vous propose les TdR et les rapports, et vos équipes se concentrent sur l'essentiel.",
+        "Tracéo lit vos propositions, cadres logiques et budgets, prépare les termes de référence de chaque activité, collecte les données sur le terrain même sans connexion et rédige des rapports dont chaque phrase renvoie à sa source.",
       ctaPrimary: "Commencer gratuitement",
       ctaSecondary: "Voir les tarifs",
       trialNote: "{{days}} jours d'essai gratuit, sans carte bancaire.",

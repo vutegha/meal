@@ -1453,9 +1453,9 @@ export const en: Messages = {
         "This text is currently available in French only. The French version is the binding one.",
     },
     home: {
-      title: "From the field to decisions, without the extra workload",
+      title: "From project document to final report, with no re-typing",
       subtitle:
-        "NGO or company, bring offline data collection, WhatsApp feedback, dashboards and lessons learned together in one tool. No more re-typing or spreadsheets to merge: Tracéo AI proposes your terms of reference and reports, so your teams can focus on what matters.",
+        "Tracéo reads your proposals, logframes and budgets, drafts the terms of reference for each activity, collects field data even offline and writes reports in which every sentence points to its source.",
       ctaPrimary: "Start for free",
       ctaSecondary: "See pricing",
       trialNote: "{{days}}-day free trial, no credit card.",
