@@ -1566,6 +1566,20 @@
         "title": "Body_upload_evidence_api_v1_orgs__org_id__projects__project_id__executions__execution_id__evidence_post",
         "type": "object"
       },
+      "Body_upload_logo_api_v1_admin_showcase_references__reference_id__logo_put": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_logo_api_v1_admin_showcase_references__reference_id__logo_put",
+        "type": "object"
+      },
       "Body_upload_org_logo_api_v1_admin_invoicing_orgs__org_id__logo_put": {
         "properties": {
           "file": {
@@ -1578,6 +1592,20 @@
           "file"
         ],
         "title": "Body_upload_org_logo_api_v1_admin_invoicing_orgs__org_id__logo_put",
+        "type": "object"
+      },
+      "Body_upload_photo_api_v1_admin_showcase_testimonials__testimonial_id__photo_put": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_photo_api_v1_admin_showcase_testimonials__testimonial_id__photo_put",
         "type": "object"
       },
       "Body_upload_platform_logo_api_v1_admin_invoicing_logo_put": {
@@ -9828,6 +9856,98 @@
         "title": "ProposalStatus",
         "type": "string"
       },
+      "PublicReference": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Url"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "website": {
+            "title": "Website",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "website",
+          "logo_url"
+        ],
+        "title": "PublicReference",
+        "type": "object"
+      },
+      "PublicTestimonial": {
+        "properties": {
+          "author_name": {
+            "title": "Author Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "organization": {
+            "title": "Organization",
+            "type": "string"
+          },
+          "photo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Url"
+          },
+          "quote_en": {
+            "title": "Quote En",
+            "type": "string"
+          },
+          "quote_fr": {
+            "title": "Quote Fr",
+            "type": "string"
+          },
+          "role_en": {
+            "title": "Role En",
+            "type": "string"
+          },
+          "role_fr": {
+            "title": "Role Fr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "author_name",
+          "role_fr",
+          "role_en",
+          "organization",
+          "quote_fr",
+          "quote_en",
+          "photo_url"
+        ],
+        "title": "PublicTestimonial",
+        "type": "object"
+      },
       "PublisherOut": {
         "description": "Identité de l'éditeur affichée sur le site public : jamais les coordonnées bancaires.",
         "properties": {
@@ -10019,6 +10139,84 @@
           "platform_url"
         ],
         "title": "PublisherOut",
+        "type": "object"
+      },
+      "ReferenceIn": {
+        "properties": {
+          "name": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "position": {
+            "default": 0,
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Position",
+            "type": "integer"
+          },
+          "published": {
+            "default": false,
+            "title": "Published",
+            "type": "boolean"
+          },
+          "website": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Website",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "ReferenceIn",
+        "type": "object"
+      },
+      "ReferenceOut": {
+        "properties": {
+          "has_logo": {
+            "title": "Has Logo",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "published": {
+            "title": "Published",
+            "type": "boolean"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "website": {
+            "title": "Website",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "website",
+          "position",
+          "published",
+          "has_logo",
+          "updated_at"
+        ],
+        "title": "ReferenceOut",
         "type": "object"
       },
       "RefreshIn": {
@@ -10812,6 +11010,54 @@
           "current"
         ],
         "title": "SessionOut",
+        "type": "object"
+      },
+      "ShowcaseAdminOut": {
+        "properties": {
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/ReferenceOut"
+            },
+            "title": "References",
+            "type": "array"
+          },
+          "testimonials": {
+            "items": {
+              "$ref": "#/components/schemas/TestimonialOut"
+            },
+            "title": "Testimonials",
+            "type": "array"
+          }
+        },
+        "required": [
+          "references",
+          "testimonials"
+        ],
+        "title": "ShowcaseAdminOut",
+        "type": "object"
+      },
+      "ShowcaseOut": {
+        "properties": {
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/PublicReference"
+            },
+            "title": "References",
+            "type": "array"
+          },
+          "testimonials": {
+            "items": {
+              "$ref": "#/components/schemas/PublicTestimonial"
+            },
+            "title": "Testimonials",
+            "type": "array"
+          }
+        },
+        "required": [
+          "references",
+          "testimonials"
+        ],
+        "title": "ShowcaseOut",
         "type": "object"
       },
       "SmsConfig": {
@@ -11633,6 +11879,138 @@
           }
         },
         "title": "TemplateUpdate",
+        "type": "object"
+      },
+      "TestimonialIn": {
+        "properties": {
+          "author_name": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Author Name",
+            "type": "string"
+          },
+          "consent": {
+            "default": false,
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "organization": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Organization",
+            "type": "string"
+          },
+          "position": {
+            "default": 0,
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Position",
+            "type": "integer"
+          },
+          "published": {
+            "default": false,
+            "title": "Published",
+            "type": "boolean"
+          },
+          "quote_en": {
+            "default": "",
+            "maxLength": 1500,
+            "title": "Quote En",
+            "type": "string"
+          },
+          "quote_fr": {
+            "default": "",
+            "maxLength": 1500,
+            "title": "Quote Fr",
+            "type": "string"
+          },
+          "role_en": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Role En",
+            "type": "string"
+          },
+          "role_fr": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Role Fr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "author_name"
+        ],
+        "title": "TestimonialIn",
+        "type": "object"
+      },
+      "TestimonialOut": {
+        "properties": {
+          "author_name": {
+            "title": "Author Name",
+            "type": "string"
+          },
+          "consent": {
+            "title": "Consent",
+            "type": "boolean"
+          },
+          "has_photo": {
+            "title": "Has Photo",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "organization": {
+            "title": "Organization",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "published": {
+            "title": "Published",
+            "type": "boolean"
+          },
+          "quote_en": {
+            "title": "Quote En",
+            "type": "string"
+          },
+          "quote_fr": {
+            "title": "Quote Fr",
+            "type": "string"
+          },
+          "role_en": {
+            "title": "Role En",
+            "type": "string"
+          },
+          "role_fr": {
+            "title": "Role Fr",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "author_name",
+          "role_fr",
+          "role_en",
+          "organization",
+          "quote_fr",
+          "quote_en",
+          "consent",
+          "position",
+          "published",
+          "has_photo",
+          "updated_at"
+        ],
+        "title": "TestimonialOut",
         "type": "object"
       },
       "TokenPair": {
@@ -13220,6 +13598,614 @@
           }
         ],
         "summary": "Update Service Request",
+        "tags": [
+          "administration"
+        ]
+      }
+    },
+    "/api/v1/admin/showcase": {
+      "get": {
+        "operationId": "list_showcase_api_v1_admin_showcase_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShowcaseAdminOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Showcase",
+        "tags": [
+          "administration"
+        ]
+      }
+    },
+    "/api/v1/admin/showcase/references": {
+      "post": {
+        "operationId": "create_reference_api_v1_admin_showcase_references_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReferenceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Reference",
+        "tags": [
+          "administration"
+        ]
+      }
+    },
+    "/api/v1/admin/showcase/references/{reference_id}": {
+      "delete": {
+        "operationId": "delete_reference_api_v1_admin_showcase_references__reference_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reference_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Reference Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Reference",
+        "tags": [
+          "administration"
+        ]
+      },
+      "put": {
+        "operationId": "update_reference_api_v1_admin_showcase_references__reference_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reference_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Reference Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReferenceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Reference",
+        "tags": [
+          "administration"
+        ]
+      }
+    },
+    "/api/v1/admin/showcase/references/{reference_id}/logo": {
+      "delete": {
+        "operationId": "delete_logo_api_v1_admin_showcase_references__reference_id__logo_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reference_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Reference Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Logo",
+        "tags": [
+          "administration"
+        ]
+      },
+      "get": {
+        "operationId": "admin_logo_api_v1_admin_showcase_references__reference_id__logo_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reference_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Reference Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Logo",
+        "tags": [
+          "administration"
+        ]
+      },
+      "put": {
+        "operationId": "upload_logo_api_v1_admin_showcase_references__reference_id__logo_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reference_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Reference Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_logo_api_v1_admin_showcase_references__reference_id__logo_put"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload Logo",
+        "tags": [
+          "administration"
+        ]
+      }
+    },
+    "/api/v1/admin/showcase/testimonials": {
+      "post": {
+        "operationId": "create_testimonial_api_v1_admin_showcase_testimonials_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestimonialIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestimonialOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Testimonial",
+        "tags": [
+          "administration"
+        ]
+      }
+    },
+    "/api/v1/admin/showcase/testimonials/{testimonial_id}": {
+      "delete": {
+        "operationId": "delete_testimonial_api_v1_admin_showcase_testimonials__testimonial_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "testimonial_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Testimonial Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Testimonial",
+        "tags": [
+          "administration"
+        ]
+      },
+      "put": {
+        "operationId": "update_testimonial_api_v1_admin_showcase_testimonials__testimonial_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "testimonial_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Testimonial Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestimonialIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestimonialOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Testimonial",
+        "tags": [
+          "administration"
+        ]
+      }
+    },
+    "/api/v1/admin/showcase/testimonials/{testimonial_id}/photo": {
+      "delete": {
+        "operationId": "delete_photo_api_v1_admin_showcase_testimonials__testimonial_id__photo_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "testimonial_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Testimonial Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestimonialOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Photo",
+        "tags": [
+          "administration"
+        ]
+      },
+      "get": {
+        "operationId": "admin_photo_api_v1_admin_showcase_testimonials__testimonial_id__photo_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "testimonial_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Testimonial Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin Photo",
+        "tags": [
+          "administration"
+        ]
+      },
+      "put": {
+        "operationId": "upload_photo_api_v1_admin_showcase_testimonials__testimonial_id__photo_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "testimonial_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Testimonial Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_photo_api_v1_admin_showcase_testimonials__testimonial_id__photo_put"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestimonialOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload Photo",
         "tags": [
           "administration"
         ]
@@ -24858,6 +25844,47 @@
         ]
       }
     },
+    "/api/v1/public/references/{reference_id}/logo": {
+      "get": {
+        "operationId": "public_logo_api_v1_public_references__reference_id__logo_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "reference_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Reference Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public Logo",
+        "tags": [
+          "site public"
+        ]
+      }
+    },
     "/api/v1/public/service-requests": {
       "post": {
         "operationId": "create_service_request_api_v1_public_service_requests_post",
@@ -24894,6 +25921,68 @@
           }
         },
         "summary": "Create Service Request",
+        "tags": [
+          "site public"
+        ]
+      }
+    },
+    "/api/v1/public/showcase": {
+      "get": {
+        "operationId": "showcase_api_v1_public_showcase_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShowcaseOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Showcase",
+        "tags": [
+          "site public"
+        ]
+      }
+    },
+    "/api/v1/public/testimonials/{testimonial_id}/photo": {
+      "get": {
+        "operationId": "public_photo_api_v1_public_testimonials__testimonial_id__photo_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "testimonial_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Testimonial Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Public Photo",
         "tags": [
           "site public"
         ]

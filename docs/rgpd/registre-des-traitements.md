@@ -165,3 +165,16 @@ Accès, rectification, effacement : page *Données personnelles*, « Demande d'u
 - **Destinataires** : Meta (WhatsApp) ou le prestataire SMS ; repli par e-mail.
 - **Durée** : le numéro est gardé tant que le compte existe ; effacé à la suppression du compte.
 
+
+## Avis d'experts publiés sur le site public
+
+- **Finalité** : montrer sur l'accueil l'avis de praticiens sur l'application (nom, fonction,
+  organisation, citation, photo facultative).
+- **Base légale** : consentement écrit de la personne, à garder par l'éditeur ; le back-office
+  refuse de publier un avis sans la case « accord écrit » cochée.
+- **Personnes** : experts qui ont accepté de donner leur avis.
+- **Données** : nom, fonction, organisation, citation en français et en anglais, photo
+  (réencodée en PNG, sans métadonnées).
+- **Destinataires** : tout visiteur du site public, une fois l'avis publié.
+- **Durée** : jusqu'au retrait de l'accord ; l'avis est alors supprimé dans *Back-office >
+  Site public* (suppression définitive, photo comprise).

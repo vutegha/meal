@@ -8,6 +8,7 @@ import { type Service, SERVICES } from "@/lib/services";
 import { cn } from "@/lib/utils";
 
 import { ServiceIcon } from "./ServiceIcon";
+import { Testimonials, TrustedBy } from "./Showcase";
 
 import { cta, SectionTitle, SiteLayout } from "./SiteLayout";
 
@@ -52,6 +53,8 @@ export function HomePage() {
         </div>
       </section>
 
+      <TrustedBy />
+
       <section className="px-4 py-16">
         <SectionTitle title={t("site.home.cycleTitle")} intro={t("site.home.cycleIntro")} />
         <ol className="mx-auto mt-10 grid max-w-6xl gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -84,6 +87,8 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      <Testimonials />
 
       <section className="px-4 py-16">
         <SectionTitle title={t("site.home.audienceTitle")} />

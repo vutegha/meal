@@ -32,6 +32,7 @@ from app.api import (
     projects,
     reports,
     services,
+    showcase,
     sms,
     templates,
     tor,
@@ -133,6 +134,8 @@ api.include_router(drafting.router)
 api.include_router(translations.router)
 api.include_router(services.public_router)
 api.include_router(services.admin_router)
+api.include_router(showcase.public_router)
+api.include_router(showcase.admin_router)
 app.include_router(api)
 
 

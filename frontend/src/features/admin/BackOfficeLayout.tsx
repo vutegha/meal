@@ -26,7 +26,10 @@ const SECTIONS = [
   },
   {
     key: "platform",
-    links: [{ to: "/back-office/messagerie", label: "messaging", exact: false }],
+    links: [
+      { to: "/back-office/site", label: "site", exact: false },
+      { to: "/back-office/messagerie", label: "messaging", exact: false },
+    ],
   },
 ] as const;
 

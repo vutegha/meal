@@ -69,6 +69,7 @@ from app.models.project import (
 )
 from app.models.report import NarrativeReport, ReportStatus, ReportVersion
 from app.models.services import REQUEST_STATUSES, SERVICES, ServiceRequest
+from app.models.showcase import SiteReference, SiteTestimonial
 from app.models.template import TEMPLATE_KINDS, DocumentTemplate
 from app.models.tor import TermsOfReference, TorStatus, TorVersion
 
@@ -78,6 +79,8 @@ __all__ = [
     "REQUEST_STATUSES",
     "SERVICES",
     "ServiceRequest",
+    "SiteReference",
+    "SiteTestimonial",
     "Draft",
     "DraftKind",
     "DraftSection",

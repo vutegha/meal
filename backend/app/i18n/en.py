@@ -45,6 +45,12 @@ ERRORS: dict[str, str] = {
     "Compte supprimé": "Deleted account",
     # Organisations et membres
     "Organisation introuvable": "Organisation not found",
+    "Un avis ne peut être publié qu'avec l'accord écrit de la personne.": (
+        "A review can only be published with the person's written consent."
+    ),
+    "Saisissez la citation en français.": "Enter the quote in French.",
+    "Pas de logo": "No logo",
+    "Pas de photo": "No photo",
     "Espace introuvable": "Workspace not found",
     "Membre introuvable": "Member not found",
     "Cette personne est déjà membre": "This person is already a member",

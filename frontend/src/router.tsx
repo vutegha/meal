@@ -128,6 +128,7 @@ const ServiceRequestsPage = lazyRouteComponent(
   () => import("@/features/admin/ServiceRequestsPage"),
   "ServiceRequestsPage",
 );
+const SitePage = lazyRouteComponent(() => import("@/features/admin/SitePage"), "SitePage");
 const MessagingPage = lazyRouteComponent(
   () => import("@/features/admin/MessagingPage"),
   "MessagingPage",
@@ -292,6 +293,12 @@ const backOfficeRequestsRoute = createRoute({
   getParentRoute: () => backOfficeRoute,
   path: "/demandes",
   component: ServiceRequestsPage,
+});
+
+const backOfficeSiteRoute = createRoute({
+  getParentRoute: () => backOfficeRoute,
+  path: "/site",
+  component: SitePage,
 });
 
 const backOfficeMessagingRoute = createRoute({
@@ -505,6 +512,7 @@ const routeTree = rootRoute.addChildren([
     backOfficePaymentsRoute,
     backOfficeInvoicingRoute,
     backOfficeRequestsRoute,
+    backOfficeSiteRoute,
     backOfficeMessagingRoute,
     backOfficeAccountRoute,
   ]),
