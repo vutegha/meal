@@ -6,7 +6,7 @@ L = [
  ("s1","Rapports en retard. Données éparpillées dans des fichiers Excel. Plaintes restées sans réponse."),
  ("s2","Voici Tracéo : le suivi et l'évaluation de vos projets, du document de projet jusqu'au rapport final."),
  ("s3","Importez votre document de projet. Tracéo en tire le cadre logique, les indicateurs et le budget."),
- ("s4","Pour chaque activité, l'intelligence artificielle rédige les termes de référence. Votre équipe relit, puis approuve."),
+ ("s4","Pour chaque activité, Tracéo I A vous propose des termes de référence. Votre équipe relit, puis approuve."),
  ("s5","Sur le terrain, vos agents saisissent les données sur leur téléphone, même sans connexion."),
  ("s6","Les communautés vous écrivent par Ouatsape ou par S M S. Tracéo trie les plaintes et signale tout de suite les cas sensibles."),
  ("s7","Le tableau de bord suit vos indicateurs et votre budget en temps réel, avec une synthèse claire pour vos bailleurs."),
