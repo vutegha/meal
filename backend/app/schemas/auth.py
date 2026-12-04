@@ -34,6 +34,9 @@ class MeUpdate(BaseModel):
     # E-mails de notification : alertes immédiates et résumé du lundi.
     email_alerts: bool | None = None
     email_digest: bool | None = None
+    # Téléphone des alertes (WhatsApp, repli SMS) et accord pour les y recevoir. "" l'efface.
+    phone: str | None = Field(default=None, max_length=40)
+    phone_alerts: bool | None = None
 
 
 class LoginIn(BaseModel):

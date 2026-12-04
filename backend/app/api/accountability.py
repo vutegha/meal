@@ -1,6 +1,6 @@
 """Redevabilité et apprentissage : registre des plaintes et retours, leçons apprises."""
 
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Annotated, cast
 from uuid import UUID
 
@@ -43,7 +43,7 @@ from app.schemas.accountability import (
     SmsSimulateIn,
 )
 from app.schemas.ai import JobOut
-from app.services import audit, billing, notifications, sms, trends, triage
+from app.services import audit, billing, messaging, notifications, sms, trends, triage
 from app.services import feedback as fb
 from app.services import projects as svc
 from app.services.jobs import enqueue
@@ -297,6 +297,9 @@ async def create_feedback(
     data["sensitive"] = bool(data["sensitive"]) or body.category in fb.SENSITIVE_CATEGORIES
     if body.anonymous:
         data["contact"] = ""
+        data["whatsapp_consent"] = ""
+    if data["whatsapp_consent"]:
+        data["whatsapp_consent_at"] = datetime.now(UTC)
     entry = FeedbackEntry(
         **data,
         organization_id=org_id,
@@ -371,14 +374,17 @@ async def update_feedback(
         changes["sensitive"] = entry.sensitive or changes["category"] in fb.SENSITIVE_CATEGORIES
     if changes.get("sensitive") is False and entry.sensitive and member.role not in fb.MANAGERS:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Réservé au chef de projet")
+    if changes.get("whatsapp_consent", entry.whatsapp_consent) != entry.whatsapp_consent:
+        entry.whatsapp_consent_at = datetime.now(UTC)
     for key, value in changes.items():
-        if key == "sensitive" and value is None:
+        if key in ("sensitive", "whatsapp_consent") and value is None:
             continue
         setattr(entry, key, value)
     if entry.category in fb.SENSITIVE_CATEGORIES:
         entry.sensitive = True
     if entry.anonymous:
         entry.contact = ""
+        entry.whatsapp_consent = ""
 
     if entry.status in fb.ANSWERED:
         if not entry.response.strip():
@@ -466,9 +472,10 @@ async def send_feedback_sms(
     member: AnyMember,
     session: SessionDep,
 ) -> SmsOut:
-    """Envoie un SMS ou un message WhatsApp à la personne.
+    """Écrit à la personne : WhatsApp par défaut, repli SMS (app/services/messaging.py).
 
-    Un échec du prestataire est enregistré et renvoyé tel quel.
+    Un échec du prestataire est enregistré et renvoyé tel quel ; le dernier message de
+    l'envoi est renvoyé (l'échange complet se relit avec GET).
     """
     project = await svc.get_project(session, org_id, project_id)
     entry = await _get_feedback(session, project, member, feedback_id)
@@ -484,29 +491,10 @@ async def send_feedback_sms(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             "Aucun numéro de téléphone valide pour ce retour (ex. +243990000000)",
         )
-    message = SmsMessage(
-        organization_id=org_id,
-        project_id=project.id,
-        feedback_id=entry.id,
-        channel=body.channel,
-        direction=SmsDirection.OUTBOUND,
-        phone=phone,
-        body=body.body.strip(),
-        status="queued",
-        provider="",
-        sent_by=member.user_id,
+    sent = await messaging.send_to_complainant(
+        session, entry, body.body.strip(), phone, body.channel, member.user_id
     )
-    try:
-        gateway = sms.get_gateway(channel=body.channel)
-        message.provider = gateway.name
-        result = await gateway.send(phone, message.body)
-        message.status = result.status
-        message.provider_message_id = result.provider_message_id[:100]
-    except sms.SmsError as exc:
-        message.status = "failed"
-        message.error = str(exc)
-    session.add(message)
-    await session.flush()
+    message = sent[-1]
     # Écrire à la personne, c'est commencer à traiter son retour.
     if message.status != "failed" and entry.status == FeedbackStatus.RECEIVED:
         entry.status = FeedbackStatus.IN_PROGRESS
@@ -517,7 +505,7 @@ async def send_feedback_sms(
         "feedback.sms_sent",
         "feedback",
         entry.id,
-        {"reference": entry.reference, "channel": body.channel, "status": message.status},
+        {"reference": entry.reference, "channel": message.channel, "status": message.status},
     )
     await session.commit()
     await session.refresh(message)
@@ -539,9 +527,7 @@ async def simulate_feedback_sms(
     session: SessionDep,
 ) -> SmsOut:
     """Mode simulé seulement : fait comme si la personne avait répondu (SMS ou WhatsApp)."""
-    provider = (
-        get_settings().sms_provider if body.channel == "sms" else get_settings().whatsapp_provider
-    )
+    provider = get_settings().sms_provider if body.channel == "sms" else sms.whatsapp_provider()
     if provider != "simulated":
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Disponible en mode simulé seulement")
     project = await svc.get_project(session, org_id, project_id)
@@ -560,6 +546,12 @@ async def simulate_feedback_sms(
         provider="simulated",
     )
     session.add(message)
+    if body.channel == "whatsapp":
+        # Comme une vraie réponse WhatsApp : accord donné, fenêtre de 24 h ouverte.
+        entry.whatsapp_consent = "yes"
+        entry.whatsapp_consent_at = datetime.now(UTC)
+        await session.flush()
+        await sms.send_pending(session, entry.id, message.phone)
     await session.commit()
     await session.refresh(message)
     return SmsOut.model_validate(message)

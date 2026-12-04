@@ -3,7 +3,7 @@ from functools import lru_cache
 from typing import Self
 from urllib.parse import quote
 
-from pydantic import field_validator, model_validator
+from pydantic import AliasChoices, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Valeurs d'exemple refusées en production (config.py et .env.example).
@@ -12,7 +12,7 @@ MIN_SECRET_LENGTH = 32
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", populate_by_name=True)
 
     app_name: str = "Tracéo"
     environment: str = "development"
@@ -44,13 +44,17 @@ class Settings(BaseSettings):
     password_reset_hours: int = 24
     # Adresse publique de l'interface, pour les liens envoyés par e-mail.
     public_url: str = "https://localhost"
-    # E-mails (mot de passe oublié). Sans SMTP_HOST, aucun e-mail ne part : un administrateur
-    # de l'organisation crée alors le lien depuis la page Membres.
+    # E-mails (mot de passe oublié, alertes, résumé du lundi, demandes de services). Sans
+    # SMTP_HOST, aucun e-mail ne part : un administrateur de l'organisation crée alors le lien
+    # de réinitialisation depuis la page Membres.
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_from: str = ""
+    # Chiffrement de la connexion : "auto" (SSL sur le port 465, STARTTLS sinon), "starttls",
+    # "ssl" ou "none" (serveur local de test seulement).
+    smtp_security: str = "auto"
     # Demandes de services de conseil (site public) : adresse de l'équipe qui y répond, et
     # nombre de demandes acceptées par adresse IP et par heure.
     services_contact_email: str = "info@ledinitiatives.com"
@@ -124,15 +128,58 @@ class Settings(BaseSettings):
     twilio_auth_token: str | None = None
     africastalking_username: str | None = None
     africastalking_api_key: str | None = None
-    # WhatsApp : "simulated" (aucun envoi réel), "twilio" ou "meta" (WhatsApp Cloud API).
-    # Réception : /api/v1/whatsapp/inbound/<SMS_WEBHOOK_TOKEN> (même secret que les SMS).
-    whatsapp_provider: str = "simulated"
+    # WhatsApp, canal de messagerie par défaut : "auto" (WhatsApp Cloud API de Meta dès que
+    # WHATSAPP_TOKEN et WHATSAPP_PHONE_NUMBER_ID sont renseignés, sinon simulé), "meta",
+    # "twilio" ou "simulated" (aucun envoi réel). Guide : docs/messagerie/guide-whatsapp-meta.md.
+    whatsapp_provider: str = "auto"
     # Numéro WhatsApp Twilio, ex. +14155238886 (bac à sable).
     twilio_whatsapp_sender: str = ""
-    meta_whatsapp_token: str | None = None
-    meta_whatsapp_phone_number_id: str | None = None
-    # Secret de l'application Meta : contrôle de la signature des notifications reçues.
-    meta_app_secret: str | None = None
+    # WhatsApp Cloud API. Les anciens noms META_* restent lus.
+    whatsapp_token: str | None = Field(
+        default=None, validation_alias=AliasChoices("WHATSAPP_TOKEN", "META_WHATSAPP_TOKEN")
+    )
+    whatsapp_phone_number_id: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("WHATSAPP_PHONE_NUMBER_ID", "META_WHATSAPP_PHONE_NUMBER_ID"),
+    )
+    # Compte WhatsApp Business (WABA) : liste des modèles de message dans le back-office.
+    whatsapp_business_account_id: str | None = Field(
+        default=None, validation_alias=AliasChoices("WHATSAPP_BUSINESS_ACCOUNT_ID")
+    )
+    # Secret de l'application Meta : signature X-Hub-Signature-256 des notifications reçues.
+    whatsapp_app_secret: str | None = Field(
+        default=None, validation_alias=AliasChoices("WHATSAPP_APP_SECRET", "META_APP_SECRET")
+    )
+    # Jeton choisi librement et recopié chez Meta pour vérifier l'URL de réception
+    # (/api/v1/whatsapp/webhook). Vide : SMS_WEBHOOK_TOKEN.
+    whatsapp_verify_token: str = Field(
+        default="", validation_alias=AliasChoices("WHATSAPP_VERIFY_TOKEN")
+    )
+    whatsapp_api_version: str = Field(
+        default="v23.0", validation_alias=AliasChoices("WHATSAPP_API_VERSION")
+    )
+    # Modèles de message approuvés par Meta, seuls admis hors de la fenêtre de 24 h qui suit le
+    # dernier message de la personne. Valeurs par défaut, modifiables dans le back-office.
+    whatsapp_template_followup: str = Field(
+        default="", validation_alias=AliasChoices("WHATSAPP_TEMPLATE_FOLLOWUP")
+    )
+    whatsapp_template_alert: str = Field(
+        default="", validation_alias=AliasChoices("WHATSAPP_TEMPLATE_ALERT")
+    )
+    whatsapp_template_language: str = Field(
+        default="fr", validation_alias=AliasChoices("WHATSAPP_TEMPLATE_LANGUAGE")
+    )
+
+    @field_validator(
+        "whatsapp_token",
+        "whatsapp_phone_number_id",
+        "whatsapp_business_account_id",
+        "whatsapp_app_secret",
+        mode="before",
+    )
+    @classmethod
+    def _blank_is_none(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
 
     @property
     def redis_dsn(self) -> str:

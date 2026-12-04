@@ -438,6 +438,20 @@ ERRORS: dict[str, str] = {
         "This workspace's subscription has expired: renew it before adding an add-on."
     ),
     "Cette option n'est pas en cours": "This add-on is not current",
+    # Messagerie : WhatsApp par défaut, SMS, e-mail
+    "WhatsApp (Meta) a refusé la demande : {detail}": "WhatsApp (Meta) rejected the request: {detail}",
+    "WhatsApp (Meta) n'est pas configuré : WHATSAPP_TOKEN et WHATSAPP_PHONE_NUMBER_ID": "WhatsApp (Meta) is not configured: WHATSAPP_TOKEN and WHATSAPP_PHONE_NUMBER_ID",
+    "WHATSAPP_BUSINESS_ACCOUNT_ID manquant : impossible de lister les modèles": "WHATSAPP_BUSINESS_ACCOUNT_ID missing: templates cannot be listed",
+    "WHATSAPP_APP_SECRET manquant : les notifications de Meta ne peuvent pas être vérifiées": "WHATSAPP_APP_SECRET missing: Meta notifications cannot be verified",
+    "La personne a demandé à ne plus recevoir de messages WhatsApp (STOP)": "The person asked to stop receiving WhatsApp messages (STOP)",
+    "Hors de la fenêtre de 24 h de WhatsApp": "Outside WhatsApp's 24-hour window",
+    "Hors de la fenêtre de 24 h de WhatsApp : définissez le modèle de relance dans le back-office (Messagerie)": "Outside WhatsApp's 24-hour window: set the follow-up template in the back office (Messaging)",
+    "Hors de la fenêtre de 24 h de WhatsApp et sans accord enregistré de la personne": "Outside WhatsApp's 24-hour window and no recorded consent from the person",
+    "Numéro de téléphone invalide : indiquez-le avec l'indicatif du pays (ex. +243990000000)": "Invalid phone number: include the country code (e.g. +243990000000)",
+    "Indiquez d'abord votre numéro de téléphone": "Enter your phone number first",
+    "Nom de modèle invalide : minuscules, chiffres et tirets bas seulement": "Invalid template name: lowercase letters, digits and underscores only",
+    "SMTP_HOST n'est pas renseigné": "SMTP_HOST is not set",
+    "Numéro de téléphone invalide (ex. +243990000000)": "Invalid phone number (e.g. +243990000000)",
 }
 
 # Documents produits (TdR, rapports, exports, reçus), e-mails et SMS.
@@ -700,6 +714,12 @@ TEXTS: dict[str, str] = {
     "Tout voir : {link}\n\nVous recevez ce message parce que les e-mails de notification sont activés dans Mon compte. Aucun contenu de plainte ni contact n'est inclus.": (
         "See everything: {link}\n\nYou receive this message because notification emails are turned on in My account. No complaint content or contact details are included."
     ),
+    " Répondez STOP pour ne plus recevoir de messages WhatsApp.": " Reply STOP to stop receiving WhatsApp messages.",
+    "C'est noté : vous ne recevrez plus de messages WhatsApp de notre part au sujet de ce retour. Écrivez-nous à nouveau sur WhatsApp si vous changez d'avis.": (
+        "Noted: you will no longer receive WhatsApp messages from us about this feedback. Write to us on WhatsApp again if you change your mind."
+    ),
+    "Invitation à répondre (modèle WhatsApp « {template} »)": "Invitation to reply (WhatsApp template “{template}”)",
+    " (+{count} autres alertes)": " (+{count} more alerts)",
 }
 
 EN: dict[str, str] = {**ERRORS, **TEXTS}

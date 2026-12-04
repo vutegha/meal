@@ -42,7 +42,15 @@ e-mail, ni contenu saisi.
   catégorie. Données sensibles possibles (santé, violences).
 - **Destinataires** : retours sensibles visibles seulement des responsables désignés. Le contact
   est chiffré en base, absent des listes et du cache hors ligne des téléphones ; il se lit sur
-  la fiche du retour, et chaque ouverture est inscrite au journal.
+  la fiche du retour, et chaque ouverture est inscrite au journal. Le numéro des échanges SMS et
+  WhatsApp est lui aussi chiffré en base (empreinte HMAC pour retrouver un échange).
+- **WhatsApp, canal par défaut** : une personne qui écrit sur WhatsApp donne son accord pour la
+  réponse ; un accord recueilli autrement (réunion, ligne d'écoute) est noté sur la fiche
+  (case « accepte d'être contactée sur WhatsApp », avec la date). « STOP » retire l'accord : les
+  messages suivants partent par SMS. Hors de la fenêtre de 24 h de WhatsApp, seul un modèle
+  approuvé, qui ne contient que le nom de l'organisation et la référence, invite la personne à
+  répondre ; le texte de l'équipe part après sa réponse. Meta (sous-traitant) reçoit le numéro
+  et le texte des messages.
 - **Tri par l'IA** (si l'IA est active pour l'espace) : le texte d'un retour reçu par SMS ou
   WhatsApp, et celui d'un retour classé avec le bouton « ✨ », part vers le fournisseur d'IA
   (sous-traitant) pour proposer un type, la sensibilité et l'urgence. Numéros de téléphone et
@@ -145,3 +153,15 @@ e-mail, ni contenu saisi.
 
 Accès, rectification, effacement : page *Données personnelles*, « Demande d'une personne »
 (recherche par nom, numéro ou e-mail, copie JSON, effacement motivé). Réponse sous un mois.
+
+## Alertes des utilisateurs sur WhatsApp ou par SMS
+
+- **Finalité** : prévenir sans attendre un utilisateur d'une alerte (retour sensible, délai de
+  réponse dépassé).
+- **Base légale** : consentement (case cochée par la personne dans Mon compte, date gardée),
+  retirable à tout moment en décochant la case.
+- **Données** : numéro de téléphone (chiffré en base), texte de l'alerte (références : code du
+  projet, référence du retour, dates ; jamais le texte d'une plainte ni un contact).
+- **Destinataires** : Meta (WhatsApp) ou le prestataire SMS ; repli par e-mail.
+- **Durée** : le numéro est gardé tant que le compte existe ; effacé à la suppression du compte.
+

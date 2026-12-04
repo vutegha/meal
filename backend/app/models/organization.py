@@ -18,6 +18,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base, IdMixin, TimestampMixin
+from app.models.types import EncryptedText
 
 if TYPE_CHECKING:
     from app.models.billing import Subscription
@@ -78,6 +79,11 @@ class User(IdMixin, TimestampMixin, Base):
     # résumé du lundi. Sans serveur SMTP configuré, rien ne part.
     email_alerts: Mapped[bool] = mapped_column(default=True, server_default=true())
     email_digest: Mapped[bool] = mapped_column(default=True, server_default=true())
+    # Téléphone pour les alertes (WhatsApp, repli SMS), chiffré en base. Rien n'y part sans
+    # l'accord de la personne (`phone_alerts`, cochée par elle dans Mon compte).
+    phone: Mapped[str] = mapped_column(EncryptedText, default="", server_default="")
+    phone_alerts: Mapped[bool] = mapped_column(default=False, server_default=false())
+    phone_alerts_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     memberships: Mapped[list["Membership"]] = relationship(back_populates="user")
 

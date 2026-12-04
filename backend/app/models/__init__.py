@@ -54,6 +54,7 @@ from app.models.organization import (
     User,
     UserSession,
 )
+from app.models.platform import PlatformSetting
 from app.models.project import (
     PARENT_LEVEL,
     Aggregation,
@@ -72,6 +73,7 @@ from app.models.template import TEMPLATE_KINDS, DocumentTemplate
 from app.models.tor import TermsOfReference, TorStatus, TorVersion
 
 __all__ = [
+    "PlatformSetting",
     "Notification",
     "REQUEST_STATUSES",
     "SERVICES",

@@ -28,6 +28,7 @@ export function AccountPage() {
         </div>
       </Card>
       <NotificationsCard alerts={me.email_alerts} digest={me.email_digest} />
+      <PhoneAlertsCard phone={me.phone ?? ""} enabled={me.phone_alerts ?? false} />
       <PasswordCard />
       <TotpCard enabled={me.totp_enabled} />
       <SessionsCard />
@@ -273,6 +274,58 @@ function NotificationsCard({ alerts, digest }: { alerts: boolean; digest: boolea
             <span>{option.label}</span>
           </label>
         ))}
+        <ErrorText error={save.error} />
+      </div>
+    </Card>
+  );
+}
+
+/** Alertes sur WhatsApp (repli SMS) : numéro de la personne et son accord explicite. */
+function PhoneAlertsCard({ phone, enabled }: { phone: string; enabled: boolean }) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const [value, setValue] = useState(phone);
+  const save = useMutation({
+    mutationFn: (body: { phone?: string; phone_alerts?: boolean }) => api.updateMe(body),
+    onSuccess: (me) => {
+      queryClient.setQueryData(meQuery.queryKey, me);
+      setValue(me.phone ?? "");
+    },
+  });
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    save.mutate({ phone: value.trim() });
+  };
+  return (
+    <Card title={t("notifications.phoneTitle")}>
+      <div className="space-y-3">
+        <p className="text-sm text-slate-600">{t("notifications.phoneIntro")}</p>
+        <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
+          <div className="min-w-0 flex-1">
+            <Field
+              label={t("notifications.phone")}
+              hint={t("notifications.phoneHint")}
+              type="tel"
+              autoComplete="tel"
+              inputMode="tel"
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+            />
+          </div>
+          <Button type="submit" disabled={save.isPending || value === phone}>
+            {t("notifications.phoneSave")}
+          </Button>
+        </form>
+        <label className="flex items-start gap-2 text-sm text-slate-800">
+          <input
+            type="checkbox"
+            className="mt-0.5"
+            checked={enabled}
+            disabled={save.isPending || !phone}
+            onChange={(e) => save.mutate({ phone_alerts: e.target.checked })}
+          />
+          <span>{t("notifications.phoneAlerts")}</span>
+        </label>
         <ErrorText error={save.error} />
       </div>
     </Card>

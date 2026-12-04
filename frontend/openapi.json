@@ -2117,6 +2117,29 @@
         "title": "ChannelConfig",
         "type": "object"
       },
+      "ChannelCount": {
+        "properties": {
+          "channel": {
+            "title": "Channel",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "status",
+          "count"
+        ],
+        "title": "ChannelCount",
+        "type": "object"
+      },
       "CheckoutIn": {
         "properties": {
           "cycle": {
@@ -2806,6 +2829,49 @@
           }
         },
         "title": "DraftUpdate",
+        "type": "object"
+      },
+      "EmailStatus": {
+        "properties": {
+          "configured": {
+            "title": "Configured",
+            "type": "boolean"
+          },
+          "host": {
+            "title": "Host",
+            "type": "string"
+          },
+          "password_set": {
+            "title": "Password Set",
+            "type": "boolean"
+          },
+          "port": {
+            "title": "Port",
+            "type": "integer"
+          },
+          "security": {
+            "title": "Security",
+            "type": "string"
+          },
+          "sender": {
+            "title": "Sender",
+            "type": "string"
+          },
+          "user_set": {
+            "title": "User Set",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "configured",
+          "host",
+          "port",
+          "security",
+          "sender",
+          "user_set",
+          "password_set"
+        ],
+        "title": "EmailStatus",
         "type": "object"
       },
       "ErasureIn": {
@@ -4297,6 +4363,16 @@
               }
             ],
             "title": "Sensitive"
+          },
+          "whatsapp_consent": {
+            "default": "",
+            "enum": [
+              "",
+              "yes",
+              "no"
+            ],
+            "title": "Whatsapp Consent",
+            "type": "string"
           }
         },
         "required": [
@@ -4562,6 +4638,11 @@
           "updated_at": {
             "format": "date-time",
             "title": "Updated At",
+            "type": "string"
+          },
+          "whatsapp_consent": {
+            "default": "",
+            "title": "Whatsapp Consent",
             "type": "string"
           }
         },
@@ -5004,6 +5085,22 @@
                 "type": "null"
               }
             ]
+          },
+          "whatsapp_consent": {
+            "anyOf": [
+              {
+                "enum": [
+                  "",
+                  "yes",
+                  "no"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Whatsapp Consent"
           }
         },
         "title": "FeedbackUpdate",
@@ -7239,6 +7336,16 @@
             "title": "Organizations",
             "type": "array"
           },
+          "phone": {
+            "default": "",
+            "title": "Phone",
+            "type": "string"
+          },
+          "phone_alerts": {
+            "default": false,
+            "title": "Phone Alerts",
+            "type": "boolean"
+          },
           "totp_enabled": {
             "default": false,
             "title": "Totp Enabled",
@@ -7295,6 +7402,29 @@
               }
             ],
             "title": "Language"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "phone_alerts": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Alerts"
           }
         },
         "title": "MeUpdate",
@@ -7417,6 +7547,189 @@
           "is_active"
         ],
         "title": "MemberUserOut",
+        "type": "object"
+      },
+      "MessagingCheck": {
+        "properties": {
+          "error": {
+            "default": "",
+            "title": "Error",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "phone": {
+            "additionalProperties": true,
+            "title": "Phone",
+            "type": "object"
+          },
+          "templates": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Templates",
+            "type": "array"
+          },
+          "templates_error": {
+            "default": "",
+            "title": "Templates Error",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "title": "MessagingCheck",
+        "type": "object"
+      },
+      "MessagingOverview": {
+        "properties": {
+          "email": {
+            "$ref": "#/components/schemas/EmailStatus"
+          },
+          "last_30_days": {
+            "items": {
+              "$ref": "#/components/schemas/ChannelCount"
+            },
+            "title": "Last 30 Days",
+            "type": "array"
+          },
+          "meta_status_url": {
+            "title": "Meta Status Url",
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/MessagingSettingsIO"
+          },
+          "sms": {
+            "$ref": "#/components/schemas/SmsStatus"
+          },
+          "users_with_phone_alerts": {
+            "title": "Users With Phone Alerts",
+            "type": "integer"
+          },
+          "whatsapp": {
+            "$ref": "#/components/schemas/WhatsAppStatus"
+          }
+        },
+        "required": [
+          "settings",
+          "whatsapp",
+          "sms",
+          "email",
+          "meta_status_url",
+          "last_30_days",
+          "users_with_phone_alerts"
+        ],
+        "title": "MessagingOverview",
+        "type": "object"
+      },
+      "MessagingSettingsIO": {
+        "properties": {
+          "default_channel": {
+            "default": "whatsapp",
+            "enum": [
+              "whatsapp",
+              "sms"
+            ],
+            "title": "Default Channel",
+            "type": "string"
+          },
+          "fallback_email": {
+            "default": true,
+            "title": "Fallback Email",
+            "type": "boolean"
+          },
+          "fallback_sms": {
+            "default": true,
+            "title": "Fallback Sms",
+            "type": "boolean"
+          },
+          "template_alert": {
+            "default": "",
+            "maxLength": 100,
+            "title": "Template Alert",
+            "type": "string"
+          },
+          "template_followup": {
+            "default": "",
+            "maxLength": 100,
+            "title": "Template Followup",
+            "type": "string"
+          },
+          "template_languages": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Template Languages",
+            "type": "array"
+          }
+        },
+        "title": "MessagingSettingsIO",
+        "type": "object"
+      },
+      "MessagingTestIn": {
+        "properties": {
+          "channel": {
+            "enum": [
+              "whatsapp",
+              "sms",
+              "email"
+            ],
+            "title": "Channel",
+            "type": "string"
+          },
+          "language": {
+            "default": "",
+            "maxLength": 10,
+            "title": "Language",
+            "type": "string"
+          },
+          "template": {
+            "default": "",
+            "maxLength": 100,
+            "title": "Template",
+            "type": "string"
+          },
+          "to": {
+            "maxLength": 320,
+            "minLength": 3,
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "to"
+        ],
+        "title": "MessagingTestIn",
+        "type": "object"
+      },
+      "MessagingTestOut": {
+        "properties": {
+          "detail": {
+            "default": "",
+            "title": "Detail",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "provider_message_id": {
+            "default": "",
+            "title": "Provider Message Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "title": "MessagingTestOut",
         "type": "object"
       },
       "MyOrganizationOut": {
@@ -10510,6 +10823,15 @@
             "title": "Channels",
             "type": "array"
           },
+          "default_channel": {
+            "default": "whatsapp",
+            "enum": [
+              "sms",
+              "whatsapp"
+            ],
+            "title": "Default Channel",
+            "type": "string"
+          },
           "inbound_enabled": {
             "title": "Inbound Enabled",
             "type": "boolean"
@@ -10601,6 +10923,23 @@
           "status": {
             "title": "Status",
             "type": "string"
+          },
+          "status_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status At"
+          },
+          "template": {
+            "default": "",
+            "title": "Template",
+            "type": "string"
           }
         },
         "required": [
@@ -10628,8 +10967,9 @@
             "type": "string"
           },
           "channel": {
-            "default": "sms",
+            "default": "auto",
             "enum": [
+              "auto",
               "sms",
               "whatsapp"
             ],
@@ -10677,6 +11017,29 @@
           "body"
         ],
         "title": "SmsSimulateIn",
+        "type": "object"
+      },
+      "SmsStatus": {
+        "properties": {
+          "error": {
+            "default": "",
+            "title": "Error",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "provider",
+          "simulated"
+        ],
+        "title": "SmsStatus",
         "type": "object"
       },
       "Spending": {
@@ -11769,6 +12132,64 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "WhatsAppStatus": {
+        "properties": {
+          "api_version": {
+            "title": "Api Version",
+            "type": "string"
+          },
+          "app_secret_set": {
+            "title": "App Secret Set",
+            "type": "boolean"
+          },
+          "business_account_id_set": {
+            "title": "Business Account Id Set",
+            "type": "boolean"
+          },
+          "error": {
+            "default": "",
+            "title": "Error",
+            "type": "string"
+          },
+          "phone_number_id_set": {
+            "title": "Phone Number Id Set",
+            "type": "boolean"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "token_set": {
+            "title": "Token Set",
+            "type": "boolean"
+          },
+          "verify_token_set": {
+            "title": "Verify Token Set",
+            "type": "boolean"
+          },
+          "webhook_ready": {
+            "title": "Webhook Ready",
+            "type": "boolean"
+          },
+          "webhook_url": {
+            "title": "Webhook Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "provider",
+          "token_set",
+          "phone_number_id_set",
+          "business_account_id_set",
+          "app_secret_set",
+          "verify_token_set",
+          "api_version",
+          "webhook_url",
+          "webhook_ready"
+        ],
+        "title": "WhatsAppStatus",
+        "type": "object"
+      },
       "WriteSectionIn": {
         "properties": {
           "instructions": {
@@ -12263,6 +12684,152 @@
         "summary": "Preview",
         "tags": [
           "facturation"
+        ]
+      }
+    },
+    "/api/v1/admin/messaging": {
+      "get": {
+        "operationId": "overview_api_v1_admin_messaging_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessagingOverview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Overview",
+        "tags": [
+          "administration"
+        ]
+      }
+    },
+    "/api/v1/admin/messaging/check": {
+      "post": {
+        "description": "Interroge Meta : numéro (nom affiché, qualité, vérification) et modèles du compte.",
+        "operationId": "check_api_v1_admin_messaging_check_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessagingCheck"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Check",
+        "tags": [
+          "administration"
+        ]
+      }
+    },
+    "/api/v1/admin/messaging/settings": {
+      "put": {
+        "operationId": "update_settings_api_v1_admin_messaging_settings_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessagingSettingsIO"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessagingSettingsIO"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Settings",
+        "tags": [
+          "administration"
+        ]
+      }
+    },
+    "/api/v1/admin/messaging/test": {
+      "post": {
+        "description": "Envoi d'essai à un numéro ou une adresse donnés par l'équipe de la plateforme.",
+        "operationId": "send_test_api_v1_admin_messaging_test_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessagingTestIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessagingTestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Test",
+        "tags": [
+          "administration"
         ]
       }
     },
@@ -19365,7 +19932,7 @@
         ]
       },
       "post": {
-        "description": "Envoie un SMS ou un message WhatsApp à la personne.\n\nUn échec du prestataire est enregistré et renvoyé tel quel.",
+        "description": "Écrit à la personne : WhatsApp par défaut, repli SMS (app/services/messaging.py).\n\nUn échec du prestataire est enregistré et renvoyé tel quel ; le dernier message de\nl'envoi est renvoyé (l'échange complet se relit avec GET).",
         "operationId": "send_feedback_sms_api_v1_orgs__org_id__projects__project_id__feedback__feedback_id__sms_post",
         "parameters": [
           {

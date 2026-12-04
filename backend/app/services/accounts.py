@@ -84,6 +84,9 @@ async def delete_account(session: AsyncSession, user: User) -> None:
     user.password_hash = hash_password(secrets.token_urlsafe(32))
     user.totp_secret = None
     user.totp_enabled_at = None
+    user.phone = ""
+    user.phone_alerts = False
+    user.phone_alerts_consent_at = None
     user.must_change_password = False
     user.is_active = False
     erasures.record(session, "user", [user.id])
