@@ -7,7 +7,7 @@ test("du site public à l'abonnement d'un compte individuel", async ({ page }) =
   // Site public : accueil, puis tarifs
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /Du document de projet au rapport final/ }),
+    page.getByRole("heading", { name: /Tout en un seul outil, du projet à la décision/ }),
   ).toBeVisible();
   await page.getByRole("banner").getByRole("link", { name: "Tarifs" }).click();
   await page.getByRole("radio", { name: /Annuel/ }).click();
