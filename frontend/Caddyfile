@@ -32,9 +32,19 @@
 	@assets path /assets/*
 	header @assets Cache-Control "public, max-age=31536000, immutable"
 
+	# Image d'aperçu des liens partagés : en cache un jour (elle peut changer d'une version à
+	# l'autre sans changer de nom).
+	@og path /og-image.jpg /apple-touch-icon.png
+	header @og Cache-Control "public, max-age=86400"
+
 	handle {
 		root * /srv
 		try_files {path} /index.html
+		# index.html contient {{.Host}} dans ses balises d'aperçu (og:image, og:url) : Caddy le
+		# remplace par le domaine demandé, pour des adresses complètes lues par WhatsApp.
+		templates {
+			mime text/html
+		}
 		file_server
 	}
 }
