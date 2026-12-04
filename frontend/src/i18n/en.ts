@@ -1456,7 +1456,7 @@ export const en: Messages = {
       title:
         "Everything in one tool, from project to decision: you lead, Tracéo does the heavy lifting.",
       subtitle:
-        "Tracéo AI reads your project document and draws out the logframe, activities, terms of reference and a localised implementation approach. Track indicators and budget in real time, collect data in the field, report back to communities, and turn your lessons learned into technical notes adapted to the context. For NGOs and companies.",
+        "Tracéo AI reads your project document and proposes the logframe, activities, terms of reference and a localised implementation approach. Track indicators and budget in real time, collect data in the field, report back to communities, and turn your lessons learned into technical notes adapted to the context. For NGOs and companies.",
       ctaPrimary: "Start for free",
       ctaSecondary: "See pricing",
       trialNote: "{{days}}-day free trial, no credit card.",
