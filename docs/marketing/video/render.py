@@ -350,7 +350,7 @@ def scene_features(t, dur):
         ("RGPD", "Données protégées"),
         ("Word · PDF · Excel", "Exports prêts à envoyer"),
         ("WhatsApp · SMS", "Redevabilité"),
-        ("IA vérifiée", "Sources citées"),
+        ("Tracéo IA", "Sources citées"),
     ]
     cols = 3 if V else 2
     cw, ch = (500, 200) if V else (440, 220)
@@ -446,7 +446,7 @@ def build():
     scenes.append(("s3", dur("s3"), make_feature("01  Planifier", ["Du document", "au cadre logique"], ["Cadre logique, indicateurs et budget", "tirés de votre document de projet."], [(b3, bx, by, 0.3)])))
 
     b4 = Browser(SH + "tdr.png", BW, BH, start=(0, 0, 1), end=(0.22, 0.1, 0.72))
-    scenes.append(("s4", dur("s4"), make_feature("02  Préparer", ["Des TdR rédigés", "en quelques minutes"], ["L'IA propose, votre équipe relit", "et approuve."], [(b4, bx, by, 0.3)])))
+    scenes.append(("s4", dur("s4"), make_feature("02  Préparer", ["Des TdR pour", "chaque activité"], ["Tracéo IA vous les propose ;", "votre équipe relit et approuve."], [(b4, bx, by, 0.3)])))
 
     if V:
         p5 = Phone(SH + "saisie-mobile.png", 400, start=0.0, end=0.42)
@@ -514,7 +514,7 @@ def build():
         if p <= 0:
             return
         x, y = tag_xy
-        label = "Agent IA · idées de projets"
+        label = "Tracéo IA · idées de projets"
         f = font("bold", 26)
         w = f.getlength(label) + 60
         layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
@@ -524,7 +524,7 @@ def build():
         d.text((x + 30, yy + 27), label, font=f, fill=ENCRE + (int(255 * p),), anchor="lm")
         im.alpha_composite(layer)
 
-    scenes.append(("s11", dur("s11", 0.6), make_feature("Apprendre", ["Des leçons", "aux notes", "conceptuelles"], ["Leçons apprises par zone ; l'agent IA", "en tire des idées de projets."], dev11, soon_tag)))
+    scenes.append(("s11", dur("s11", 0.6), make_feature("Apprendre", ["Des leçons", "aux notes", "conceptuelles"], ["Leçons apprises par zone ; Tracéo IA", "en tire des idées de projets."], dev11, soon_tag)))
     scenes.append(("s9", dur("s9", 0.8), scene_features))
     scenes.append(("s10", dur("s10", 2.8), scene_cta))
     return scenes
