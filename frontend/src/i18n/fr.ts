@@ -550,6 +550,36 @@ export const fr = {
       everyone:
         "Aucune équipe choisie : tous les membres de l'organisation peuvent recevoir des activités et des rappels du projet.",
       edit: "Choisir l'équipe",
+      autoAssign: "Attribution automatique",
+      autoAssignHint:
+        "Tracéo désigne seul un responsable, 14 jours avant le début, aux activités qui n'en ont pas, en répartissant la charge dans l'équipe. La personne est prévenue (WhatsApp, SMS ou e-mail).",
+    },
+    autoPlan: {
+      title: "Planifier et attribuer avec Tracéo",
+      intro:
+        "Tracéo vous propose des dates pour les activités qui n'en ont pas et un responsable pour celles qui n'en ont pas. Rien n'est enregistré avant votre validation.",
+      open: "Voir les propositions",
+      rules:
+        "Dates : la période restante du projet est partagée entre les activités de chaque résultat, dans l'ordre du cadre logique. Responsable : la personne de l'équipe la moins chargée sur ces dates, puis la moins chargée en tout, puis celle qui travaille déjà sur ce résultat ou ce projet. Les lecteurs et la finance ne sont jamais proposés.",
+      none: "Toutes les activités ont des dates et un responsable : rien à proposer.",
+      noEndDate: "Ajoutez la date de fin du projet pour que Tracéo propose des dates.",
+      activity: "Activité",
+      dates: "Dates",
+      responsible: "Responsable",
+      proposed: "proposé",
+      kept: "inchangé",
+      reasonLoad_zero: "libre sur ces dates",
+      reasonLoad_one: "{{count}} autre activité sur ces dates",
+      reasonLoad_other: "{{count}} autres activités sur ces dates",
+      reasonOverdue_one: "{{count}} en retard",
+      reasonOverdue_other: "{{count}} en retard",
+      reasonOutput: "déjà sur ce résultat",
+      reasonExecutions_one: "{{count}} exécution saisie sur le projet",
+      reasonExecutions_other: "{{count}} exécutions saisies sur le projet",
+      apply_one: "Appliquer la proposition retenue",
+      apply_other: "Appliquer les {{count}} propositions retenues",
+      applied_one: "{{count}} activité mise à jour ; les responsables désignés sont prévenus.",
+      applied_other: "{{count}} activités mises à jour ; les responsables désignés sont prévenus.",
     },
     title: "Chronogramme",
     intro:

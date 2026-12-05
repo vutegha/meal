@@ -542,6 +542,36 @@ export const en: Messages = {
       everyone:
         "No team chosen: every member of the organisation can be assigned activities and receive the project's reminders.",
       edit: "Choose the team",
+      autoAssign: "Automatic assignment",
+      autoAssignHint:
+        "Tracéo assigns an owner on its own, 14 days before the start, to activities that have none, spreading the workload across the team. The person is notified (WhatsApp, SMS or email).",
+    },
+    autoPlan: {
+      title: "Plan and assign with Tracéo",
+      intro:
+        "Tracéo proposes dates for activities that have none and an owner for those that have none. Nothing is saved until you confirm.",
+      open: "See the proposals",
+      rules:
+        "Dates: the project's remaining period is shared between the activities of each output, in logframe order. Owner: the team member with the lightest workload on those dates, then the lightest overall, then whoever already works on that output or project. Viewers and finance staff are never proposed.",
+      none: "Every activity has dates and an owner: nothing to propose.",
+      noEndDate: "Add the project's end date so Tracéo can propose dates.",
+      activity: "Activity",
+      dates: "Dates",
+      responsible: "Owner",
+      proposed: "proposed",
+      kept: "unchanged",
+      reasonLoad_zero: "free on those dates",
+      reasonLoad_one: "{{count}} other activity on those dates",
+      reasonLoad_other: "{{count}} other activities on those dates",
+      reasonOverdue_one: "{{count}} overdue",
+      reasonOverdue_other: "{{count}} overdue",
+      reasonOutput: "already on this output",
+      reasonExecutions_one: "{{count}} implementation recorded on the project",
+      reasonExecutions_other: "{{count}} implementations recorded on the project",
+      apply_one: "Apply the selected proposal",
+      apply_other: "Apply the {{count}} selected proposals",
+      applied_one: "{{count}} activity updated; assigned owners have been notified.",
+      applied_other: "{{count}} activities updated; assigned owners have been notified.",
     },
     title: "Schedule",
     intro:

@@ -26,6 +26,9 @@ from app.models import (
     User,
 )
 from app.schemas.project import (
+    AutoPlanIn,
+    AutoPlanOut,
+    AutoPlanResult,
     BudgetLineIn,
     BudgetLineOut,
     BudgetLineUpdate,
@@ -43,6 +46,7 @@ from app.schemas.project import (
     NodeOut,
     NodeTree,
     NodeUpdate,
+    PlanItemOut,
     ProgressIn,
     ProjectIn,
     ProjectOut,
@@ -51,7 +55,7 @@ from app.schemas.project import (
     TeamMemberOut,
     TeamOut,
 )
-from app.services import audit, billing
+from app.services import assignment, audit, billing
 from app.services import projects as svc
 from app.services.export import logframe_document, logframe_workbook
 
@@ -289,6 +293,10 @@ async def create_node(
     )
     session.add(node)
     await session.flush()
+    if node.responsible_id is not None:
+        await assignment.notify_assigned(
+            session, project, node, node.responsible_id, actor_id=member.user_id
+        )
     _log(
         session,
         member,
@@ -342,8 +350,13 @@ async def update_node(
     changes.update(tracking)
     if body.status is not None:
         changes.update(_progress(node, body.status, tracking.get("actual_end", node.actual_end)))
+    previous_owner = node.responsible_id
     for field, value in changes.items():
         setattr(node, field, value)
+    if node.responsible_id is not None and node.responsible_id != previous_owner:
+        await assignment.notify_assigned(
+            session, project, node, node.responsible_id, actor_id=member.user_id
+        )
     _log(
         session,
         member,
@@ -432,6 +445,7 @@ async def _team(session: SessionDep, org_id: UUID, project: Project) -> TeamOut:
     )
     return TeamOut(
         defined=bool(team),
+        auto_assign=project.auto_assign,
         members=[
             TeamMemberOut(user_id=user_id, full_name=name, role=role.value, in_team=user_id in team)
             for user_id, role, name in rows.all()
@@ -475,9 +489,69 @@ async def set_team(
             await session.delete(row)
     for user_id in wanted - set(current):
         session.add(ProjectMember(organization_id=org_id, project_id=project.id, user_id=user_id))
-    _log(session, member, "project.team_updated", "project", project.id, {"members": len(wanted)})
+    if body.auto_assign is not None:
+        project.auto_assign = body.auto_assign
+    _log(
+        session,
+        member,
+        "project.team_updated",
+        "project",
+        project.id,
+        {"members": len(wanted), "auto_assign": project.auto_assign},
+    )
     await session.commit()
     return await _team(session, org_id, project)
+
+
+# --- Planification et attribution automatiques ------------------------------------
+
+
+@router.get("/{project_id}/auto-plan", response_model=AutoPlanOut)
+async def preview_auto_plan(
+    org_id: UUID, project_id: UUID, _: Planner, session: SessionDep
+) -> AutoPlanOut:
+    """Ce que Tracéo propose : dates des activités qui n'en ont pas, responsable de celles qui
+    n'en ont pas. Rien n'est enregistré."""
+    project = await svc.get_project(session, org_id, project_id)
+    items = await assignment.plan(session, project, date.today())
+    return AutoPlanOut(
+        items=[PlanItemOut(**item.out()) for item in items],
+        can_plan_dates=project.end_date is not None,
+    )
+
+
+@router.post("/{project_id}/auto-plan", response_model=AutoPlanResult)
+async def apply_auto_plan(
+    org_id: UUID, project_id: UUID, body: AutoPlanIn, member: Planner, session: SessionDep
+) -> AutoPlanResult:
+    """Enregistre les propositions retenues ; chaque responsable désigné est prévenu."""
+    project = await svc.get_project(session, org_id, project_id)
+    updated = 0
+    for choice in body.items:
+        node = await svc.get_node(session, project, choice.node_id)
+        _activity_only(node.level)
+        if node.status == TaskStatus.DONE:
+            continue
+        start, end = choice.planned_start, choice.planned_end
+        if (start is None) != (end is None) or (start and end and end < start):
+            raise HTTPException(
+                status.HTTP_422_UNPROCESSABLE_CONTENT,
+                "Indiquez à la fois le début et la fin, la fin après le début",
+            )
+        changed = False
+        if start and end and (start, end) != (node.planned_start, node.planned_end):
+            node.planned_start, node.planned_end = start, end
+            changed = True
+        owner = choice.responsible_id
+        if owner is not None and owner != node.responsible_id:
+            await _check_owner(session, org_id, owner)
+            node.responsible_id = owner
+            await assignment.notify_assigned(session, project, node, owner, actor_id=member.user_id)
+            changed = True
+        updated += changed
+    _log(session, member, "logframe.auto_planned", "project", project.id, {"updated": updated})
+    await session.commit()
+    return AutoPlanResult(updated=updated)
 
 
 @router.delete("/{project_id}/logframe/nodes/{node_id}", status_code=status.HTTP_204_NO_CONTENT)
