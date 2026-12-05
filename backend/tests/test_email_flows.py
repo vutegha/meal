@@ -95,6 +95,12 @@ async def test_registration_needs_email_confirmation(
         )
     ).json()
     assert me["organizations"][0]["name"] == "ONG Kivu"
+    # Compte ouvert : e-mail de bienvenue signé par l'équipe Tracéo.
+    to, subject, welcome = mailbox.sent[-1]
+    assert to == "nouveau@example.org" and subject == "Bienvenue sur Tracéo"
+    assert "« ONG Kivu » est prêt" in welcome and "essai de la formule" in welcome
+    assert welcome.endswith("L'équipe Tracéo")
+    assert len(mailbox.to("nouveau@example.org")) == 3
     # Le lien ne sert qu'une fois ; la connexion par mot de passe marche.
     assert (
         await client.post(f"{AUTH}/verify-email", json={"token": _token(body)})
@@ -149,7 +155,8 @@ async def test_added_members_are_emailed(client: AsyncClient, mailbox: Mailbox) 
         base, headers=ctx["headers"], json={"email": "deja@example.org", "role": "viewer"}
     )
     assert r.status_code == 201 and r.json()["invite_emailed"] is True
-    [(_, subject, body)] = mailbox.to("deja@example.org")
+    # Le premier e-mail est la bienvenue reçue à son inscription.
+    [_welcome, (_, subject, body)] = mailbox.to("deja@example.org")
     assert "ajouté(e) à ONG Kivu" in subject and f"/orgs/{ctx['org_id']}" in body
     # Mot de passe provisoire : jamais dans l'e-mail.
     await add_member(client, ctx, "provisoire@example.org", "meal_officer")
@@ -169,7 +176,8 @@ async def test_member_email_in_english(client: AsyncClient, mailbox: Mailbox) ->
         json={"email": "en@example.org", "role": "field_agent"},
     )
     assert r.status_code == 201
-    [(_, subject, body)] = mailbox.to("en@example.org")
+    # Le premier e-mail est la bienvenue reçue à son inscription.
+    [_welcome, (_, subject, body)] = mailbox.to("en@example.org")
     assert subject == "Tracéo: you have been added to Kivu NGO"
     assert "“Field agent”" in body
 
@@ -342,3 +350,28 @@ async def test_providers_hidden_without_configuration(client: AsyncClient) -> No
     assert (await client.get(f"{AUTH}/oauth/providers")).json() == {"providers": []}
     r = await client.get(f"{AUTH}/oauth/microsoft/start")
     assert r.headers["location"].endswith("sso_error=disabled")
+
+
+async def test_welcome_email_without_confirmation(client: AsyncClient, mailbox: Mailbox) -> None:
+    """Confirmation désactivée : la bienvenue part dès l'inscription, en anglais si demandé."""
+    r = await client.post(f"{AUTH}/register", json={**REGISTER, "language": "en"})
+    assert r.status_code == 201, r.text
+    [(to, subject, body)] = mailbox.sent
+    assert subject == "Welcome to Tracéo" and body.endswith("The Tracéo team")
+    assert "/orgs/" in body
+
+
+async def test_password_emails_are_signed(client: AsyncClient, mailbox: Mailbox) -> None:
+    ctx = await register(client, "sig@example.org")
+    r = await client.post(f"{AUTH}/password/forgot", json={"email": "sig@example.org"})
+    assert r.status_code == 204
+    reset = mailbox.to("sig@example.org")[-1]
+    assert "réinitialisation" in reset[1] and reset[2].endswith("L'équipe Tracéo")
+    r = await client.post(
+        f"{AUTH}/password",
+        headers=ctx["headers"],
+        json={"current_password": "motdepasse1", "new_password": "autremotdepasse2"},
+    )
+    assert r.status_code == 204, r.text
+    changed = mailbox.to("sig@example.org")[-1]
+    assert "mot de passe a été modifié" in changed[1] and changed[2].endswith("L'équipe Tracéo")

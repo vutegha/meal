@@ -59,6 +59,7 @@ from app.services import (
     sessions,
     sms,
     verification,
+    welcome,
 )
 from app.services.organizations import create_organization
 
@@ -114,6 +115,7 @@ async def register(body: RegisterIn, request: Request, session: SessionDep) -> R
         return RegisterOut(verification_required=True, email=user.email, emailed=emailed)
     pair = await sessions.open_session(session, user, _agent(request))
     await session.commit()
+    await welcome.send(session, user)
     return RegisterOut(access_token=pair.access_token, refresh_token=pair.refresh_token)
 
 
@@ -141,6 +143,8 @@ async def verify_email(body: VerifyEmailIn, request: Request, session: SessionDe
     pair = await sessions.open_session(session, user, _agent(request))
     await audit.login(session, user.id, _agent(request), "email_link", ip=_ip(request))
     await session.commit()
+    # Compte ouvert : la personne reçoit l'e-mail de bienvenue.
+    await welcome.send(session, user)
     return pair
 
 
@@ -376,11 +380,12 @@ async def forgot_password(body: PasswordForgotIn, request: Request, session: Ses
         tr(
             "Bonjour {name},\n\nPour choisir un nouveau mot de passe, ouvrez ce lien (valable "
             "{hours} heures, une seule fois) :\n{link}\n\nSi vous n'avez rien demandé, ignorez "
-            "ce message.",
+            "ce message.\n\nL'équipe {app}",
             language,
             name=user.full_name,
             hours=settings.password_reset_hours,
             link=link,
+            app=settings.app_name,
         ),
     )
 
