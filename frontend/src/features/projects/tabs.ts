@@ -18,9 +18,10 @@ export type ProjectTab = (typeof PROJECT_TABS)[number];
 
 /** Regroupement des onglets dans le menu vertical du projet. */
 export const TAB_GROUPS: { key: string; tabs: ProjectTab[] }[] = [
-  { key: "planning", tabs: ["dashboard", "logframe", "schedule", "budget", "indicators"] },
-  { key: "implementation", tabs: ["tor", "execution", "forms"] },
-  { key: "learning", tabs: ["reports", "feedback", "lessons"] },
+  { key: "overview", tabs: ["dashboard"] },
+  { key: "plan", tabs: ["logframe", "schedule", "budget", "tor"] },
+  { key: "follow", tabs: ["execution", "indicators", "forms"] },
+  { key: "account", tabs: ["reports", "feedback", "lessons"] },
   { key: "sources", tabs: ["documents"] },
 ];
 

@@ -18,6 +18,7 @@ import { PROJECT_TABS, type ProjectTab } from "@/features/projects/tabs";
 import { homePage } from "@/lib/access";
 import type { AccountType } from "@/lib/api";
 import { type Cycle, CYCLES } from "@/lib/billing";
+import { projectsQuery } from "@/lib/queries";
 import { loadProfile } from "@/lib/session";
 import { isService, type Service } from "@/lib/services";
 import { tokenStore } from "@/lib/tokens";
@@ -371,13 +372,20 @@ const orgRoute = createRoute({
 const orgIndexRoute = createRoute({
   getParentRoute: () => orgRoute,
   path: "/",
-  // L'agent de terrain commence par ses saisies ; la liste des projets reste à un clic.
+  // L'agent de terrain commence par ses saisies, les autres par « Ma journée » dès que l'espace a
+  // un projet (un espace neuf s'ouvre sur la liste pour créer le premier). La liste des projets
+  // reste à un clic (?projets).
   beforeLoad: async ({ context, params, search }) => {
     if ((search as { projets?: boolean }).projets) return;
     const me = await loadMe(context.queryClient);
     const role = me.organizations.find((o) => o.id === params.orgId)?.role;
     if (homePage(role) === "fieldHome")
       throw redirect({ to: "/orgs/$orgId/saisies", params: { orgId: params.orgId } });
+    const projects = await context.queryClient
+      .ensureQueryData(projectsQuery(params.orgId))
+      .catch(() => []);
+    if (projects.length > 0)
+      throw redirect({ to: "/orgs/$orgId/ma-journee", params: { orgId: params.orgId } });
   },
   validateSearch: (search: Record<string, unknown>): { projets?: boolean } => ({
     projets: search.projets === true ? true : undefined,
