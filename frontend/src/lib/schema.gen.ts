@@ -690,6 +690,65 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/auth/email-code": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Email Code
+     * @description Envoie un code à l'adresse du compte : pour activer la méthode, ou pour confirmer un
+     *     geste sensible (désactivation, suppression du compte, gestes du back-office).
+     */
+    post: operations["email_code_api_v1_auth_email_code_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/email-otp/disable": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Email Otp Disable */
+    post: operations["email_otp_disable_api_v1_auth_email_otp_disable_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/email-otp/enable": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Email Otp Enable
+     * @description Active le code par e-mail à chaque connexion, une fois prouvé que les e-mails arrivent.
+     *     Première méthode activée : les codes de secours sont remis (montrés une fois).
+     */
+    post: operations["email_otp_enable_api_v1_auth_email_otp_enable_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/auth/login": {
     parameters: {
       query?: never;
@@ -782,6 +841,108 @@ export interface paths {
      * @description Supprime son propre compte : il est anonymisé et ne peut plus se connecter.
      */
     post: operations["delete_me_api_v1_auth_me_delete_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/passkey/login": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Passkey Login
+     * @description Connexion par clé d'accès : l'appareil prouve la clé et la personne (empreinte, visage
+     *     ou code de l'appareil). Vaut connexion complète, sans mot de passe ni autre code.
+     */
+    post: operations["passkey_login_api_v1_auth_passkey_login_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/passkey/login/options": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Passkey Login Options
+     * @description Défi de connexion par clé d'accès (navigator.credentials.get).
+     */
+    post: operations["passkey_login_options_api_v1_auth_passkey_login_options_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/passkeys": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Passkeys */
+    get: operations["list_passkeys_api_v1_auth_passkeys_get"];
+    put?: never;
+    /**
+     * Passkey Register
+     * @description Enregistre la clé créée par l'appareil. Première méthode activée : codes de secours.
+     */
+    post: operations["passkey_register_api_v1_auth_passkeys_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/passkeys/options": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Passkey Register Options
+     * @description Défi pour créer une clé d'accès sur cet appareil (navigator.credentials.create).
+     */
+    post: operations["passkey_register_options_api_v1_auth_passkeys_options_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/passkeys/{passkey_id}/delete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Passkey Delete
+     * @description Retire une clé d'accès (appareil perdu, remplacé) ; le mot de passe est redemandé.
+     */
+    post: operations["passkey_delete_api_v1_auth_passkeys__passkey_id__delete_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -4881,6 +5042,18 @@ export interface components {
       /** Zones */
       zones?: string[] | null;
     };
+    /**
+     * EmailCodeSent
+     * @description Code envoyé (ou encore valable : un code vient de partir) à l'adresse du compte.
+     */
+    EmailCodeSent: {
+      /** Email Hint */
+      email_hint: string;
+      /** Minutes */
+      minutes: number;
+      /** Sent */
+      sent: boolean;
+    };
     /** EmailStatus */
     EmailStatus: {
       /** Configured */
@@ -6401,6 +6574,11 @@ export interface components {
       otp?: string | null;
       /** Password */
       password: string;
+      /**
+       * Send Email Code
+       * @default false
+       */
+      send_email_code: boolean;
     };
     /** MailSettingsOut */
     MailSettingsOut: {
@@ -6521,6 +6699,11 @@ export interface components {
        * @default true
        */
       email_digest: boolean;
+      /**
+       * Email Otp Enabled
+       * @default false
+       */
+      email_otp_enabled: boolean;
       /** Full Name */
       full_name: string;
       /**
@@ -6535,6 +6718,11 @@ export interface components {
       /** Language */
       language?: string | null;
       /**
+       * Mfa Enabled
+       * @default false
+       */
+      mfa_enabled: boolean;
+      /**
        * Mfa Recommended
        * @default false
        */
@@ -6546,6 +6734,11 @@ export interface components {
       must_change_password: boolean;
       /** Organizations */
       organizations: components["schemas"]["MyOrganizationOut"][];
+      /**
+       * Passkeys
+       * @default 0
+       */
+      passkeys: number;
       /**
        * Phone
        * @default
@@ -7203,12 +7396,74 @@ export interface components {
        */
       women: number;
     };
+    /** PasskeyCredentialIn */
+    PasskeyCredentialIn: {
+      /** Challenge Id */
+      challenge_id: string;
+      /** Credential */
+      credential: {
+        [key: string]: unknown;
+      };
+    };
+    /** PasskeyLoginOptionsIn */
+    PasskeyLoginOptionsIn: {
+      /** Email */
+      email?: string | null;
+    };
+    /**
+     * PasskeyOptionsOut
+     * @description Défi WebAuthn, transmis tel quel à navigator.credentials (create ou get).
+     */
+    PasskeyOptionsOut: {
+      /** Challenge Id */
+      challenge_id: string;
+      /** Options */
+      options: {
+        [key: string]: unknown;
+      };
+    };
+    /** PasskeyOut */
+    PasskeyOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Last Used At */
+      last_used_at: string | null;
+      /** Name */
+      name: string;
+    };
+    /** PasskeyRegisterIn */
+    PasskeyRegisterIn: {
+      /** Challenge Id */
+      challenge_id: string;
+      /** Credential */
+      credential: {
+        [key: string]: unknown;
+      };
+      /**
+       * Name
+       * @default
+       */
+      name: string;
+    };
     /** PasswordChangeIn */
     PasswordChangeIn: {
       /** Current Password */
       current_password: string;
       /** New Password */
       new_password: string;
+    };
+    /** PasswordConfirmIn */
+    PasswordConfirmIn: {
+      /** Password */
+      password: string;
     };
     /** PasswordForgotIn */
     PasswordForgotIn: {
@@ -10584,6 +10839,90 @@ export interface operations {
       };
     };
   };
+  email_code_api_v1_auth_email_code_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EmailCodeSent"];
+        };
+      };
+    };
+  };
+  email_otp_disable_api_v1_auth_email_otp_disable_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TotpCodeIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  email_otp_enable_api_v1_auth_email_otp_enable_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TotpCodeIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RecoveryCodesOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   login_api_v1_auth_login_post: {
     parameters: {
       query?: never;
@@ -10723,6 +11062,185 @@ export interface operations {
     requestBody: {
       content: {
         "application/json": components["schemas"]["AccountDeleteIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  passkey_login_api_v1_auth_passkey_login_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PasskeyCredentialIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TokenPair"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+      /** @description Trop de tentatives, réessayer plus tard */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  passkey_login_options_api_v1_auth_passkey_login_options_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PasskeyLoginOptionsIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PasskeyOptionsOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_passkeys_api_v1_auth_passkeys_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PasskeyOut"][];
+        };
+      };
+    };
+  };
+  passkey_register_api_v1_auth_passkeys_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PasskeyRegisterIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RecoveryCodesOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  passkey_register_options_api_v1_auth_passkeys_options_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PasskeyOptionsOut"];
+        };
+      };
+    };
+  };
+  passkey_delete_api_v1_auth_passkeys__passkey_id__delete_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        passkey_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PasswordConfirmIn"];
       };
     };
     responses: {

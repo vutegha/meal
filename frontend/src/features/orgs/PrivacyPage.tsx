@@ -9,6 +9,8 @@ import { meQuery } from "@/lib/queries";
 import { endSession } from "@/lib/session";
 
 import { useCurrentOrg } from "./useCurrentOrg";
+import { EmailCodeButton } from "@/features/account/EmailCodeButton";
+import { asksCode, codeHintKey } from "@/lib/mfa";
 
 /** Données personnelles : réglages de l'espace et réponse aux demandes des personnes. */
 export function PrivacyPage() {
@@ -362,15 +364,18 @@ function CloseCard({ orgId }: { orgId: string }) {
             value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })}
           />
-          {me.totp_enabled && (
-            <Field
-              label={t("auth.otpCode")}
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              required
-              value={form.code}
-              onChange={(e) => setForm({ ...form, code: e.target.value })}
-            />
+          {asksCode(me) && (
+            <div className="space-y-2">
+              <Field
+                label={t("auth.otpCode")}
+                hint={t(codeHintKey(me))}
+                autoComplete="one-time-code"
+                required
+                value={form.code}
+                onChange={(e) => setForm({ ...form, code: e.target.value })}
+              />
+              {me.email_otp_enabled && <EmailCodeButton />}
+            </div>
           )}
         </div>
         {others.length === 0 && (

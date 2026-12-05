@@ -51,7 +51,7 @@ async def require_platform_admin(user: CurrentUser, session: SessionDep) -> User
     if not user.is_platform_admin:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not Found")
     # En production, le back-office exige la double authentification sur le compte.
-    if get_settings().is_production and user.totp_enabled_at is None:
+    if get_settings().is_production and not mfa.enabled(user):
         raise HTTPException(
             status.HTTP_403_FORBIDDEN,
             "Activez la double authentification sur votre compte pour ouvrir le back-office.",
@@ -458,7 +458,7 @@ async def refund_payment(
     payment_id: UUID, body: AdminPaymentRefund, admin: PlatformAdmin, session: SessionDep
 ) -> AdminPaymentRow:
     # Geste irréversible : le code de double authentification est redemandé.
-    if admin.totp_enabled_at and not mfa.verify(admin, body.code):
+    if mfa.asks_code(admin) and not mfa.verify(admin, body.code):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Code de vérification incorrect")
     payment = await _get_payment(session, payment_id, for_update=True)
     sub = await svc.get_subscription(session, payment.organization_id, for_update=True)

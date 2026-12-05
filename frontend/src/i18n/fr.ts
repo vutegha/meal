@@ -39,6 +39,23 @@ export const fr = {
       "Langue de l'interface, de vos e-mails et de vos reçus, retenue sur tous vos appareils. Les documents d'un projet (TdR, rapports, exports) suivent la langue choisie pour le projet.",
   },
   auth: {
+    otpHintEmail: "Les 6 chiffres reçus par e-mail, ou un code de secours.",
+    otpHintBoth:
+      "Les 6 chiffres reçus par e-mail ou affichés par votre application, ou un code de secours.",
+    otpHintRecovery: "Ou l'un de vos codes de secours (xxxxx-xxxxx).",
+    secondStep: "Vérification en deux étapes",
+    emailCodeSent:
+      "Un code à 6 chiffres vient d'être envoyé à {{email}}. Il est valable 10 minutes.",
+    emailCodeUnavailable:
+      "Le code n'a pas pu partir par e-mail. Utilisez votre application, votre clé d'accès ou un code de secours.",
+    emailCodeLimited:
+      "Trop de codes demandés. Réessayez dans quelques minutes, ou utilisez un code de secours.",
+    emailCodeResend: "Renvoyer un code par e-mail",
+    passkeyExpected: "Confirmez avec votre clé d'accès, ou saisissez un code de secours.",
+    passkeyUse: "Utiliser ma clé d'accès",
+    or: "ou",
+    passkeyLogin: "Utiliser une clé d'accès",
+    passkeyLoginHint: "Empreinte, visage ou code de cet appareil : sans mot de passe.",
     otpCode: "Code de vérification",
     otpHint:
       "Les 6 chiffres affichés par votre application d'authentification, ou un code de secours.",
@@ -196,6 +213,31 @@ export const fr = {
     phoneAlerts: "J'accepte de recevoir les alertes sur WhatsApp ou par SMS à ce numéro",
   },
   account: {
+    mfaIntro:
+      "Ajoutez une deuxième vérification après votre mot de passe. Choisissez une ou plusieurs méthodes ci-dessous.",
+    mfaIntroOn:
+      "Active : une deuxième vérification vous est demandée à chaque connexion. Vous pouvez cumuler les méthodes.",
+    methodOn: "Active",
+    methodOff: "Inactive",
+    emailMethod: "Code par e-mail",
+    emailMethodIntro:
+      "Après votre mot de passe, un code à 6 chiffres est envoyé à votre adresse e-mail. Il est valable 10 minutes et ne sert qu'une fois.",
+    emailMethodOn: "Active : un code à 6 chiffres est envoyé à {{email}} à chaque connexion.",
+    emailMethodEnable: "Activer : recevoir un code d'essai",
+    emailMethodConfirmHint: "Saisissez le code reçu pour confirmer que les e-mails arrivent.",
+    emailCodeSend: "Recevoir un code par e-mail",
+    passkeyMethod: "Clé d'accès sur cet appareil",
+    passkeyIntro:
+      "Créez une clé d'accès enregistrée sur votre ordinateur ou votre téléphone, protégée par Windows Hello, Touch ID ou le code de l'appareil. Elle vous connecte sans mot de passe, ou remplace le code après le mot de passe. La clé ne quitte jamais votre appareil.",
+    passkeyName: "Nom de cet appareil",
+    passkeyNameHint: "Pour la reconnaître dans la liste, par exemple « Ordinateur du bureau ».",
+    passkeyCreate: "Créer une clé d'accès",
+    passkeyCreated: "Créée le {{date}}",
+    passkeyUsed: "dernière utilisation le {{date}}",
+    passkeyRemove: "Retirer",
+    passkeyUnsupported:
+      "Ce navigateur ne permet pas de créer une clé d'accès ici. Il faut une adresse en https:// (ou localhost) et un navigateur récent.",
+    totpMethod: "Application d'authentification",
     title: "Mon compte",
     nav: "Mon compte",
     mustChange:
@@ -228,7 +270,7 @@ export const fr = {
     recoveryHint: "Ou l'un de vos codes de secours (xxxxx-xxxxx).",
     recoveryTitle: "Codes de secours",
     recoveryIntro:
-      "Si vous perdez votre téléphone, chacun de ces codes remplace une fois le code de l'application. Notez-les ou imprimez-les maintenant : ils ne seront plus affichés.",
+      "Si vous perdez votre téléphone, votre ordinateur ou l'accès à votre messagerie, chacun de ces codes remplace une fois le code ou la clé d'accès. Notez-les ou imprimez-les maintenant : ils ne seront plus affichés.",
     recoveryLeft: "Codes de secours restants : {{count}}",
     recoveryLow: "Il vous reste peu de codes de secours : créez-en de nouveaux.",
     recoveryRenew: "Créer de nouveaux codes de secours",

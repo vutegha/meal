@@ -50,6 +50,7 @@ from app.models.organization import (
     Membership,
     Organization,
     OrgMailSettings,
+    Passkey,
     PasswordReset,
     Role,
     User,
@@ -152,5 +153,6 @@ __all__ = [
     "Role",
     "User",
     "UserSession",
+    "Passkey",
     "PasswordReset",
 ]

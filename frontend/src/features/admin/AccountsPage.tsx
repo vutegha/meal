@@ -9,6 +9,8 @@ import { adminUsersQuery, meQuery } from "@/lib/queries";
 
 import { BackOfficeTitle } from "./BackOfficeLayout";
 import { Pager } from "./JournalPage";
+import { EmailCodeButton } from "@/features/account/EmailCodeButton";
+import { asksCode, codeHintKey } from "@/lib/mfa";
 
 const PAGE = 50;
 // Gestes qui redemandent le code de double authentification de la personne qui agit.
@@ -178,7 +180,7 @@ function UserActionPanel({
   const { data: me } = useQuery(meQuery);
   const [reason, setReason] = useState("");
   const [code, setCode] = useState("");
-  const askCode = SENSITIVE.includes(action) && !!me?.totp_enabled;
+  const askCode = SENSITIVE.includes(action) && asksCode(me);
   const run = useMutation({
     mutationFn: () =>
       adminApi.userAction(user.id, action, {
@@ -212,14 +214,17 @@ function UserActionPanel({
           onChange={(e) => setReason(e.target.value)}
         />
         {askCode && (
-          <Field
-            label={t("auth.otpCode")}
-            hint={t("account.recoveryHint")}
-            autoComplete="one-time-code"
-            required
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-          />
+          <div className="space-y-2">
+            <Field
+              label={t("auth.otpCode")}
+              hint={t(codeHintKey(me))}
+              autoComplete="one-time-code"
+              required
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+            />
+            {me?.email_otp_enabled && <EmailCodeButton />}
+          </div>
         )}
         <div className="flex flex-wrap gap-2 sm:col-span-2">
           <Button type="submit" disabled={run.isPending}>

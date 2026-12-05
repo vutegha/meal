@@ -30,6 +30,7 @@ dependencies = [
     "segno>=1.6",
     "prometheus-client>=0.20",
     "sentry-sdk[fastapi]>=2.0",
+    "webauthn>=3.0.1",
 ]
 
 [dependency-groups]

@@ -12,6 +12,7 @@ from app.core.db import bind_org, get_session
 from app.core.security import Claims, decode_token
 from app.models import Membership, Organization, Role, User, UserSession
 from app.services import billing, sessions
+from app.services import mfa as mfa_service
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
@@ -107,7 +108,7 @@ def require_membership(
         # Démonstration : compte partagé, la double authentification y est bloquée.
         if (
             mfa
-            and user.totp_enabled_at is None
+            and not mfa_service.enabled(user)
             and settings.is_production
             and not settings.demo_mode
         ):

@@ -90,6 +90,11 @@ class MeOut(UserOut):
     totp_enabled: bool = False
     # Codes de secours de la double authentification encore utilisables.
     recovery_codes_left: int = 0
+    # Méthodes de double authentification : code par e-mail et clés d'accès (passkeys).
+    email_otp_enabled: bool = False
+    passkeys: int = 0
+    # Au moins une méthode active (application, e-mail ou clé d'accès).
+    mfa_enabled: bool = False
     mfa_recommended: bool = False
 
 

@@ -44,7 +44,12 @@ export function Select({
   );
 }
 
-const VARIANTS = { primary: "default", ghost: "ghost", danger: "destructive" } as const;
+const VARIANTS = {
+  primary: "default",
+  ghost: "ghost",
+  outline: "outline",
+  danger: "destructive",
+} as const;
 
 export function Button({
   variant = "primary",

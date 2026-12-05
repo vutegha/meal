@@ -7,6 +7,22 @@ Les `{valeurs}` doivent être les mêmes des deux côtés (vérifié par tests/t
 
 # Messages d'erreur et d'état renvoyés par l'API.
 ERRORS: dict[str, str] = {
+    # Double authentification : code par e-mail et clés d'accès
+    "L'envoi d'e-mails n'est pas configuré sur ce serveur : le code ne peut pas partir.": (
+        "E-mail sending is not configured on this server: the code cannot be sent."
+    ),
+    "Trop de codes demandés. Réessayez dans quelques minutes.": (
+        "Too many codes requested. Try again in a few minutes."
+    ),
+    "Le code par e-mail est déjà actif": "The e-mail code is already enabled",
+    "Clé d'accès introuvable": "Passkey not found",
+    "Demande expirée : recommencez": "Request expired: start again",
+    "{count} clés d'accès au plus : supprimez-en une d'abord": (
+        "{count} passkeys at most: delete one first"
+    ),
+    "Clé d'accès refusée par la vérification": "The passkey failed verification",
+    "Cette clé d'accès est déjà enregistrée": "This passkey is already registered",
+    "Clé d'accès inconnue": "Unknown passkey",
     # Authentification et comptes
     "Authentification requise": "Authentication required",
     "Identifiants invalides": "Invalid credentials",
@@ -492,6 +508,13 @@ ERRORS: dict[str, str] = {
 
 # Documents produits (TdR, rapports, exports, reçus), e-mails et SMS.
 TEXTS: dict[str, str] = {
+    "Clé d'accès": "Passkey",
+    "Voici votre code pour vous connecter à {app} :": "Here is your code to sign in to {app}:",
+    "Voici votre code de vérification {app} :": "Here is your {app} verification code:",
+    "{app} : votre code de vérification {code}": "{app}: your verification code {code}",
+    "Bonjour {name},\n\n{intro}\n\n{code}\n\nIl est valable {minutes} minutes et ne sert qu'une fois. Ne le communiquez à personne : l'équipe de {app} ne vous le demandera jamais.\n\nSi vous n'êtes pas à l'origine de cette demande, changez votre mot de passe dès que possible : quelqu'un d'autre le connaît.": (
+        "Hello {name},\n\n{intro}\n\n{code}\n\nIt is valid for {minutes} minutes and works only once. Do not share it with anyone: the {app} team will never ask you for it.\n\nIf you did not request it, change your password as soon as possible: someone else knows it."
+    ),
     # Comptes et e-mails
     "Espace de {name}": "{name}'s workspace",
     "{app} : réinitialisation du mot de passe": "{app}: password reset",

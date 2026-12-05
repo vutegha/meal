@@ -31,10 +31,23 @@ def record(
     )
 
 
-async def login(session: AsyncSession, user_id: UUID, user_agent: str = "") -> None:
-    """Inscrit une connexion au journal de chaque organisation dont la personne est membre.
+async def login(
+    session: AsyncSession, user_id: UUID, user_agent: str = "", method: str = "password"
+) -> None:
+    """Inscrit une connexion au journal de chaque organisation dont la personne est membre,
+    avec la méthode utilisée (password, password+totp, password+email, password+recovery,
+    passkey)."""
+    data: dict[str, Any] = {"method": method}
+    if user_agent:
+        data["agent"] = user_agent[:80]
+    await account(session, user_id, "auth.login", data)
 
-    Chaque entrée est écrite sous le cloisonnement de son organisation (RLS)."""
+
+async def account(
+    session: AsyncSession, user_id: UUID, action: str, data: dict[str, Any] | None = None
+) -> None:
+    """Geste sur son propre compte (connexion, double authentification), inscrit au journal de
+    chaque organisation dont la personne est membre, sous le cloisonnement de chacune (RLS)."""
     from app.core.db import bind_org
     from app.models import Membership
 
@@ -49,10 +62,10 @@ async def login(session: AsyncSession, user_id: UUID, user_agent: str = "") -> N
             session,
             organization_id=org_id,
             actor_id=user_id,
-            action="auth.login",
+            action=action,
             entity_type="user",
             entity_id=user_id,
-            data={"agent": user_agent[:80]} if user_agent else None,
+            data=data,
         )
         await session.flush()
 

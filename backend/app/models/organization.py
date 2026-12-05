@@ -9,6 +9,7 @@ from sqlalchemy import (
     Enum,
     ForeignKey,
     Index,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -98,6 +99,16 @@ class User(IdMixin, TimestampMixin, Base):
     totp_recovery_codes: Mapped[list[str]] = mapped_column(
         JSONB, default=list, server_default=text("'[]'::jsonb")
     )
+    # Code à 6 chiffres envoyé par e-mail après le mot de passe (deuxième méthode de double
+    # authentification). Seule l'empreinte du code en cours est gardée ; il expire vite, ne sert
+    # qu'une fois et n'accepte que quelques essais.
+    email_otp_enabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    email_otp_hash: Mapped[str | None] = mapped_column(String(64))
+    email_otp_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    email_otp_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    email_otp_attempts: Mapped[int] = mapped_column(default=0, server_default="0")
+    # Au moins une clé d'accès (passkey) enregistrée : tenu à jour avec la table `passkeys`.
+    has_passkeys: Mapped[bool] = mapped_column(default=False, server_default=false())
     # Langue de l'interface choisie par la personne (fr, en) ; vide : celle de l'appareil.
     language: Mapped[str | None] = mapped_column(String(8))
     # E-mails de notification : alertes sans attendre (retour sensible, délai dépassé) et
@@ -129,6 +140,25 @@ class UserSession(IdMixin, TimestampMixin, Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     user_agent: Mapped[str] = mapped_column(String(200), default="")
+
+
+class Passkey(IdMixin, TimestampMixin, Base):
+    """Clé d'accès (WebAuthn) créée par la personne sur son ordinateur ou son téléphone.
+
+    La clé privée ne quitte jamais l'appareil (Windows Hello, Touch ID, téléphone, clé USB) :
+    la plateforme ne garde que la clé publique et un compteur."""
+
+    __tablename__ = "passkeys"
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    credential_id: Mapped[bytes] = mapped_column(LargeBinary, unique=True)
+    public_key: Mapped[bytes] = mapped_column(LargeBinary)
+    sign_count: Mapped[int] = mapped_column(BigInteger, default=0)
+    transports: Mapped[list[str]] = mapped_column(
+        JSONB, default=list, server_default=text("'[]'::jsonb")
+    )
+    name: Mapped[str] = mapped_column(String(100))
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class PasswordReset(IdMixin, TimestampMixin, Base):

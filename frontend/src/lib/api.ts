@@ -52,6 +52,12 @@ export interface Me extends User {
   must_change_password: boolean;
   totp_enabled: boolean;
   recovery_codes_left: number;
+  /** Code à 6 chiffres envoyé par e-mail à chaque connexion. */
+  email_otp_enabled?: boolean;
+  /** Nombre de clés d'accès (passkeys) enregistrées. */
+  passkeys?: number;
+  /** Au moins une méthode de double authentification active. */
+  mfa_enabled?: boolean;
   /** Administrateur sans double authentification. */
   mfa_recommended: boolean;
   /** E-mails de notification : alertes immédiates et résumé du lundi. */
@@ -93,6 +99,24 @@ export interface UserSessionInfo {
 
 export interface RecoveryCodes {
   recovery_codes: string[];
+}
+
+export interface EmailCodeSent {
+  sent: boolean;
+  email_hint: string;
+  minutes: number;
+}
+
+export interface PasskeyOptions {
+  challenge_id: string;
+  options: Record<string, unknown>;
+}
+
+export interface PasskeyInfo {
+  id: string;
+  name: string;
+  created_at: string;
+  last_used_at: string | null;
 }
 
 export interface TotpSetup {
@@ -181,6 +205,10 @@ export class ApiError extends Error {
     message: string,
     /** Mot de passe correct, mais le code de double authentification est attendu. */
     public otpRequired = false,
+    /** Méthodes actives : email, totp, passkey. */
+    public mfaMethods: string[] = [],
+    /** Adresse (masquée) où le code vient de partir, ou « unavailable » / « limited ». */
+    public otpEmail: string | null = null,
   ) {
     super(message);
   }
@@ -291,7 +319,14 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   }
   if (!response.ok) {
     const otpRequired = response.headers.get("X-OTP-Required") === "1";
-    throw new ApiError(response.status, await errorMessage(response), otpRequired);
+    const methods = (response.headers.get("X-MFA-Methods") ?? "").split(",").filter(Boolean);
+    throw new ApiError(
+      response.status,
+      await errorMessage(response),
+      otpRequired,
+      methods,
+      response.headers.get("X-OTP-Email"),
+    );
   }
   return (response.status === 204 ? undefined : await response.json()) as T;
 }
@@ -302,8 +337,32 @@ const json = (method: string, body: unknown): RequestInit => ({
 });
 
 export const api = {
-  login: (email: string, password: string, otp?: string) =>
-    request<Tokens>("/auth/login", json("POST", { email, password, otp: otp || undefined })),
+  login: (email: string, password: string, otp?: string, sendEmailCode = false) =>
+    request<Tokens>(
+      "/auth/login",
+      json("POST", {
+        email,
+        password,
+        otp: otp || undefined,
+        send_email_code: sendEmailCode || undefined,
+      }),
+    ),
+  passkeyLoginOptions: (email?: string) =>
+    request<PasskeyOptions>("/auth/passkey/login/options", json("POST", { email: email || null })),
+  passkeyLogin: (challenge_id: string, credential: unknown) =>
+    request<Tokens>("/auth/passkey/login", json("POST", { challenge_id, credential })),
+  passkeys: () => request<PasskeyInfo[]>("/auth/passkeys"),
+  passkeyRegisterOptions: () =>
+    request<PasskeyOptions>("/auth/passkeys/options", { method: "POST" }),
+  passkeyRegister: (challenge_id: string, credential: unknown, name: string) =>
+    request<RecoveryCodes>("/auth/passkeys", json("POST", { challenge_id, credential, name })),
+  passkeyDelete: (id: string, password: string) =>
+    request<void>(`/auth/passkeys/${id}/delete`, json("POST", { password })),
+  emailCode: () => request<EmailCodeSent>("/auth/email-code", { method: "POST" }),
+  emailOtpEnable: (code: string) =>
+    request<RecoveryCodes>("/auth/email-otp/enable", json("POST", { code })),
+  emailOtpDisable: (code: string) =>
+    request<void>("/auth/email-otp/disable", json("POST", { code })),
   logout: () => request<void>("/auth/logout", { method: "POST" }),
   logoutAll: () => request<void>("/auth/logout-all", { method: "POST" }),
   sessions: () => request<UserSessionInfo[]>("/auth/sessions"),

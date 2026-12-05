@@ -40,6 +40,22 @@ export const en: Messages = {
       "Language of the interface, your emails and your receipts, remembered on all your devices. A project's documents (ToR, reports, exports) follow the language chosen for the project.",
   },
   auth: {
+    otpHintEmail: "The 6 digits received by e-mail, or a recovery code.",
+    otpHintBoth:
+      "The 6 digits received by e-mail or shown by your authenticator app, or a recovery code.",
+    otpHintRecovery: "Or one of your recovery codes (xxxxx-xxxxx).",
+    secondStep: "Two-step verification",
+    emailCodeSent: "A 6-digit code has just been sent to {{email}}. It is valid for 10 minutes.",
+    emailCodeUnavailable:
+      "The code could not be sent by e-mail. Use your authenticator app, your passkey or a recovery code.",
+    emailCodeLimited:
+      "Too many codes requested. Try again in a few minutes, or use a recovery code.",
+    emailCodeResend: "Send a new code by e-mail",
+    passkeyExpected: "Confirm with your passkey, or enter a recovery code.",
+    passkeyUse: "Use my passkey",
+    or: "or",
+    passkeyLogin: "Use a passkey",
+    passkeyLoginHint: "Fingerprint, face or this device's PIN: no password needed.",
     otpCode: "Verification code",
     otpHint: "The 6 digits shown by your authenticator app, or a recovery code.",
     forgotLink: "Forgot your password?",
@@ -193,6 +209,29 @@ export const en: Messages = {
     phoneAlerts: "I agree to receive alerts on WhatsApp or by SMS at this number",
   },
   account: {
+    mfaIntro: "Add a second check after your password. Choose one or more methods below.",
+    mfaIntroOn: "On: a second check is asked for at each sign-in. You can combine methods.",
+    methodOn: "On",
+    methodOff: "Off",
+    emailMethod: "Code by e-mail",
+    emailMethodIntro:
+      "After your password, a 6-digit code is sent to your e-mail address. It is valid for 10 minutes and works only once.",
+    emailMethodOn: "On: a 6-digit code is sent to {{email}} at each sign-in.",
+    emailMethodEnable: "Turn on: receive a test code",
+    emailMethodConfirmHint: "Enter the code you received to confirm that e-mails arrive.",
+    emailCodeSend: "Receive a code by e-mail",
+    passkeyMethod: "Passkey on this device",
+    passkeyIntro:
+      "Create a passkey stored on your computer or phone, protected by Windows Hello, Touch ID or the device PIN. It signs you in without a password, or replaces the code after your password. The key never leaves your device.",
+    passkeyName: "Name of this device",
+    passkeyNameHint: "To recognise it in the list, for example “Office computer”.",
+    passkeyCreate: "Create a passkey",
+    passkeyCreated: "Created on {{date}}",
+    passkeyUsed: "last used on {{date}}",
+    passkeyRemove: "Remove",
+    passkeyUnsupported:
+      "This browser cannot create a passkey here. It needs an https:// address (or localhost) and a recent browser.",
+    totpMethod: "Authenticator app",
     title: "My account",
     nav: "My account",
     mustChange: "Your password was set by an administrator. Choose one that only you know.",
@@ -224,7 +263,7 @@ export const en: Messages = {
     recoveryHint: "Or one of your recovery codes (xxxxx-xxxxx).",
     recoveryTitle: "Recovery codes",
     recoveryIntro:
-      "If you lose your phone, each of these codes replaces the app code once. Write them down or print them now: they will not be shown again.",
+      "If you lose your phone, your computer or access to your mailbox, each of these codes replaces the code or the passkey once. Write them down or print them now: they will not be shown again.",
     recoveryLeft: "Recovery codes left: {{count}}",
     recoveryLow: "You have few recovery codes left: create new ones.",
     recoveryRenew: "Create new recovery codes",
