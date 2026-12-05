@@ -287,7 +287,7 @@ async def run_tor_generation(session: AsyncSession, job: Job) -> dict[str, Any]:
     tor.template_id = plan.template_id
     tor.missing_information = draft.missing_information
     await session.flush()
-    snapshot(session, tor, job.created_by, "Rédigé par l'IA")
+    snapshot(session, tor, job.created_by, "Rédigé par Tracéo")
     audit.record(
         session,
         organization_id=project.organization_id,

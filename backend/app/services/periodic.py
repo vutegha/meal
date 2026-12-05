@@ -481,7 +481,7 @@ async def run_periodic_generation(session: AsyncSession, job: Job) -> dict[str, 
     if draft.title.strip():
         report.title = draft.title.strip()[:300]
     report.version += 1
-    snapshot(session, report, job.created_by, "Rédigé par l'IA")
+    snapshot(session, report, job.created_by, "Rédigé par Tracéo")
     audit.record(
         session,
         organization_id=project.organization_id,

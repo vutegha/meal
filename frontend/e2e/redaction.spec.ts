@@ -50,10 +50,12 @@ test("rédaction d'une proposition section par section, avec validation", async 
   await expect(context.getByText("À rédiger", { exact: true })).toBeVisible();
   await expect(page.getByText("0 sur 11 sections validées")).toBeVisible();
 
-  await context.getByRole("button", { name: /Rédiger avec l'IA/ }).click();
-  await context.getByLabel("Consignes pour l'IA (facultatif)").fill("Insister sur la saison sèche");
+  await context.getByRole("button", { name: /Rédiger avec Tracéo/ }).click();
+  await context
+    .getByLabel("Consignes pour Tracéo (facultatif)")
+    .fill("Insister sur la saison sèche");
   await context.getByRole("button", { name: /Lancer la rédaction/ }).click();
-  await expect(context.getByText("Proposition de l'IA, à relire")).toBeVisible();
+  await expect(context.getByText("Proposition de Tracéo, à relire")).toBeVisible();
   await expect(
     context.getByText("Nombre de ménages déplacés en 2026", { exact: true }),
   ).toBeVisible();
@@ -66,5 +68,5 @@ test("rédaction d'une proposition section par section, avec validation", async 
   await expect(page.getByText("1 sur 11 sections validées")).toBeVisible();
 
   await context.getByRole("button", { name: "Versions" }).click();
-  await expect(context.getByText(/v1 · IA retouchée/)).toBeVisible();
+  await expect(context.getByText(/v1 · Tracéo, retouchée/)).toBeVisible();
 });

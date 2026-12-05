@@ -52,7 +52,8 @@ async def call_structured(
     cap = await billing.ai_cap(session, organization_id)
     if cap is not None and await month_cost(session, organization_id) >= cap:
         raise LLMError(
-            f"Le plafond mensuel de dépenses IA de l'organisation ({cap} USD) est atteint."
+            f"Le plafond mensuel de dépenses de l'assistant Tracéo de l'organisation ({cap} USD) "
+            "est atteint."
         )
 
     call = AiCall(

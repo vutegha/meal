@@ -44,7 +44,7 @@ async def test_ai_can_be_disabled(client: AsyncClient, fake_llm: FakeLLM) -> Non
         headers=ctx["headers"],
         json={"description": "Le relais demande de l'argent", "channel": "hotline"},
     )
-    assert r.status_code >= 400 and "désactivée" in r.json()["detail"]
+    assert r.status_code >= 400 and "désactivé" in r.json()["detail"]
     assert fake_llm.calls == []
 
 
