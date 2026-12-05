@@ -575,14 +575,15 @@ async def period_figures(
             if not photo.thumbnail_key:
                 continue
             data = await asyncio.to_thread(_to_jpeg, await storage.get(photo.thumbnail_key))
-            caption = photo.caption or photo.filename
-            label = _execution_label(execution, nodes)
-            figures.append(Figure(data, f"{label} : {caption}"))
+            activity = nodes.get(execution.activity_id)
+            label = f"{activity.code} " if activity else ""
+            label += day(execution.start_date)
+            figures.append(Figure(data, f"{label} : {photo.caption or photo.filename}"))
     return figures
 
 
 def _safe(name: str) -> str:
-    keep = "".join(c if c.isalnum() or c in " ._-()" else "-" for c in name)
+    keep = "".join(c if c.isalnum() or c in " ._-(),'" else "-" for c in name)
     return keep.strip(" .")[:80] or "fichier"
 
 
