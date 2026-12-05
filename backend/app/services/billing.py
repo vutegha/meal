@@ -11,7 +11,8 @@ Les tarifs sont indicatifs et se modifient ici : l'interface publique les lit de
 encaisse immédiatement : c'est l'unique point à remplacer pour brancher un vrai prestataire.
 Un client peut aussi annoncer un virement ou un envoi mobile money : le paiement reste en attente
 jusqu'à ce que l'équipe de la plateforme le confirme depuis /admin (`mark_paid`). Chaque paiement
-encaissé reçoit un numéro de reçu continu (WM-2026-000042) et un reçu PDF (`services/receipts.py`).
+encaissé reçoit un numéro de reçu continu (TR-2026-000042, WM- avant décembre 2026) et un reçu
+PDF (`services/receipts.py`).
 
 Une **option** (`ADDONS`) s'ajoute à n'importe quelle formule et se paie à part, au mois ou à
 l'année, avec sa propre période et ses propres crédits. Elle ouvre ses fonctions tant que sa
@@ -546,7 +547,7 @@ def new_payment(
     """Paiement en attente pour la formule choisie, au prix du catalogue sauf montant donné."""
     plan = get_plan(plan_id)
     price, description, credits = _plan_and_amount(plan, cycle, pack)
-    prefix = "SIM" if method == "online" else "WM"
+    prefix = "SIM" if method == "online" else "TR"
     return Payment(
         organization_id=org_id,
         plan=plan.id,
@@ -556,7 +557,7 @@ def new_payment(
         credits=credits,
         description=description,
         provider=PROVIDER if method == "online" else "manual",
-        reference=f"{prefix}-{secrets.token_hex(4 if prefix == 'WM' else 6).upper()}",
+        reference=f"{prefix}-{secrets.token_hex(4 if prefix == 'TR' else 6).upper()}",
         paid_by=user_id,
         status=PaymentStatus.PENDING,
         method=method,
@@ -577,7 +578,8 @@ async def mark_paid(
     number = await session.scalar(RECEIPT_SEQUENCE.next_value())
     payment.status = PaymentStatus.PAID
     payment.paid_at = now
-    payment.receipt_number = f"WM-{now:%Y}-{number:06d}"
+    # Préfixe de Tracéo ; la séquence reste continue (les reçus WM- antérieurs gardent leur numéro).
+    payment.receipt_number = f"TR-{now:%Y}-{number:06d}"
     if recorded_by is not None:
         payment.recorded_by = recorded_by
     if payment.addon is None:

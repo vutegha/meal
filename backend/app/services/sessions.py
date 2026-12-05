@@ -39,6 +39,7 @@ async def open_session(session: AsyncSession, user: User, user_agent: str = "") 
         user_agent=user_agent[:200],
     )
     session.add(record)
+    user.last_login_at = datetime.now(UTC)
     await session.flush()
     return tokens(user, record)
 

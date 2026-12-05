@@ -25,6 +25,13 @@ ERRORS: dict[str, str] = {
     ),
     "Cette adresse e-mail est déjà utilisée": "This email address is already in use",
     "Notification introuvable": "Notification not found",
+    "Cet espace est suspendu : contactez l'équipe de Tracéo": (
+        "This workspace is suspended: contact the Tracéo team"
+    ),
+    "Compte introuvable": "Account not found",
+    "Vous ne pouvez pas désactiver votre propre compte": "You cannot deactivate your own account",
+    "Cet espace est déjà suspendu": "This workspace is already suspended",
+    "Cet espace n'est pas suspendu": "This workspace is not suspended",
     "Un compte d'administration de la plateforme ne peut pas être membre d'une organisation": (
         "A platform administration account cannot be a member of an organization"
     ),

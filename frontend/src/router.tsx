@@ -44,6 +44,15 @@ const InvoicingPage = lazyRouteComponent(
   () => import("@/features/admin/InvoicingPage"),
   "InvoicingPage",
 );
+const OrganizationPage = lazyRouteComponent(
+  () => import("@/features/admin/OrganizationPage"),
+  "OrganizationPage",
+);
+const AccountsPage = lazyRouteComponent(
+  () => import("@/features/admin/AccountsPage"),
+  "AccountsPage",
+);
+const JournalPage = lazyRouteComponent(() => import("@/features/admin/JournalPage"), "JournalPage");
 const PaymentsPage = lazyRouteComponent(
   () => import("@/features/admin/PaymentsPage"),
   "PaymentsPage",
@@ -275,6 +284,24 @@ const backOfficeSubscriptionsRoute = createRoute({
   getParentRoute: () => backOfficeRoute,
   path: "/abonnements",
   component: SubscriptionsPage,
+});
+
+const backOfficeClientRoute = createRoute({
+  getParentRoute: () => backOfficeRoute,
+  path: "/clients/$orgId",
+  component: OrganizationPage,
+});
+
+const backOfficeAccountsRoute = createRoute({
+  getParentRoute: () => backOfficeRoute,
+  path: "/comptes",
+  component: AccountsPage,
+});
+
+const backOfficeJournalRoute = createRoute({
+  getParentRoute: () => backOfficeRoute,
+  path: "/journal",
+  component: JournalPage,
 });
 
 const backOfficePaymentsRoute = createRoute({
@@ -510,6 +537,9 @@ const routeTree = rootRoute.addChildren([
     backOfficeIndexRoute,
     backOfficeSubscriptionsRoute,
     backOfficePaymentsRoute,
+    backOfficeClientRoute,
+    backOfficeAccountsRoute,
+    backOfficeJournalRoute,
     backOfficeInvoicingRoute,
     backOfficeRequestsRoute,
     backOfficeSiteRoute,

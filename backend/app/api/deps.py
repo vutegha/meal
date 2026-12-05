@@ -9,12 +9,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import bind_org, get_session
 from app.core.security import Claims, decode_token
-from app.models import Membership, Role, User, UserSession
+from app.models import Membership, Organization, Role, User, UserSession
 from app.services import billing, sessions
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
 _bearer = HTTPBearer(auto_error=False)
+
+SUSPENDED = "Cet espace est suspendu : contactez l'équipe de Tracéo"
 
 
 def _unauthorized() -> HTTPException:
@@ -76,13 +78,18 @@ def require_membership(
     """Vérifie que l'utilisateur est membre de `org_id` (404 sinon) et a l'un des rôles."""
 
     async def dependency(org_id: UUID, user: CurrentUser, session: SessionDep) -> Membership:
-        membership = await session.scalar(
-            select(Membership).where(
-                Membership.organization_id == org_id, Membership.user_id == user.id
+        row = (
+            await session.execute(
+                select(Membership, Organization.suspended_at)
+                .join(Organization, Organization.id == Membership.organization_id)
+                .where(Membership.organization_id == org_id, Membership.user_id == user.id)
             )
-        )
-        if membership is None:
+        ).first()
+        if row is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Organisation introuvable")
+        membership, suspended_at = row
+        if suspended_at is not None:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, SUSPENDED)
         if roles and membership.role not in roles:
             raise HTTPException(status.HTTP_403_FORBIDDEN, "Droits insuffisants")
         await bind_org(session, org_id)

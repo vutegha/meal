@@ -50,6 +50,9 @@ class Organization(IdMixin, TimestampMixin, Base):
     sms_acknowledgement: Mapped[bool] = mapped_column(default=True, server_default=true())
     # Personne ou service à contacter pour exercer ses droits (repris dans l'accusé).
     privacy_contact: Mapped[str] = mapped_column(String(200), default="", server_default="")
+    # Espace suspendu par l'équipe de la plateforme (impayé, abus) : ses membres ne peuvent plus
+    # l'ouvrir ; rien n'est effacé. Le motif est au journal de la plateforme.
+    suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     memberships: Mapped[list["Membership"]] = relationship(
         back_populates="organization", cascade="all, delete-orphan"
@@ -72,6 +75,7 @@ class User(IdMixin, TimestampMixin, Base):
     # Mot de passe fixé par un administrateur : à changer à la première connexion.
     must_change_password: Mapped[bool] = mapped_column(default=False, server_default=false())
     password_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Double authentification (TOTP) : secret chiffré (core/crypto.py), actif une fois confirmé.
     totp_secret: Mapped[str | None] = mapped_column(String(255))
     totp_enabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

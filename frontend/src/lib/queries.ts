@@ -16,7 +16,13 @@ import {
   templatesApi,
   torApi,
 } from "./api";
-import { type AdminFilters, adminApi, billingApi } from "./billing";
+import {
+  type AdminAuditFilters,
+  type AdminFilters,
+  adminApi,
+  type AdminUserFilters,
+  billingApi,
+} from "./billing";
 import { formsApi } from "./formsApi";
 
 export const meQuery = queryOptions({ queryKey: ["me"], queryFn: api.me });
@@ -266,6 +272,24 @@ export const adminSubscriptionsQuery = (filters: AdminFilters) =>
   queryOptions({
     queryKey: ["admin", "subscriptions", filters],
     queryFn: () => adminApi.subscriptions(filters),
+  });
+
+export const adminOrganizationQuery = (orgId: string) =>
+  queryOptions({
+    queryKey: ["admin", "organization", orgId],
+    queryFn: () => adminApi.organization(orgId),
+  });
+
+export const adminUsersQuery = (filters: AdminUserFilters) =>
+  queryOptions({
+    queryKey: ["admin", "users", filters],
+    queryFn: () => adminApi.users(filters),
+  });
+
+export const adminAuditQuery = (filters: AdminAuditFilters) =>
+  queryOptions({
+    queryKey: ["admin", "audit", filters],
+    queryFn: () => adminApi.audit(filters),
   });
 
 export const adminPaymentsQuery = (filters: { q?: string; status?: string }) =>

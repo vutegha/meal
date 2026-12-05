@@ -16,6 +16,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.api import (
     accountability,
     admin,
+    admin_platform,
     ai,
     auth,
     billing,
@@ -127,6 +128,7 @@ api.include_router(templates.router)
 api.include_router(forms.router)
 api.include_router(sms.router)
 api.include_router(admin.router)
+api.include_router(admin_platform.router)
 api.include_router(messaging_admin.router)
 api.include_router(invoicing.router)
 api.include_router(personal_data.router)

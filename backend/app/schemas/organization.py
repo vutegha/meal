@@ -62,6 +62,8 @@ class MyOrganizationOut(OrganizationOut):
     features: list[str]
     # État de l'abonnement : les membres sont prévenus d'un espace expiré sans en voir le détail.
     subscription_status: Literal["trialing", "active", "canceled", "expired"] | None = None
+    # Espace suspendu par l'équipe de la plateforme : ses pages sont fermées.
+    suspended: bool = False
 
 
 class UserOut(ORMModel):
@@ -134,5 +136,6 @@ def my_organization(membership: Membership) -> MyOrganizationOut:
             "plan": org.subscription.plan if org.subscription else None,
             "features": features_of(org.subscription),
             "subscription_status": effective_status(org.subscription) if org.subscription else None,
+            "suspended": org.suspended_at is not None,
         }
     )
