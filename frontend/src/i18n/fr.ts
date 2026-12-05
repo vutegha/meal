@@ -374,6 +374,7 @@ export const fr = {
     sub_activity: "Sous-activité",
   },
   budget: {
+    confirmRemove: "Retirer la ligne « {{label}} » et ses dépenses ?",
     planned: "Prévu",
     spent: "Dépensé",
     rate: "Taux d'exécution",

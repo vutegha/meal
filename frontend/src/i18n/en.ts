@@ -367,6 +367,7 @@ export const en: Messages = {
     sub_activity: "Sub-activity",
   },
   budget: {
+    confirmRemove: "Remove the line “{{label}}” and its expenses?",
     planned: "Planned",
     spent: "Spent",
     rate: "Burn rate",

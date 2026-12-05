@@ -216,14 +216,16 @@ export function DashboardTab({ orgId, project }: { orgId: string; project: Proje
       <Card title={t("dashboard.byActivity")}>
         {activities.length ? (
           <div className="-mx-5 overflow-x-auto px-5">
-            <table className="w-full min-w-[36rem] text-sm">
+            <table className="w-full text-sm sm:min-w-[36rem]">
               <thead>
                 <tr className="text-left text-xs text-slate-500">
                   <th className="py-2 font-medium">{t("dashboard.colActivity")}</th>
-                  <th className="py-2 font-medium">{t("dashboard.colTor")}</th>
+                  <th className="hidden py-2 font-medium sm:table-cell">{t("dashboard.colTor")}</th>
                   <th className="py-2 text-right font-medium">{t("dashboard.colExecutions")}</th>
-                  <th className="py-2 text-right font-medium">{t("dashboard.colReports")}</th>
-                  <th className="w-40 py-2 pl-4 font-medium">{t("dashboard.colBudget")}</th>
+                  <th className="hidden py-2 text-right font-medium sm:table-cell">
+                    {t("dashboard.colReports")}
+                  </th>
+                  <th className="w-28 py-2 pl-4 font-medium sm:w-40">{t("dashboard.colBudget")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -239,7 +241,7 @@ export function DashboardTab({ orgId, project }: { orgId: string; project: Proje
                         </span>
                         {activity.title}
                       </td>
-                      <td className="py-2 pr-3">
+                      <td className="hidden py-2 pr-3 sm:table-cell">
                         {tor ? (
                           <Link to="." search={{ tab: "tor", tor: tor.id }}>
                             <TorBadge status={tor.status} />
@@ -261,7 +263,7 @@ export function DashboardTab({ orgId, project }: { orgId: string; project: Proje
                           <span className="text-slate-400">0</span>
                         )}
                       </td>
-                      <td className="py-2 text-right tabular-nums">
+                      <td className="hidden py-2 text-right tabular-nums sm:table-cell">
                         {runsByActivity.get(activity.id)?.approved_reports ?? 0}
                       </td>
                       <td className="py-2 pl-4">
