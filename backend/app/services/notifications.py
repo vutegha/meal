@@ -820,6 +820,7 @@ def render(kind: str, data: dict[str, Any], language: str) -> str:
                 "logframe_extraction": tr("l'extraction du cadre logique", language),
                 "document_ocr": tr("la lecture du document scanné", language),
                 "tor_generation": tr("la rédaction du TdR", language),
+                "tor_elaboration": tr("l'approfondissement de la section du TdR", language),
                 "report_generation": tr("la rédaction du rapport d'activité", language),
                 "periodic_generation": tr("la rédaction du rapport périodique", language),
                 "drafting_section": tr("la rédaction de la section", language),

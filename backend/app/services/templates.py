@@ -13,9 +13,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.documents.render import Layout
 from app.i18n import tr
+from app.llm.privacy import pseudonymize
 from app.models import DocumentTemplate, Project
 
 SectionSpec = tuple[str, str, str]  # clé, titre, consigne
+
+
+# Texte du document modèle joint à une génération.
+MAX_MODEL_CHARS = 20_000
 
 
 @dataclass
@@ -23,6 +28,19 @@ class Plan:
     template_id: UUID | None
     sections: list[SectionSpec]
     layout: Layout | None
+    source_name: str = ""
+    source_text: str = ""
+
+
+def model_block(plan: Plan) -> str:
+    """Document modèle de l'organisation, joint au contexte : Tracéo en reprend la structure et
+    le fond (voir MODEL_DOCUMENT dans app/llm/prompts/common.py)."""
+    text = plan.source_text.strip()
+    if not text:
+        return ""
+    clean = pseudonymize(text[:MAX_MODEL_CHARS]).replace("<", "‹").replace(">", "›")
+    name = plan.source_name.replace('"', "'").replace("<", "‹")[:200]
+    return f'<document_modele fichier="{name}">\n{clean}\n</document_modele>'
 
 
 def layout_of(template: DocumentTemplate | None) -> Layout | None:
@@ -77,6 +95,8 @@ async def resolve(
         template.id,
         [(s["key"], s["title"], s.get("guidance", "")) for s in template.sections],
         layout_of(template),
+        template.source_name,
+        template.source_text,
     )
 
 

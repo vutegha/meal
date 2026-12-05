@@ -111,7 +111,8 @@ async def import_template(
     kind: Annotated[TemplateKind, Form()] = "tor",
 ) -> TemplateIn:
     """Modèle proposé à partir d'un document téléversé (Word, PDF texte, .txt) : ses titres
-    deviennent les sections, son contenu type la consigne de chacune. Rien n'est enregistré :
+    deviennent les sections, son contenu type la consigne de chacune, et son texte est gardé
+    avec le modèle pour que Tracéo en reprenne aussi le fond. Rien n'est enregistré :
     l'équipe relit la proposition, puis l'enregistre comme un modèle saisi à la main."""
     await billing.require_feature(session, org_id, "templates")
     data = await file.read()
@@ -130,7 +131,13 @@ async def import_template(
     await session.commit()
     name = filename.rsplit(".", 1)[0].strip()[:200]
     return TemplateIn.model_validate(
-        {"kind": kind, "name": name if len(name) >= 2 else "Modèle", "sections": sections}
+        {
+            "kind": kind,
+            "name": name if len(name) >= 2 else "Modèle",
+            "sections": sections,
+            "source_name": filename[:300],
+            "source_text": text,
+        }
     )
 
 

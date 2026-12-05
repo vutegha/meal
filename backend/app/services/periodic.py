@@ -840,6 +840,8 @@ async def run_periodic_generation(session: AsyncSession, job: Job) -> dict[str, 
     sources, blocks = await build_sources(session, project, start, end)
     context = await build_context(session, project, report, computed, blocks)
     plan = await plan_for(session, project, report.kind, report.template_id)
+    if model := templates.model_block(plan):
+        context = f"{context}\n{model}"
     result = await call_structured(
         session,
         organization_id=project.organization_id,
