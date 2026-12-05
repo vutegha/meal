@@ -23,6 +23,7 @@ import secrets
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
+from typing import Any
 from uuid import UUID
 
 from fastapi import HTTPException, status
@@ -42,6 +43,7 @@ from app.models import (
     Subscription,
 )
 from app.models.billing import RECEIPT_SEQUENCE
+from app.models.platform import PlatformSetting
 
 CURRENCY = "USD"
 TRIAL_DAYS = 14
@@ -192,19 +194,91 @@ class Addon:
         return self.annual if cycle == "annual" else self.monthly
 
 
-def addons() -> dict[str, Addon]:
-    """Catalogue des options. Prix et crédits viennent de la configuration (voir `Settings`)."""
+# Prix et crédits des options fixés dans le back-office (platform_settings, clé « addons ») :
+# {"project_drafting": {"monthly": "29", "annual": "290", "monthly_credits": 40}}. Sans valeur
+# en base, ceux des variables d'environnement s'appliquent.
+ADDON_SETTINGS_KEY = "addons"
+_addon_prices: dict[str, dict[str, Any]] = {}
+
+
+def _env_addon_prices() -> dict[str, dict[str, Any]]:
     settings = get_settings()
     return {
-        DRAFTING: Addon(
-            id=DRAFTING,
-            monthly=settings.drafting_addon_monthly_usd,
-            annual=settings.drafting_addon_annual_usd,
-            monthly_credits=settings.drafting_addon_monthly_credits,
-            features=(DRAFTING,),
-            purposes=DRAFTING_PURPOSES,
-        )
+        DRAFTING: {
+            "monthly": settings.drafting_addon_monthly_usd,
+            "annual": settings.drafting_addon_annual_usd,
+            "monthly_credits": settings.drafting_addon_monthly_credits,
+        }
     }
+
+
+def _decimal(value: Any) -> Decimal | None:
+    return None if value is None else Decimal(str(value))
+
+
+def addons() -> dict[str, Addon]:
+    """Catalogue des options : prix et crédits du back-office, sinon de la configuration.
+
+    Les valeurs du back-office sont lues par `load_addon_prices` aux endroits où le prix compte
+    (catalogue, achat, crédits de l'assistant)."""
+    env = _env_addon_prices()
+    out = {}
+    for addon_id, defaults in env.items():
+        values = {**defaults, **_addon_prices.get(addon_id, {})}
+        out[addon_id] = Addon(
+            id=addon_id,
+            monthly=_decimal(values["monthly"]),
+            annual=_decimal(values["annual"]),
+            monthly_credits=None
+            if values["monthly_credits"] is None
+            else int(values["monthly_credits"]),
+            features=(addon_id,),
+            purposes=DRAFTING_PURPOSES if addon_id == DRAFTING else frozenset(),
+        )
+    return out
+
+
+async def load_addon_prices(session: AsyncSession) -> None:
+    row = await session.scalar(
+        select(PlatformSetting).where(PlatformSetting.key == ADDON_SETTINGS_KEY)
+    )
+    _addon_prices.clear()
+    if row is not None:
+        _addon_prices.update(row.value or {})
+
+
+async def save_addon_prices(
+    session: AsyncSession,
+    addon_id: str,
+    *,
+    monthly: Decimal | None,
+    annual: Decimal | None,
+    monthly_credits: int | None,
+) -> Addon:
+    get_addon(addon_id)
+    row = await session.scalar(
+        select(PlatformSetting).where(PlatformSetting.key == ADDON_SETTINGS_KEY)
+    )
+    if row is None:
+        row = PlatformSetting(key=ADDON_SETTINGS_KEY, value={})
+        session.add(row)
+    row.value = {
+        **(row.value or {}),
+        addon_id: {
+            "monthly": None if monthly is None else str(monthly),
+            "annual": None if annual is None else str(annual),
+            "monthly_credits": monthly_credits,
+        },
+    }
+    await session.flush()
+    _addon_prices.clear()
+    _addon_prices.update(row.value)
+    return get_addon(addon_id)
+
+
+def env_addon(addon_id: str) -> dict[str, Any]:
+    """Valeurs de la configuration, rappelées dans le back-office comme valeurs par défaut."""
+    return _env_addon_prices().get(addon_id, {})
 
 
 def get_addon(addon_id: str) -> Addon:
@@ -464,6 +538,7 @@ async def ai_block_reason(session: AsyncSession, org_id: UUID, purpose: str) -> 
             "L'abonnement de cet espace a expiré : renouvelez-le depuis la page Abonnement "
             "pour utiliser l'assistant Tracéo."
         )
+    await load_addon_prices(session)
     addon = next((a for a in addons().values() if purpose in a.purposes), None)
     if addon is not None:
         name = ADDON_NAMES[addon.id]
@@ -637,6 +712,7 @@ async def checkout_addon(
     method: str = "online",
 ) -> Payment:
     """Achat ou renouvellement d'une option, par les mêmes moyens de paiement qu'une formule."""
+    await load_addon_prices(session)
     addon = get_addon(addon_id)
     if cycle not in ADDON_CYCLES:
         raise HTTPException(
@@ -648,11 +724,8 @@ async def checkout_addon(
             status.HTTP_409_CONFLICT,
             "Cette option n'est pas encore en vente : son prix reste à fixer",
         )
-    if sub.status == "trialing":
-        raise HTTPException(
-            status.HTTP_409_CONFLICT,
-            "Une option s'ajoute à une formule payée : choisissez d'abord votre formule.",
-        )
+    # Pendant l'essai aussi : l'option s'ajoute à la formule en cours sans la changer, et se paie
+    # à part (sa période court depuis son paiement).
     if effective_status(sub) == "expired":
         raise payment_required(
             "L'abonnement de cet espace a expiré : renouvelez-le avant d'ajouter une option."

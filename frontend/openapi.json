@@ -293,6 +293,163 @@
         "title": "AddonPrices",
         "type": "object"
       },
+      "AddonPricesIO-Input": {
+        "description": "Prix d'une option fixés dans le back-office ; vides = option annoncée mais pas en vente.",
+        "properties": {
+          "annual": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual"
+          },
+          "monthly": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly"
+          },
+          "monthly_credits": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Credits"
+          }
+        },
+        "title": "AddonPricesIO",
+        "type": "object"
+      },
+      "AddonPricesIO-Output": {
+        "description": "Prix d'une option fixés dans le back-office ; vides = option annoncée mais pas en vente.",
+        "properties": {
+          "annual": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual"
+          },
+          "monthly": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly"
+          },
+          "monthly_credits": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Credits"
+          }
+        },
+        "title": "AddonPricesIO",
+        "type": "object"
+      },
+      "AdminAddonOut": {
+        "properties": {
+          "annual": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual"
+          },
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "defaults": {
+            "$ref": "#/components/schemas/AddonPricesIO-Output"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "monthly": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly"
+          },
+          "monthly_credits": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Credits"
+          }
+        },
+        "required": [
+          "id",
+          "available",
+          "defaults"
+        ],
+        "title": "AdminAddonOut",
+        "type": "object"
+      },
       "AdminAudit": {
         "properties": {
           "items": {
@@ -15269,6 +15426,94 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/addons": {
+      "get": {
+        "operationId": "list_addons_api_v1_admin_addons_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminAddonOut"
+                  },
+                  "title": "Response List Addons Api V1 Admin Addons Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Addons",
+        "tags": [
+          "administration"
+        ]
+      }
+    },
+    "/api/v1/admin/addons/{addon_id}": {
+      "put": {
+        "description": "Prix et crédits d'une option ; ils s'appliquent aux prochains achats, pas aux périodes\ndéjà payées.",
+        "operationId": "update_addon_api_v1_admin_addons__addon_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "addon_id",
+            "required": true,
+            "schema": {
+              "title": "Addon Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddonPricesIO-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAddonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Addon",
+        "tags": [
+          "administration"
+        ]
+      }
+    },
     "/api/v1/admin/audit": {
       "get": {
         "description": "Gestes de l'équipe de la plateforme, les plus récents d'abord. `action` filtre par\npréfixe (ex. « payment. »).",

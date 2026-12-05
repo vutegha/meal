@@ -10,6 +10,8 @@ export type Plan = S["PlanOut"];
 export type Subscription = S["SubscriptionOut"];
 export type Payment = S["PaymentOut"];
 export type Addon = S["AddonOut"];
+export type AdminAddon = S["AdminAddonOut"];
+export type AddonPricesInput = S["AddonPricesIO-Input"];
 export type SubscriptionAddon = S["SubscriptionAddonOut"];
 export type AddonCycle = S["AddonCheckoutIn"]["cycle"];
 export const ADDON_CYCLES: AddonCycle[] = ["monthly", "annual"];
@@ -144,6 +146,15 @@ export type AdminAuditFilters = {
 export type UserAction = "deactivate" | "reactivate" | "sessions/revoke" | "mfa/reset";
 
 export const adminApi = {
+  /** Prix et crédits des options, fixés dans le back-office. */
+  addons: () => unwrap(client.GET("/api/v1/admin/addons")),
+  updateAddon: (addonId: string, body: AddonPricesInput) =>
+    unwrap(
+      client.PUT("/api/v1/admin/addons/{addon_id}", {
+        params: { path: { addon_id: addonId } },
+        body,
+      }),
+    ),
   organization: (orgId: string) =>
     unwrap(
       client.GET("/api/v1/admin/organizations/{org_id}", { params: { path: { org_id: orgId } } }),

@@ -1,6 +1,7 @@
 """Options d'abonnement : vendues à part, sur toutes les formules."""
 
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
@@ -66,6 +67,35 @@ async def test_addon_without_price_is_announced_but_not_sold(
     assert ADDON not in await features(client, ctx)
 
 
+async def test_back_office_sets_addon_prices(client: AsyncClient) -> None:
+    ops = await platform_admin(client)
+    ctx = await register(client, "client@x.org")
+    url = f"/api/v1/admin/addons/{ADDON}"
+    body = {"monthly": "25", "annual": "250", "monthly_credits": 12}
+    assert (await client.put(url, headers=ctx["headers"], json=body)).status_code in (403, 404)
+
+    [listed] = (await client.get("/api/v1/admin/addons", headers=ops["headers"])).json()
+    assert listed["defaults"] == {"monthly": "30", "annual": "300", "monthly_credits": 3}
+    r = await client.put(url, headers=ops["headers"], json=body)
+    assert r.status_code == 200, r.text
+    assert r.json()["available"] is True and r.json()["monthly"] == "25"
+    [addon] = (await client.get("/api/v1/billing/plans")).json()["addons"]
+    assert addon["prices"] == {"monthly": "25", "annual": "250"}
+    assert addon["monthly_credits"] == 12
+    # Le prix du back-office s'applique à l'achat.
+    paid = (await buy(client, ctx)).json()
+    assert Decimal(paid["payment"]["amount"]) == Decimal("25")
+
+    # Prix vidé : l'option est annoncée mais ne se vend plus.
+    empty = {"monthly": None, "annual": None, "monthly_credits": None}
+    r = await client.put(url, headers=ops["headers"], json=empty)
+    assert r.json()["available"] is False
+    assert (await buy(client, ctx)).status_code == 409
+    assert (
+        await client.put("/api/v1/admin/addons/inconnue", headers=ops["headers"], json=body)
+    ).status_code == 404
+
+
 @pytest.mark.parametrize(
     ("email", "account", "plan"),
     [
@@ -111,11 +141,17 @@ async def test_addon_opens_its_feature_on_every_plan(
     assert receipt.status_code == 200
 
 
+async def test_addon_can_be_added_during_the_trial(client: AsyncClient) -> None:
+    ctx = await register(client, "essai@x.org")
+    r = await buy(client, ctx)
+    assert r.status_code == 200, r.text
+    subscription = r.json()["subscription"]
+    assert subscription["status"] == "trialing"
+    assert ADDON in subscription["features"]
+
+
 async def test_addon_renews_cancels_and_follows_the_plan(client: AsyncClient) -> None:
     ctx = await register(client, "suivi@x.org")
-    # Pas d'option pendant l'essai gratuit.
-    r = await buy(client, ctx)
-    assert r.status_code == 409 and "formule payée" in r.json()["detail"]
     await pay_plan(client, ctx, "team")
     assert (await buy(client, ctx, cycle="usage")).status_code == 422
     assert (

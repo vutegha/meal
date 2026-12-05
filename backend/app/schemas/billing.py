@@ -3,7 +3,7 @@ from decimal import Decimal
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.models import AccountType
 
@@ -137,3 +137,18 @@ class PaymentOut(BaseModel):
 class CheckoutOut(BaseModel):
     payment: PaymentOut
     subscription: SubscriptionOut
+
+
+class AddonPricesIO(BaseModel):
+    """Prix d'une option fixés dans le back-office ; vides = option annoncée mais pas en vente."""
+
+    monthly: Decimal | None = Field(default=None, ge=0, le=100000)
+    annual: Decimal | None = Field(default=None, ge=0, le=1000000)
+    monthly_credits: int | None = Field(default=None, ge=0, le=100000)
+
+
+class AdminAddonOut(AddonPricesIO):
+    id: str
+    available: bool
+    # Valeurs des variables d'environnement, rappelées comme valeurs par défaut.
+    defaults: AddonPricesIO

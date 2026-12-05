@@ -30,10 +30,11 @@ test("rédaction d'une proposition section par section, avec validation", async 
   await expect(page.getByRole("heading", { name: "Projets" })).toBeVisible();
   const orgId = /\/orgs\/([^/]+)/.exec(page.url())![1]!;
 
-  // Sans l'option : le module est présenté, avec le lien vers l'abonnement.
+  // Sans l'option : l'option elle-même est présentée, à ajouter à la formule en cours.
   await page.getByRole("link", { name: /Rédaction/ }).click();
   await expect(page.getByText("Option payante, sur toutes les formules")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Voir l'option" })).toBeVisible();
+  await expect(page.getByText("30 $US par mois", { exact: false })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Voir mon abonnement" })).toBeVisible();
 
   const billing = `/api/v1/orgs/${orgId}/billing`;
   await apiPost(page, `${billing}/checkout`, { plan: "team", cycle: "monthly" });

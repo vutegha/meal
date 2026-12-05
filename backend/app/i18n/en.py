@@ -487,9 +487,6 @@ ERRORS: dict[str, str] = {
     "Cette option n'est pas encore en vente : son prix reste à fixer": (
         "This add-on is not on sale yet: its price is still to be set"
     ),
-    "Une option s'ajoute à une formule payée : choisissez d'abord votre formule.": (
-        "An add-on is added to a paid plan: choose your plan first."
-    ),
     "L'abonnement de cet espace a expiré : renouvelez-le avant d'ajouter une option.": (
         "This workspace's subscription has expired: renew it before adding an add-on."
     ),
