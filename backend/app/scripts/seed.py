@@ -284,6 +284,10 @@ async def seed(session: AsyncSession) -> str | None:
                 )
             )
     await session.commit()
+    # Exécutions, rapports, retours, projet clôturé et projet en préparation.
+    from app.scripts.seed_activity import seed_activity
+
+    await seed_activity(session)
     return password
 
 

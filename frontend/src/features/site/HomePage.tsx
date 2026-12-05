@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
 import { buttonVariants } from "@/components/ui/button";
+import { formatPrice } from "@/lib/billing";
 import { catalogQuery } from "@/lib/queries";
 import { type Service, SERVICES } from "@/lib/services";
 import { cn } from "@/lib/utils";
@@ -14,11 +15,16 @@ import { cta, SectionTitle, SiteLayout } from "./SiteLayout";
 
 const STEPS = ["plan", "prepare", "collect", "report"] as const;
 const TRUST = ["validation", "offline", "security"] as const;
+const FAQ = ["security", "offline", "payment", "donor"] as const;
 
 export function HomePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data: catalog } = useQuery(catalogQuery);
   const trialDays = catalog?.trial_days ?? 14;
+  // Prix d'entrée : la formule mensuelle la moins chère du catalogue.
+  const lowest = catalog?.plans?.length
+    ? Math.min(...catalog.plans.map((plan) => Number(plan.prices.monthly)))
+    : null;
 
   return (
     <SiteLayout>
@@ -33,13 +39,40 @@ export function HomePage() {
               <Link to="/register" className={cn(buttonVariants({ size: "lg" }), cta)}>
                 {t("site.home.ctaPrimary")}
               </Link>
-              <Link to="/tarifs" className={buttonVariants({ size: "lg", variant: "outline" })}>
-                {t("site.home.ctaSecondary")}
+              <Link
+                to="/services"
+                search={{ service: "consulting" }}
+                hash="demande"
+                className={buttonVariants({ size: "lg", variant: "outline" })}
+              >
+                {t("site.home.ctaDemo")}
               </Link>
             </div>
             <p className="mt-3 text-sm text-slate-500">
               {t("site.home.trialNote", { days: trialDays })}
             </p>
+            <ul className="mt-6 flex flex-wrap gap-2 text-sm">
+              {lowest !== null && catalog && (
+                <li>
+                  <Link
+                    to="/tarifs"
+                    className="inline-flex rounded-full bg-white px-3 py-1 font-medium text-brand-800 ring-1 ring-brand-200 hover:ring-brand-600"
+                  >
+                    {t("site.home.offer.price", {
+                      price: formatPrice(lowest, catalog.currency, i18n.language),
+                    })}
+                  </Link>
+                </li>
+              )}
+              {(["payment", "proforma"] as const).map((key) => (
+                <li
+                  key={key}
+                  className="rounded-full bg-white px-3 py-1 text-slate-700 ring-1 ring-slate-200"
+                >
+                  {t(`site.home.offer.${key}`)}
+                </li>
+              ))}
+            </ul>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-2 shadow-xl shadow-brand-900/10">
             <img
@@ -54,6 +87,22 @@ export function HomePage() {
       </section>
 
       <TrustedBy />
+
+      <section className="px-4 pt-16">
+        <SectionTitle title={t("site.home.videoTitle")} intro={t("site.home.videoIntro")} />
+        <div className="mx-auto mt-8 max-w-4xl overflow-hidden rounded-xl border border-slate-200 bg-ink shadow-xl shadow-brand-900/10">
+          <video
+            controls
+            preload="none"
+            playsInline
+            poster="/site/videos/traceo-presentation-poster.jpg"
+            aria-label={t("site.home.videoLabel")}
+            className="aspect-video w-full"
+          >
+            <source src="/site/videos/traceo-presentation-16x9.mp4" type="video/mp4" />
+          </video>
+        </div>
+      </section>
 
       <section className="px-4 py-16">
         <SectionTitle title={t("site.home.cycleTitle")} intro={t("site.home.cycleIntro")} />
@@ -115,6 +164,17 @@ export function HomePage() {
             </div>
           ))}
         </div>
+        <div className="mx-auto mt-6 max-w-4xl rounded-xl border border-slate-200 bg-white p-6">
+          <h3 className="text-lg font-semibold text-slate-900">{t("site.home.business.title")}</h3>
+          <p className="mt-2 text-sm text-slate-600">{t("site.home.business.text")}</p>
+          <Link
+            to="/services"
+            search={{ service: "impact_study" }}
+            className="mt-3 inline-block text-sm font-medium text-brand-700 hover:underline"
+          >
+            {t("site.home.business.link")} →
+          </Link>
+        </div>
         <p className="mt-6 text-center">
           <Link
             to="/fonctionnalites"
@@ -145,6 +205,31 @@ export function HomePage() {
             {t("site.services.ctaQuote")}
           </Link>
         </div>
+      </section>
+
+      <section className="px-4 pt-16">
+        <SectionTitle title={t("site.home.faqTitle")} />
+        <div className="mx-auto mt-8 max-w-3xl divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+          {FAQ.map((key) => (
+            <details key={key} className="group p-5">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900">
+                {t(`site.home.faq.${key}.q`)}
+                <span
+                  aria-hidden="true"
+                  className="text-xl text-brand-700 transition group-open:rotate-45"
+                >
+                  +
+                </span>
+              </summary>
+              <p className="mt-3 text-sm text-slate-600">{t(`site.home.faq.${key}.a`)}</p>
+            </details>
+          ))}
+        </div>
+        <p className="mt-4 text-center">
+          <Link to="/tarifs" className="text-sm font-medium text-brand-700 hover:underline">
+            {t("site.home.offer.seePricing")} →
+          </Link>
+        </p>
       </section>
 
       <section className="px-4 pb-20 pt-16">

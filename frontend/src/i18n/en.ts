@@ -1480,11 +1480,11 @@ export const en: Messages = {
       steps: {
         plan: {
           title: "Plan",
-          text: "Upload the proposal and budget: AI derives the logframe, indicators, budget and timeline. You review and approve.",
+          text: "Upload the proposal and budget: Tracéo proposes the logframe, indicators, budget and timeline. You review and approve.",
         },
         prepare: {
           title: "Prepare",
-          text: "Terms of reference for each activity are drafted from the logframe and documents, then approved by the project manager.",
+          text: "Tracéo proposes terms of reference for each activity from the logframe and documents; the project manager reviews and approves them.",
         },
         collect: {
           title: "Collect",
@@ -1495,7 +1495,7 @@ export const en: Messages = {
           text: "Sourced narrative reports, dashboard, periodic reports, complaints and lessons learned for the next project.",
         },
       },
-      trustTitle: "AI suggests, your team decides",
+      trustTitle: "Tracéo suggests, your team decides",
       trust: {
         validation: {
           title: "Human validation",
@@ -1520,13 +1520,47 @@ export const en: Messages = {
         text: "For NGOs, consortia and agencies: a team with roles, shared document templates and the organisation's memory.",
       },
       compare: "Compare features",
+      ctaDemo: "Request a demo",
+      offer: {
+        price: "From {{price}} a month",
+        payment: "Mobile money, bank transfer or cash",
+        proforma: "Pro forma invoice for your donor",
+        seePricing: "See pricing",
+      },
+      videoTitle: "Tracéo in 90 seconds",
+      videoIntro: "From project document to report, without leaving the same app.",
+      videoLabel: "Tracéo presentation video",
+      business: {
+        title: "And for businesses",
+        text: "Track your CSR projects and social impact with the same tools. Our consultants also carry out your impact studies.",
+        link: "See services for businesses",
+      },
+      faqTitle: "Frequently asked questions",
+      faq: {
+        security: {
+          q: "Is my data safe?",
+          a: "Each organisation has its own workspace, isolated down to the database. Sensitive feedback stays confidential and you can export or erase your data at any time.",
+        },
+        offline: {
+          q: "Does it work without internet?",
+          a: "Yes for data collection: the app installs on the phone, field agents enter data without network and everything uploads automatically once back online.",
+        },
+        payment: {
+          q: "How do I pay?",
+          a: "By mobile money, bank transfer or cash, in US dollars. You get a receipt and an invoice in your name.",
+        },
+        donor: {
+          q: "Can the donor pay for the subscription?",
+          a: "Yes. Download a pro forma invoice from the Subscription page to include Tracéo in the project budget.",
+        },
+      },
       trustedBy: "They trust us",
       expertsTitle: "What experts say",
       expertsIntro:
         "Monitoring, evaluation and project management practitioners share their view of Tracéo.",
       finalTitle: "Ready to try it on your next project?",
       finalText:
-        "Create your workspace in a minute, upload a project document and see what AI makes of it.",
+        "Create your workspace in a minute, upload a project document and see what Tracéo proposes.",
     },
     features: {
       title: "Features",

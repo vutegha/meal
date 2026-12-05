@@ -1493,6 +1493,40 @@ export const fr = {
       ctaPrimary: "Commencer gratuitement",
       ctaSecondary: "Voir les tarifs",
       trialNote: "{{days}} jours d'essai gratuit, sans carte bancaire.",
+      ctaDemo: "Demander une démo",
+      offer: {
+        price: "Dès {{price}} par mois",
+        payment: "Mobile money, virement ou espèces",
+        proforma: "Facture pro forma pour votre bailleur",
+        seePricing: "Voir les tarifs",
+      },
+      videoTitle: "Tracéo en 90 secondes",
+      videoIntro: "Du document de projet au rapport, sans quitter la même application.",
+      videoLabel: "Vidéo de présentation de Tracéo",
+      business: {
+        title: "Et pour les entreprises",
+        text: "Suivez vos projets RSE et votre impact social avec les mêmes outils. Nos consultants réalisent aussi vos études d'impact.",
+        link: "Voir les services aux entreprises",
+      },
+      faqTitle: "Questions fréquentes",
+      faq: {
+        security: {
+          q: "Mes données sont-elles en sécurité ?",
+          a: "Chaque organisation a son espace, cloisonné jusque dans la base de données. Les retours sensibles restent confidentiels et vous pouvez exporter ou effacer vos données à tout moment.",
+        },
+        offline: {
+          q: "Ça marche sans internet ?",
+          a: "Oui pour la collecte : l'application s'installe sur le téléphone, les agents saisissent sans réseau et tout part automatiquement au retour de la connexion.",
+        },
+        payment: {
+          q: "Comment payer ?",
+          a: "Par mobile money, virement bancaire ou espèces, en dollars américains. Vous recevez un reçu, et une facture à votre nom.",
+        },
+        donor: {
+          q: "Le bailleur peut-il payer l'abonnement ?",
+          a: "Oui. Téléchargez une facture pro forma depuis la page Abonnement pour inscrire Tracéo dans le budget du projet.",
+        },
+      },
       previewAlt: "Tableau de bord d'un projet dans Tracéo",
       cycleTitle: "Tout le cycle du projet, au même endroit",
       cycleIntro:
@@ -1500,11 +1534,11 @@ export const fr = {
       steps: {
         plan: {
           title: "Planifier",
-          text: "Déposez la proposition et le budget : l'IA en tire le cadre logique, les indicateurs, le budget et le chronogramme. Vous relisez et validez.",
+          text: "Déposez la proposition et le budget : Tracéo vous propose le cadre logique, les indicateurs, le budget et le chronogramme. Vous relisez et validez.",
         },
         prepare: {
           title: "Préparer",
-          text: "Les termes de référence de chaque activité sont rédigés à partir du cadre logique et des documents, puis approuvés par le chef de projet.",
+          text: "Tracéo vous propose les termes de référence de chaque activité à partir du cadre logique et des documents ; le chef de projet les relit et les approuve.",
         },
         collect: {
           title: "Collecter",
@@ -1515,7 +1549,7 @@ export const fr = {
           text: "Rapports narratifs sourcés, tableau de bord, rapports périodiques, plaintes et leçons apprises pour le projet suivant.",
         },
       },
-      trustTitle: "L'IA propose, votre équipe décide",
+      trustTitle: "Tracéo propose, votre équipe décide",
       trust: {
         validation: {
           title: "Validation humaine",
@@ -1546,7 +1580,7 @@ export const fr = {
         "Des praticiens du suivi-évaluation et de la gestion de projets donnent leur avis sur Tracéo.",
       finalTitle: "Prêt à essayer sur votre prochain projet ?",
       finalText:
-        "Créez votre espace en une minute, importez un document de projet et voyez ce que l'IA en tire.",
+        "Créez votre espace en une minute, importez un document de projet et découvrez ce que Tracéo vous propose.",
     },
     features: {
       title: "Fonctionnalités",
