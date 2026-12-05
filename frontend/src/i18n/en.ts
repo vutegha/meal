@@ -1454,7 +1454,7 @@ export const en: Messages = {
       tagline: "The MEAL platform for NGOs and field teams: plan, collect, report and learn.",
       product: "Product",
       account: "Account",
-      rights: "© {{year}} Tracéo, published by {{company}}",
+      rights: "© {{year}} Tracéo",
       poweredBy: "Powered by",
       legal: "Legal",
     },
@@ -1522,9 +1522,6 @@ export const en: Messages = {
       compare: "Compare features",
       ctaDemo: "Request a demo",
       offer: {
-        price: "From {{price}} a month",
-        payment: "Mobile money, bank transfer or cash",
-        proforma: "Pro forma invoice for your donor",
         seePricing: "See pricing",
       },
       videoTitle: "Tracéo in 90 seconds",

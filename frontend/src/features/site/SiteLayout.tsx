@@ -97,7 +97,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             <Logo className="text-base" />
             <p className="max-w-sm text-slate-600">{t("site.footer.tagline")}</p>
             <p className="text-slate-500">
-              {t("site.footer.rights", { year: new Date().getFullYear(), company })}
+              {t("site.footer.rights", { year: new Date().getFullYear() })}
             </p>
             <p className="text-slate-500">
               {t("site.footer.poweredBy")}{" "}
