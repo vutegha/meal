@@ -43,8 +43,8 @@ class SectionElaboration(BaseModel):
 class TorUpdate(BaseModel):
     title: str = Field(min_length=1, max_length=300)
     sections: list[TorSection]
-    # Sections reprises telles que Tracéo les a approfondies (« Élaborer plus ») : ce ne sont
-    # pas des améliorations de l'équipe, Tracéo ne les apprend pas.
+    # Sections reprises telles que Trasséo les a approfondies (« Élaborer plus ») : ce ne sont
+    # pas des améliorations de l'équipe, Trasséo ne les apprend pas.
     from_traceo: list[str] = Field(default_factory=list, max_length=30)
 
 
@@ -101,7 +101,7 @@ class GenerateTorIn(BaseModel):
     )
 
 
-# --- Apprentissage : ce que Tracéo retient pour les prochains TdR -------------------
+# --- Apprentissage : ce que Trasséo retient pour les prochains TdR -------------------
 
 KnowledgeKind = Literal["edit", "approved", "reference", "note"]
 KnowledgeUse = Literal["context", "model"]
@@ -135,7 +135,7 @@ class KnowledgeDetail(KnowledgeOut):
 
 
 class KnowledgeList(BaseModel):
-    learning: bool = Field(description="Tracéo retient les améliorations et les TdR approuvés")
+    learning: bool = Field(description="Trasséo retient les améliorations et les TdR approuvés")
     items: list[KnowledgeOut]
 
 

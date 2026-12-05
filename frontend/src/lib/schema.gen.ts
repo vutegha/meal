@@ -2473,7 +2473,7 @@ export interface paths {
     };
     /**
      * Preview Auto Plan
-     * @description Ce que Tracéo propose : dates des activités qui n'en ont pas, responsable de celles qui
+     * @description Ce que Trasséo propose : dates des activités qui n'en ont pas, responsable de celles qui
      *     n'en ont pas. Rien n'est enregistré.
      */
     get: operations["preview_auto_plan_api_v1_orgs__org_id__projects__project_id__auto_plan_get"];
@@ -3789,7 +3789,7 @@ export interface paths {
     put?: never;
     /**
      * Elaborate Section
-     * @description « Élaborer plus » : Tracéo propose une version approfondie d'une section des TdR.
+     * @description « Élaborer plus » : Trasséo propose une version approfondie d'une section des TdR.
      */
     post: operations["elaborate_section_api_v1_orgs__org_id__projects__project_id__tors__tor_id__elaborate_post"];
     delete?: never;
@@ -4053,7 +4053,7 @@ export interface paths {
      * Import Template
      * @description Modèle proposé à partir d'un document téléversé (Word, PDF texte, .txt) : ses titres
      *     deviennent les sections, son contenu type la consigne de chacune, et son texte est gardé
-     *     avec le modèle pour que Tracéo en reprenne aussi le fond. Rien n'est enregistré :
+     *     avec le modèle pour que Trasséo en reprenne aussi le fond. Rien n'est enregistré :
      *     l'équipe relit la proposition, puis l'enregistre comme un modèle saisi à la main.
      */
     post: operations["import_template_api_v1_orgs__org_id__templates_import_post"];
@@ -7318,7 +7318,7 @@ export interface components {
       items: components["schemas"]["KnowledgeOut"][];
       /**
        * Learning
-       * @description Tracéo retient les améliorations et les TdR approuvés
+       * @description Trasséo retient les améliorations et les TdR approuvés
        */
       learning: boolean;
     };
@@ -8887,7 +8887,7 @@ export interface components {
     };
     /**
      * PlanItemOut
-     * @description Proposition de Tracéo pour une activité : dates et/ou responsable, avec les chiffres qui
+     * @description Proposition de Trasséo pour une activité : dates et/ou responsable, avec les chiffres qui
      *     justifient le choix du responsable.
      */
     PlanItemOut: {

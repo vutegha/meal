@@ -1,8 +1,8 @@
-"""Mise en page HTML commune des e-mails de Tracéo.
+"""Mise en page HTML commune des e-mails de Trasséo.
 
 Chaque e-mail reste écrit en texte simple (lisible partout, et c'est ce que vérifient les
-tests) ; `render` en tire une version HTML aux couleurs de Tracéo, jointe en alternative :
-- l'en-tête porte le logo de Tracéo (icône jointe à l'e-mail) et son nom ;
+tests) ; `render` en tire une version HTML aux couleurs de Trasséo, jointe en alternative :
+- l'en-tête porte le logo de Trasséo (icône jointe à l'e-mail) et son nom ;
 - « Bonjour … » ouvre le message, « L'équipe … » le signe en pied de carte ;
 - un lien seul sur sa ligne, ou « Libellé : lien », devient un bouton ; les autres liens
   restent cliquables ;
@@ -17,7 +17,7 @@ from pathlib import Path
 
 from app.core.config import get_settings
 
-# Icône « boucle MEAL » de Tracéo, jointe à l'e-mail (image intégrée, appelée par cid:) : elle
+# Icône « boucle MEAL » de Trasséo, jointe à l'e-mail (image intégrée, appelée par cid:) : elle
 # s'affiche même quand le site n'est pas joignable (serveur local) et sans chargement externe.
 LOGO = Path(__file__).resolve().parent.parent / "documents" / "assets" / "traceo-logo.png"
 LOGO_CID = "traceo-logo"
@@ -183,12 +183,13 @@ def render(subject: str, body: str, language: str | None = None) -> str:
     table = 'role="presentation" width="100%" cellpadding="0" cellspacing="0"'
     home = html.escape(site)
     name = settings.app_name
-    # « Tracéo » comme sur le site : le é en mangue.
+    # « Trasséo » comme sur le site : le é en mangue.
+    accent = name.find("é")
     wordmark = (
-        html.escape(name[:4])
-        + f'<span style="color:{MANGO}">{html.escape(name[4:5])}</span>'
-        + html.escape(name[5:])
-        if name == "Tracéo"
+        html.escape(name[:accent])
+        + f'<span style="color:{MANGO}">é</span>'
+        + html.escape(name[accent + 1 :])
+        if accent > 0
         else app
     )
     header = (

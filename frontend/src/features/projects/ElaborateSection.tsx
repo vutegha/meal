@@ -9,7 +9,7 @@ import { torApi } from "@/lib/api";
 import { JobProgress } from "./JobProgress";
 import { useJob } from "./useJob";
 
-/** « Élaborer plus » : Tracéo propose une version approfondie d'une section, à garder ou non. */
+/** « Élaborer plus » : Trasséo propose une version approfondie d'une section, à garder ou non. */
 export function ElaborateSection({
   orgId,
   projectId,

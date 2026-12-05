@@ -84,7 +84,7 @@ async def test_edits_are_learned_and_reused(client: AsyncClient, fake_llm: FakeL
     approved = (await client.get(f"{knowledge}/{items['approved']['id']}", headers=h)).json()
     assert "langue locale" in approved["content"] and "19 200" not in approved["content"]
 
-    # Prochaine génération, pour une autre activité : Tracéo en tient compte.
+    # Prochaine génération, pour une autre activité : Trasséo en tient compte.
     other = await client.post(
         f"{base}/logframe/nodes",
         headers=h,
@@ -374,7 +374,7 @@ async def test_elaborate_section(client: AsyncClient, fake_llm: FakeLLM) -> None
     assert r.status_code == 200 and r.json()["version"] == 2
     assert (await client.get(knowledge, headers=h)).json()["items"] == []
     versions = (await client.get(f"{url}/versions", headers=h)).json()
-    assert versions[0]["note"] == "Section approfondie par Tracéo"
+    assert versions[0]["note"] == "Section approfondie par Trasséo"
 
     await client.post(f"{url}/submit", headers=h)
     r = await client.post(f"{url}/elaborate", headers=h, json={"section_key": "methodologie"})
@@ -412,7 +412,7 @@ async def test_model_document_content_is_used(client: AsyncClient, fake_llm: Fak
     assert '<document_modele fichier="TdR maison.txt">' in context and "Do No Harm" in context
     assert "son fond" in fake_llm.calls[-1]["system"]
 
-    # Retirer le document : le modèle garde ses sections, Tracéo n'en reprend plus le fond.
+    # Retirer le document : le modèle garde ses sections, Trasséo n'en reprend plus le fond.
     r = await client.patch(
         f"/api/v1/orgs/{ctx['org_id']}/templates/{saved['id']}",
         headers=h,

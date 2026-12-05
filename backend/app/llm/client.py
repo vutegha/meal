@@ -114,10 +114,10 @@ class AnthropicClient:
             raise LLMError(f"Requête refusée par l'API : {exc.message}") from exc
         except anthropic.APIStatusError as exc:
             raise LLMError(
-                f"Erreur de l'assistant Tracéo ({exc.status_code}). Réessayez plus tard."
+                f"Erreur de l'assistant Trasséo ({exc.status_code}). Réessayez plus tard."
             ) from exc
         except anthropic.APIConnectionError as exc:
-            raise LLMError("Assistant Tracéo injoignable. Vérifiez la connexion réseau.") from exc
+            raise LLMError("Assistant Trasséo injoignable. Vérifiez la connexion réseau.") from exc
 
         if message.stop_reason == "refusal":
             raise ModelRefusal("Le modèle a refusé de traiter ce document.")

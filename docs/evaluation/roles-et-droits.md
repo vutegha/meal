@@ -1,4 +1,4 @@
-# Évaluation des rôles et des droits d'accès de Tracéo
+# Évaluation des rôles et des droits d'accès de Trasséo
 
 *Évaluation du 5 décembre 2026, sur `main` après la PR #82 (commit `8dd9cfb`), en tenant compte de la PR #83 en cours. Demandée par Serge.*
 
@@ -65,7 +65,7 @@ Légende : **M** consulter et modifier, **S** saisir sans toucher à la planific
 | Ma journée | M | M | M | M | M | M |
 | Suivi des engagements | tous | ses équipes | soi | soi | soi | soi |
 | Tableau de bord de l'organisation | L | L | L | L | — (L API) | L |
-| Synthèse du tableau de bord par Tracéo (appel payant) | oui | oui | oui | oui | oui (API) | oui |
+| Synthèse du tableau de bord par Trasséo (appel payant) | oui | oui | oui | oui | oui (API) | oui |
 | Leçons apprises (bibliothèque) | M | M | M | — (L API) | — (L API) | L |
 | Rédaction de projets | M + valide | M + valide | M | L | — | L |
 
@@ -120,7 +120,7 @@ Tous les appels ont été faits par l'API, avec un membre de chaque rôle.
 | Lignes et synthèse du budget | 200 | 200 | 200 | 200 | 200 |
 | Export Excel du projet (onglets Cadre logique, **Budget**, Indicateurs) | 200 | 200 | 200 | 200 | 200 |
 | Tableau de bord, TdR, plaintes, formulaires, leçons | 200 | 200 | 200 | 200 | 200 |
-| Synthèse du tableau de bord par Tracéo (POST) | 200 | 200 | 200 | 200 | 200 |
+| Synthèse du tableau de bord par Trasséo (POST) | 200 | 200 | 200 | 200 | 200 |
 | Liste des membres | 200, sans e-mail | 200, sans e-mail | 200, sans e-mail | 200, sans e-mail | 200, sans e-mail |
 | Réglages, abonnement, journal | 403 | 403 | 403 | 403 | 403 |
 
@@ -133,11 +133,11 @@ Tous les appels ont été faits par l'API, avec un membre de chaque rôle.
 ### Priorité 1 : à corriger vite
 
 **E1. Archive des preuves : photos non floutées accessibles à tous les membres.**
-`GET …/periodic-reports/{id}/evidence.zip` (`AnyMember`) met dans l'archive `storage_key`, l'original, de toutes les photos consenties. Le contrôle `FACE_ROLES` de `GET …/evidence/{id}/file` est ainsi contourné par l'agent de terrain, la finance ou le lecteur. Le consentement à la diffusion ne vaut pas accord pour montrer les visages en clair à tout le personnel. C'est un écart de minimisation au sens du RGPD (art. 5.1.c et 25) et de la politique de floutage que Tracéo affiche.
+`GET …/periodic-reports/{id}/evidence.zip` (`AnyMember`) met dans l'archive `storage_key`, l'original, de toutes les photos consenties. Le contrôle `FACE_ROLES` de `GET …/evidence/{id}/file` est ainsi contourné par l'agent de terrain, la finance ou le lecteur. Le consentement à la diffusion ne vaut pas accord pour montrer les visages en clair à tout le personnel. C'est un écart de minimisation au sens du RGPD (art. 5.1.c et 25) et de la politique de floutage que Trasséo affiche.
 
 **E2. Démo publique : le visiteur anonyme est administrateur d'un espace Institution.**
 Le garde-fou bloque mot de passe, 2FA, rôles, effacement et paiements. Il laisse pourtant passer :
-* l'ajout et l'import de membres, qui **envoient une invitation par e-mail à n'importe quelle adresse** depuis Tracéo (risque de spam et de réputation du domaine), ainsi que la suspension ;
+* l'ajout et l'import de membres, qui **envoient une invitation par e-mail à n'importe quelle adresse** depuis Trasséo (risque de spam et de réputation du domaine), ainsi que la suspension ;
 * la messagerie de l'espace (SMTP, OAuth, e-mail de test) : un visiteur peut y laisser ses identifiants, que le visiteur suivant verra sous forme de « mot de passe enregistré », ou s'en servir pour envoyer des e-mails ;
 * les messages WhatsApp ou SMS aux plaignants, avec `to` libre : **envoi vers n'importe quel numéro** si la messagerie de la démo est branchée ;
 * le profil, le logo et les réglages de l'espace (défiguration jusqu'à la remise à zéro de la nuit) ;
@@ -158,7 +158,7 @@ L'en-tête de `access.ts` dit que l'API reste le garde-fou. Sur ces points, c'es
 
 **E5. Pas de cloisonnement par projet.** Un agent ou un lecteur affecté à un seul projet voit tous les projets de l'organisation : budgets, plaintes non sensibles, rapports. Un chef de projet modifie tous les projets. Pour une ONG qui a plusieurs bailleurs, c'est souvent un problème de confidentialité entre bailleurs.
 
-**E6. Actions coûteuses ouvertes à tous.** `POST /dashboard/summary` (synthèse par Tracéo) est ouvert au lecteur et à l'agent de terrain. `classify` (tri des plaintes) est ouvert à l'agent de terrain. Le budget mensuel de l'IA est partagé : un lecteur peut l'épuiser.
+**E6. Actions coûteuses ouvertes à tous.** `POST /dashboard/summary` (synthèse par Trasséo) est ouvert au lecteur et à l'agent de terrain. `classify` (tri des plaintes) est ouvert à l'agent de terrain. Le budget mensuel de l'IA est partagé : un lecteur peut l'épuiser.
 
 ### Priorité 3 : journal et traçabilité
 
@@ -203,7 +203,7 @@ L'en-tête de `access.ts` dit que l'API reste le garde-fou. Sur ces points, c'es
 | R2 | Démo : bloquer l'ajout, l'import et la suspension de membres, toute la messagerie de l'espace (`mail-settings/*`), les envois WhatsApp et SMS (simulation seulement), le profil, le logo et les réglages. Y plafonner l'IA (budget propre, faible). | E2 | petit |
 | R3 | Suppression d'un projet : réservée à l'administrateur, avec double authentification et saisie du code du projet. Mieux encore : corbeille de 30 jours (`deleted_at`), puis purge par la tâche de rétention. Le chef de projet peut seulement **clôturer** ou archiver. | E3 | moyen |
 | R4 | Aligner l'API sur `access.ts`. Nouvelles dépendances `BudgetReader` (admin, chef de projet, finance, lecteur), `TorReader`, `FormReader` et `DashboardReader`. Export du projet : onglet Budget seulement pour qui lit le budget. Un test automatique parcourt la matrice et vérifie 403 là où l'écran cache. | E4 | moyen |
-| R5 | Synthèse du tableau de bord et tri des plaintes par Tracéo : réservés aux rôles qui planifient, avec un plafond par personne et par jour. | E6 | petit |
+| R5 | Synthèse du tableau de bord et tri des plaintes par Trasséo : réservés aux rôles qui planifient, avec un plafond par personne et par jour. | E6 | petit |
 | R6 | Journal de sécurité des comptes (table `account_events`, sans organisation) : connexions réussies et échouées, changement et réinitialisation de mot de passe, « déconnecter partout », changement de téléphone. Visible par la personne dans Mon compte et par le super admin. | E7, E8 | moyen |
 | R7 | Journaliser la consultation d'une fiche client et de la liste des comptes dans le back-office (une fois par 15 minutes, comme `record_access`). | E8 | petit |
 | R8 | Fiche d'autrui : exiger la double authentification de l'administrateur, comme pour les autres gestes d'administration. | E9 | petit |

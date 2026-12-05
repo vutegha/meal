@@ -1,6 +1,6 @@
 # Textes juridiques
 
-Tracéo est édité par **LED Initiatives SARL** (siège à Kinshasa, bureau à Goma, République démocratique du Congo).
+Trasséo est édité par **LED Initiatives SARL** (siège à Kinshasa, bureau à Goma, République démocratique du Congo).
 Ces textes sont des **projets** : ils doivent être relus par un juriste inscrit au barreau en
 RDC avant la mise en ligne publique ou la signature d'un contrat. Les passages `[entre
 crochets]` sont à compléter ou à arbitrer ; sur le site, ils apparaissent surlignés tant qu'ils
@@ -39,7 +39,7 @@ RAWBANK. Il reste :
 - [ ] Nom du gérant ou de la gérante (directeur de la publication, signataire des contrats).
 - [ ] Courriel dédié aux données personnelles (sinon info@ledinitiatives.com) ; délégué à la
   protection des données (ou « non désigné »).
-- [x] Nom de domaine de Tracéo : www.traceo.com (« powered by LED Initiatives »). Vérifier
+- [x] Nom de domaine de Trasséo : www.traceo.com (« powered by LED Initiatives »). Vérifier
   qu'il est enregistré au nom de LED Initiatives SARL.
 - [ ] Hébergeur : nom, adresse, pays des serveurs (à reporter aussi dans
   [docs/rgpd/sous-traitants.md](../rgpd/sous-traitants.md)).
@@ -71,7 +71,7 @@ RAWBANK. Il reste :
    établis hors de RDC ; réserve des immunités des organisations internationales.
 5. **Conservation des pièces comptables** : dix ans selon l'Acte uniforme OHADA relatif au
    droit comptable (à confirmer).
-6. **Propriété intellectuelle** : dépôt de la marque « Tracéo » en RDC (et dans les pays visés),
+6. **Propriété intellectuelle** : dépôt de la marque « Trasséo » en RDC (et dans les pays visés),
    disponibilité du nom de domaine, cession des droits des développeurs et prestataires.
 7. **Acceptation électronique** des CGU et force probante des journaux (CGU article 13).
 8. **Clauses des bailleurs** (contrat article 18) : à compléter selon les bailleurs de chaque

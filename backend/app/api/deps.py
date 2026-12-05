@@ -18,7 +18,7 @@ SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
 _bearer = HTTPBearer(auto_error=False)
 
-SUSPENDED = "Cet espace est suspendu : contactez l'équipe de Tracéo"
+SUSPENDED = "Cet espace est suspendu : contactez l'équipe de Trasséo"
 MEMBER_SUSPENDED = "Votre accès à cet espace est suspendu : contactez son administrateur"
 MFA_REQUIRED = (
     "Activez la double authentification dans Mon compte pour administrer un espace partagé "

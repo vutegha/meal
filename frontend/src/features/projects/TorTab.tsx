@@ -251,9 +251,9 @@ function TorEditor({ orgId, projectId, tor }: { orgId: string; projectId: string
   const learning = useQuery(torKnowledgeQuery(orgId)).data?.learning ?? false;
   const [title, setTitle] = useState(tor.title);
   const [sections, setSections] = useState<TorSection[]>(tor.sections);
-  // Sections reprises de « Élaborer plus » : Tracéo ne les apprend pas comme améliorations.
+  // Sections reprises de « Élaborer plus » : Trasséo ne les apprend pas comme améliorations.
   const [fromTraceo, setFromTraceo] = useState<string[]>([]);
-  // L'éditeur ne relit pas sa valeur : une section remplacée par Tracéo le recrée.
+  // L'éditeur ne relit pas sa valeur : une section remplacée par Trasséo le recrée.
   const [revisions, setRevisions] = useState<Record<string, number>>({});
   const [review, setReview] = useState<"approve" | "return" | null>(null);
   const [showVersions, setShowVersions] = useState(false);
@@ -266,7 +266,7 @@ function TorEditor({ orgId, projectId, tor }: { orgId: string; projectId: string
   const dates = new Intl.DateTimeFormat(i18n.language, { dateStyle: "short", timeStyle: "short" });
 
   const queryClient = useQueryClient();
-  // Une amélioration enregistrée ou des TdR approuvés enrichissent ce que Tracéo a appris.
+  // Une amélioration enregistrée ou des TdR approuvés enrichissent ce que Trasséo a appris.
   const refreshAll = async () => {
     await invalidate();
     await queryClient.invalidateQueries({ queryKey: torKnowledgeQuery(orgId).queryKey });

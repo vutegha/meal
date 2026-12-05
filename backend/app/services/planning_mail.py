@@ -1,6 +1,6 @@
 """Planning par e-mail des membres d'une organisation (sans IA, règles simples).
 
-- `send_assignments` : juste après « Planifier et attribuer avec Tracéo » (ou l'attribution
+- `send_assignments` : juste après « Planifier et attribuer avec Trasséo » (ou l'attribution
   automatique du jour), chaque personne désignée reçoit la liste de ses activités dans le projet,
   avec leurs dates. Les notifications « activité attribuée » correspondantes sont marquées comme
   envoyées : pas de second e-mail pour la même chose.
@@ -127,7 +127,7 @@ async def _open_lines(session: AsyncSession, project: Project, user_id: UUID) ->
 async def send_assignments(
     session: AsyncSession, project: Project, user_ids: Iterable[UUID]
 ) -> int:
-    """Planning proposé par Tracéo et retenu : un e-mail par personne désignée."""
+    """Planning proposé par Trasséo et retenu : un e-mail par personne désignée."""
     if not mailer.enabled():
         return 0
     org = await session.get(Organization, project.organization_id)

@@ -50,7 +50,7 @@ function MicrosoftMark() {
 }
 
 /** « Continuer avec Google / Microsoft » : le fournisseur reconnaît le compte déjà ouvert sur
- * l'ordinateur ; seul un compte Tracéo de même adresse peut entrer. */
+ * l'ordinateur ; seul un compte Trasséo de même adresse peut entrer. */
 function SsoButtons({ providers, email }: { providers: SsoProvider[]; email: string }) {
   const { t } = useTranslation();
   if (!providers.length) return null;

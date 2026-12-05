@@ -79,7 +79,7 @@ class Organization(IdMixin, TimestampMixin, Base):
     # voient que les projets dont ils sont membres (ou sans équipe définie), le chef de projet ne
     # modifie que ceux-là. Désactivé par défaut : tout membre voit tous les projets.
     project_scoping: Mapped[bool] = mapped_column(default=False, server_default=false())
-    # Tracéo retient les améliorations apportées aux TdR pour les prochains (voir TorKnowledge).
+    # Trasséo retient les améliorations apportées aux TdR pour les prochains (voir TorKnowledge).
     tor_learning: Mapped[bool] = mapped_column(default=True, server_default=true())
 
     memberships: Mapped[list["Membership"]] = relationship(

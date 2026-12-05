@@ -38,7 +38,7 @@ const RULES: { role: Role; words: RegExp }[] = [
 const normalize = (text: string) =>
   text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[-_/]/g, " ");
 
-/** Rôle que Tracéo propose d'après la fonction d'un membre, ou null si rien ne l'indique. */
+/** Rôle que Trasséo propose d'après la fonction d'un membre, ou null si rien ne l'indique. */
 export function suggestRole(jobTitle: string | null | undefined): Role | null {
   if (!jobTitle?.trim()) return null;
   const title = normalize(jobTitle);

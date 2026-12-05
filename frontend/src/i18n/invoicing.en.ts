@@ -54,7 +54,7 @@ export const invoicingEn: typeof invoicingFr = {
     legal_representative: "Manager and publication director",
     privacy_contact: "Personal data contact",
     host: "Hosting provider (name, address, country)",
-    platform_url: "Tracéo website address",
+    platform_url: "Trasséo website address",
   },
   customer: {
     name: "Customer name (company)",

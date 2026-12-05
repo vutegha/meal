@@ -27,7 +27,7 @@ class TemplateIn(BaseModel):
     is_default: bool = False
     sections: list[TemplateSection] = Field(min_length=1, max_length=30)
     layout: TemplateLayout = Field(default_factory=TemplateLayout)
-    # Document modèle téléversé dont Tracéo reprend aussi le fond.
+    # Document modèle téléversé dont Trasséo reprend aussi le fond.
     source_name: str = Field(default="", max_length=300)
     source_text: str = Field(default="", max_length=60_000)
 

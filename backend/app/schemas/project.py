@@ -159,7 +159,7 @@ class TeamOut(BaseModel):
     # Faux tant qu'aucune équipe n'est définie : tous les membres comptent.
     defined: bool
     members: list[TeamMemberOut]
-    # Tracéo désigne seul un responsable 14 jours avant le début des activités qui n'en ont pas.
+    # Trasséo désigne seul un responsable 14 jours avant le début des activités qui n'en ont pas.
     auto_assign: bool = False
 
 
@@ -169,7 +169,7 @@ class TeamIn(BaseModel):
 
 
 class PlanItemOut(BaseModel):
-    """Proposition de Tracéo pour une activité : dates et/ou responsable, avec les chiffres qui
+    """Proposition de Trasséo pour une activité : dates et/ou responsable, avec les chiffres qui
     justifient le choix du responsable."""
 
     node_id: UUID
@@ -190,7 +190,7 @@ class PlanItemOut(BaseModel):
 
 class AutoPlanOut(BaseModel):
     items: list[PlanItemOut]
-    # Sans date de fin du projet, Tracéo ne peut pas proposer de dates.
+    # Sans date de fin du projet, Trasséo ne peut pas proposer de dates.
     can_plan_dates: bool
 
 

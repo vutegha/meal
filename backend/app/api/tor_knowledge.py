@@ -1,4 +1,4 @@
-"""Apprentissage des TdR : ce que Tracéo a retenu pour l'organisation, consignes et TdR importés.
+"""Apprentissage des TdR : ce que Trasséo a retenu pour l'organisation, consignes et TdR importés.
 
 Lecture : les rôles qui voient l'onglet TdR. Écriture (consignes, imports, retrait) : les rôles
 qui gèrent les modèles de documents (administrateur, chef de projet, chargé de suivi-évaluation).

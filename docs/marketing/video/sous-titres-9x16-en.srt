@@ -4,15 +4,15 @@ Late reports. Data scattered across Excel files. Complaints left unanswered.
 
 2
 00:00:06,790 --> 00:00:13,681
-Meet Tracéo: monitoring and evaluation for your projects, from the project document to the final report.
+Meet Trasséo: monitoring and evaluation for your projects, from the project document to the final report.
 
 3
 00:00:15,280 --> 00:00:20,827
-Import your project document. Tracéo builds the logframe, the indicators and the budget.
+Import your project document. Trasséo builds the logframe, the indicators and the budget.
 
 4
 00:00:21,830 --> 00:00:28,068
-For every activity, Tracéo AI proposes terms of reference. Your team reviews, then approves.
+For every activity, Trasséo AI proposes terms of reference. Your team reviews, then approves.
 
 5
 00:00:29,070 --> 00:00:33,550
@@ -20,7 +20,7 @@ In the field, your agents enter data on their phones, even without a connection.
 
 6
 00:00:34,550 --> 00:00:41,846
-Communities reach you by WhatsApp or SMS. Tracéo sorts the complaints and flags sensitive cases right away.
+Communities reach you by WhatsApp or SMS. Trasséo sorts the complaints and flags sensitive cases right away.
 
 7
 00:00:42,850 --> 00:00:48,311
@@ -32,7 +32,7 @@ Have a question? Ask your project: every answer cites its sources.
 
 9
 00:00:54,900 --> 00:01:02,921
-Every lesson learned is tagged by area. Tracéo AI turns them into concept notes that meet the real needs of communities.
+Every lesson learned is tagged by area. Trasséo AI turns them into concept notes that meet the real needs of communities.
 
 10
 00:01:04,520 --> 00:01:11,304
@@ -40,5 +40,5 @@ French and English. Works offline. GDPR compliant. Word, PDF and Excel exports.
 
 11
 00:01:13,100 --> 00:01:19,244
-Tracéo. Less paperwork, more impact. Try it free at traceo.ledinitiatives.com.
+Trasséo. Less paperwork, more impact. Try it free at traceo.ledinitiatives.com.
 

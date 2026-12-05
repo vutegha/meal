@@ -1,6 +1,6 @@
 """Planification et attribution automatiques des activités d'un projet.
 
-Tracéo propose, par des règles simples et lisibles ; le chef de projet valide (ou laisse
+Trasséo propose, par des règles simples et lisibles ; le chef de projet valide (ou laisse
 l'attribution automatique du projet désigner seule un responsable, 14 jours avant le début par
 défaut, délai réglable dans Organisation > Réglages).
 
@@ -119,7 +119,7 @@ def _slots(start: date, end: date, count: int) -> list[tuple[date, date]]:
 def _plan_dates(
     project: Project, nodes: list[LogframeNode], today: date
 ) -> dict[UUID, tuple[date | None, date | None]]:
-    """Dates de chaque activité : les siennes, ou celles que Tracéo propose."""
+    """Dates de chaque activité : les siennes, ou celles que Trasséo propose."""
     dates: dict[UUID, tuple[date | None, date | None]] = {
         n.id: (n.planned_start, n.planned_end) for n in nodes
     }

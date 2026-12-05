@@ -97,7 +97,7 @@ def check_host(host: str, port: int) -> str | None:
     """Motif de refus d'un serveur d'organisation, ou None s'il est acceptable.
 
     Seuls les ports SMTP usuels et les adresses publiques sont permis : un administrateur ne
-    doit pas pouvoir faire sonder par Tracéo le réseau interne de la plateforme."""
+    doit pas pouvoir faire sonder par Trasséo le réseau interne de la plateforme."""
     if port not in SMTP_PORTS:
         return "Port SMTP non autorisé (25, 465, 587 ou 2525)"
     try:
@@ -167,7 +167,7 @@ def build(
     if profile and profile.reply_to:
         message["Reply-To"] = str(Address(addr_spec=profile.reply_to))
     message.set_content(body)
-    # Version mise en page, aux couleurs de Tracéo ; le texte reste pour les messageries simples.
+    # Version mise en page, aux couleurs de Trasséo ; le texte reste pour les messageries simples.
     from app.services.mail_layout import LOGO, LOGO_CID, render
 
     message.add_alternative(render(subject, body), subtype="html")

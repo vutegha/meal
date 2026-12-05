@@ -51,7 +51,7 @@ def document(
             cycle=cycle,
         )
     if payment.credits:
-        item += tr(" : {count} crédits Tracéo", lang, count=payment.credits)
+        item += tr(" : {count} crédits Trasséo", lang, count=payment.credits)
     amount = _money(payment.amount, payment.currency, lang)
     content = (
         tr("| Désignation | Montant |", lang) + "\n|---|---|\n"

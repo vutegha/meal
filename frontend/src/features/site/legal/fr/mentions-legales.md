@@ -4,7 +4,7 @@ Version du [JJ mois AAAA]
 
 ## Éditeur
 
-La plateforme Tracéo, accessible à l'adresse {{site}}, est éditée par :
+La plateforme Trasséo, accessible à l'adresse {{site}}, est éditée par :
 
 - **{{societe}}**, {{forme}}, régie par l'Acte uniforme OHADA relatif au droit des sociétés commerciales et du groupement d'intérêt économique ;
 - capital social : {{capital}} ;
@@ -27,13 +27,13 @@ La plateforme et ses données sont hébergées par {{hebergeur}}.
 
 ## Propriété intellectuelle
 
-Le logiciel Tracéo, son code, sa structure, ses bases de données, ses textes, son logo, sa charte graphique et la marque « Tracéo » sont la propriété exclusive de {{societe}}, sous réserve des composants libres de tiers, qui restent soumis à leurs propres licences. Ils sont protégés par la législation congolaise sur le droit d'auteur et la propriété industrielle et par les conventions internationales auxquelles la République démocratique du Congo est partie.
+Le logiciel Trasséo, son code, sa structure, ses bases de données, ses textes, son logo, sa charte graphique et la marque « Trasséo » sont la propriété exclusive de {{societe}}, sous réserve des composants libres de tiers, qui restent soumis à leurs propres licences. Ils sont protégés par la législation congolaise sur le droit d'auteur et la propriété industrielle et par les conventions internationales auxquelles la République démocratique du Congo est partie.
 
 Toute reproduction, représentation, adaptation ou extraction, totale ou partielle, sans autorisation écrite de {{societe}} est interdite, en dehors de l'usage prévu par la [licence d'utilisation](/licence) et les [conditions générales d'utilisation](/conditions-generales).
 
 Les contenus déposés par les organisations clientes (documents de projet, données de terrain, rapports, photos) restent leur propriété.
 
-[À vérifier : dépôt de la marque « Tracéo » et enregistrement du domaine traceo.com au nom de {{societe}}.]
+[À vérifier : dépôt de la marque « Trasséo » et enregistrement du domaine traceo.com au nom de {{societe}}.]
 
 ## Données personnelles
 

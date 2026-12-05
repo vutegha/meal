@@ -112,7 +112,7 @@ async def import_template(
 ) -> TemplateIn:
     """Modèle proposé à partir d'un document téléversé (Word, PDF texte, .txt) : ses titres
     deviennent les sections, son contenu type la consigne de chacune, et son texte est gardé
-    avec le modèle pour que Tracéo en reprenne aussi le fond. Rien n'est enregistré :
+    avec le modèle pour que Trasséo en reprenne aussi le fond. Rien n'est enregistré :
     l'équipe relit la proposition, puis l'enregistre comme un modèle saisi à la main."""
     await billing.require_feature(session, org_id, "templates")
     data = await file.read()

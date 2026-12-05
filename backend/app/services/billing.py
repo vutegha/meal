@@ -564,7 +564,7 @@ async def ai_block_reason(session: AsyncSession, org_id: UUID, purpose: str) -> 
         is False
     ):
         return (
-            "L'assistant Tracéo est désactivé pour cet espace (page Données personnelles) : aucun "
+            "L'assistant Trasséo est désactivé pour cet espace (page Données personnelles) : aucun "
             "texte n'est envoyé aux fournisseurs d'IA."
         )
     sub = await session.scalar(select(Subscription).where(Subscription.organization_id == org_id))
@@ -573,7 +573,7 @@ async def ai_block_reason(session: AsyncSession, org_id: UUID, purpose: str) -> 
     if effective_status(sub) == "expired":
         return (
             "L'abonnement de cet espace a expiré : renouvelez-le depuis la page Abonnement "
-            "pour utiliser l'assistant Tracéo."
+            "pour utiliser l'assistant Trasséo."
         )
     await load_addon_prices(session)
     addon = next((a for a in addons().values() if purpose in a.purposes), None)
@@ -596,7 +596,7 @@ async def ai_block_reason(session: AsyncSession, org_id: UUID, purpose: str) -> 
         allowed = PLANS[sub.plan].monthly_assistant_calls
         if await assistant_calls_this_month(session, org_id) >= allowed:
             return (
-                f"Les {allowed} appels à l'assistant Tracéo compris ce mois dans votre formule "
+                f"Les {allowed} appels à l'assistant Trasséo compris ce mois dans votre formule "
                 "sont utilisés : ils se renouvellent le 1er du mois, ou passez à une formule "
                 "supérieure depuis la page Abonnement."
             )
@@ -610,7 +610,7 @@ async def ai_block_reason(session: AsyncSession, org_id: UUID, purpose: str) -> 
     quota = PLANS[sub.plan].monthly_credits
     if await credits_used_this_month(session, org_id) >= quota:
         return (
-            f"Les {quota} crédits Tracéo du mois sont utilisés : ils se renouvellent le 1er du "
+            f"Les {quota} crédits Trasséo du mois sont utilisés : ils se renouvellent le 1er du "
             "mois, ou passez à une formule supérieure depuis la page Abonnement."
         )
     return None
@@ -700,7 +700,7 @@ async def mark_paid(
     number = await session.scalar(RECEIPT_SEQUENCE.next_value())
     payment.status = PaymentStatus.PAID
     payment.paid_at = now
-    # Préfixe de Tracéo ; la séquence reste continue (les reçus WM- antérieurs gardent leur numéro).
+    # Préfixe Trasséo ; la séquence reste continue (les reçus WM- antérieurs gardent leur numéro).
     payment.receipt_number = f"TR-{now:%Y}-{number:06d}"
     if recorded_by is not None:
         payment.recorded_by = recorded_by

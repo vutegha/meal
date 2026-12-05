@@ -75,7 +75,7 @@ test("du document de projet au rapport narratif validé", async ({ page }) => {
   // TdR rédigé par l'IA, soumis puis approuvé
   await page.getByRole("button", { name: "TdR", exact: true }).click();
   await page
-    .getByRole("button", { name: /Rédiger avec Tracéo/ })
+    .getByRole("button", { name: /Rédiger avec Trasséo/ })
     .first()
     .click();
   await page.getByRole("button", { name: "✨ Lancer la rédaction" }).click();
@@ -120,7 +120,7 @@ test("du document de projet au rapport narratif validé", async ({ page }) => {
   await page.getByRole("button", { name: /Formation AVEC de Kiwanja/ }).click();
 
   // Rapport narratif rédigé par l'IA, validé et exporté
-  await page.getByRole("button", { name: /Rédiger le rapport avec Tracéo/ }).click();
+  await page.getByRole("button", { name: /Rédiger le rapport avec Trasséo/ }).click();
   await expect(page.getByText("Sources citées")).toBeVisible();
   // Leçon tirée du rapport, retrouvée dans les leçons de toute l'organisation
   await page.getByRole("button", { name: /Ajouter aux leçons apprises/ }).click();
@@ -147,7 +147,7 @@ test("du document de projet au rapport narratif validé", async ({ page }) => {
   await page
     .getByLabel("Ce qui a été dit")
     .fill("Le relais demande de l'argent pour inscrire les familles sur la liste.");
-  await page.getByRole("button", { name: /Suggérer le type avec Tracéo/ }).click();
+  await page.getByRole("button", { name: /Suggérer le type avec Trasséo/ }).click();
   await expect(page.getByLabel("Type")).toHaveValue("fraud");
   await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(page.getByText("Retour enregistré.")).toBeVisible();
@@ -212,7 +212,7 @@ test("du document de projet au rapport narratif validé", async ({ page }) => {
     .click();
   await page.getByRole("link", { name: "Abonnement", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Consommation de l'assistant Tracéo" }),
+    page.getByRole("heading", { name: "Consommation de l'assistant Trasséo" }),
   ).toBeVisible();
   await expect(page.getByRole("cell", { name: "Extraction du cadre logique" })).toBeVisible();
   await expect(page.getByRole("cell", { name: "Classement des retours" })).toBeVisible();

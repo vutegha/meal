@@ -567,11 +567,11 @@ export interface TeamMember {
 export interface Team {
   defined: boolean;
   members: TeamMember[];
-  /** Tracéo désigne seul un responsable 14 jours avant le début des activités qui n'en ont pas. */
+  /** Trasséo désigne seul un responsable 14 jours avant le début des activités qui n'en ont pas. */
   auto_assign: boolean;
 }
 
-/** Proposition de Tracéo pour une activité : dates et/ou responsable, avec les chiffres qui
+/** Proposition de Trasséo pour une activité : dates et/ou responsable, avec les chiffres qui
  * justifient le choix du responsable (aucun score). */
 export interface AutoPlanItem {
   node_id: string;
@@ -1077,7 +1077,7 @@ export const torApi = {
     torId: string,
     body: { title: string; sections: TorSection[]; from_traceo?: string[] },
   ) => request<Tor>(`${project(orgId, projectId)}/tors/${torId}`, json("PUT", body)),
-  /** « Élaborer plus » : Tracéo propose une version approfondie d'une section. */
+  /** « Élaborer plus » : Trasséo propose une version approfondie d'une section. */
   elaborate: (
     orgId: string,
     projectId: string,
@@ -1108,7 +1108,7 @@ export const torApi = {
     `${project(orgId, projectId)}/tors/${torId}/export.${format}`,
 };
 
-// --- Apprentissage des TdR : ce que Tracéo retient pour l'organisation ------------
+// --- Apprentissage des TdR : ce que Trasséo retient pour l'organisation ------------
 
 export type KnowledgeKind = "edit" | "approved" | "reference" | "note";
 export type KnowledgeUse = "context" | "model";
@@ -1906,7 +1906,7 @@ export interface DocumentTemplate {
   is_default: boolean;
   sections: TemplateSection[];
   layout: TemplateLayout;
-  /** Document modèle téléversé : Tracéo en reprend la structure et le fond. */
+  /** Document modèle téléversé : Trasséo en reprend la structure et le fond. */
   source_name: string;
   /** Taille de son texte (le texte lui-même n'est pas renvoyé). */
   source_chars: number;

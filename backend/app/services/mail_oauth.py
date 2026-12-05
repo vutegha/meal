@@ -2,7 +2,7 @@
 
 Microsoft retire l'authentification par mot de passe du SMTP d'Exchange Online : le compte
 d'envoi de l'organisation se connecte une fois, sur la page de Microsoft ou de Google, et
-Tracéo garde un jeton de rafraîchissement chiffré (org_mail_settings.oauth_refresh_token). À
+Trasséo garde un jeton de rafraîchissement chiffré (org_mail_settings.oauth_refresh_token). À
 chaque envoi, ce jeton donne un jeton d'accès d'une heure, présenté au serveur SMTP par
 XOAUTH2. Les inscriptions d'application sont celles de la connexion « Google / Microsoft »
 (app/services/oauth.py), avec une adresse de retour à déclarer en plus (voir

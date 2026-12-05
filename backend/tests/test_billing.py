@@ -275,7 +275,7 @@ async def test_monthly_credits_quota(client: AsyncClient) -> None:
     async with SessionLocal() as session:
         await bind_org(session, org_id)
         reason = await billing.ai_block_reason(session, org_id, "tor_generation")
-        assert reason and "20 crédits Tracéo du mois" in reason
+        assert reason and "20 crédits Trasséo du mois" in reason
         # La lecture des scans reste incluse
         assert await billing.ai_block_reason(session, org_id, "document_ocr") is None
     assert (await billing_of(client, ctx))["usage"]["credits_used_this_month"] == 20

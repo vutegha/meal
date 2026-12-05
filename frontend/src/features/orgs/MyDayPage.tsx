@@ -41,7 +41,7 @@ const QUICK: Partial<Record<DayItem["kind"], TaskStatus>> = {
   activity_overdue: "done",
 };
 
-/** « Ma journée » : ce que Tracéo propose à la personne de faire, le plus pressant d'abord. */
+/** « Ma journée » : ce que Trasséo propose à la personne de faire, le plus pressant d'abord. */
 export function MyDayPage() {
   const { t, i18n } = useTranslation();
   const { orgId, me, role } = useCurrentOrg();

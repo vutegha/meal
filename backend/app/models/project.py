@@ -85,7 +85,7 @@ class Project(IdMixin, TimestampMixin, Base):
     target_groups: Mapped[list[str]] = mapped_column(JSONB, default=list)
     # Taux de change vers la devise du projet : [{currency, rate, valid_from}].
     exchange_rates: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
-    # Tracéo désigne seul un responsable aux activités qui n'en ont pas, 14 jours avant leur début.
+    # Trasséo désigne seul un responsable aux activités qui n'en ont pas, 14 jours avant leur début.
     auto_assign: Mapped[bool] = mapped_column(default=False, server_default=false())
     # Projet archivé : rien n'est effacé, il passe en lecture seule et sort des listes, des
     # rappels et de « Ma journée ». Un projet ne se supprime jamais (règle de Serge, 2026-12-05).

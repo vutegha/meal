@@ -15,7 +15,7 @@ from app.core.db import Base, IdMixin, TimestampMixin
 
 
 class SiteReference(IdMixin, TimestampMixin, Base):
-    """Organisation qui fait confiance à Tracéo, montrée par son logo sur l'accueil."""
+    """Organisation qui fait confiance à Trasséo, montrée par son logo sur l'accueil."""
 
     __tablename__ = "site_references"
 

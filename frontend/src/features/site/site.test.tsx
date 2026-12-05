@@ -234,7 +234,7 @@ it("affiche les conditions générales et la licence, liées depuis l'inscriptio
   await user.click(screen.getAllByRole("link", { name: "licence d'utilisation" })[0]);
   expect(router.state.location.pathname).toBe("/licence");
   expect(
-    await screen.findByRole("heading", { name: "Licence d'utilisation du logiciel Tracéo" }),
+    await screen.findByRole("heading", { name: "Licence d'utilisation du logiciel Trasséo" }),
   ).toBeInTheDocument();
 });
 

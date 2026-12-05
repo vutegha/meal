@@ -1,4 +1,4 @@
-"""Apprentissage des TdR : ce que Tracéo retient d'une organisation pour ses prochains TdR.
+"""Apprentissage des TdR : ce que Trasséo retient d'une organisation pour ses prochains TdR.
 
 Quatre sources (voir `TorKnowledge`) :
 - les sections que l'équipe améliore ou écrit elle-même (`edit`) ;
@@ -7,7 +7,7 @@ Quatre sources (voir `TorKnowledge`) :
 - les consignes écrites par l'équipe (`note`).
 
 Tout reste dans l'organisation (RLS) : rien n'est partagé avec une autre organisation, ni
-utilisé pour entraîner un modèle. À la génération, Tracéo choisit les éléments les plus proches
+utilisé pour entraîner un modèle. À la génération, Trasséo choisit les éléments les plus proches
 de l'activité et les joint au contexte, sous une limite de taille.
 """
 
@@ -38,12 +38,12 @@ from app.models import (
     TorVersion,
 )
 
-GENERATED_NOTE = "Rédigé par Tracéo"
+GENERATED_NOTE = "Rédigé par Trasséo"
 BUDGET_KEY = "budget"
 
 # Une section retenue doit dire quelque chose : en dessous, ce n'est qu'un repère.
 MIN_SECTION_CHARS = 60
-# Au-dessus de cette ressemblance, la section est restée celle proposée par Tracéo.
+# Au-dessus de cette ressemblance, la section est restée celle proposée par Trasséo.
 SAME_RATIO = 0.97
 # Texte gardé d'un document téléversé (le fichier lui-même n'est pas conservé).
 MAX_REFERENCE_CHARS = 60_000
@@ -124,7 +124,7 @@ async def learning_enabled(session: AsyncSession, organization_id: UUID) -> bool
 
 
 async def generated_sections(session: AsyncSession, tor: TermsOfReference) -> dict[str, str]:
-    """Sections de la dernière proposition de Tracéo pour ces TdR (vide s'il n'y en a pas)."""
+    """Sections de la dernière proposition de Trasséo pour ces TdR (vide s'il n'y en a pas)."""
     version = await session.scalar(
         select(TorVersion)
         .where(TorVersion.tor_id == tor.id, TorVersion.note == GENERATED_NOTE)
@@ -147,7 +147,7 @@ async def capture_edits(
     """Retient les sections que l'équipe vient d'améliorer ou d'écrire. Renvoie leur nombre.
 
     Une seule ligne par section et par TdR : la dernière version retenue par l'équipe, avec la
-    proposition initiale de Tracéo quand il y en a une.
+    proposition initiale de Trasséo quand il y en a une.
     """
     if not await learning_enabled(session, tor.organization_id):
         return 0
@@ -167,7 +167,7 @@ async def capture_edits(
         if key == BUDGET_KEY or content == _clean(before_save.get(key, "")):
             continue  # section calculée, ou inchangée par cet enregistrement
         if from_traceo and key in from_traceo:
-            continue  # texte approfondi par Tracéo, pas une amélioration de l'équipe
+            continue  # texte approfondi par Trasséo, pas une amélioration de l'équipe
         row = existing.get(key)
         initial = _clean(proposed.get(key, ""))
         if is_placeholder(content) or (initial and similar(initial, content) >= SAME_RATIO):

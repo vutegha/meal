@@ -692,7 +692,7 @@ async def oauth_callback(
     error: str = "",
     traceo_oauth: str | None = Cookie(default=None),
 ) -> RedirectResponse:
-    """Retour du fournisseur : l'adresse prouvée doit être celle d'un compte Tracéo actif."""
+    """Retour du fournisseur : l'adresse prouvée doit être celle d'un compte Trasséo actif."""
     p = oauth.provider(name) if name in oauth.enabled() else None
     if p is None:
         return _back_to_login("disabled")

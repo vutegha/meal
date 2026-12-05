@@ -154,7 +154,7 @@ async def elaborate_section(
     member: Planner,
     session: SessionDep,
 ) -> Job:
-    """« Élaborer plus » : Tracéo propose une version approfondie d'une section des TdR."""
+    """« Élaborer plus » : Trasséo propose une version approfondie d'une section des TdR."""
     project = await svc.get_project(session, org_id, project_id)
     tor = await tor_svc.get_tor(session, project, tor_id)
     _require(tor, TorStatus.DRAFT, "Seuls les TdR en brouillon peuvent être modifiés")
@@ -216,7 +216,7 @@ async def update_tor(
     previous = tor.sections
     tor.title, tor.sections = body.title, sections
     tor.version += 1
-    # Avant l'instantané : la proposition de Tracéo à comparer est la dernière enregistrée.
+    # Avant l'instantané : la proposition de Trasséo à comparer est la dernière enregistrée.
     await tor_knowledge.capture_edits(
         session, project, tor, previous, member.user_id, set(body.from_traceo)
     )

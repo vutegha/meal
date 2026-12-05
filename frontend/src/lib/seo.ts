@@ -5,7 +5,7 @@
  * passe d'une page à l'autre).
  *
  * Règles de rédaction : titre de 60 signes au plus, description de 155 signes au plus ; la
- * marque s'écrit « Tracéo » ; les fonctions d'IA sont présentées comme une proposition faite
+ * marque s'écrit « Trasséo » ; les fonctions d'IA sont présentées comme une proposition faite
  * à l'utilisateur.
  */
 
@@ -23,104 +23,104 @@ export interface PageSeo {
 export const SEO_PAGES: Record<string, Record<SeoLanguage, PageSeo>> = {
   "/": {
     fr: {
-      title: "Tracéo · Logiciel MEAL de suivi-évaluation pour ONG",
+      title: "Trasséo · Logiciel MEAL de suivi-évaluation pour ONG",
       description:
-        "Cadre logique, indicateurs, budget, collecte hors ligne, plaintes et leçons apprises : le suivi-évaluation (MEAL) de vos projets dans Tracéo.",
+        "Cadre logique, indicateurs, budget, collecte hors ligne, plaintes et leçons apprises : le suivi-évaluation (MEAL) de vos projets dans Trasséo.",
     },
     en: {
-      title: "Tracéo · MEAL software for NGOs and companies",
+      title: "Trasséo · MEAL software for NGOs and companies",
       description:
-        "Logframe, indicators, budget, offline data collection, feedback and lessons learned: Tracéo brings your project monitoring and evaluation (MEAL) into one tool.",
+        "Logframe, indicators, budget, offline data collection, feedback and lessons learned: Trasséo brings your project monitoring and evaluation (MEAL) into one tool.",
     },
   },
   "/fonctionnalites": {
     fr: {
-      title: "Fonctionnalités · Tracéo, suivi-évaluation de projets",
+      title: "Fonctionnalités · Trasséo, suivi-évaluation de projets",
       description:
-        "Cadre logique, indicateurs, TdR, collecte mobile hors ligne, rapports aux bailleurs, plaintes : toutes les fonctionnalités de Tracéo.",
+        "Cadre logique, indicateurs, TdR, collecte mobile hors ligne, rapports aux bailleurs, plaintes : toutes les fonctionnalités de Trasséo.",
     },
     en: {
-      title: "Features · Tracéo, project monitoring and evaluation",
+      title: "Features · Trasséo, project monitoring and evaluation",
       description:
-        "Logframe, indicators, terms of reference, offline mobile data collection, donor reports, complaints handling: every Tracéo feature.",
+        "Logframe, indicators, terms of reference, offline mobile data collection, donor reports, complaints handling: every Trasséo feature.",
     },
   },
   "/tarifs": {
     fr: {
-      title: "Tarifs · Tracéo, logiciel MEAL pour ONG",
+      title: "Tarifs · Trasséo, logiciel MEAL pour ONG",
       description:
-        "Formules Tracéo pour consultants, ONG et entreprises : au mois, à l'année ou à l'usage, avec 14 jours d'essai gratuit. Prix en dollars US.",
+        "Formules Trasséo pour consultants, ONG et entreprises : au mois, à l'année ou à l'usage, avec 14 jours d'essai gratuit. Prix en dollars US.",
     },
     en: {
-      title: "Pricing · Tracéo, MEAL software for NGOs",
+      title: "Pricing · Trasséo, MEAL software for NGOs",
       description:
-        "Tracéo plans for consultants, NGOs and companies: monthly, yearly or pay as you go, with a 14-day free trial. Prices in US dollars.",
+        "Trasséo plans for consultants, NGOs and companies: monthly, yearly or pay as you go, with a 14-day free trial. Prices in US dollars.",
     },
   },
   "/pour-qui": {
     fr: {
-      title: "Pour qui ? · Tracéo pour ONG, bailleurs et entreprises",
+      title: "Pour qui ? · Trasséo pour ONG, bailleurs et entreprises",
       description:
-        "Chargés MEAL, coordinateurs de projets, ONG locales et internationales, bailleurs, entreprises : comment Tracéo s'adapte à votre façon de suivre vos projets.",
+        "Chargés MEAL, coordinateurs de projets, ONG locales et internationales, bailleurs, entreprises : comment Trasséo s'adapte à votre façon de suivre vos projets.",
     },
     en: {
-      title: "Who is it for? · Tracéo for NGOs, donors and companies",
+      title: "Who is it for? · Trasséo for NGOs, donors and companies",
       description:
-        "MEAL officers, project coordinators, local and international NGOs, donors and companies: how Tracéo fits the way you monitor your projects.",
+        "MEAL officers, project coordinators, local and international NGOs, donors and companies: how Trasséo fits the way you monitor your projects.",
     },
   },
   "/services": {
     fr: {
-      title: "Services de conseil MEAL · LED Initiatives et Tracéo",
+      title: "Services de conseil MEAL · LED Initiatives et Trasséo",
       description:
         "Dispositif MEAL sur mesure, rédaction de projets, évaluations, études d'impact, formation et conduite du changement, en RDC et à distance. Demandez un devis.",
     },
     en: {
-      title: "MEAL consulting services · LED Initiatives and Tracéo",
+      title: "MEAL consulting services · LED Initiatives and Trasséo",
       description:
         "Tailored MEAL systems, proposal writing, evaluations, impact studies, training and change management, in the DRC and remotely. Request a quote.",
     },
   },
   "/confidentialite": {
     fr: {
-      title: "Politique de confidentialité · Tracéo",
+      title: "Politique de confidentialité · Trasséo",
       description:
-        "Comment Tracéo protège les données personnelles des utilisateurs et des personnes suivies dans les projets.",
+        "Comment Trasséo protège les données personnelles des utilisateurs et des personnes suivies dans les projets.",
     },
     en: {
-      title: "Privacy policy · Tracéo",
+      title: "Privacy policy · Trasséo",
       description:
-        "How Tracéo protects the personal data of its users and of the people followed in projects.",
+        "How Trasséo protects the personal data of its users and of the people followed in projects.",
     },
   },
   "/mentions-legales": {
     fr: {
-      title: "Mentions légales · Tracéo",
-      description: "Éditeur, hébergement et contact du site Tracéo.",
+      title: "Mentions légales · Trasséo",
+      description: "Éditeur, hébergement et contact du site Trasséo.",
     },
     en: {
-      title: "Legal notice · Tracéo",
-      description: "Publisher, hosting and contact details of the Tracéo website.",
+      title: "Legal notice · Trasséo",
+      description: "Publisher, hosting and contact details of the Trasséo website.",
     },
   },
   "/conditions-generales": {
     fr: {
-      title: "Conditions générales · Tracéo",
-      description: "Conditions générales d'utilisation et de vente de la plateforme Tracéo.",
+      title: "Conditions générales · Trasséo",
+      description: "Conditions générales d'utilisation et de vente de la plateforme Trasséo.",
     },
     en: {
-      title: "Terms and conditions · Tracéo",
-      description: "Terms of use and sale of the Tracéo platform.",
+      title: "Terms and conditions · Trasséo",
+      description: "Terms of use and sale of the Trasséo platform.",
     },
   },
   "/licence": {
     fr: {
-      title: "Licence d'utilisation · Tracéo",
-      description: "Licence d'utilisation du logiciel Tracéo.",
+      title: "Licence d'utilisation · Trasséo",
+      description: "Licence d'utilisation du logiciel Trasséo.",
     },
     en: {
-      title: "Licence · Tracéo",
-      description: "Licence for the use of the Tracéo software.",
+      title: "Licence · Trasséo",
+      description: "Licence for the use of the Trasséo software.",
     },
   },
 };

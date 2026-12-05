@@ -33,7 +33,7 @@ class Plan:
 
 
 def model_block(plan: Plan) -> str:
-    """Document modèle de l'organisation, joint au contexte : Tracéo en reprend la structure et
+    """Document modèle de l'organisation, joint au contexte : Trasséo en reprend la structure et
     le fond (voir MODEL_DOCUMENT dans app/llm/prompts/common.py)."""
     text = plan.source_text.strip()
     if not text:

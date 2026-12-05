@@ -1,4 +1,4 @@
-"""E-mail de bienvenue, signé « L'équipe Tracéo », envoyé une fois le compte ouvert : juste après
+"""E-mail de bienvenue, signé « L'équipe Trasséo », envoyé une fois le compte ouvert : juste après
 la confirmation de l'adresse, ou dès l'inscription quand la confirmation n'est pas demandée."""
 
 from sqlalchemy import select

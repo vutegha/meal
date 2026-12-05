@@ -95,11 +95,11 @@ async def test_registration_needs_email_confirmation(
         )
     ).json()
     assert me["organizations"][0]["name"] == "ONG Kivu"
-    # Compte ouvert : e-mail de bienvenue signé par l'équipe Tracéo.
+    # Compte ouvert : e-mail de bienvenue signé par l'équipe Trasséo.
     to, subject, welcome = mailbox.sent[-1]
-    assert to == "nouveau@example.org" and subject == "Bienvenue sur Tracéo"
+    assert to == "nouveau@example.org" and subject == "Bienvenue sur Trasséo"
     assert "« ONG Kivu » est prêt" in welcome and "essai de la formule" in welcome
-    assert welcome.endswith("L'équipe Tracéo")
+    assert welcome.endswith("L'équipe Trasséo")
     assert len(mailbox.to("nouveau@example.org")) == 3
     # Le lien ne sert qu'une fois ; la connexion par mot de passe marche.
     assert (
@@ -178,7 +178,7 @@ async def test_member_email_in_english(client: AsyncClient, mailbox: Mailbox) ->
     assert r.status_code == 201
     # Le premier e-mail est la bienvenue reçue à son inscription.
     [_welcome, (_, subject, body)] = mailbox.to("en@example.org")
-    assert subject == "Tracéo: you have been added to Kivu NGO"
+    assert subject == "Trasséo: you have been added to Kivu NGO"
     assert "“Field agent”" in body
 
 
@@ -208,7 +208,7 @@ async def test_planning_emails_after_auto_plan(client: AsyncClient, mailbox: Mai
     r = await client.post(f"{base}/auto-plan", headers=ctx["headers"], json={"items": choice})
     assert r.status_code == 200
     [(_, subject, body)] = mailbox.to(agent)
-    assert "vos activités planifiées" in subject and "Tracéo vous propose un planning" in body
+    assert "vos activités planifiées" in subject and "Trasséo vous propose un planning" in body
     assert "A1.1.1" in body
     # L'alerte « activité attribuée » n'est pas renvoyée une seconde fois.
     async with owner_engine.begin() as conn:
@@ -307,7 +307,7 @@ async def _google_round(
 
 async def test_google_sign_in(client: AsyncClient, google: dict[str, Any]) -> None:
     assert (await client.get(f"{AUTH}/oauth/providers")).json() == {"providers": ["google"]}
-    # Aucun compte Tracéo à cette adresse : refus, pas de création.
+    # Aucun compte Trasséo à cette adresse : refus, pas de création.
     r = await _google_round(client, google)
     assert r.headers["location"].endswith("/login?sso_error=unknown")
     await register(client, "agent@example.org")
@@ -357,7 +357,7 @@ async def test_welcome_email_without_confirmation(client: AsyncClient, mailbox: 
     r = await client.post(f"{AUTH}/register", json={**REGISTER, "language": "en"})
     assert r.status_code == 201, r.text
     [(to, subject, body)] = mailbox.sent
-    assert subject == "Welcome to Tracéo" and body.endswith("The Tracéo team")
+    assert subject == "Welcome to Trasséo" and body.endswith("The Trasséo team")
     assert "/orgs/" in body
 
 
@@ -366,7 +366,7 @@ async def test_password_emails_are_signed(client: AsyncClient, mailbox: Mailbox)
     r = await client.post(f"{AUTH}/password/forgot", json={"email": "sig@example.org"})
     assert r.status_code == 204
     reset = mailbox.to("sig@example.org")[-1]
-    assert "réinitialisation" in reset[1] and reset[2].endswith("L'équipe Tracéo")
+    assert "réinitialisation" in reset[1] and reset[2].endswith("L'équipe Trasséo")
     r = await client.post(
         f"{AUTH}/password",
         headers=ctx["headers"],
@@ -374,4 +374,4 @@ async def test_password_emails_are_signed(client: AsyncClient, mailbox: Mailbox)
     )
     assert r.status_code == 204, r.text
     changed = mailbox.to("sig@example.org")[-1]
-    assert "mot de passe a été modifié" in changed[1] and changed[2].endswith("L'équipe Tracéo")
+    assert "mot de passe a été modifié" in changed[1] and changed[2].endswith("L'équipe Trasséo")

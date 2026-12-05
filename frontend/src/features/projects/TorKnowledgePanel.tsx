@@ -239,7 +239,7 @@ function ItemRow({
   );
 }
 
-/** « Ce que Tracéo a appris » : améliorations, TdR approuvés, imports et consignes. */
+/** « Ce que Trasséo a appris » : améliorations, TdR approuvés, imports et consignes. */
 export function TorKnowledgePanel({ orgId }: { orgId: string }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();

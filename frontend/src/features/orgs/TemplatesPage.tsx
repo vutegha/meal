@@ -263,7 +263,7 @@ function TemplateForm({
   );
 }
 
-/** Téléverser un document : Tracéo en propose un modèle, que l'équipe relit avant de l'enregistrer. */
+/** Téléverser un document : Trasséo en propose un modèle, que l'équipe relit avant de l'enregistrer. */
 function ImportButton({
   orgId,
   kind,

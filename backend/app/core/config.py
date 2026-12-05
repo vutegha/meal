@@ -14,7 +14,7 @@ MIN_SECRET_LENGTH = 32
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", populate_by_name=True)
 
-    app_name: str = "Tracéo"
+    app_name: str = "Trasséo"
     environment: str = "development"
     database_url: str = "postgresql+asyncpg://meal:meal@localhost:5432/meal"
     # Rôle non propriétaire endossé par l'API pour que la Row Level Security s'applique.
@@ -66,7 +66,7 @@ class Settings(BaseSettings):
     email_verification_hours: int = 48
     # Connexion avec Google ou Microsoft (OpenID Connect) : identifiants du client créé dans la
     # console du fournisseur (docs/messagerie/connexion-google-microsoft.md). Vide : bouton masqué.
-    # Seul un compte Tracéo existant, de même adresse e-mail, peut entrer ainsi.
+    # Seul un compte Trasséo existant, de même adresse e-mail, peut entrer ainsi.
     google_client_id: str = ""
     google_client_secret: str = ""
     microsoft_client_id: str = ""

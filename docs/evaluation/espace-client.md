@@ -18,7 +18,7 @@ Points forts : menus adaptés à chaque rôle, accueil « Mes saisies » de l'ag
 7. **Connexion** : certaines erreurs s'affichent brutes, en anglais (« Unprocessable Content »).
 8. **Rédaction** : visible dans le menu de tous les rôles avec « Voir l'option », alors que l'option est « Bientôt disponible ». Impasse.
 9. **Abonnement** : « Choisir Institution » et « Payer 2 490 $US » proposés alors que cette formule est déjà active jusqu'en 2027.
-10. **Formulations** : « Termes de référence rédigés par l'IA », « L'IA résume », « L'IA répond », « Résumer avec l'IA » → « Tracéo vous propose… ».
+10. **Formulations** : « Termes de référence rédigés par l'IA », « L'IA résume », « L'IA répond », « Résumer avec l'IA » → « Trasséo vous propose… ».
 
 ## Priorité 3 : confort
 

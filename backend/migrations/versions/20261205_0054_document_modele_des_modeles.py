@@ -1,4 +1,4 @@
-"""document modèle des modèles : texte gardé pour que Tracéo en reprenne le fond
+"""document modèle des modèles : texte gardé pour que Trasséo en reprenne le fond
 
 Revision ID: 0054
 Revises: 0053

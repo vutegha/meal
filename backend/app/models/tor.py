@@ -80,14 +80,14 @@ class TorVersion(IdMixin, TimestampMixin, Base):
     )
 
 
-# Ce que Tracéo retient pour les prochains TdR de l'organisation.
+# Ce que Trasséo retient pour les prochains TdR de l'organisation.
 KNOWLEDGE_KINDS = ("edit", "approved", "reference", "note")
 
 
 class TorKnowledge(IdMixin, TimestampMixin, Base):
-    """Élément appris par Tracéo pour rédiger les TdR d'une organisation.
+    """Élément appris par Trasséo pour rédiger les TdR d'une organisation.
 
-    - `edit` : une section proposée par Tracéo puis améliorée (ou écrite) par l'équipe ;
+    - `edit` : une section proposée par Trasséo puis améliorée (ou écrite) par l'équipe ;
       `before` garde la proposition, `content` le texte retenu par l'équipe.
     - `approved` : des TdR approuvés, gardés en entier comme exemple de l'organisation.
     - `reference` : un TdR existant téléversé (Word, PDF, texte), comme modèle (`use_as` =

@@ -505,7 +505,7 @@ async def _monthly_reports(
 ) -> int:
     """Du 1er au 5 du mois : prépare en brouillon le rapport mensuel du mois écoulé de chaque
     projet actif (tableaux, contribution aux indicateurs, pièces justificatives) et prévient
-    l'équipe de suivi du projet. Tracéo ne rédige le texte qu'à la demande (coût maîtrisé)."""
+    l'équipe de suivi du projet. Trasséo ne rédige le texte qu'à la demande (coût maîtrisé)."""
     from app.services import billing
     from app.services import periodic as periodic_svc
 
@@ -838,7 +838,7 @@ def render(kind: str, data: dict[str, Any], language: str) -> str:
         case "monthly_report_ready":
             return tr(
                 "{project} : le rapport mensuel du {start} au {end} est prêt en brouillon, avec "
-                "ses tableaux et ses pièces justificatives. Tracéo vous propose d'en rédiger le "
+                "ses tableaux et ses pièces justificatives. Trasséo vous propose d'en rédiger le "
                 "texte.",
                 language,
                 project=project,

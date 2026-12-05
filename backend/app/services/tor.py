@@ -304,7 +304,7 @@ async def run_tor_generation(session: AsyncSession, job: Job) -> dict[str, Any]:
     tor.template_id = plan.template_id
     tor.missing_information = draft.missing_information
     await session.flush()
-    snapshot(session, tor, job.created_by, "Rédigé par Tracéo")
+    snapshot(session, tor, job.created_by, "Rédigé par Trasséo")
     audit.record(
         session,
         organization_id=project.organization_id,
@@ -347,11 +347,11 @@ async def render_document(
     )
 
 
-ELABORATED_NOTE = "Section approfondie par Tracéo"
+ELABORATED_NOTE = "Section approfondie par Trasséo"
 
 
 async def run_tor_elaboration(session: AsyncSession, job: Job) -> dict[str, Any]:
-    """« Élaborer plus » : Tracéo propose une version approfondie d'une section. Rien n'est
+    """« Élaborer plus » : Trasséo propose une version approfondie d'une section. Rien n'est
     enregistré : la proposition revient à l'écran, où la personne la garde ou l'écarte."""
     project = await session.get_one(Project, job.project_id)
     tor = await get_tor(session, project, UUID(job.params["tor_id"]))
