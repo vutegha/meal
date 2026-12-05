@@ -35,7 +35,7 @@ qui les demandent à part.
 | 0:49 – 0:54 | « Demander au projet », réponse avec sources | Interroger · Demandez à votre projet | Une question ? Demandez à votre projet : la réponse cite ses sources. |
 | 0:54 – 1:03 | Leçons apprises classées par zone (#Rutshuru, #Masisi, #Goma), puis note conceptuelle dont l'approche s'appuie sur ces leçons ; pastille « Tracéo IA · idées de projets » | Apprendre · Des leçons aux notes conceptuelles | Chaque leçon apprise est classée par zone. Tracéo IA en tire des notes conceptuelles qui répondent aux besoins réels des communautés. |
 | 1:03 – 1:12 | Six cartes qui apparaissent | Pensé pour le terrain : FR · EN, Hors ligne, RGPD, Word · PDF · Excel, WhatsApp · SMS, Tracéo IA | Bilingue français et anglais. Utilisable hors ligne. Conforme au RGPD. Exports Word, PDF et Excel. |
-| 1:12 – 1:24 | Logo, accroche, bouton, adresse | Moins d'administratif, **plus d'impact.** · Essai gratuit de 14 jours · **www.traceo.ledinitiatives.com** · Sans carte bancaire · Une solution LED Initiatives | Tracéo. Moins d'administratif, plus d'impact. Essayez-le gratuitement sur traceo.ledinitiatives.com. |
+| 1:12 – 1:24 | Logo, accroche, bouton, adresse | Moins d'administratif, **plus d'impact.** · Essai gratuit de 14 jours · **www.traceo.ledinitiatives.com** · Une solution LED Initiatives | Tracéo. Moins d'administratif, plus d'impact. Essayez-le gratuitement sur traceo.ledinitiatives.com. |
 
 Charte : Kivu `#0F5F58`, Lagon `#1A9C91`, Mangue `#E59A2F`, Encre `#17242A`, Brume `#EEF3F2` ;
 titres en Bricolage Grotesque, textes en Inter.
