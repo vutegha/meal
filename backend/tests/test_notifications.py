@@ -136,11 +136,14 @@ async def test_activity_indicator_and_review_reminders(client: AsyncClient) -> N
     kinds = {n["kind"]: n for n in page["items"]}
     assert set(kinds) >= {
         "activity_without_tor",
-        "activity_without_execution",
+        "activity_upcoming",
+        "activity_overdue",
         "indicator_value_due",
     }
+    assert "activity_without_execution" not in kinds
     assert "A1.1.1 Former 30 AVEC" in kinds["activity_without_tor"]["text"]
-    assert kinds["activity_without_execution"]["tab"] == "execution"
+    assert kinds["activity_overdue"]["tab"] == "schedule"
+    assert kinds["activity_overdue"]["urgent"] is True
     assert kinds["indicator_value_due"]["entity_id"] == indicator["id"]
 
     # Une valeur saisie pour la période : plus de rappel pour la période suivante non plus.
@@ -284,3 +287,99 @@ async def test_email_alerts_and_digest(client: AsyncClient) -> None:
         async with system_session() as session:
             assert await notifications.send_alert_emails(session) == 0
             assert await notifications.send_weekly_digest(session) == 0
+
+
+async def test_tasks_go_to_their_responsible_and_escalate(client: AsyncClient) -> None:
+    ctx, base, nodes = await setup(client)
+    h = ctx["headers"]
+    org = ctx["org_id"]
+    today = date.today()
+    await add_member(client, ctx, "agent@example.org", "field_agent")
+    await add_member(client, ctx, "pm2@example.org", "project_manager")
+    agent = await login(client, "agent@example.org")
+    pm2 = await login(client, "pm2@example.org")
+    me = (await client.get("/api/v1/auth/me", headers=agent)).json()["id"]
+
+    # Équipe du projet : le créateur et l'agent ; pm2 n'en fait pas partie.
+    team = (await client.get(f"{base}/team", headers=h)).json()
+    assert team["defined"] is False and len(team["members"]) == 3
+    owner = next(m["user_id"] for m in team["members"] if m["role"] == "admin")
+    r = await client.put(f"{base}/team", headers=h, json={"user_ids": [owner, me]})
+    assert r.status_code == 200, r.text
+    assert r.json()["defined"] is True
+    assert (
+        await client.put(f"{base}/team", headers=agent, json={"user_ids": []})
+    ).status_code == 403
+
+    # Activité confiée à l'agent, qui commence dans 2 jours ; une autre en retard de 10 jours.
+    activity = nodes["activity"]
+    r = await client.patch(
+        f"{base}/logframe/nodes/{activity['id']}",
+        headers=h,
+        json={
+            "responsible_id": me,
+            "planned_start": str(today + timedelta(days=2)),
+            "planned_end": str(today + timedelta(days=20)),
+        },
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["responsible_id"] == me and r.json()["status"] == "todo"
+    r = await client.post(
+        f"{base}/logframe/nodes",
+        headers=h,
+        json={
+            "level": "activity",
+            "parent_id": nodes["output"]["id"],
+            "code": "A1.1.2",
+            "title": "Distribuer des kits",
+            "responsible_id": me,
+            "planned_start": str(today - timedelta(days=40)),
+            "planned_end": str(today - timedelta(days=10)),
+        },
+    )
+    assert r.status_code == 201, r.text
+    late = r.json()
+    # Un résultat n'a pas de responsable.
+    r = await client.patch(
+        f"{base}/logframe/nodes/{nodes['output']['id']}", headers=h, json={"responsible_id": me}
+    )
+    assert r.status_code == 422
+
+    await run()
+    mine = (await client.get(f"/api/v1/orgs/{org}/notifications", headers=agent)).json()
+    kinds = sorted(n["kind"] for n in mine["items"])
+    assert kinds == ["activity_overdue", "activity_upcoming"]
+    upcoming = next(n for n in mine["items"] if n["kind"] == "activity_upcoming")
+    assert upcoming["text"].startswith("P1 : votre activité A1.1.1 Former 30 AVEC commence le")
+    # Le chef de projet de l'équipe est prévenu du retard d'une semaine, pas pm2 (hors équipe).
+    lead = (await client.get(f"/api/v1/orgs/{org}/notifications", headers=h)).json()
+    escalated = [n for n in lead["items"] if n["kind"] == "activity_overdue_escalated"]
+    assert len(escalated) == 1 and "confiée à" in escalated[0]["text"]
+    assert "activity_upcoming" not in {n["kind"] for n in lead["items"]}
+    other = (await client.get(f"/api/v1/orgs/{org}/notifications", headers=pm2)).json()
+    assert not any(n["kind"].startswith("activity_") for n in other["items"])
+
+    # L'agent marque l'activité terminée : plus de relance.
+    r = await client.patch(
+        f"{base}/activities/{late['id']}/progress", headers=agent, json={"status": "done"}
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "done" and r.json()["actual_end"] == str(today)
+    # Il ne peut pas changer l'état d'une activité qui ne lui est pas confiée.
+    r = await client.post(
+        f"{base}/logframe/nodes",
+        headers=h,
+        json={"level": "activity", "parent_id": nodes["output"]["id"], "title": "Suivi"},
+    )
+    r = await client.patch(
+        f"{base}/activities/{r.json()['id']}/progress", headers=agent, json={"status": "done"}
+    )
+    assert r.status_code == 403
+    async with system_session() as session:
+        await session.execute(
+            Notification.__table__.delete().where(Notification.entity_id == UUID(late["id"]))
+        )
+        await session.commit()
+    await run()
+    mine = (await client.get(f"/api/v1/orgs/{org}/notifications", headers=agent)).json()
+    assert [n["kind"] for n in mine["items"]] == ["activity_upcoming"]

@@ -712,6 +712,24 @@ TEXTS: dict[str, str] = {
     "{project} : l'activité {activity} devait se terminer le {date} ; aucune exécution n'est saisie.": (
         "{project}: activity {activity} was due to end on {date}; no implementation has been recorded."
     ),
+    "{project} : votre activité {activity} commence le {date}.": (
+        "{project}: your activity {activity} starts on {date}."
+    ),
+    "{project} : l'activité {activity} devait se terminer le {date} et n'est pas marquée terminée.": (
+        "{project}: activity {activity} was due to end on {date} and is not marked as done."
+    ),
+    "{project} : l'activité {activity} confiée à {person} est en retard depuis le {date}.": (
+        "{project}: activity {activity}, assigned to {person}, has been overdue since {date}."
+    ),
+    "Seules les activités ont un responsable et un avancement": (
+        "Only activities have a person in charge and a progress status"
+    ),
+    "Seul le responsable de l'activité ou un planificateur peut en changer l'état": (
+        "Only the person in charge of the activity or a planner can change its status"
+    ),
+    "Les membres de l'équipe doivent être membres de l'organisation": (
+        "Team members must be members of the organisation"
+    ),
     "{project} : valeur attendue pour l'indicateur {indicator} (période du {start} au {end}).": (
         "{project}: a value is due for indicator {indicator} (period {start} to {end})."
     ),

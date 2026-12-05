@@ -56,6 +56,12 @@ export const logframeQuery = (orgId: string, projectId: string) =>
     queryFn: () => projectsApi.logframe(orgId, projectId),
   });
 
+export const teamQuery = (orgId: string, projectId: string) =>
+  queryOptions({
+    queryKey: [...projectKey(orgId, projectId), "team"],
+    queryFn: () => projectsApi.team(orgId, projectId),
+  });
+
 export const checkQuery = (orgId: string, projectId: string) =>
   queryOptions({
     queryKey: [...projectKey(orgId, projectId), "check"],

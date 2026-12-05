@@ -525,6 +525,24 @@ export const fr = {
     targetGroups: "Groupes cibles",
   },
   schedule: {
+    mineOnly: "Seulement mes activités",
+    responsibleIs: "Responsable : {{name}}",
+    task: "Responsable et avancement",
+    responsible: "Responsable",
+    noResponsible: "Pas de responsable",
+    statusLabel: "État",
+    status: { todo: "À faire", in_progress: "En cours", done: "Terminée" },
+    doneOn: "Terminée le {{date}}.",
+    taskHelp:
+      "Le responsable reçoit un rappel 3 jours avant le début, puis une relance si l'activité n'est pas terminée à la date prévue ; le chef de projet est prévenu après une semaine de retard.",
+    team: {
+      title: "Équipe du projet",
+      intro:
+        "Ces membres travaillent sur le projet : on peut leur confier des activités et ils reçoivent ses rappels.",
+      everyone:
+        "Aucune équipe choisie : tous les membres de l'organisation peuvent recevoir des activités et des rappels du projet.",
+      edit: "Choisir l'équipe",
+    },
     title: "Chronogramme",
     intro:
       "Glissez une barre pour déplacer une activité, tirez ses bords pour changer sa durée, ou glissez sur une ligne vide pour la planifier. Cliquez une activité pour ses TdR ou ses indicateurs.",

@@ -1792,6 +1792,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/activities/{node_id}/progress": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update Progress
+     * @description Le responsable d'une activité (quel que soit son rôle) et les planificateurs tiennent son
+     *     avancement.
+     */
+    patch: operations["update_progress_api_v1_orgs__org_id__projects__project_id__activities__node_id__progress_patch"];
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/ai/logframe-extraction": {
     parameters: {
       query?: never;
@@ -2917,6 +2938,27 @@ export interface paths {
      * @description submit (rédacteurs) ; approve, return, reopen (chef de projet ou administrateur).
      */
     post: operations["transition_report_api_v1_orgs__org_id__projects__project_id__reports__report_id___action__post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/team": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Team */
+    get: operations["get_team_api_v1_orgs__org_id__projects__project_id__team_get"];
+    /**
+     * Set Team
+     * @description Remplace l'équipe du projet ; une liste vide revient à « tous les membres ».
+     */
+    put: operations["set_team_api_v1_orgs__org_id__projects__project_id__team_put"];
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -6326,6 +6368,8 @@ export interface components {
       planned_start?: string | null;
       /** Position */
       position?: number | null;
+      /** Responsible Id */
+      responsible_id?: string | null;
       /** Title */
       title: string;
     };
@@ -6336,6 +6380,8 @@ export interface components {
     NodeLevel: "goal" | "outcome" | "output" | "activity" | "sub_activity";
     /** NodeOut */
     NodeOut: {
+      /** Actual End */
+      actual_end?: string | null;
       /** Assumptions */
       assumptions: string;
       /** Code */
@@ -6356,11 +6402,17 @@ export interface components {
       planned_start: string | null;
       /** Position */
       position: number;
+      /** Responsible Id */
+      responsible_id?: string | null;
+      /** @default todo */
+      status: components["schemas"]["TaskStatus"];
       /** Title */
       title: string;
     };
     /** NodeTree */
     NodeTree: {
+      /** Actual End */
+      actual_end?: string | null;
       /** Assumptions */
       assumptions: string;
       /**
@@ -6386,11 +6438,17 @@ export interface components {
       planned_start: string | null;
       /** Position */
       position: number;
+      /** Responsible Id */
+      responsible_id?: string | null;
+      /** @default todo */
+      status: components["schemas"]["TaskStatus"];
       /** Title */
       title: string;
     };
     /** NodeUpdate */
     NodeUpdate: {
+      /** Actual End */
+      actual_end?: string | null;
       /** Assumptions */
       assumptions?: string | null;
       /** Code */
@@ -6403,6 +6461,9 @@ export interface components {
       planned_start?: string | null;
       /** Position */
       position?: number | null;
+      /** Responsible Id */
+      responsible_id?: string | null;
+      status?: components["schemas"]["TaskStatus"] | null;
       /** Title */
       title?: string | null;
     };
@@ -6896,6 +6957,15 @@ export interface components {
       privacy_contact?: string | null;
       /** Sms Acknowledgement */
       sms_acknowledgement?: boolean | null;
+    };
+    /**
+     * ProgressIn
+     * @description Avancement d'une activité, que son responsable peut tenir lui-même.
+     */
+    ProgressIn: {
+      /** Actual End */
+      actual_end?: string | null;
+      status: components["schemas"]["TaskStatus"];
     };
     /** ProjectAnswer */
     ProjectAnswer: {
@@ -7774,6 +7844,38 @@ export interface components {
       /** Trial Ends At */
       trial_ends_at: string | null;
       usage: components["schemas"]["BillingUsage"];
+    };
+    /**
+     * TaskStatus
+     * @description Avancement d'une activité, tenu par son responsable.
+     * @enum {string}
+     */
+    TaskStatus: "todo" | "in_progress" | "done";
+    /** TeamIn */
+    TeamIn: {
+      /** User Ids */
+      user_ids: string[];
+    };
+    /** TeamMemberOut */
+    TeamMemberOut: {
+      /** Full Name */
+      full_name: string;
+      /** In Team */
+      in_team: boolean;
+      /** Role */
+      role: string;
+      /**
+       * User Id
+       * Format: uuid
+       */
+      user_id: string;
+    };
+    /** TeamOut */
+    TeamOut: {
+      /** Defined */
+      defined: boolean;
+      /** Members */
+      members: components["schemas"]["TeamMemberOut"][];
     };
     /** TemplateIn */
     TemplateIn: {
@@ -11996,6 +12098,43 @@ export interface operations {
       };
     };
   };
+  update_progress_api_v1_orgs__org_id__projects__project_id__activities__node_id__progress_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        node_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ProgressIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NodeOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   start_logframe_extraction_api_v1_orgs__org_id__projects__project_id__ai_logframe_extraction_post: {
     parameters: {
       query?: never;
@@ -15058,6 +15197,74 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ReportOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_team_api_v1_orgs__org_id__projects__project_id__team_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TeamOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  set_team_api_v1_orgs__org_id__projects__project_id__team_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TeamIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TeamOut"];
         };
       };
       /** @description Validation Error */

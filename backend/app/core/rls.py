@@ -44,6 +44,7 @@ TENANT_TABLES = (
     "draft_sections",
     "draft_section_versions",
     "notifications",
+    "project_members",
 )
 
 POLICY = (

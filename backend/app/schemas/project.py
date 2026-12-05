@@ -5,7 +5,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from app.models import Aggregation, NodeLevel, ProjectStatus
+from app.models import Aggregation, NodeLevel, ProjectStatus, TaskStatus
 
 
 class ORMModel(BaseModel):
@@ -91,6 +91,7 @@ class NodeIn(BaseModel):
     position: int | None = None
     planned_start: date | None = None
     planned_end: date | None = None
+    responsible_id: UUID | None = None
 
     @model_validator(mode="after")
     def dates(self) -> Self:
@@ -107,6 +108,10 @@ class NodeUpdate(BaseModel):
     # Envoyer null retire l'activité du chronogramme.
     planned_start: date | None = None
     planned_end: date | None = None
+    # Envoyer null retire le responsable.
+    responsible_id: UUID | None = None
+    status: TaskStatus | None = None
+    actual_end: date | None = None
 
     @model_validator(mode="after")
     def dates(self) -> Self:
@@ -125,10 +130,37 @@ class NodeOut(ORMModel):
     position: int
     planned_start: date | None
     planned_end: date | None
+    responsible_id: UUID | None = None
+    status: TaskStatus = TaskStatus.TODO
+    actual_end: date | None = None
 
 
 class NodeTree(NodeOut):
     children: list["NodeTree"] = []
+
+
+class ProgressIn(BaseModel):
+    """Avancement d'une activité, que son responsable peut tenir lui-même."""
+
+    status: TaskStatus
+    actual_end: date | None = None
+
+
+class TeamMemberOut(BaseModel):
+    user_id: UUID
+    full_name: str
+    role: str
+    in_team: bool
+
+
+class TeamOut(BaseModel):
+    # Faux tant qu'aucune équipe n'est définie : tous les membres comptent.
+    defined: bool
+    members: list[TeamMemberOut]
+
+
+class TeamIn(BaseModel):
+    user_ids: list[UUID] = Field(max_length=500)
 
 
 # --- Budget -----------------------------------------------------------------

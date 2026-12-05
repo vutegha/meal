@@ -517,6 +517,24 @@ export const en: Messages = {
     targetGroups: "Target groups",
   },
   schedule: {
+    mineOnly: "Only my activities",
+    responsibleIs: "In charge: {{name}}",
+    task: "Person in charge and progress",
+    responsible: "Person in charge",
+    noResponsible: "Nobody in charge",
+    statusLabel: "Status",
+    status: { todo: "To do", in_progress: "In progress", done: "Done" },
+    doneOn: "Done on {{date}}.",
+    taskHelp:
+      "The person in charge gets a reminder 3 days before the start, then a follow-up if the activity is not done by its planned end; the project manager is told after one week of delay.",
+    team: {
+      title: "Project team",
+      intro:
+        "These members work on the project: activities can be assigned to them and they receive its reminders.",
+      everyone:
+        "No team chosen: every member of the organisation can be assigned activities and receive the project's reminders.",
+      edit: "Choose the team",
+    },
     title: "Schedule",
     intro:
       "Drag a bar to move an activity, pull its edges to change its duration, or drag across an empty row to plan it. Click an activity for its ToR or indicators.",
