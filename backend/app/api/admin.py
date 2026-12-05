@@ -4,8 +4,6 @@ Réservé aux comptes `is_platform_admin` (accordé avec `python -m app.scripts.
 Les autres reçoivent 404, comme pour une route qui n'existe pas.
 """
 
-import csv
-import io
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Annotated, Any
@@ -44,6 +42,7 @@ from app.schemas.admin import (
 from app.schemas.billing import PaymentOut
 from app.services import audit, invoicing, mfa
 from app.services import billing as svc
+from app.services.csv_export import csv_response
 
 router = APIRouter(prefix="/admin", tags=["administration"])
 
@@ -515,26 +514,6 @@ async def admin_receipt(payment_id: UUID, _: PlatformAdmin, session: SessionDep)
 # --- Exports CSV -----------------------------------------------------------------------------
 
 
-def _csv(name: str, header: list[str], lines: list[list[object]]) -> Response:
-    """CSV pour Excel en français : séparateur « ; » et BOM UTF-8 (accents lisibles)."""
-    buffer = io.StringIO()
-    writer = csv.writer(buffer, delimiter=";")
-    writer.writerow(header)
-    for line in lines:
-        writer.writerow(["" if value is None else _cell(value) for value in line])
-    return Response(
-        "\ufeff" + buffer.getvalue(),
-        media_type="text/csv; charset=utf-8",
-        headers={"Content-Disposition": f'attachment; filename="{name}"'},
-    )
-
-
-def _cell(value: object) -> str:
-    text = value.isoformat() if isinstance(value, datetime) else str(value)
-    # Une cellule qui commence par = + - @ serait lue comme une formule par le tableur.
-    return "'" + text if text[:1] in ("=", "+", "-", "@") else text
-
-
 @router.get("/subscriptions.csv")
 async def export_subscriptions(
     admin: PlatformAdmin,
@@ -552,7 +531,7 @@ async def export_subscriptions(
         data={"rows": len(rows)},
     )
     await session.commit()
-    return _csv(
+    return csv_response(
         f"abonnements-{datetime.now(UTC):%Y-%m-%d}.csv",
         [
             "espace",
@@ -617,7 +596,7 @@ async def export_payments(
         data={"rows": len(rows)},
     )
     await session.commit()
-    return _csv(
+    return csv_response(
         f"paiements-{datetime.now(UTC):%Y-%m-%d}.csv",
         [
             "date",

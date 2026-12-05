@@ -30,6 +30,11 @@ ERRORS: dict[str, str] = {
     ),
     "Compte introuvable": "Account not found",
     "Vous ne pouvez pas désactiver votre propre compte": "You cannot deactivate your own account",
+    "Activez la double authentification dans Mon compte pour administrer un espace partagé "
+    "avec d'autres membres": (
+        "Turn on two-step verification in My account to administer a workspace shared with "
+        "other members"
+    ),
     "Cet espace est déjà suspendu": "This workspace is already suspended",
     "Cet espace n'est pas suspendu": "This workspace is not suspended",
     "Un compte d'administration de la plateforme ne peut pas être membre d'une organisation": (
@@ -68,8 +73,16 @@ ERRORS: dict[str, str] = {
     "L'organisation doit garder au moins un administrateur": (
         "The organisation must keep at least one administrator"
     ),
-    "Nom complet et mot de passe initial requis pour un nouvel utilisateur": (
-        "Full name and initial password are required for a new user"
+    "Nom complet requis pour une personne qui n'a pas encore de compte": (
+        "Full name is required for someone who does not have an account yet"
+    ),
+    "{app} : invitation à rejoindre {org}": "{app}: invitation to join {org}",
+    "Bonjour {name},\n\nVous êtes invité(e) à rejoindre l'espace {org} sur {app}. Pour "
+    "choisir votre mot de passe, ouvrez ce lien (valable {days} jours, une seule fois) :"
+    "\n{link}\n\nSi vous ne vous attendiez pas à ce message, ignorez-le.": (
+        "Hello {name},\n\nYou have been invited to join the {org} workspace on {app}. To "
+        "choose your password, open this link (valid for {days} days, once only):\n{link}"
+        "\n\nIf you were not expecting this message, please ignore it."
     ),
     "Cette personne appartient aussi à un autre espace : elle doit utiliser « Mot de passe "
     "oublié »": (

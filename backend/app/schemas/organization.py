@@ -115,9 +115,20 @@ class MemberOut(ORMModel):
     created_at: datetime
 
 
+class MemberAddedOut(MemberOut):
+    # Nouvelle personne : lien d'invitation pour choisir son mot de passe (aussi envoyé par
+    # e-mail quand un serveur d'envoi est configuré). Vide pour un compte qui existait déjà.
+    invite_path: str | None = None
+    invite_expires_at: datetime | None = None
+    invite_emailed: bool = False
+
+
 class AuditLogOut(ORMModel):
     id: UUID
     actor_id: UUID | None
+    # Qui a agi : nom et e-mail du compte (vide pour un geste automatique ou un compte effacé).
+    actor_name: str = ""
+    actor_email: str = ""
     action: str
     entity_type: str
     entity_id: UUID | None

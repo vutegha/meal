@@ -266,7 +266,12 @@ async def list_versions(
 
 @router.get("/reports/{report_id}/export.{fmt}")
 async def export_report(
-    org_id: UUID, project_id: UUID, report_id: UUID, fmt: str, _: AnyMember, session: SessionDep
+    org_id: UUID,
+    project_id: UUID,
+    report_id: UUID,
+    fmt: str,
+    member: AnyMember,
+    session: SessionDep,
 ) -> Response:
     if fmt not in MEDIA_TYPES:
         raise svc.not_found("Format")
@@ -280,6 +285,15 @@ async def export_report(
     content = await asyncio.to_thread(to_docx if fmt == "docx" else to_pdf, document)
     ascii_title = unicodedata.normalize("NFKD", report.title).encode("ascii", "ignore").decode()
     slug = re.sub(r"[^A-Za-z0-9]+", "-", ascii_title).strip("-")[:60] or "Rapport"
+    _log(
+        session,
+        member,
+        "export.narrative_report",
+        "narrative_report",
+        report.id,
+        {"title": report.title, "format": fmt},
+    )
+    await session.commit()
     return Response(
         content,
         media_type=MEDIA_TYPES[fmt],

@@ -29,7 +29,7 @@ from app.schemas.auth import (
     TotpSetupOut,
 )
 from app.schemas.organization import MeOut, my_organization
-from app.services import accounts, billing, mailer, mfa, passwords, ratelimit, sessions, sms
+from app.services import accounts, audit, billing, mailer, mfa, passwords, ratelimit, sessions, sms
 from app.services.organizations import create_organization
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -115,6 +115,7 @@ async def login(body: LoginIn, request: Request, session: SessionDep) -> TokenPa
             )
     await ratelimit.reset(f"email:{email}")
     pair = await sessions.open_session(session, user, _agent(request))
+    await audit.login(session, user.id, _agent(request))
     await session.commit()
     return pair
 

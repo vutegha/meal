@@ -107,9 +107,18 @@ export interface Member {
   created_at: string;
 }
 
+/** Réponse à l'ajout d'un membre : lien d'invitation pour une personne qui n'avait pas de compte. */
+export interface MemberAdded extends Member {
+  invite_path: string | null;
+  invite_expires_at: string | null;
+  invite_emailed: boolean;
+}
+
 export interface AuditEntry {
   id: string;
   actor_id: string | null;
+  actor_name: string;
+  actor_email: string;
   action: string;
   entity_type: string;
   entity_id: string | null;
@@ -308,12 +317,19 @@ export const api = {
   addMember: (
     orgId: string,
     body: { email: string; role: Role; full_name?: string; initial_password?: string },
-  ) => request<Member>(`/orgs/${orgId}/members`, json("POST", body)),
+  ) => request<MemberAdded>(`/orgs/${orgId}/members`, json("POST", body)),
   updateMember: (orgId: string, memberId: string, role: Role) =>
     request<Member>(`/orgs/${orgId}/members/${memberId}`, json("PATCH", { role })),
   removeMember: (orgId: string, memberId: string) =>
     request<void>(`/orgs/${orgId}/members/${memberId}`, { method: "DELETE" }),
-  audit: (orgId: string) => request<AuditEntry[]>(`/orgs/${orgId}/audit`),
+  audit: (orgId: string, params: { action?: string; offset?: number; limit?: number } = {}) => {
+    const query = new URLSearchParams();
+    if (params.action) query.set("action", params.action);
+    if (params.offset) query.set("offset", String(params.offset));
+    if (params.limit) query.set("limit", String(params.limit));
+    const qs = query.toString();
+    return request<AuditEntry[]>(`/orgs/${orgId}/audit${qs ? `?${qs}` : ""}`);
+  },
   privacy: (orgId: string) => request<PrivacySettings>(`/orgs/${orgId}/privacy`),
   updatePrivacy: (orgId: string, body: Partial<PrivacySettings>) =>
     request<PrivacySettings>(`/orgs/${orgId}/privacy`, json("PATCH", body)),

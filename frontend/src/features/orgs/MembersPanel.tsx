@@ -6,7 +6,7 @@ import { Button, Card, ErrorText, Field, Select } from "@/components/ui";
 import { api, ROLES, type Role } from "@/lib/api";
 import { membersQuery } from "@/lib/queries";
 
-const emptyForm = { email: "", role: "field_agent" as Role, full_name: "", initial_password: "" };
+const emptyForm = { email: "", role: "field_agent" as Role, full_name: "" };
 
 export function MembersPanel({
   orgId,
@@ -21,6 +21,9 @@ export function MembersPanel({
   const queryClient = useQueryClient();
   const members = useQuery(membersQuery(orgId));
   const [form, setForm] = useState(emptyForm);
+  const [invite, setInvite] = useState<{ name: string; url: string; emailed: boolean } | null>(
+    null,
+  );
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["orgs", orgId] });
 
@@ -30,10 +33,18 @@ export function MembersPanel({
         email: form.email,
         role: form.role,
         full_name: form.full_name || undefined,
-        initial_password: form.initial_password || undefined,
       }),
-    onSuccess: async () => {
+    onSuccess: async (added) => {
       setForm(emptyForm);
+      setInvite(
+        added.invite_path
+          ? {
+              name: added.user.full_name,
+              url: window.location.origin + added.invite_path,
+              emailed: added.invite_emailed,
+            }
+          : null,
+      );
       await refresh();
     },
   });
@@ -150,17 +161,25 @@ export function MembersPanel({
               value={form.full_name}
               onChange={(e) => setForm({ ...form, full_name: e.target.value })}
             />
-            <Field
-              label={t("orgs.initialPassword")}
-              type="password"
-              autoComplete="new-password"
-              minLength={8}
-              value={form.initial_password}
-              onChange={(e) => setForm({ ...form, initial_password: e.target.value })}
-            />
           </div>
           <p className="text-xs text-slate-500">{t("orgs.newUserHint")}</p>
           <ErrorText error={add.error} />
+          {invite && (
+            <div role="status" className="rounded-md bg-brand-50 p-3 text-sm text-brand-900">
+              <p>
+                {t(invite.emailed ? "orgs.inviteEmailed" : "orgs.inviteReady", {
+                  name: invite.name,
+                })}
+              </p>
+              <input
+                readOnly
+                aria-label={t("orgs.inviteLink")}
+                className="mt-2 w-full rounded border border-brand-200 bg-white px-2 py-1 font-mono text-xs"
+                value={invite.url}
+                onFocus={(e) => e.target.select()}
+              />
+            </div>
+          )}
           <Button type="submit" disabled={add.isPending}>
             {t("orgs.add")}
           </Button>

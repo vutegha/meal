@@ -1072,8 +1072,32 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List Audit */
+    /**
+     * List Audit
+     * @description Journal de l'organisation, le plus récent d'abord, avec l'auteur de chaque geste.
+     *     `action` filtre par préfixe (ex. « member. »).
+     */
     get: operations["list_audit_api_v1_orgs__org_id__audit_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/audit.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Export Audit
+     * @description Tout le journal (filtres compris) en CSV ; l'export est lui-même journalisé.
+     */
+    get: operations["export_audit_api_v1_orgs__org_id__audit_csv_get"];
     put?: never;
     post?: never;
     delete?: never;
@@ -1489,7 +1513,11 @@ export interface paths {
     /** List Members */
     get: operations["list_members_api_v1_orgs__org_id__members_get"];
     put?: never;
-    /** Add Member */
+    /**
+     * Add Member
+     * @description Ajoute une personne. Sans compte, elle reçoit un lien d'invitation (7 jours) pour choisir
+     *     elle-même son mot de passe : l'administrateur ne le connaît jamais.
+     */
     post: operations["add_member_api_v1_orgs__org_id__members_post"];
     delete?: never;
     options?: never;
@@ -3933,8 +3961,18 @@ export interface components {
     AuditLogOut: {
       /** Action */
       action: string;
+      /**
+       * Actor Email
+       * @default
+       */
+      actor_email: string;
       /** Actor Id */
       actor_id: string | null;
+      /**
+       * Actor Name
+       * @default
+       */
+      actor_name: string;
       /**
        * Created At
        * Format: date-time
@@ -6057,6 +6095,30 @@ export interface components {
       phone?: string | null;
       /** Phone Alerts */
       phone_alerts?: boolean | null;
+    };
+    /** MemberAddedOut */
+    MemberAddedOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Invite Emailed
+       * @default false
+       */
+      invite_emailed: boolean;
+      /** Invite Expires At */
+      invite_expires_at?: string | null;
+      /** Invite Path */
+      invite_path?: string | null;
+      role: components["schemas"]["Role"];
+      user: components["schemas"]["MemberUserOut"];
     };
     /** MemberIn */
     MemberIn: {
@@ -10339,6 +10401,8 @@ export interface operations {
       query?: {
         limit?: number;
         offset?: number;
+        action?: string | null;
+        actor_id?: string | null;
       };
       header?: never;
       path: {
@@ -10355,6 +10419,40 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AuditLogOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  export_audit_api_v1_orgs__org_id__audit_csv_get: {
+    parameters: {
+      query?: {
+        action?: string | null;
+        actor_id?: string | null;
+      };
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
         };
       };
       /** @description Validation Error */
@@ -11262,7 +11360,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["MemberOut"];
+          "application/json": components["schemas"]["MemberAddedOut"];
         };
       };
       /** @description Validation Error */

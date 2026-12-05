@@ -31,6 +31,32 @@ def record(
     )
 
 
+async def login(session: AsyncSession, user_id: UUID, user_agent: str = "") -> None:
+    """Inscrit une connexion au journal de chaque organisation dont la personne est membre.
+
+    Chaque entrée est écrite sous le cloisonnement de son organisation (RLS)."""
+    from app.core.db import bind_org
+    from app.models import Membership
+
+    orgs = list(
+        await session.scalars(
+            select(Membership.organization_id).where(Membership.user_id == user_id)
+        )
+    )
+    for org_id in orgs:
+        await bind_org(session, org_id)
+        record(
+            session,
+            organization_id=org_id,
+            actor_id=user_id,
+            action="auth.login",
+            entity_type="user",
+            entity_id=user_id,
+            data={"agent": user_agent[:80]} if user_agent else None,
+        )
+        await session.flush()
+
+
 def platform(
     session: AsyncSession,
     *,
