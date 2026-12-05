@@ -1366,7 +1366,12 @@ export interface paths {
     /** List My Organizations */
     get: operations["list_my_organizations_api_v1_orgs_get"];
     put?: never;
-    /** Create */
+    /**
+     * Create
+     * @description Crée un espace pour une personne qui n'en a aucun (son espace a été fermé, par exemple).
+     *     Depuis l'espace d'une organisation, on ne crée pas une autre organisation : un nouvel espace
+     *     s'ouvre par l'inscription, avec son propre compte administrateur.
+     */
     post: operations["create_api_v1_orgs_post"];
     delete?: never;
     options?: never;

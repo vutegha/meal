@@ -326,7 +326,6 @@ export const en: Messages = {
     resetLink: "Reset link",
     resetLinkReady: "Link to give to {{name}}, valid for 24 hours and usable once:",
     switch: "Organisation",
-    newOrganization: "New organisation",
     create: "Create",
     welcome: "Welcome to {{name}}",
     yourRole: "Your role: {{role}}",

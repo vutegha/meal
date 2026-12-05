@@ -954,6 +954,11 @@ TEXTS: dict[str, str] = {
         "This project is archived: unarchive it to edit it"
     ),
     "Session introuvable": "Session not found",
+    (
+        "Vous êtes déjà membre d'une organisation : une nouvelle organisation se crée par "
+        "l'inscription, avec un autre compte"
+    ): "You already belong to an organisation: a new organisation is created by signing up "
+    "with another account",
     "Ce projet n'est pas dans votre équipe : seuls ses membres le modifient": (
         "This project is not one of your team's: only its members can edit it"
     ),

@@ -448,7 +448,6 @@ export const api = {
     phone?: string;
     phone_alerts?: boolean;
   }) => request<Me>("/auth/me", json("PATCH", body)),
-  createOrganization: (name: string) => request<Organization>("/orgs", json("POST", { name })),
   members: (orgId: string) => request<Member[]>(`/orgs/${orgId}/members`),
   addMember: (
     orgId: string,

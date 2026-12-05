@@ -337,7 +337,6 @@ export const fr = {
     resetLinkReady:
       "Lien à transmettre à {{name}}, valable 24 heures et utilisable une seule fois :",
     switch: "Organisation",
-    newOrganization: "Nouvelle organisation",
     create: "Créer",
     welcome: "Bienvenue dans {{name}}",
     yourRole: "Votre rôle : {{role}}",

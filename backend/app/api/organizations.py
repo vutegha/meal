@@ -34,6 +34,11 @@ from app.services import accounts, audit, billing, mailer, passwords
 from app.services.csv_export import csv_response
 from app.services.organizations import PLATFORM_ADMIN_NOT_MEMBER, create_organization
 
+ORG_CREATION_REFUSED = (
+    "Vous êtes déjà membre d'une organisation : une nouvelle organisation se crée par "
+    "l'inscription, avec un autre compte"
+)
+
 router = APIRouter(prefix="/orgs", tags=["organisations"])
 
 
@@ -49,6 +54,11 @@ async def list_my_organizations(user: CurrentUser, session: SessionDep) -> list[
 
 @router.post("", response_model=MyOrganizationOut, status_code=status.HTTP_201_CREATED)
 async def create(body: OrganizationIn, user: CurrentUser, session: SessionDep) -> MyOrganizationOut:
+    """Crée un espace pour une personne qui n'en a aucun (son espace a été fermé, par exemple).
+    Depuis l'espace d'une organisation, on ne crée pas une autre organisation : un nouvel espace
+    s'ouvre par l'inscription, avec son propre compte administrateur."""
+    if await session.scalar(select(Membership.id).where(Membership.user_id == user.id).limit(1)):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, ORG_CREATION_REFUSED)
     org = await create_organization(
         session, name=body.name, owner=user, default_language=body.default_language
     )
