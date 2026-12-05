@@ -699,7 +699,7 @@ async def mark_paid(
     number = await session.scalar(RECEIPT_SEQUENCE.next_value())
     payment.status = PaymentStatus.PAID
     payment.paid_at = now
-    # Préfixe de Trasséo ; la séquence reste continue (les reçus WM- antérieurs gardent leur numéro).
+    # Préfixe Trasséo ; la séquence reste continue (les reçus WM- antérieurs gardent leur numéro).
     payment.receipt_number = f"TR-{now:%Y}-{number:06d}"
     if recorded_by is not None:
         payment.recorded_by = recorded_by

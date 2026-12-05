@@ -1,4 +1,4 @@
-"""Mise en page HTML des e-mails : chaque e-mail part en texte et en HTML aux couleurs de Trasséo."""
+"""Mise en page HTML des e-mails : chaque e-mail part en texte et en HTML aux couleurs Trasséo."""
 
 from app.services import mailer
 from app.services.mail_layout import render
