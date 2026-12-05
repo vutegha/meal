@@ -319,16 +319,44 @@ def section_key(title: str, taken: set[str]) -> str:
     return key
 
 
-def template_sections(parts: list[tuple[str, str]]) -> list[dict[str, str]]:
+def builtin_match(title: str, builtin: list[tuple[str, str]], taken: set[str]) -> str | None:
+    """Clé de la section intégrée dont l'intitulé ressemble le plus à ce titre (au moins la
+    moitié de ses mots), pour garder les sections calculées (budget, participants…)."""
+    found = words(title) | {w[:-1] for w in words(title) if w.endswith("s")}
+    best, score = None, 0.5
+    for key, label in builtin:
+        if key in taken:
+            continue
+        wanted = words(label) or {key}
+        overlap = len(wanted & (found | {w + "s" for w in found})) / len(wanted)
+        if key in found:
+            overlap = max(overlap, 1.0)
+        if overlap >= score and (best is None or overlap > score):
+            best, score = key, overlap
+    return best
+
+
+def template_sections(
+    parts: list[tuple[str, str]],
+    builtin: list[tuple[str, str]] | None = None,
+    computed: set[str] | None = None,
+) -> list[dict[str, str]]:
+    """Sections d'un modèle tirées des titres d'un document : clés des sections intégrées quand
+    les titres y correspondent, consigne illustrée par le contenu type du document."""
+    computed = {BUDGET_KEY} if computed is None else computed
     taken: set[str] = set()
     sections = []
     for title, body in parts:
-        key = section_key(title, taken)
+        key = builtin_match(title, builtin or [], taken)
+        if key:
+            taken.add(key)
+        else:
+            key = section_key(title, taken)
         sample = " ".join(body.split())[:600]
         guidance = (
             ""
-            if key == BUDGET_KEY or not sample
-            else f"Suivre le contenu type du TdR importé, par exemple : {sample}"
+            if key in computed or not sample
+            else f"Suivre le contenu type du document importé, par exemple : {sample}"
         )
         sections.append({"key": key, "title": title, "guidance": guidance[:1000]})
     return sections
@@ -341,6 +369,7 @@ async def create_template(
     donor: str,
     parts: list[tuple[str, str]],
     user_id: UUID,
+    builtin: list[tuple[str, str]] | None = None,
 ) -> DocumentTemplate:
     """Modèle de TdR tiré d'un document importé ; par défaut si l'organisation n'en a pas."""
     has_default = await session.scalar(
@@ -357,7 +386,7 @@ async def create_template(
         name=name[:200],
         donor=donor,
         is_default=has_default is None,
-        sections=template_sections(parts),
+        sections=template_sections(parts, builtin),
         layout={},
         created_by=user_id,
     )

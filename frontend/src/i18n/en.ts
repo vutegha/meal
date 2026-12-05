@@ -826,6 +826,15 @@ export const en: Messages = {
     contact: "Contact details",
     notSet: "Not provided",
     seeTeam: "See the team",
+    fixed: {
+      title: "Fixed information",
+      intro:
+        "These are not changed from the profile: the workspace identifier and opening date never change, and the plan is managed in the Subscription tab.",
+      id: "Workspace identifier",
+      created: "Opened on",
+      plan: "Plan",
+      planLink: "Manage the subscription",
+    },
     fields: {
       name: "Name",
       acronym: "Acronym",
@@ -1573,6 +1582,13 @@ export const en: Messages = {
   },
   templates: {
     title: "Document templates",
+    import: "Upload a template document",
+    importing: "Reading the document…",
+    importFile: "Template document: {{kind}}",
+    proposal:
+      "Tracéo suggests this template based on “{{name}}”: {{count}} sections taken from its headings, with its typical content as guidance. Review, adjust, then save.",
+    importHint:
+      "Word (.docx), text PDF or .txt whose parts have headings. Only the text is read; the file is not kept.",
     intro:
       "Sections, Trasséo drafting guidance and layout for ToR and reports. A template linked to a donor applies to that donor's projects; otherwise the organization's default template, then the built-in sections.",
     kinds: {
@@ -1614,7 +1630,7 @@ export const en: Messages = {
   },
   drafting: {
     title: "Project drafting",
-    nav: "Drafting",
+    nav: "ProDoc Drafting",
     soon: "Soon",
     option: "Add-on",
     intro:

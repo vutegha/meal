@@ -1916,6 +1916,13 @@ export const templatesApi = {
     request<DocumentTemplate>(`/orgs/${orgId}/templates/${id}`, json("PATCH", body)),
   remove: (orgId: string, id: string) =>
     request<void>(`/orgs/${orgId}/templates/${id}`, { method: "DELETE" }),
+  /** Modèle proposé à partir d'un document téléversé ; rien n'est enregistré. */
+  importFile: (orgId: string, kind: TemplateKind, file: File) => {
+    const body = new FormData();
+    body.append("file", file);
+    body.append("kind", kind);
+    return request<TemplateIn>(`/orgs/${orgId}/templates/import`, { method: "POST", body });
+  },
 };
 
 // --- Formulaires de collecte -------------------------------------------------------------

@@ -29,6 +29,7 @@ from app.schemas.tor import (
 )
 from app.services import billing
 from app.services import projects as svc
+from app.services import tor as tor_svc
 from app.services import tor_knowledge as knowledge
 
 router = APIRouter(prefix="/orgs/{org_id}/tor-knowledge", tags=["TdR"])
@@ -163,7 +164,7 @@ async def upload_reference(
                 "Modèle importé : {name}", org.default_language, name=filename.rsplit(".", 1)[0]
             )
             created = await knowledge.create_template(
-                session, org_id, name, donor, parts, member.user_id
+                session, org_id, name, donor, parts, member.user_id, tor_svc.DEFAULT_SECTIONS
             )
             row.template_id = created.id
             template = ImportedTemplate(

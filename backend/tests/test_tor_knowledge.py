@@ -144,7 +144,7 @@ async def test_upload_model_and_context_notes_and_switch(
         if t["id"] == body["template"]["id"]
     )
     assert [s["key"] for s in template["sections"]] == [
-        "contexte_et_justification",
+        "contexte",
         "objectifs",
         "budget",
         "mesures_de_sauvegarde",
@@ -273,3 +273,60 @@ def test_outline_from_plain_text() -> None:
         "livrables",
     ]
     assert tor_knowledge.outline(b"", "txt", "Un paragraphe sans titres.") == []
+
+
+async def test_import_template_for_every_kind(client: AsyncClient) -> None:
+    ctx = await register(client, "modeles@example.org")
+    h, url = ctx["headers"], f"/api/v1/orgs/{ctx['org_id']}/templates/import"
+    report = word_file(
+        [
+            ("Heading 1", "Résumé"),
+            ("Normal", "Une demi-page pour le comité de pilotage."),
+            ("Heading 1", "Participants"),
+            ("Normal", "Tableau."),
+            ("Heading 1", "Exécution budgétaire"),
+            ("Normal", "Tableau."),
+            ("Heading 1", "Leçons apprises"),
+            ("Normal", "Trois leçons au plus, chacune avec sa recommandation."),
+            ("Heading 1", "Photos"),
+            ("Normal", "Deux photos légendées."),
+        ]
+    )
+    r = await client.post(
+        url,
+        headers=h,
+        files={"file": ("Rapport bailleur.docx", report, "application/octet-stream")},
+        data={"kind": "report"},
+    )
+    assert r.status_code == 200, r.text
+    proposal = r.json()
+    assert proposal["kind"] == "report" and proposal["name"] == "Rapport bailleur"
+    sections = {s["key"]: s for s in proposal["sections"]}
+    assert list(sections) == ["resume", "participants", "budget", "lecons", "photos"]
+    assert sections["participants"]["guidance"] == "" and sections["budget"]["guidance"] == ""
+    assert "Trois leçons" in sections["lecons"]["guidance"]
+    # Rien n'est enregistré tant que l'équipe n'a pas validé la proposition.
+    assert (await client.get(f"/api/v1/orgs/{ctx['org_id']}/templates", headers=h)).json() == []
+    r = await client.post(f"/api/v1/orgs/{ctx['org_id']}/templates", headers=h, json=proposal)
+    assert r.status_code == 201, r.text
+
+    text = "1. Summary\nShort.\n2. Indicator tracking\nTable.\n3. Budget execution\nTable.\n"
+    r = await client.post(
+        url,
+        headers=h,
+        files={"file": ("Quarterly.txt", text.encode() * 2, "text/plain")},
+        data={"kind": "periodic"},
+    )
+    assert r.status_code == 200, r.text
+    assert [s["key"] for s in r.json()["sections"]][:3] == ["resume", "indicateurs", "budget"]
+
+    flat = "Un texte sans aucun titre, sur plusieurs lignes, qui ne dit rien de sa structure.\n" * 3
+    r = await client.post(url, headers=h, files={"file": ("plat.txt", flat.encode(), "text/plain")})
+    assert r.status_code == 422
+
+    await add_member(client, ctx, "finance@example.org", "finance")
+    finance = await login(client, "finance@example.org")
+    r = await client.post(
+        url, headers=finance, files={"file": ("Quarterly.txt", text.encode() * 2, "text/plain")}
+    )
+    assert r.status_code == 403

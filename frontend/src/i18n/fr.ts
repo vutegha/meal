@@ -844,6 +844,15 @@ export const fr = {
     contact: "Coordonnées",
     notSet: "Non renseigné",
     seeTeam: "Voir l'équipe",
+    fixed: {
+      title: "Informations fixes",
+      intro:
+        "Elles ne se modifient pas depuis le profil : l'identifiant et la date d'ouverture de l'espace ne changent jamais, la formule se gère dans l'onglet Abonnement.",
+      id: "Identifiant de l'espace",
+      created: "Ouvert le",
+      plan: "Formule",
+      planLink: "Gérer l'abonnement",
+    },
     fields: {
       name: "Nom",
       acronym: "Sigle",
@@ -1605,6 +1614,13 @@ export const fr = {
   },
   templates: {
     title: "Modèles de documents",
+    import: "Téléverser un document modèle",
+    importing: "Lecture du document…",
+    importFile: "Document modèle : {{kind}}",
+    proposal:
+      "Tracéo vous propose ce modèle à partir de « {{name}} » : {{count}} sections reprises de ses titres, avec son contenu type comme consigne. Relisez, ajustez puis enregistrez.",
+    importHint:
+      "Word (.docx), PDF texte ou .txt dont les parties ont des titres. Seul le texte est lu ; le fichier n'est pas gardé.",
     intro:
       "Sections, consignes de rédaction pour Trasséo et mise en page des TdR et des rapports. Un modèle rattaché à un bailleur s'applique aux projets de ce bailleur ; sinon, le modèle par défaut de l'organisation, puis les sections intégrées.",
     kinds: {
@@ -1646,7 +1662,7 @@ export const fr = {
   },
   drafting: {
     title: "Rédaction de projets",
-    nav: "Rédaction",
+    nav: "Rédaction ProDoc",
     soon: "Bientôt",
     option: "Option",
     intro:

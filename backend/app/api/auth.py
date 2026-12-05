@@ -1,4 +1,5 @@
 import base64
+import io
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -436,11 +437,14 @@ async def totp_setup(user: CurrentUser, session: SessionDep) -> TotpSetupOut:
     user.totp_secret = crypto.encrypt(secret)
     await session.commit()
     uri = crypto.totp_uri(secret, user.email, get_settings().app_name)
-    svg = segno.make(uri, error="m").svg_inline(scale=4)
+    # SVG complet (avec son espace de noms) : svg_inline() en est dépourvu et une balise <img>
+    # ne l'affiche pas. Fond blanc et marge pour que les applications le lisent bien.
+    buffer = io.BytesIO()
+    segno.make(uri, error="m").save(buffer, kind="svg", scale=5, border=2, light="#fff")
     return TotpSetupOut(
         secret=secret,
         uri=uri,
-        qr_svg="data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode(),
+        qr_svg="data:image/svg+xml;base64," + base64.b64encode(buffer.getvalue()).decode(),
     )
 
 

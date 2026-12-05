@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button, Card, ErrorText, Field, PageHeader } from "@/components/ui";
@@ -248,6 +248,46 @@ function TemplateForm({
   );
 }
 
+/** Téléverser un document : Tracéo en propose un modèle, que l'équipe relit avant de l'enregistrer. */
+function ImportButton({
+  orgId,
+  kind,
+  onProposal,
+}: {
+  orgId: string;
+  kind: TemplateKind;
+  onProposal: (proposal: TemplateIn, filename: string) => void;
+}) {
+  const { t } = useTranslation();
+  const input = useRef<HTMLInputElement>(null);
+  const analyse = useMutation({
+    mutationFn: (file: File) => templatesApi.importFile(orgId, kind, file),
+    onSuccess: (proposal, file) => onProposal(proposal, file.name),
+    onSettled: () => {
+      if (input.current) input.current.value = "";
+    },
+  });
+  return (
+    <>
+      <input
+        ref={input}
+        type="file"
+        className="hidden"
+        accept=".docx,.pdf,.txt,.md"
+        aria-label={t("templates.importFile", { kind: t(`templates.kinds.${kind}`) })}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) analyse.mutate(file);
+        }}
+      />
+      <Button variant="ghost" onClick={() => input.current?.click()} disabled={analyse.isPending}>
+        ⬆ {analyse.isPending ? t("templates.importing") : t("templates.import")}
+      </Button>
+      <ErrorText error={analyse.error} />
+    </>
+  );
+}
+
 /** Modèles de TdR et de rapports de l'organisation, avec leurs variantes par bailleur. */
 export function TemplatesPage() {
   const { t } = useTranslation();
@@ -257,6 +297,20 @@ export function TemplatesPage() {
   const templates = useQuery(templatesQuery(orgId));
   const builtin = useQuery(builtinTemplatesQuery(orgId));
   const [editing, setEditing] = useState<DocumentTemplate | TemplateKind | null>(null);
+  const [proposal, setProposal] = useState<{ template: TemplateIn; filename: string } | null>(null);
+
+  if (proposal)
+    return (
+      <Card title={t("templates.newOf", { kind: t(`templates.kinds.${proposal.template.kind}`) })}>
+        <p className="mb-4 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
+          {t("templates.proposal", {
+            name: proposal.filename,
+            count: proposal.template.sections.length,
+          })}
+        </p>
+        <TemplateForm orgId={orgId} initial={proposal.template} onDone={() => setProposal(null)} />
+      </Card>
+    );
 
   if (editing)
     return (
@@ -281,6 +335,7 @@ export function TemplatesPage() {
   return (
     <div className="space-y-4">
       <PageHeader title={t("templates.title")} description={t("templates.intro")} />
+      {canEdit && <p className="text-sm text-slate-600">⬆ {t("templates.importHint")}</p>}
       <ErrorText error={templates.error} />
       {TEMPLATE_KINDS.map((kind) => {
         const rows = (templates.data ?? []).filter((tpl) => tpl.kind === kind);
@@ -319,9 +374,16 @@ export function TemplatesPage() {
               <p className="mb-3 text-sm text-slate-500">{t("templates.builtinUsed")}</p>
             )}
             {canEdit && (
-              <Button variant="ghost" onClick={() => setEditing(kind)} disabled={!builtin.data}>
-                + {t("templates.new")}
-              </Button>
+              <div className="flex flex-wrap items-start gap-2">
+                <Button variant="ghost" onClick={() => setEditing(kind)} disabled={!builtin.data}>
+                  + {t("templates.new")}
+                </Button>
+                <ImportButton
+                  orgId={orgId}
+                  kind={kind}
+                  onProposal={(template, filename) => setProposal({ template, filename })}
+                />
+              </div>
             )}
           </Card>
         );
