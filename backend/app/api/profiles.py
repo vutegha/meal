@@ -12,7 +12,7 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import func, or_, select
 
-from app.api.deps import AnyMember, OrgAdmin, SessionDep
+from app.api.deps import AnyMember, CurrentUser, OrgAdmin, SessionDep, require_admin_mfa
 from app.models import (
     LogframeNode,
     Membership,
@@ -136,6 +136,11 @@ async def _person_profile(
         )
     )
     open_nodes = [n for n in nodes if n.status != TaskStatus.DONE]
+    # Charge de travail (activités ouvertes, nombre terminé) : seulement pour qui voit le suivi
+    # des engagements de la personne, c'est-à-dire elle-même, l'administrateur et le chef de
+    # projet ; les collègues voient la fiche sans ce suivi.
+    if not (own or admin or viewer.role == Role.PROJECT_MANAGER):
+        nodes, open_nodes = [], []
     return PersonProfileOut(
         user_id=user.id,
         full_name=user.full_name,
@@ -179,6 +184,7 @@ async def update_person_profile(
     user_id: UUID,
     body: PersonProfileUpdate,
     viewer: AnyMember,
+    actor: CurrentUser,
     session: SessionDep,
 ) -> PersonProfileOut:
     if viewer.user_id != user_id and viewer.role != Role.ADMIN:
@@ -186,6 +192,9 @@ async def update_person_profile(
             status.HTTP_403_FORBIDDEN,
             "Seuls la personne et l'administrateur modifient ce profil",
         )
+    if viewer.user_id != user_id:
+        # Modifier la fiche d'autrui est un geste d'administration, comme les autres.
+        await require_admin_mfa(session, actor, org_id)
     membership, user = await _person(session, org_id, user_id)
     changes = body.model_dump(exclude_unset=True, exclude_none=True)
     # La fonction et le lieu d'affectation engagent l'organisation (et guident le rôle proposé) :

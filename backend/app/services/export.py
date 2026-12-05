@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from datetime import date
 from decimal import Decimal
+from typing import Any
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
@@ -54,7 +55,56 @@ def _wrap(ws: Worksheet) -> None:
             cell.alignment = Alignment(vertical="top", wrap_text=True)
 
 
-async def logframe_workbook(session: AsyncSession, project: Project) -> bytes:
+async def _budget_sheet(
+    session: AsyncSession, project: Project, budget: Any, codes: dict[Any, str], say: Any
+) -> None:
+    _sheet(
+        budget,
+        [
+            say("Code bailleur"),
+            say("Activité"),
+            say("Libellé"),
+            say("Catégorie"),
+            say("Quantité"),
+            say("Unité"),
+            say("Coût unitaire"),
+            say("Fréquence"),
+            say("Prévu ({c})", c=project.currency),
+            say("Dépensé ({c})", c=project.currency),
+            say("Estimation"),
+        ],
+        [14, 40, 40, 18, 10, 10, 14, 10, 16, 16, 11],
+    )
+    spent = await svc.spent_by_line(session, project.id)
+    lines = await session.scalars(
+        select(BudgetLine)
+        .where(BudgetLine.project_id == project.id)
+        .order_by(BudgetLine.donor_line_code, BudgetLine.created_at)
+    )
+    for line in lines:
+        budget.append(
+            [
+                line.donor_line_code,
+                codes[line.activity_id] if line.activity_id else say("Coûts de support"),
+                line.label,
+                line.category,
+                float(line.quantity),
+                line.unit,
+                float(line.unit_cost),
+                float(line.frequency),
+                float(line.planned),
+                float(spent.get(line.id, 0)),
+                say("oui") if line.is_estimate else "",
+            ]
+        )
+    _wrap(budget)
+
+
+async def logframe_workbook(
+    session: AsyncSession, project: Project, *, include_budget: bool = True
+) -> bytes:
+    """Classeur du projet ; `include_budget` faux : sans l'onglet Budget (rôles qui ne voient
+    pas le budget)."""
     say = _translator(project.language)
     nodes = await svc.list_nodes(session, project.id)
     indicators = await svc.list_indicators(session, project.id)
@@ -104,49 +154,11 @@ async def logframe_workbook(session: AsyncSession, project: Project) -> bytes:
     _wrap(ws)
 
     codes = {n.id: f"{n.code} {n.title}".strip() for n in nodes}
-    budget = wb.create_sheet(say("Budget"))
-    _sheet(
-        budget,
-        [
-            say("Code bailleur"),
-            say("Activité"),
-            say("Libellé"),
-            say("Catégorie"),
-            say("Quantité"),
-            say("Unité"),
-            say("Coût unitaire"),
-            say("Fréquence"),
-            say("Prévu ({c})", c=project.currency),
-            say("Dépensé ({c})", c=project.currency),
-            say("Estimation"),
-        ],
-        [14, 40, 40, 18, 10, 10, 14, 10, 16, 16, 11],
-    )
-    spent = await svc.spent_by_line(session, project.id)
-    lines = await session.scalars(
-        select(BudgetLine)
-        .where(BudgetLine.project_id == project.id)
-        .order_by(BudgetLine.donor_line_code, BudgetLine.created_at)
-    )
-    for line in lines:
-        budget.append(
-            [
-                line.donor_line_code,
-                codes[line.activity_id] if line.activity_id else say("Coûts de support"),
-                line.label,
-                line.category,
-                float(line.quantity),
-                line.unit,
-                float(line.unit_cost),
-                float(line.frequency),
-                float(line.planned),
-                float(spent.get(line.id, 0)),
-                say("oui") if line.is_estimate else "",
-            ]
-        )
-    _wrap(budget)
+    if include_budget:
+        await _budget_sheet(session, project, wb.create_sheet(say("Budget")), codes, say)
 
     sheet = wb.create_sheet(say("Indicateurs"))
+
     _sheet(
         sheet,
         [
@@ -210,7 +222,9 @@ def _number(value: Decimal | None, language: str = "fr") -> str:
     return fmt(value, language=language) if value is not None else "–"
 
 
-async def logframe_document(session: AsyncSession, project: Project) -> RenderedDocument:
+async def logframe_document(
+    session: AsyncSession, project: Project, *, include_budget: bool = True
+) -> RenderedDocument:
     """Cadre logique, indicateurs (avec cibles par période) et budget, en un document."""
     say = _translator(project.language)
 
@@ -337,11 +351,13 @@ async def logframe_document(session: AsyncSession, project: Project) -> Rendered
     ]
     return RenderedDocument(
         title=f"{project.code} · {project.title}",
-        subtitle=say("Cadre logique, indicateurs et budget"),
+        subtitle=say("Cadre logique, indicateurs et budget")
+        if include_budget
+        else say("Cadre logique et indicateurs"),
         meta=meta,
         sections=[
             Section(say("Cadre logique"), logframe),
             Section(say("Indicateurs"), "\n\n".join(parts)),
-            Section(say("Budget"), "\n\n".join(budget)),
+            *([Section(say("Budget"), "\n\n".join(budget))] if include_budget else []),
         ],
     )

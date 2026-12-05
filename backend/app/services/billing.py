@@ -73,6 +73,18 @@ CREDIT_PURPOSES = frozenset(
 )
 
 
+# Appels courts à l'assistant, comptés à part des crédits de génération (voir Plan).
+ASSISTANT_PURPOSES = frozenset(
+    {
+        "dashboard_summary",
+        "project_question",
+        "feedback_classification",
+        "feedback_trends",
+        "form_generation",
+    }
+)
+
+
 # Fonctions ouvertes à toutes les formules.
 CORE_FEATURES = (
     "projects",
@@ -113,6 +125,10 @@ class Plan:
     monthly_credits: int
     ai_monthly_budget_usd: Decimal
     features: tuple[str, ...]
+    # Appels courts à l'assistant (synthèse du tableau de bord, questions au projet, tri des
+    # plaintes, tendances, formulaires proposés) compris chaque mois : la limite tient à la
+    # formule de l'espace, pas à la personne (règle de Serge, 2026-12-05).
+    monthly_assistant_calls: int = 100
 
     def price(self, cycle: str) -> Decimal:
         return {"monthly": self.monthly, "annual": self.annual, "usage": self.credit}[cycle]
@@ -130,6 +146,7 @@ PLANS: dict[str, Plan] = {
             max_projects=3,
             max_members=1,
             monthly_credits=20,
+            monthly_assistant_calls=100,
             ai_monthly_budget_usd=Decimal("10"),
             features=CORE_FEATURES,
         ),
@@ -142,6 +159,7 @@ PLANS: dict[str, Plan] = {
             max_projects=15,
             max_members=15,
             monthly_credits=100,
+            monthly_assistant_calls=500,
             ai_monthly_budget_usd=Decimal("50"),
             features=CORE_FEATURES + TEAM_FEATURES,
         ),
@@ -154,6 +172,7 @@ PLANS: dict[str, Plan] = {
             max_projects=None,
             max_members=None,
             monthly_credits=500,
+            monthly_assistant_calls=2000,
             ai_monthly_budget_usd=Decimal("250"),
             features=ALL_FEATURES,
         ),
@@ -428,6 +447,23 @@ async def credits_used_this_month(session: AsyncSession, org_id: UUID) -> int:
     )
 
 
+async def assistant_calls_this_month(session: AsyncSession, org_id: UUID) -> int:
+    """Appels courts à l'assistant réussis depuis le début du mois, pour tout l'espace."""
+    return (
+        await session.scalar(
+            select(func.count())
+            .select_from(AiCall)
+            .where(
+                AiCall.organization_id == org_id,
+                AiCall.status == "ok",
+                AiCall.purpose.in_(ASSISTANT_PURPOSES),
+                AiCall.created_at >= month_start(),
+            )
+        )
+        or 0
+    )
+
+
 async def addon_credits_used_this_month(session: AsyncSession, org_id: UUID, addon: Addon) -> int:
     """Générations réussies de l'option depuis le début du mois, comptées à part de la formule."""
     return (
@@ -478,6 +514,15 @@ async def ai_block_reason(session: AsyncSession, org_id: UUID, purpose: str) -> 
             return (
                 f"Les {included} crédits du mois de l'option « {name} » sont utilisés : ils se "
                 "renouvellent le 1er du mois."
+            )
+        return None
+    if purpose in ASSISTANT_PURPOSES:
+        allowed = PLANS[sub.plan].monthly_assistant_calls
+        if await assistant_calls_this_month(session, org_id) >= allowed:
+            return (
+                f"Les {allowed} appels à l'assistant Tracéo compris ce mois dans votre formule "
+                "sont utilisés : ils se renouvellent le 1er du mois, ou passez à une formule "
+                "supérieure depuis la page Abonnement."
             )
         return None
     if purpose not in CREDIT_PURPOSES:

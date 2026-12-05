@@ -4,16 +4,17 @@ import asyncio
 import re
 import unicodedata
 from datetime import UTC, datetime
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy import select
 
-from app.api.deps import AnyMember, SessionDep
+from app.api.deps import AnyMember, SessionDep, require_membership
 from app.api.projects import Planner, ProjectAdmin, _log
 from app.documents.render import to_docx, to_pdf
 from app.i18n import tr
-from app.models import Job, TermsOfReference, TorStatus, TorVersion
+from app.models import Job, Membership, Role, TermsOfReference, TorStatus, TorVersion
 from app.schemas.ai import JobOut
 from app.schemas.tor import (
     GenerateTorIn,
@@ -29,6 +30,12 @@ from app.services import tor as tor_svc
 from app.services.jobs import enqueue
 
 router = APIRouter(prefix="/orgs/{org_id}/projects/{project_id}", tags=["TdR"])
+
+# Contenu d'un TdR : les rôles qui voient l'onglet TdR (la liste reste au tableau de bord).
+TorReader = Annotated[
+    Membership,
+    Depends(require_membership(Role.ADMIN, Role.PROJECT_MANAGER, Role.MEAL_OFFICER, Role.FINANCE)),
+]
 
 MEDIA_TYPES = {
     "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -137,7 +144,7 @@ async def generate_tor(
 
 @router.get("/tors/{tor_id}", response_model=TorOut)
 async def get_tor(
-    org_id: UUID, project_id: UUID, tor_id: UUID, _: AnyMember, session: SessionDep
+    org_id: UUID, project_id: UUID, tor_id: UUID, _: TorReader, session: SessionDep
 ) -> TermsOfReference:
     project = await svc.get_project(session, org_id, project_id)
     return await tor_svc.get_tor(session, project, tor_id)
@@ -260,7 +267,7 @@ async def delete_tor(
 
 @router.get("/tors/{tor_id}/versions", response_model=list[TorVersionOut])
 async def list_versions(
-    org_id: UUID, project_id: UUID, tor_id: UUID, _: AnyMember, session: SessionDep
+    org_id: UUID, project_id: UUID, tor_id: UUID, _: TorReader, session: SessionDep
 ) -> list[TorVersion]:
     project = await svc.get_project(session, org_id, project_id)
     tor = await tor_svc.get_tor(session, project, tor_id)
@@ -272,7 +279,7 @@ async def list_versions(
 
 @router.get("/tors/{tor_id}/export.{fmt}")
 async def export_tor(
-    org_id: UUID, project_id: UUID, tor_id: UUID, fmt: str, member: AnyMember, session: SessionDep
+    org_id: UUID, project_id: UUID, tor_id: UUID, fmt: str, member: TorReader, session: SessionDep
 ) -> Response:
     if fmt not in MEDIA_TYPES:
         raise svc.not_found("Format")

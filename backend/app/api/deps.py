@@ -79,6 +79,19 @@ async def get_current_user(session: SessionDep, credentials: Credentials) -> Use
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
+async def require_admin_mfa(session: AsyncSession, user: User, org_id: UUID) -> None:
+    """En production, administrer un espace partagé avec d'autres membres demande la double
+    authentification (la démonstration, compte partagé, en est dispensée)."""
+    settings = get_settings()
+    if mfa_service.enabled(user) or not settings.is_production or settings.demo_mode:
+        return
+    members = await session.scalar(
+        select(func.count(Membership.id)).where(Membership.organization_id == org_id)
+    )
+    if (members or 0) > 1:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, MFA_REQUIRED)
+
+
 def require_membership(
     *roles: Role, mfa: bool = False
 ) -> Callable[[UUID, CurrentUser, AsyncSession], Awaitable[Membership]]:
@@ -104,19 +117,8 @@ def require_membership(
             raise HTTPException(status.HTTP_403_FORBIDDEN, MEMBER_SUSPENDED)
         if roles and membership.role not in roles:
             raise HTTPException(status.HTTP_403_FORBIDDEN, "Droits insuffisants")
-        settings = get_settings()
-        # Démonstration : compte partagé, la double authentification y est bloquée.
-        if (
-            mfa
-            and not mfa_service.enabled(user)
-            and settings.is_production
-            and not settings.demo_mode
-        ):
-            members = await session.scalar(
-                select(func.count(Membership.id)).where(Membership.organization_id == org_id)
-            )
-            if (members or 0) > 1:
-                raise HTTPException(status.HTTP_403_FORBIDDEN, MFA_REQUIRED)
+        if mfa:
+            await require_admin_mfa(session, user, org_id)
         await bind_org(session, org_id)
         return membership
 

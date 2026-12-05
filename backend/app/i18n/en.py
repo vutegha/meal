@@ -477,6 +477,12 @@ ERRORS: dict[str, str] = {
         "This month's {quota} Tracéo credits are used up: they renew on the 1st of the month, or "
         "upgrade from the Subscription page."
     ),
+    "Les {allowed} appels à l'assistant Tracéo compris ce mois dans votre formule sont "
+    "utilisés : ils se renouvellent le 1er du mois, ou passez à une formule supérieure depuis la "
+    "page Abonnement.": (
+        "The {allowed} Tracéo assistant requests included this month in your plan are used up: "
+        "they renew on the 1st of the month, or upgrade from the Subscription page."
+    ),
     "Cette formule est limitée à {limit} membre(s) : retirez d'abord des membres de l'espace.": (
         "This plan is limited to {limit} member(s): first remove members from the workspace."
     ),
@@ -693,6 +699,7 @@ TEXTS: dict[str, str] = {
     # Export du cadre logique, du budget et des indicateurs
     "Cadre logique": "Logical framework",
     "Cadre logique, indicateurs et budget": "Logical framework, indicators and budget",
+    "Cadre logique et indicateurs": "Logical framework and indicators",
     "Indicateurs": "Indicators",
     "Objectif général": "Overall objective",
     "Objectif spécifique / effet": "Specific objective / outcome",
@@ -890,6 +897,10 @@ TEXTS: dict[str, str] = {
     "Non incluse (photo sans consentement) : {name}": "Not included (photo without consent): {name}",
     "Non incluse (archive trop lourde) : {name}": "Not included (archive too large): {name}",
     "Incluse : {name}": "Included: {name}",
+    "Incluse floutée : {name}": "Included, blurred: {name}",
+    "Non incluse (visages, réservée aux responsables) : {name}": (
+        "Not included (faces, managers only): {name}"
+    ),
     "LISEZ-MOI.txt": "README.txt",
     "Photos du mois": "Photos of the month",
     "{project} : le rapport mensuel du {start} au {end} est prêt en brouillon, avec ses tableaux et ses pièces justificatives. Tracéo vous propose d'en rédiger le texte.": "{project}: the monthly report from {start} to {end} is ready as a draft, with its tables and supporting evidence. Tracéo offers to draft its text.",

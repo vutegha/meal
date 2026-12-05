@@ -13,7 +13,7 @@ from openpyxl import Workbook
 from sqlalchemy import func, select
 
 from app import i18n
-from app.api.deps import AnyMember, SessionDep, plan_feature
+from app.api.deps import SessionDep, plan_feature
 from app.api.projects import Collector, Planner, ProjectAdmin, _log
 from app.documents.spreadsheet import save_as_text
 from app.i18n import tr
@@ -69,7 +69,7 @@ async def _check_activity(session: SessionDep, project: Project, activity_id: UU
 
 @router.get("", response_model=list[FormOut])
 async def list_forms(
-    org_id: UUID, project_id: UUID, _: AnyMember, session: SessionDep
+    org_id: UUID, project_id: UUID, _: Collector, session: SessionDep
 ) -> list[FormOut]:
     project = await svc.get_project(session, org_id, project_id)
     counts = {
@@ -131,7 +131,7 @@ async def generate_form(
 
 @router.get("/{form_id}", response_model=FormOut)
 async def get_form(
-    org_id: UUID, project_id: UUID, form_id: UUID, _: AnyMember, session: SessionDep
+    org_id: UUID, project_id: UUID, form_id: UUID, _: Collector, session: SessionDep
 ) -> FormOut:
     project = await svc.get_project(session, org_id, project_id)
     form = await _get(session, project, form_id)
@@ -306,7 +306,7 @@ async def delete_submission(
 
 @router.get("/{form_id}/summary", response_model=FormSummary)
 async def summary(
-    org_id: UUID, project_id: UUID, form_id: UUID, _: AnyMember, session: SessionDep
+    org_id: UUID, project_id: UUID, form_id: UUID, _: Collector, session: SessionDep
 ) -> FormSummary:
     project = await svc.get_project(session, org_id, project_id)
     form = await _get(session, project, form_id)

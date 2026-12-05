@@ -191,7 +191,8 @@ async def test_roles_and_isolation(client: AsyncClient) -> None:
 
     await add_member(client, ctx, "terrain@example.org", "field_agent")
     field = await login(client, "terrain@example.org")
-    assert (await client.get(url, headers=field)).status_code == 200
+    # Contenu d'un TdR : pas pour l'agent de terrain, comme l'onglet.
+    assert (await client.get(url, headers=field)).status_code == 403
     assert (await client.put(url, headers=field, json=body)).status_code == 403
 
     await add_member(client, ctx, "meal@example.org", "meal_officer")

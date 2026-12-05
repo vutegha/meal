@@ -292,7 +292,8 @@ async def test_roles_and_isolation(client: AsyncClient, fake_llm: FakeLLM) -> No
 
     await add_member(client, ctx, "terrain@example.org", "field_agent")
     field = await login(client, "terrain@example.org")
-    assert (await client.get(f"{base}/documents", headers=field)).status_code == 200
+    # Documents du projet : réservés aux rôles qui planifient, comme l'onglet.
+    assert (await client.get(f"{base}/documents", headers=field)).status_code == 403
     r = await client.post(
         f"{base}/documents", headers=field, files={"file": ("a.txt", b"texte", "text/plain")}
     )

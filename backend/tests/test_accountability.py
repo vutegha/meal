@@ -204,7 +204,8 @@ async def test_lessons_register(client: AsyncClient) -> None:
 
     await add_member(client, ctx, "terrain@example.org", "field_agent")
     field = await login(client, "terrain@example.org")
-    assert (await client.get(f"{base}/lessons", headers=field)).status_code == 200
+    # Leçons : l'onglet n'est pas montré à l'agent de terrain, l'API suit (lot 2 des rôles).
+    assert (await client.get(f"{base}/lessons", headers=field)).status_code == 403
     assert (
         await client.post(f"{base}/lessons", headers=field, json={"title": "Non autorisé"})
     ).status_code == 403

@@ -9,7 +9,7 @@ from sqlalchemy import ColumnElement, Select, func, or_, select, true
 
 from app import i18n
 from app.api.deps import AnyMember, SessionDep, plan_feature
-from app.api.projects import Collector, Planner, ProjectAdmin, _flush, _log
+from app.api.projects import Collector, LessonReader, Planner, ProjectAdmin, _flush, _log
 from app.core.config import get_settings
 from app.llm.client import LLMError
 from app.models import (
@@ -100,7 +100,7 @@ def _visible(member: Membership) -> ColumnElement[bool]:
 async def list_feedback(
     org_id: UUID,
     project_id: UUID,
-    member: AnyMember,
+    member: Collector,
     session: SessionDep,
     status_filter: Annotated[FeedbackStatus | None, Query(alias="status")] = None,
     open_only: Annotated[bool, Query(alias="open")] = False,
@@ -223,7 +223,7 @@ async def start_feedback_trends(
 
 @router.get(f"{PROJECT}/feedback/trends", response_model=FeedbackTrendsOut | None)
 async def latest_feedback_trends(
-    org_id: UUID, project_id: UUID, _: AnyMember, session: SessionDep
+    org_id: UUID, project_id: UUID, _: Collector, session: SessionDep
 ) -> FeedbackTrendsOut | None:
     """Dernière analyse des tendances réussie pour le projet."""
     project = await svc.get_project(session, org_id, project_id)
@@ -586,7 +586,7 @@ def _lesson_out(lesson: Lesson, code: str) -> LessonOut:
 
 @router.get("/lessons", response_model=list[LessonOut])
 async def list_org_lessons(
-    org_id: UUID, _: AnyMember, session: SessionDep, q: str = "", tag: str = ""
+    org_id: UUID, _: LessonReader, session: SessionDep, q: str = "", tag: str = ""
 ) -> list[LessonOut]:
     """Toutes les leçons de l'organisation, pour apprendre d'un projet à l'autre."""
     await billing.require_feature(session, org_id, "org_lessons")
@@ -598,7 +598,7 @@ async def list_org_lessons(
 async def list_lessons(
     org_id: UUID,
     project_id: UUID,
-    _: AnyMember,
+    _: LessonReader,
     session: SessionDep,
     q: str = "",
     tag: str = "",

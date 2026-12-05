@@ -9,6 +9,7 @@ from fastapi import APIRouter, HTTPException, Response, status
 from sqlalchemy import select
 
 from app.api.deps import AnyMember, SessionDep, plan_feature
+from app.api.executions import FACE_ROLES
 from app.api.projects import Planner, ProjectAdmin, _log
 from app.documents.render import to_docx, to_pdf
 from app.i18n import tr
@@ -262,14 +263,22 @@ async def export_evidence(
     project = await svc.get_project(session, org_id, project_id)
     report = await periodic_svc.get_periodic(session, project, report_id)
     pdf = await _render(session, project, report, "pdf")
-    content = await periodic_svc.evidence_archive(session, project, report, pdf)
+    # Les originaux avec visages (non floutés) restent aux responsables, comme une par une.
+    content, with_faces = await periodic_svc.evidence_archive(
+        session,
+        project,
+        report,
+        pdf,
+        originals=member.role in FACE_ROLES,
+        user_id=member.user_id,
+    )
     _log(
         session,
         member,
         "export.periodic_evidence",
         "periodic_report",
         report.id,
-        {"title": report.title, "format": "zip"},
+        {"title": report.title, "format": "zip", "originals_with_faces": with_faces},
     )
     await session.commit()
     return Response(
