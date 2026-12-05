@@ -4,6 +4,7 @@ import {
   accountabilityApi,
   aiApi,
   api,
+  type CommentTarget,
   dashboardApi,
   type DashboardFilters,
   type ExecutionFilters,
@@ -15,6 +16,7 @@ import {
   profilesApi,
   projectsApi,
   reportsApi,
+  tasksApi,
   templatesApi,
   torApi,
 } from "./api";
@@ -354,4 +356,23 @@ export const notificationCountQuery = (orgId: string) =>
     refetchInterval: 120_000,
     refetchIntervalInBackground: false,
     staleTime: 60_000,
+  });
+
+export const peopleQuery = (orgId: string, projectId: string) =>
+  queryOptions({
+    queryKey: [...projectKey(orgId, projectId), "people"],
+    queryFn: () => tasksApi.people(orgId, projectId),
+    staleTime: 60_000,
+  });
+
+export const tasksQuery = (orgId: string, projectId: string) =>
+  queryOptions({
+    queryKey: [...projectKey(orgId, projectId), "tasks"],
+    queryFn: () => tasksApi.list(orgId, projectId),
+  });
+
+export const commentsQuery = (orgId: string, projectId: string, target: CommentTarget) =>
+  queryOptions({
+    queryKey: [...projectKey(orgId, projectId), "comments", target],
+    queryFn: () => tasksApi.comments(orgId, projectId, target),
   });

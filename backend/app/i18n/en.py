@@ -977,6 +977,33 @@ TEXTS: dict[str, str] = {
         "change, choose a new password right away with « Forgot password »:\n{link}\nthen "
         "tell your space administrator.\n\nThe {app} team"
     ),
+    # Tâches du projet et commentaires.
+    "{project} : {person} vous confie la tâche « {task} » (pour le {date}).": (
+        "{project}: {person} assigned you the task “{task}” (due {date})."
+    ),
+    "{project} : {person} vous confie la tâche « {task} ».": (
+        "{project}: {person} assigned you the task “{task}”."
+    ),
+    "l'activité {activity}": "activity {activity}",
+    "la tâche « {task} »": "the task “{task}”",
+    "{project} : {person} a commenté {target} : « {comment} »": (
+        "{project}: {person} commented on {target}: “{comment}”"
+    ),
+    "Cette personne ne fait pas partie de l'équipe du projet": (
+        "This person is not part of the project team"
+    ),
+    "Seules les activités se commentent": "Only activities can be commented on",
+    "Tâche introuvable": "Task not found",
+    "Commentaire introuvable": "Comment not found",
+    "Indiquez une activité ou une tâche": "Specify an activity or a task",
+    "Le commentaire est vide": "The comment is empty",
+    "Seuls la personne qui a créé la tâche, celle à qui elle est confiée et les planificateurs la modifient": (
+        "Only the person who created the task, the person it is assigned to and planners can edit it"
+    ),
+    "Seuls la personne qui a créé la tâche et les chefs de projet la suppriment": (
+        "Only the person who created the task and project managers can delete it"
+    ),
+    "Seul l'auteur d'un commentaire peut le supprimer": "Only the author of a comment can delete it",
 }
 
 EN: dict[str, str] = {**ERRORS, **TEXTS}

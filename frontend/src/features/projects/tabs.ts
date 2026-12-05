@@ -2,6 +2,7 @@ import type { Feature } from "@/lib/billing";
 
 export const PROJECT_TABS = [
   "dashboard",
+  "tasks",
   "logframe",
   "schedule",
   "budget",
@@ -18,7 +19,7 @@ export type ProjectTab = (typeof PROJECT_TABS)[number];
 
 /** Regroupement des onglets dans le menu vertical du projet. */
 export const TAB_GROUPS: { key: string; tabs: ProjectTab[] }[] = [
-  { key: "overview", tabs: ["dashboard"] },
+  { key: "overview", tabs: ["dashboard", "tasks"] },
   { key: "plan", tabs: ["logframe", "schedule", "budget", "tor"] },
   { key: "follow", tabs: ["execution", "indicators", "forms"] },
   { key: "account", tabs: ["reports", "feedback", "lessons"] },

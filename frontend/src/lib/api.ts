@@ -2282,3 +2282,84 @@ export const notificationsApi = {
   run: (orgId: string) =>
     request<{ created: number }>(`/orgs/${orgId}/notifications/run`, { method: "POST" }),
 };
+
+// --- Tâches du projet et commentaires --------------------------------------------------------
+
+/** Personne que l'on peut citer avec « @ » dans un projet. */
+export interface ProjectPerson {
+  user_id: string;
+  full_name: string;
+  role: Role;
+}
+
+export interface ProjectTask {
+  id: string;
+  title: string;
+  assignee_id: string | null;
+  assignee_name: string | null;
+  created_by_id: string | null;
+  created_by_name: string | null;
+  due_on: string | null;
+  activity_id: string | null;
+  activity_label: string | null;
+  done_at: string | null;
+  created_at: string;
+  comments: number;
+  can_edit: boolean;
+  can_delete: boolean;
+}
+
+export interface ProjectTaskInput {
+  title: string;
+  assignee_id?: string | null;
+  due_on?: string | null;
+  activity_id?: string | null;
+}
+
+/** Cible d'un fil de commentaires : une activité du chronogramme ou une tâche. */
+export type CommentTarget = { activity_id: string } | { task_id: string };
+
+export interface TaskComment {
+  id: string;
+  author_id: string | null;
+  author_name: string | null;
+  body: string;
+  created_at: string;
+  can_delete: boolean;
+  notified: number;
+}
+
+const targetQuery = (target: CommentTarget) =>
+  "activity_id" in target ? `activity_id=${target.activity_id}` : `task_id=${target.task_id}`;
+
+export const tasksApi = {
+  people: (orgId: string, projectId: string) =>
+    request<ProjectPerson[]>(`${project(orgId, projectId)}/people`),
+  list: (orgId: string, projectId: string) =>
+    request<ProjectTask[]>(`${project(orgId, projectId)}/tasks`),
+  create: (orgId: string, projectId: string, body: ProjectTaskInput) =>
+    request<ProjectTask>(`${project(orgId, projectId)}/tasks`, json("POST", body)),
+  update: (
+    orgId: string,
+    projectId: string,
+    taskId: string,
+    body: Partial<ProjectTaskInput> & { done?: boolean },
+  ) => request<ProjectTask>(`${project(orgId, projectId)}/tasks/${taskId}`, json("PATCH", body)),
+  remove: (orgId: string, projectId: string, taskId: string) =>
+    request<void>(`${project(orgId, projectId)}/tasks/${taskId}`, { method: "DELETE" }),
+  comments: (orgId: string, projectId: string, target: CommentTarget) =>
+    request<TaskComment[]>(`${project(orgId, projectId)}/comments?${targetQuery(target)}`),
+  comment: (
+    orgId: string,
+    projectId: string,
+    target: CommentTarget,
+    body: string,
+    mentionIds: string[],
+  ) =>
+    request<TaskComment>(
+      `${project(orgId, projectId)}/comments`,
+      json("POST", { ...target, body, mention_ids: mentionIds }),
+    ),
+  removeComment: (orgId: string, projectId: string, commentId: string) =>
+    request<void>(`${project(orgId, projectId)}/comments/${commentId}`, { method: "DELETE" }),
+};

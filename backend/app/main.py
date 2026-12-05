@@ -40,6 +40,7 @@ from app.api import (
     services,
     showcase,
     sms,
+    tasks,
     templates,
     tor,
     translations,
@@ -135,6 +136,7 @@ api.include_router(org_mail.router)
 api.include_router(org_mail.callback_router)
 api.include_router(org_settings.router)
 api.include_router(projects.router)
+api.include_router(tasks.router)
 api.include_router(ai.router)
 api.include_router(tor.router)
 api.include_router(executions.router)
