@@ -49,6 +49,7 @@ import {
 } from "@/lib/schedule";
 
 import { AutoPlanCard } from "./AutoPlanCard";
+import { CommentThread } from "./CommentThread";
 import { TorBadge } from "./TorTab";
 import { JobProgress } from "./JobProgress";
 import { useJob } from "./useJob";
@@ -948,6 +949,13 @@ function ActivityPanel({
             canPlan={canPlan}
             meId={meId}
           />
+          <div className="rounded-lg border border-slate-200 p-3">
+            <CommentThread
+              orgId={orgId}
+              projectId={project.id}
+              target={{ activity_id: activity.id }}
+            />
+          </div>
 
           {executed ? (
             <>

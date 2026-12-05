@@ -1,0 +1,73 @@
+from datetime import date, datetime
+from typing import Self
+from uuid import UUID
+
+from pydantic import BaseModel, Field, model_validator
+
+
+class PersonOut(BaseModel):
+    """Personne que l'on peut citer avec « @ » dans le projet."""
+
+    user_id: UUID
+    full_name: str
+    role: str
+
+
+class TaskIn(BaseModel):
+    title: str = Field(min_length=1, max_length=500)
+    assignee_id: UUID | None = None
+    due_on: date | None = None
+    activity_id: UUID | None = None
+
+
+class TaskUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=500)
+    assignee_id: UUID | None = None
+    due_on: date | None = None
+    activity_id: UUID | None = None
+    done: bool | None = None
+
+
+class TaskOut(BaseModel):
+    id: UUID
+    title: str
+    assignee_id: UUID | None
+    assignee_name: str | None
+    created_by_id: UUID | None
+    created_by_name: str | None
+    due_on: date | None
+    activity_id: UUID | None
+    activity_label: str | None
+    done_at: datetime | None
+    created_at: datetime
+    comments: int
+    # La personne connectée peut modifier ou supprimer la tâche.
+    can_edit: bool
+    can_delete: bool
+
+
+class CommentIn(BaseModel):
+    activity_id: UUID | None = None
+    task_id: UUID | None = None
+    body: str = Field(min_length=1, max_length=4000)
+    # Personnes citées avec « @ » : elles reçoivent le commentaire elles aussi.
+    mention_ids: list[UUID] = Field(default_factory=list, max_length=20)
+
+    @model_validator(mode="after")
+    def _one_target(self) -> Self:
+        if (self.activity_id is None) == (self.task_id is None):
+            raise ValueError("Indiquez une activité ou une tâche")
+        if not self.body.strip():
+            raise ValueError("Le commentaire est vide")
+        return self
+
+
+class CommentOut(BaseModel):
+    id: UUID
+    author_id: UUID | None
+    author_name: str | None
+    body: str
+    created_at: datetime
+    can_delete: bool
+    # Nombre de personnes prévenues par e-mail (réponse à la publication seulement).
+    notified: int = 0

@@ -157,6 +157,7 @@ it("ne montre à la finance que les onglets du projet qui la concernent", async 
     .map((b) => b.textContent);
   expect(labels).toEqual([
     "Tableau de bord",
+    "Tâches",
     "Cadre logique",
     "Chronogramme",
     "Budget",

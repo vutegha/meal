@@ -4,8 +4,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button, Card, ErrorText, Pager, PageHeader } from "@/components/ui";
+import { CommentThread } from "@/features/projects/CommentThread";
 import { PROJECT_TABS, type ProjectTab } from "@/features/projects/tabs";
 import { type AppNotification, notificationsApi } from "@/lib/api";
+import { commentTarget } from "@/lib/mentions";
 import { permissions } from "@/lib/permissions";
 import { notificationsQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
@@ -127,47 +129,66 @@ function NotificationRow({
   onRead: () => void;
 }) {
   const { t, i18n } = useTranslation();
+  const [commenting, setCommenting] = useState(false);
+  const target = commentTarget(item);
   const tab = PROJECT_TABS.includes(item.tab as ProjectTab) ? (item.tab as ProjectTab) : undefined;
   const date = new Date(item.created_at).toLocaleDateString(i18n.language, {
     dateStyle: "medium",
   });
   return (
-    <li
-      className={cn(
-        "flex flex-col gap-2 py-3 sm:flex-row sm:items-start",
-        item.read_at && "opacity-70",
-      )}
-    >
-      <div className="min-w-0 flex-1">
-        <p className="text-sm text-slate-900">
-          {item.urgent && (
-            <span className="mr-2 rounded bg-red-50 px-1.5 py-0.5 text-[11px] font-semibold text-red-700 uppercase">
-              {t("notifications.urgent")}
-            </span>
+    <li className="py-3">
+      <div
+        className={cn(
+          "flex flex-col gap-2 sm:flex-row sm:items-start",
+          item.read_at && !commenting && "opacity-70",
+        )}
+      >
+        <div className="min-w-0 flex-1">
+          <p className="text-sm text-slate-900">
+            {item.urgent && (
+              <span className="mr-2 rounded bg-red-50 px-1.5 py-0.5 text-[11px] font-semibold text-red-700 uppercase">
+                {t("notifications.urgent")}
+              </span>
+            )}
+            {!item.read_at && <span className="sr-only">{t("notifications.unreadItem")} </span>}
+            {item.text}
+          </p>
+          <p className="mt-0.5 text-xs text-slate-500">{date}</p>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          {target && (
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-expanded={commenting}
+              onClick={() => setCommenting((v) => !v)}
+            >
+              {t("notifications.comment")}
+            </Button>
           )}
-          {!item.read_at && <span className="sr-only">{t("notifications.unreadItem")} </span>}
-          {item.text}
-        </p>
-        <p className="mt-0.5 text-xs text-slate-500">{date}</p>
+          {item.project_id && tab && (
+            <Link
+              to="/orgs/$orgId/projects/$projectId"
+              params={{ orgId, projectId: item.project_id }}
+              search={{ tab }}
+              onClick={() => !item.read_at && onRead()}
+              className="rounded-md border border-slate-300 px-2.5 py-1 text-sm font-medium text-brand-800 hover:bg-brand-50"
+            >
+              {t("notifications.open")}
+            </Link>
+          )}
+          {!item.read_at && (
+            <Button size="sm" variant="ghost" onClick={onRead}>
+              {t("notifications.markRead")}
+            </Button>
+          )}
+        </div>
       </div>
-      <div className="flex shrink-0 gap-2">
-        {item.project_id && tab && (
-          <Link
-            to="/orgs/$orgId/projects/$projectId"
-            params={{ orgId, projectId: item.project_id }}
-            search={{ tab }}
-            onClick={() => !item.read_at && onRead()}
-            className="rounded-md border border-slate-300 px-2.5 py-1 text-sm font-medium text-brand-800 hover:bg-brand-50"
-          >
-            {t("notifications.open")}
-          </Link>
-        )}
-        {!item.read_at && (
-          <Button size="sm" variant="ghost" onClick={onRead}>
-            {t("notifications.markRead")}
-          </Button>
-        )}
-      </div>
+      {commenting && target && item.project_id && (
+        <div className="mt-3 rounded-lg border border-slate-200 p-3 sm:ml-4">
+          <CommentThread orgId={orgId} projectId={item.project_id} target={target} />
+        </div>
+      )}
     </li>
   );
 }

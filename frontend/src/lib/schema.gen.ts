@@ -2577,6 +2577,48 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/comments": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Comments
+     * @description Commentaires d'une activité ou d'une tâche, du plus ancien au plus récent.
+     */
+    get: operations["list_comments_api_v1_orgs__org_id__projects__project_id__comments_get"];
+    put?: never;
+    /**
+     * Create Comment
+     * @description Le commentaire est transmis par e-mail au responsable de l'activité ou de la tâche et
+     *     aux personnes citées avec « @ ».
+     */
+    post: operations["create_comment_api_v1_orgs__org_id__projects__project_id__comments_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/comments/{comment_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete Comment */
+    delete: operations["delete_comment_api_v1_orgs__org_id__projects__project_id__comments__comment_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/documents": {
     parameters: {
       query?: never;
@@ -3276,6 +3318,26 @@ export interface paths {
     patch: operations["update_node_api_v1_orgs__org_id__projects__project_id__logframe_nodes__node_id__patch"];
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/people": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List People
+     * @description Personnes que l'on peut citer avec « @ » : l'équipe du projet, sans les lecteurs.
+     */
+    get: operations["list_people_api_v1_orgs__org_id__projects__project_id__people_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/periodic-reports": {
     parameters: {
       query?: never;
@@ -3600,6 +3662,46 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/tasks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Tasks */
+    get: operations["list_tasks_api_v1_orgs__org_id__projects__project_id__tasks_get"];
+    put?: never;
+    /**
+     * Create Task
+     * @description Tout membre de l'équipe (sauf lecteur) crée une tâche et la confie à n'importe qui de
+     *     l'équipe ; la personne désignée est prévenue.
+     */
+    post: operations["create_task_api_v1_orgs__org_id__projects__project_id__tasks_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/tasks/{task_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete Task */
+    delete: operations["delete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__delete"];
+    options?: never;
+    head?: never;
+    /** Update Task */
+    patch: operations["update_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__patch"];
     trace?: never;
   };
   "/api/v1/orgs/{org_id}/projects/{project_id}/team": {
@@ -5257,6 +5359,43 @@ export interface components {
     CheckoutOut: {
       payment: components["schemas"]["PaymentOut"];
       subscription: components["schemas"]["SubscriptionOut"];
+    };
+    /** CommentIn */
+    CommentIn: {
+      /** Activity Id */
+      activity_id?: string | null;
+      /** Body */
+      body: string;
+      /** Mention Ids */
+      mention_ids?: string[];
+      /** Task Id */
+      task_id?: string | null;
+    };
+    /** CommentOut */
+    CommentOut: {
+      /** Author Id */
+      author_id: string | null;
+      /** Author Name */
+      author_name: string | null;
+      /** Body */
+      body: string;
+      /** Can Delete */
+      can_delete: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Notified
+       * @default 0
+       */
+      notified: number;
     };
     /** CommitmentsOut */
     CommitmentsOut: {
@@ -8584,6 +8723,21 @@ export interface components {
       /** Title */
       title: string;
     };
+    /**
+     * PersonOut
+     * @description Personne que l'on peut citer avec « @ » dans le projet.
+     */
+    PersonOut: {
+      /** Full Name */
+      full_name: string;
+      /** Role */
+      role: string;
+      /**
+       * User Id
+       * Format: uuid
+       */
+      user_id: string;
+    };
     /** PersonProfileOut */
     PersonProfileOut: {
       /** Activities */
@@ -9705,12 +9859,73 @@ export interface components {
       trial_ends_at: string | null;
       usage: components["schemas"]["BillingUsage"];
     };
+    /** TaskIn */
+    TaskIn: {
+      /** Activity Id */
+      activity_id?: string | null;
+      /** Assignee Id */
+      assignee_id?: string | null;
+      /** Due On */
+      due_on?: string | null;
+      /** Title */
+      title: string;
+    };
+    /** TaskOut */
+    TaskOut: {
+      /** Activity Id */
+      activity_id: string | null;
+      /** Activity Label */
+      activity_label: string | null;
+      /** Assignee Id */
+      assignee_id: string | null;
+      /** Assignee Name */
+      assignee_name: string | null;
+      /** Can Delete */
+      can_delete: boolean;
+      /** Can Edit */
+      can_edit: boolean;
+      /** Comments */
+      comments: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Created By Id */
+      created_by_id: string | null;
+      /** Created By Name */
+      created_by_name: string | null;
+      /** Done At */
+      done_at: string | null;
+      /** Due On */
+      due_on: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Title */
+      title: string;
+    };
     /**
      * TaskStatus
      * @description Avancement d'une activité, tenu par son responsable.
      * @enum {string}
      */
     TaskStatus: "todo" | "in_progress" | "done";
+    /** TaskUpdate */
+    TaskUpdate: {
+      /** Activity Id */
+      activity_id?: string | null;
+      /** Assignee Id */
+      assignee_id?: string | null;
+      /** Done */
+      done?: boolean | null;
+      /** Due On */
+      due_on?: string | null;
+      /** Title */
+      title?: string | null;
+    };
     /** TeamIn */
     TeamIn: {
       /** Auto Assign */
@@ -15538,6 +15753,108 @@ export interface operations {
       };
     };
   };
+  list_comments_api_v1_orgs__org_id__projects__project_id__comments_get: {
+    parameters: {
+      query?: {
+        activity_id?: string | null;
+        task_id?: string | null;
+      };
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CommentOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_comment_api_v1_orgs__org_id__projects__project_id__comments_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CommentIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CommentOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_comment_api_v1_orgs__org_id__projects__project_id__comments__comment_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        comment_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   list_documents_api_v1_orgs__org_id__projects__project_id__documents_get: {
     parameters: {
       query?: never;
@@ -17522,6 +17839,38 @@ export interface operations {
       };
     };
   };
+  list_people_api_v1_orgs__org_id__projects__project_id__people_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PersonOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   list_periodic_api_v1_orgs__org_id__projects__project_id__periodic_reports_get: {
     parameters: {
       query?: never;
@@ -18295,6 +18644,142 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ReportOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_tasks_api_v1_orgs__org_id__projects__project_id__tasks_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaskOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_task_api_v1_orgs__org_id__projects__project_id__tasks_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TaskIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaskOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        task_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        task_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TaskUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaskOut"];
         };
       };
       /** @description Validation Error */
