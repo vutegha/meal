@@ -32,7 +32,7 @@ async def test_public_request_is_saved_and_mailed(
 ) -> None:
     sent: list[tuple[str, str, str]] = []
 
-    async def fake_send(to: str, subject: str, content: str) -> bool:
+    async def fake_send(to: str, subject: str, content: str, **_: object) -> bool:
         sent.append((to, subject, content))
         return True
 

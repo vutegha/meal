@@ -18,6 +18,7 @@ SessionDep = Annotated[AsyncSession, Depends(get_session)]
 _bearer = HTTPBearer(auto_error=False)
 
 SUSPENDED = "Cet espace est suspendu : contactez l'équipe de Tracéo"
+MEMBER_SUSPENDED = "Votre accès à cet espace est suspendu : contactez son administrateur"
 MFA_REQUIRED = (
     "Activez la double authentification dans Mon compte pour administrer un espace partagé "
     "avec d'autres membres"
@@ -98,6 +99,8 @@ def require_membership(
         membership, suspended_at = row
         if suspended_at is not None:
             raise HTTPException(status.HTTP_403_FORBIDDEN, SUSPENDED)
+        if membership.suspended_at is not None:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, MEMBER_SUSPENDED)
         if roles and membership.role not in roles:
             raise HTTPException(status.HTTP_403_FORBIDDEN, "Droits insuffisants")
         settings = get_settings()

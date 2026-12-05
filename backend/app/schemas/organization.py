@@ -66,6 +66,8 @@ class MyOrganizationOut(OrganizationOut):
     subscription_status: Literal["trialing", "active", "canceled", "expired"] | None = None
     # Espace suspendu par l'équipe de la plateforme : ses pages sont fermées.
     suspended: bool = False
+    # Accès de cette personne suspendu par un administrateur de l'espace.
+    access_suspended: bool = False
 
 
 class UserOut(ORMModel):
@@ -115,6 +117,9 @@ class MemberOut(ORMModel):
     role: Role
     user: MemberUserOut
     created_at: datetime
+    job_title: str = ""
+    duty_station: str = ""
+    suspended_at: datetime | None = None
 
 
 class MemberAddedOut(MemberOut):
@@ -150,5 +155,6 @@ def my_organization(membership: Membership) -> MyOrganizationOut:
             "features": features_of(org.subscription),
             "subscription_status": effective_status(org.subscription) if org.subscription else None,
             "suspended": org.suspended_at is not None,
+            "access_suspended": membership.suspended_at is not None,
         }
     )

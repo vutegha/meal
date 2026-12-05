@@ -179,7 +179,9 @@ it("réserve les membres aux formules qui les ouvrent", async () => {
   );
   const nav = screen.getByRole("navigation", { name: "Menu principal" });
   expect(within(nav).queryByRole("link", { name: "Modèles" })).not.toBeInTheDocument();
-  expect(within(nav).getByRole("link", { name: "Abonnement" })).toBeInTheDocument();
+  expect(within(nav).getByRole("link", { name: "Organisation" })).toBeInTheDocument();
+  // L'abonnement est un onglet de l'espace « Organisation ».
+  expect(screen.getByRole("link", { name: "Abonnement" })).toBeInTheDocument();
 });
 
 it("compare les fonctions de chaque formule", async () => {

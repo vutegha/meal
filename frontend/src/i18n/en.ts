@@ -281,8 +281,84 @@ export const en: Messages = {
     audit: "Audit log",
     noAudit: "No activity recorded.",
   },
+  orgSection: {
+    label: "Organisation {{name}}",
+    tabs: {
+      orgProfile: "Profile",
+      members: "Team",
+      mail: "Mail",
+      billing: "Subscription",
+      privacy: "Personal data",
+      audit: "Log",
+    },
+  },
+  team: {
+    counts: "{{active}} active, {{suspended}} suspended",
+    proposals_one: "{{count}} role proposed by Tracéo",
+    proposals_other: "{{count}} roles proposed by Tracéo",
+    proposal: "Tracéo proposes: {{role}}",
+    proposalWhy: "Based on their job title “{{title}}”. Click to apply this role.",
+    roleOf: "Role of {{name}}",
+    suspend: "Suspend",
+    reactivate: "Reactivate",
+    suspended: "Suspended",
+    suspendConfirm:
+      "Suspend {{name}}'s access? They will no longer be able to open the space or receive alerts, and will no longer be proposed as responsible. Nothing is deleted; you can reactivate them.",
+    reactivateConfirm: "Restore {{name}}'s access?",
+    removeConfirm:
+      "Remove {{name}} from the organisation? Their history stays in the projects, but they will need a new invitation.",
+    memberSuspendedTitle: "Access suspended",
+    memberSuspendedText:
+      "An administrator of this space has suspended your access. Your contributions are kept: contact them to restore it.",
+  },
+  mail: {
+    title: "Mail",
+    intro:
+      "How the space's e-mails are sent: invitations, alerts and the Monday digest sent to members.",
+    route: {
+      organization: "The space's e-mails are sent through your organisation's server.",
+      platform: "The space's e-mails are sent through Tracéo's server, with your sender name.",
+      none: "No mail server is configured: no e-mail is sent. Alerts remain visible in Tracéo.",
+    },
+    identity: "Sender",
+    senderName: "Sender name",
+    senderNamePlaceholder: "E.g. Kivu NGO – Project monitoring",
+    replyTo: "Reply-to address",
+    identityHint:
+      "Members see this name in their inbox, and their replies go to the reply-to address.",
+    server: "Organisation SMTP server",
+    serverIntro:
+      "Send e-mails from your own institutional address (Microsoft 365, Google Workspace, your host's server).",
+    institutionOnly: "Institution plan",
+    useOwn: "Send through the organisation's server",
+    useOwnHint: "When off, e-mails go through Tracéo's server again.",
+    host: "Server",
+    port: "Port",
+    security: "Encryption",
+    securityModes: {
+      auto: "Automatic",
+      starttls: "STARTTLS",
+      ssl: "SSL/TLS",
+      none: "None",
+    },
+    user: "Username",
+    password: "Password",
+    passwordKept: "Saved (leave empty to keep it)",
+    passwordNew: "Password of the sending account",
+    from: "Sender address",
+    serverHint:
+      "The password is encrypted and never shown again. Only usual SMTP ports and public servers are accepted.",
+    upgrade:
+      "With the Institution plan, invitations and alerts are sent from your organisation's address, through your own server.",
+    seePlans: "See plans",
+    saved: "Mail settings saved.",
+    test: "Send me a test e-mail",
+    testOk: "Test e-mail sent to {{to}}.",
+    testFailed: "Sending failed: {{detail}}",
+  },
   nav: {
-    orgProfile: "Organization profile",
+    orgProfile: "Organisation",
+    mail: "Mail",
     bottom: "Quick access",
     commitments: "Commitments",
     myDay: "My day",
@@ -1897,6 +1973,7 @@ export const en: Messages = {
       org_lessons: "Organisation lessons learned",
       audit: "Audit log",
       messaging: "SMS and WhatsApp with communities",
+      own_smtp: "E-mails sent from your organisation's own mail server",
       project_drafting: "Project drafting with the Tracéo assistant (add-on)",
     },
     status: {
@@ -2014,6 +2091,8 @@ export const en: Messages = {
         org_lessons: "Find lessons learned from all your projects.",
         audit: "Follow every change made in the workspace.",
         messaging: "Reply by SMS or WhatsApp to the people who sent feedback.",
+        own_smtp:
+          "Invitations and alerts are sent from your organisation's address, through your own server.",
       },
     },
   },

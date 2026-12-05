@@ -76,6 +76,7 @@ export const ORG_PAGES = {
     viewer: "read",
   },
   members: { admin: "edit", project_manager: "read" },
+  mail: { admin: "edit" },
   billing: { admin: "edit" },
   privacy: { admin: "edit" },
   audit: { admin: "read" },
@@ -89,7 +90,19 @@ export const NAV_GROUPS: { key: string; pages: OrgPage[] }[] = [
   { key: "steering", pages: ["projects", "dashboard"] },
   { key: "learning", pages: ["lessons"] },
   { key: "tools", pages: ["drafting", "templates"] },
-  { key: "organization", pages: ["orgProfile", "members", "billing", "privacy", "audit"] },
+  // Une seule entrée : profil, équipe, messagerie, abonnement, données et journal y sont des
+  // onglets (ORG_SECTION).
+  { key: "organization", pages: ["orgProfile"] },
+];
+
+/** Onglets de l'espace « Organisation », dans l'ordre d'affichage. */
+export const ORG_SECTION: OrgPage[] = [
+  "orgProfile",
+  "members",
+  "mail",
+  "billing",
+  "privacy",
+  "audit",
 ];
 
 /** Onglets d'un projet. */

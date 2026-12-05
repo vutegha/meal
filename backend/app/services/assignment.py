@@ -168,6 +168,7 @@ async def _candidates(session: AsyncSession, project: Project) -> dict[UUID, str
         .where(
             Membership.organization_id == project.organization_id,
             Membership.role.not_in((Role.VIEWER, Role.FINANCE)),
+            Membership.suspended_at.is_(None),
             User.is_active.is_(True),
         )
     )

@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Icon, type IconName } from "@/components/icons";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui";
-import { NAV_GROUPS, ORG_PAGES, type OrgPage, pageAccess } from "@/lib/access";
+import { NAV_GROUPS, ORG_PAGES, ORG_SECTION, type OrgPage, pageAccess } from "@/lib/access";
 import { api, type Organization } from "@/lib/api";
 import { type Feature, hasFeature } from "@/lib/billing";
 import { DRAFTING } from "@/lib/drafting";
@@ -51,6 +51,7 @@ const PAGE_LINKS: Record<
   billing: { to: "/orgs/$orgId/billing", label: "nav.billing", icon: "card" },
   privacy: { to: "/orgs/$orgId/privacy", label: "nav.privacy", icon: "shield" },
   audit: { to: "/orgs/$orgId/audit", label: "nav.audit", icon: "list", feature: "team" },
+  mail: { to: "/orgs/$orgId/messagerie", label: "nav.mail", icon: "inbox" },
 };
 
 /** Pages qu'au moins un rôle peut modifier : « lecture » y signale un accès restreint. */
@@ -77,6 +78,9 @@ export function OrgLayout() {
   const online = useOnline();
   const path = useRouterState({ select: (state) => state.location.pathname });
   const active = currentPage(path);
+  // Les onglets de l'espace « Organisation » allument son unique entrée du menu.
+  const inSection = active !== null && ORG_SECTION.includes(active);
+  const navActive: OrgPage | null = inSection ? "orgProfile" : active;
   const draftingSoon = useDraftingSoon();
   // Une page de projet porte son propre menu vertical : on lui laisse plus de largeur.
   const width = /\/projects\/[^/]+/.test(path) ? "max-w-7xl" : "max-w-5xl";
@@ -90,7 +94,11 @@ export function OrgLayout() {
       : /\/people\/[^/]+$/.test(path)
         ? t("person.eyebrow")
         : active
-          ? t(PAGE_LINKS[active].label)
+          ? t(
+              inSection && active !== "orgProfile"
+                ? `orgSection.tabs.${active}`
+                : PAGE_LINKS[active].label,
+            )
           : "";
   // Titre de l'onglet du navigateur : la page, puis l'espace (la page d'un projet pose le sien).
   useEffect(() => {
@@ -140,10 +148,18 @@ export function OrgLayout() {
           const pages = group.pages.filter(visible);
           if (pages.length === 0) return null;
           return (
-            <div key={group.key} className="flex flex-col gap-0.5">
-              <p className="px-2.5 pb-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
-                {t(`nav.groups.${group.key}`)}
-              </p>
+            <div
+              key={group.key}
+              className={cn(
+                "flex flex-col gap-0.5",
+                group.key === "organization" && "border-t border-slate-200/80 pt-3",
+              )}
+            >
+              {group.key !== "organization" && (
+                <p className="px-2.5 pb-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
+                  {t(`nav.groups.${group.key}`)}
+                </p>
+              )}
               {pages.map((page) => {
                 const link = PAGE_LINKS[page];
                 const access = pageAccess(page, role);
@@ -154,10 +170,10 @@ export function OrgLayout() {
                     params={{ orgId }}
                     // L'accueil est « Ma journée » ou « Mes saisies » : « Projets » ouvre la liste.
                     search={page === "projects" ? { projets: true } : {}}
-                    aria-current={active === page ? "page" : undefined}
+                    aria-current={navActive === page ? "page" : undefined}
                     className={cn(
                       "group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors",
-                      active === page
+                      navActive === page
                         ? "bg-brand-50 font-semibold text-brand-800 ring-1 ring-brand-100"
                         : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
                     )}
@@ -166,7 +182,7 @@ export function OrgLayout() {
                       name={link.icon}
                       className={cn(
                         "size-[18px]",
-                        active === page
+                        navActive === page
                           ? "text-brand-700"
                           : "text-slate-400 group-hover:text-slate-600",
                       )}
@@ -304,13 +320,82 @@ export function OrgLayout() {
               <h1 className="text-lg font-semibold">{t("orgs.suspendedTitle")}</h1>
               <p className="mt-1 text-sm">{t("orgs.suspendedText")}</p>
             </div>
+          ) : org?.access_suspended ? (
+            <div
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50 p-5 text-red-900"
+            >
+              <h1 className="text-lg font-semibold">{t("team.memberSuspendedTitle")}</h1>
+              <p className="mt-1 text-sm">{t("team.memberSuspendedText")}</p>
+            </div>
           ) : (
-            <Outlet />
+            <>
+              {inSection && (
+                <OrgSectionTabs
+                  orgId={orgId}
+                  orgName={org?.name ?? ""}
+                  active={active}
+                  pages={ORG_SECTION.filter(visible)}
+                />
+              )}
+              <Outlet />
+            </>
           )}
         </main>
       </div>
       <BottomNav orgId={orgId} active={active} path={path} visible={visible} />
     </div>
+  );
+}
+
+/** Espace « Organisation » : profil, équipe, messagerie, abonnement, données et journal réunis
+ * sous une même barre d'onglets. */
+function OrgSectionTabs({
+  orgId,
+  orgName,
+  active,
+  pages,
+}: {
+  orgId: string;
+  orgName: string;
+  active: OrgPage | null;
+  pages: OrgPage[];
+}) {
+  const { t } = useTranslation();
+  if (pages.length < 2) return null;
+  return (
+    <nav
+      aria-label={t("orgSection.label", { name: orgName })}
+      className="-mx-4 overflow-x-auto border-b border-slate-200/80 px-4 sm:mx-0 sm:px-0"
+    >
+      <ul className="flex min-w-max gap-1">
+        {pages.map((page) => {
+          const link = PAGE_LINKS[page];
+          const current = active === page;
+          return (
+            <li key={page}>
+              <Link
+                to={link.to}
+                params={{ orgId }}
+                aria-current={current ? "page" : undefined}
+                className={cn(
+                  "-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm transition-colors",
+                  current
+                    ? "border-brand-700 font-semibold text-brand-800"
+                    : "border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900",
+                )}
+              >
+                <Icon
+                  name={link.icon}
+                  className={cn("size-4", current ? "text-brand-700" : "text-slate-400")}
+                />
+                {t(`orgSection.tabs.${page}`)}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
 
