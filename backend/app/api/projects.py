@@ -20,7 +20,10 @@ from app.models import (
     Membership,
     NodeLevel,
     Project,
+    ProjectMember,
     Role,
+    TaskStatus,
+    User,
 )
 from app.schemas.project import (
     BudgetLineIn,
@@ -40,9 +43,13 @@ from app.schemas.project import (
     NodeOut,
     NodeTree,
     NodeUpdate,
+    ProgressIn,
     ProjectIn,
     ProjectOut,
     ProjectUpdate,
+    TeamIn,
+    TeamMemberOut,
+    TeamOut,
 )
 from app.services import audit, billing
 from app.services import projects as svc
@@ -51,10 +58,8 @@ from app.services.export import logframe_document, logframe_workbook
 router = APIRouter(prefix="/orgs/{org_id}/projects", tags=["projets"])
 
 # Qui peut modifier quoi.
-Planner = Annotated[
-    Membership,
-    Depends(require_membership(Role.ADMIN, Role.PROJECT_MANAGER, Role.MEAL_OFFICER)),
-]
+PLANNER_ROLES = (Role.ADMIN, Role.PROJECT_MANAGER, Role.MEAL_OFFICER)
+Planner = Annotated[Membership, Depends(require_membership(*PLANNER_ROLES))]
 DOCUMENT_TYPES = {
     "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "pdf": "application/pdf",
@@ -268,6 +273,9 @@ async def create_node(
                 f"Un élément de niveau « {body.level.value} » ne peut pas être rattaché "
                 f"à un élément de niveau « {parent.level.value} »",
             )
+    if body.responsible_id is not None:
+        _activity_only(body.level)
+        await _check_owner(session, org_id, body.responsible_id)
     position = (
         body.position
         if body.position is not None
@@ -326,6 +334,14 @@ async def update_node(
                 "La date de fin doit suivre la date de début",
             )
         changes.update(schedule)
+    tracking = body.model_dump(include={"responsible_id", "actual_end"}, exclude_unset=True)
+    if tracking or body.status is not None:
+        _activity_only(node.level)
+    if "responsible_id" in tracking:
+        await _check_owner(session, org_id, tracking["responsible_id"])
+    changes.update(tracking)
+    if body.status is not None:
+        changes.update(_progress(node, body.status, tracking.get("actual_end", node.actual_end)))
     for field, value in changes.items():
         setattr(node, field, value)
     _log(
@@ -334,11 +350,134 @@ async def update_node(
         "logframe.node_updated",
         "logframe_node",
         node.id,
-        {k: v.isoformat() if isinstance(v, date) else v for k, v in changes.items()},
+        {k: _plain(v) for k, v in changes.items()},
     )
     await session.commit()
     await session.refresh(node)
     return node
+
+
+def _plain(value: Any) -> Any:
+    if isinstance(value, date):
+        return value.isoformat()
+    if isinstance(value, UUID):
+        return str(value)
+    return value
+
+
+def _activity_only(level: NodeLevel) -> None:
+    if level not in svc.ACTIVITY_LEVELS:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "Seules les activités ont un responsable et un avancement",
+        )
+
+
+def _progress(node: LogframeNode, new: TaskStatus, actual_end: date | None) -> dict[str, Any]:
+    """État et date de fin réelle : posée à « terminé » (aujourd'hui par défaut), retirée sinon."""
+    if new == TaskStatus.DONE:
+        return {"status": new, "actual_end": actual_end or node.actual_end or date.today()}
+    return {"status": new, "actual_end": None}
+
+
+@router.patch("/{project_id}/activities/{node_id}/progress", response_model=NodeOut)
+async def update_progress(
+    org_id: UUID,
+    project_id: UUID,
+    node_id: UUID,
+    body: ProgressIn,
+    member: AnyMember,
+    session: SessionDep,
+) -> LogframeNode:
+    """Le responsable d'une activité (quel que soit son rôle) et les planificateurs tiennent son
+    avancement."""
+    project = await svc.get_project(session, org_id, project_id)
+    node = await svc.get_node(session, project, node_id)
+    _activity_only(node.level)
+    if member.role not in PLANNER_ROLES and node.responsible_id != member.user_id:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Seul le responsable de l'activité ou un planificateur peut en changer l'état",
+        )
+    changes = _progress(node, body.status, body.actual_end)
+    for field, value in changes.items():
+        setattr(node, field, value)
+    _log(
+        session,
+        member,
+        "logframe.progress_updated",
+        "logframe_node",
+        node.id,
+        {k: _plain(v) for k, v in changes.items()},
+    )
+    await session.commit()
+    await session.refresh(node)
+    return node
+
+
+# --- Équipe du projet ----------------------------------------------------------
+
+
+async def _team(session: SessionDep, org_id: UUID, project: Project) -> TeamOut:
+    team = set(
+        await session.scalars(
+            select(ProjectMember.user_id).where(ProjectMember.project_id == project.id)
+        )
+    )
+    rows = await session.execute(
+        select(Membership.user_id, Membership.role, User.full_name)
+        .join(User, User.id == Membership.user_id)
+        .where(Membership.organization_id == org_id, User.is_active.is_(True))
+        .order_by(User.full_name)
+    )
+    return TeamOut(
+        defined=bool(team),
+        members=[
+            TeamMemberOut(user_id=user_id, full_name=name, role=role.value, in_team=user_id in team)
+            for user_id, role, name in rows.all()
+        ],
+    )
+
+
+@router.get("/{project_id}/team", response_model=TeamOut)
+async def get_team(org_id: UUID, project_id: UUID, _: AnyMember, session: SessionDep) -> TeamOut:
+    project = await svc.get_project(session, org_id, project_id)
+    return await _team(session, org_id, project)
+
+
+@router.put("/{project_id}/team", response_model=TeamOut)
+async def set_team(
+    org_id: UUID, project_id: UUID, body: TeamIn, member: ProjectAdmin, session: SessionDep
+) -> TeamOut:
+    """Remplace l'équipe du projet ; une liste vide revient à « tous les membres »."""
+    project = await svc.get_project(session, org_id, project_id)
+    wanted = set(body.user_ids)
+    members = set(
+        await session.scalars(
+            select(Membership.user_id).where(
+                Membership.organization_id == org_id, Membership.user_id.in_(wanted)
+            )
+        )
+    )
+    if wanted - members:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "Les membres de l'équipe doivent être membres de l'organisation",
+        )
+    current = {
+        row.user_id: row
+        for row in await session.scalars(
+            select(ProjectMember).where(ProjectMember.project_id == project.id)
+        )
+    }
+    for user_id, row in current.items():
+        if user_id not in wanted:
+            await session.delete(row)
+    for user_id in wanted - set(current):
+        session.add(ProjectMember(organization_id=org_id, project_id=project.id, user_id=user_id))
+    _log(session, member, "project.team_updated", "project", project.id, {"members": len(wanted)})
+    await session.commit()
+    return await _team(session, org_id, project)
 
 
 @router.delete("/{project_id}/logframe/nodes/{node_id}", status_code=status.HTTP_204_NO_CONTENT)

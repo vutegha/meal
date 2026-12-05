@@ -139,3 +139,21 @@ export function scheduleRows(
     return true;
   });
 }
+
+/** Initiales d'un nom, pour la pastille du responsable. */
+export const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]!.toUpperCase())
+    .join("");
+
+/** Ne garde que les activités confiées à `userId` (et les extrants qui en ont). */
+export function onlyAssigned(rows: LogframeNode[], userId: string | null): LogframeNode[] {
+  if (!userId) return rows;
+  const kept = rows.filter((n) => n.level === "output" || n.responsible_id === userId);
+  return kept.filter(
+    (n, i) => n.level !== "output" || (kept[i + 1] && kept[i + 1]!.level !== "output"),
+  );
+}

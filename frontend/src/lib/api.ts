@@ -432,7 +432,27 @@ export interface LogframeNode {
   /** Période au chronogramme (activités et sous-activités), dates AAAA-MM-JJ. */
   planned_start: string | null;
   planned_end: string | null;
+  /** Membre qui porte l'activité et reçoit ses rappels. */
+  responsible_id?: string | null;
+  status?: TaskStatus;
+  /** Date de fin réelle, posée quand l'activité passe à « terminé ». */
+  actual_end?: string | null;
   children: LogframeNode[];
+}
+
+export type TaskStatus = "todo" | "in_progress" | "done";
+
+export interface TeamMember {
+  user_id: string;
+  full_name: string;
+  role: Role;
+  in_team: boolean;
+}
+
+/** Équipe du projet ; `defined` est faux tant qu'aucune n'est choisie (tous les membres comptent). */
+export interface Team {
+  defined: boolean;
+  members: TeamMember[];
 }
 
 export interface LogframeCheck {
@@ -546,13 +566,31 @@ export const projectsApi = {
     projectId: string,
     nodeId: string,
     body: Partial<
-      Pick<LogframeNode, "code" | "title" | "assumptions" | "planned_start" | "planned_end">
+      Pick<
+        LogframeNode,
+        | "code"
+        | "title"
+        | "assumptions"
+        | "planned_start"
+        | "planned_end"
+        | "responsible_id"
+        | "status"
+        | "actual_end"
+      >
     >,
   ) =>
     request<LogframeNode>(
       `${project(orgId, projectId)}/logframe/nodes/${nodeId}`,
       json("PATCH", body),
     ),
+  updateProgress: (orgId: string, projectId: string, nodeId: string, status: TaskStatus) =>
+    request<LogframeNode>(
+      `${project(orgId, projectId)}/activities/${nodeId}/progress`,
+      json("PATCH", { status }),
+    ),
+  team: (orgId: string, projectId: string) => request<Team>(`${project(orgId, projectId)}/team`),
+  setTeam: (orgId: string, projectId: string, userIds: string[]) =>
+    request<Team>(`${project(orgId, projectId)}/team`, json("PUT", { user_ids: userIds })),
   deleteNode: (orgId: string, projectId: string, nodeId: string) =>
     request<void>(`${project(orgId, projectId)}/logframe/nodes/${nodeId}`, { method: "DELETE" }),
   budgetLines: (orgId: string, projectId: string) =>

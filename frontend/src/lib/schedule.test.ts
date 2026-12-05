@@ -4,9 +4,11 @@ import type { Indicator, LogframeNode } from "./api";
 import {
   activityState,
   dragPeriod,
+  initials,
   monthEndIso,
   monthIndex,
   monthStartIso,
+  onlyAssigned,
   relatedIndicators,
   scheduleRows,
   timelineRange,
@@ -106,5 +108,27 @@ describe("chronogramme", () => {
     expect(ids("os2", [])).toEqual(["r3", "a3"]);
     expect(ids(null, ["r1", "r3"])).toEqual(["r1", "a1", "s1", "r3", "a3"]);
     expect(ids("os1", ["r2"])).toEqual(["r2", "a2"]);
+  });
+});
+
+describe("onlyAssigned", () => {
+  const node = (id: string, level: LogframeNode["level"], responsible_id: string | null = null) =>
+    ({ id, level, responsible_id }) as LogframeNode;
+
+  it("keeps my activities and the outputs above them", () => {
+    const rows = [
+      node("o1", "output"),
+      node("a1", "activity", "me"),
+      node("a2", "activity", "other"),
+      node("o2", "output"),
+      node("a3", "activity"),
+    ];
+    expect(onlyAssigned(rows, "me").map((n) => n.id)).toEqual(["o1", "a1"]);
+    expect(onlyAssigned(rows, null)).toBe(rows);
+  });
+
+  it("builds initials", () => {
+    expect(initials("Amani  Kahindo Furaha")).toBe("AK");
+    expect(initials("")).toBe("");
   });
 });

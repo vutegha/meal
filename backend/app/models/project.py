@@ -39,6 +39,14 @@ PARENT_LEVEL: dict[NodeLevel, NodeLevel | None] = {
 }
 
 
+class TaskStatus(enum.StrEnum):
+    """Avancement d'une activité, tenu par son responsable."""
+
+    TODO = "todo"
+    IN_PROGRESS = "in_progress"
+    DONE = "done"
+
+
 class Aggregation(enum.StrEnum):
     SUM = "sum"
     LATEST = "latest"
@@ -89,6 +97,31 @@ class LogframeNode(IdMixin, TimestampMixin, Base):
     # Période prévue au chronogramme (activités et sous-activités).
     planned_start: Mapped[date | None]
     planned_end: Mapped[date | None]
+    # Membre qui porte l'activité : reçoit ses rappels (à venir, en retard).
+    responsible_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    status: Mapped[TaskStatus] = mapped_column(
+        _enum(TaskStatus, "task_status"), default=TaskStatus.TODO, server_default="todo"
+    )
+    # Date de fin réelle, posée quand l'activité passe à « terminé ».
+    actual_end: Mapped[date | None]
+
+
+class ProjectMember(IdMixin, TimestampMixin, Base):
+    """Équipe d'un projet : les membres de l'organisation qui y travaillent. Sans équipe
+    définie, tous les membres comptent."""
+
+    __tablename__ = "project_members"
+    __table_args__ = (UniqueConstraint("project_id", "user_id"),)
+
+    organization_id: Mapped[UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), index=True
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        ForeignKey("projects.id", ondelete="CASCADE"), index=True
+    )
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
 
 
 class BudgetLine(IdMixin, TimestampMixin, Base):

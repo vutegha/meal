@@ -65,7 +65,9 @@ from app.models.project import (
     LogframeNode,
     NodeLevel,
     Project,
+    ProjectMember,
     ProjectStatus,
+    TaskStatus,
 )
 from app.models.report import NarrativeReport, ReportStatus, ReportVersion
 from app.models.services import REQUEST_STATUSES, SERVICES, ServiceRequest
@@ -137,10 +139,12 @@ __all__ = [
     "Indicator",
     "IndicatorValue",
     "LogframeNode",
+    "TaskStatus",
     "Membership",
     "NodeLevel",
     "Organization",
     "Project",
+    "ProjectMember",
     "ProjectStatus",
     "Role",
     "User",

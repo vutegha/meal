@@ -53,6 +53,7 @@ from app.models import (
     Project,
     ReportStatus,
     Role,
+    TaskStatus,
 )
 from app.schemas.execution import (
     ActivityRuns,
@@ -324,6 +325,9 @@ async def create_execution(
         participants=body.participants.model_dump(),
     )
     session.add(execution)
+    # Une exécution saisie montre que l'activité a commencé.
+    if activity.status == TaskStatus.TODO:
+        activity.status = TaskStatus.IN_PROGRESS
     await _flush(session, "Cette saisie a déjà été envoyée")
     _log(
         session,

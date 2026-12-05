@@ -13,7 +13,14 @@ import { useTranslation } from "react-i18next";
 
 import { Button, Card, ErrorText } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
-import { type LogframeNode, type Project, projectsApi, torApi } from "@/lib/api";
+import {
+  type LogframeNode,
+  type Project,
+  projectsApi,
+  type TaskStatus,
+  type Team,
+  torApi,
+} from "@/lib/api";
 import { flattenTree, formatNumber, formatRate } from "@/lib/format";
 import { permissions } from "@/lib/permissions";
 import {
@@ -21,6 +28,7 @@ import {
   executionsSummaryQuery,
   indicatorsQuery,
   logframeQuery,
+  teamQuery,
   torsQuery,
 } from "@/lib/queries";
 import {
@@ -28,9 +36,11 @@ import {
   activityState,
   type DragMode,
   dragPeriod,
+  initials,
   monthEndIso,
   monthIndex,
   monthStartIso,
+  onlyAssigned,
   relatedIndicators,
   type ScheduleFilter,
   scheduleRows,
@@ -106,9 +116,12 @@ const periodOf = (node: LogframeNode): Period | null =>
 export function ScheduleTab({ orgId, project }: { orgId: string; project: Project }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { role } = useCurrentOrg();
+  const { role, me } = useCurrentOrg();
   const canPlan = permissions.plan(role);
   const logframe = useQuery(logframeQuery(orgId, project.id));
+  const team = useQuery(teamQuery(orgId, project.id));
+  const names = new Map((team.data?.members ?? []).map((m) => [m.user_id, m.full_name]));
+  const [mineOnly, setMineOnly] = useState(false);
   const summary = useQuery(executionsSummaryQuery(orgId, project.id));
   const runsByActivity = new Map((summary.data ?? []).map((r) => [r.activity_id, r]));
   // État de chaque activité d'après le bilan du serveur (terminée, en cours).
@@ -129,7 +142,7 @@ export function ScheduleTab({ orgId, project }: { orgId: string; project: Projec
   const allRows = scheduleRows(nodes, byId, { outcome: null, outputs: [] });
   const activities = allRows.filter((n) => n.level !== "output");
   // Le filtre n'agit que sur l'affichage : l'échelle de temps reste celle de tout le projet.
-  const rows = scheduleRows(nodes, byId, filter);
+  const rows = onlyAssigned(scheduleRows(nodes, byId, filter), mineOnly ? me.id : null);
   const shownActivities = rows.filter((n) => n.level !== "output").length;
   const outcomes = nodes.filter((n) => n.level === "outcome");
   const outputs = nodes.filter(
@@ -277,6 +290,16 @@ export function ScheduleTab({ orgId, project }: { orgId: string; project: Projec
           </p>
         )}
         <ErrorText error={logframe.error ?? save.error} />
+        {activities.some((n) => n.responsible_id === me.id) && (
+          <label className="mb-3 inline-flex items-center gap-2 text-sm text-slate-700">
+            <input
+              type="checkbox"
+              checked={mineOnly}
+              onChange={(e) => setMineOnly(e.target.checked)}
+            />
+            {t("schedule.mineOnly")}
+          </label>
+        )}
         {activities.length > 0 && allRows.length - activities.length > 1 && (
           <div
             className="mb-3 space-y-2 rounded-lg bg-slate-50 p-3"
@@ -411,6 +434,23 @@ export function ScheduleTab({ orgId, project }: { orgId: string; project: Projec
                         <span className="mr-1.5 font-mono text-xs text-slate-500">{node.code}</span>{" "}
                         {node.title}
                       </span>
+                      {node.responsible_id && names.has(node.responsible_id) && (
+                        <span
+                          title={t("schedule.responsibleIs", {
+                            name: names.get(node.responsible_id),
+                          })}
+                          className={`hidden h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold sm:inline-flex ${
+                            node.responsible_id === me.id
+                              ? "bg-brand-700 text-white"
+                              : "bg-slate-200 text-slate-700"
+                          }`}
+                        >
+                          {initials(names.get(node.responsible_id) ?? "")}
+                        </span>
+                      )}
+                      {node.status === "done" && (
+                        <span className="sr-only">{t("schedule.status.done")}</span>
+                      )}
                     </button>
                     <div
                       className={`relative h-10 ${canPlan ? "cursor-crosshair" : ""}`}
@@ -508,6 +548,8 @@ export function ScheduleTab({ orgId, project }: { orgId: string; project: Projec
         </div>
       </Card>
 
+      <TeamCard orgId={orgId} projectId={project.id} team={team.data} />
+
       {selectedNode && (
         <ActivityPanel
           key={selectedNode.id}
@@ -519,6 +561,8 @@ export function ScheduleTab({ orgId, project }: { orgId: string; project: Projec
           period={periodFor(selectedNode)}
           state={stateFor(selectedNode)}
           canPlan={canPlan}
+          team={team.data}
+          meId={me.id}
           onUnplan={() => save.mutate({ id: selectedNode.id, period: null })}
           onSetDates={(dates) =>
             save.mutate({
@@ -531,6 +575,201 @@ export function ScheduleTab({ orgId, project }: { orgId: string; project: Projec
         />
       )}
     </>
+  );
+}
+
+const STATUSES: TaskStatus[] = ["todo", "in_progress", "done"];
+
+/** Responsable et avancement d'une activité. Le responsable tient lui-même l'avancement. */
+function TaskSection({
+  orgId,
+  projectId,
+  activity,
+  team,
+  canPlan,
+  meId,
+}: {
+  orgId: string;
+  projectId: string;
+  activity: LogframeNode;
+  team: Team | undefined;
+  canPlan: boolean;
+  meId: string;
+}) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const refresh = () =>
+    queryClient.invalidateQueries({ queryKey: logframeQuery(orgId, projectId).queryKey });
+  const assign = useMutation({
+    mutationFn: (responsible: string | null) =>
+      projectsApi.updateNode(orgId, projectId, activity.id, { responsible_id: responsible }),
+    onSuccess: refresh,
+  });
+  const progress = useMutation({
+    mutationFn: (status: TaskStatus) =>
+      projectsApi.updateProgress(orgId, projectId, activity.id, status),
+    onSuccess: refresh,
+  });
+  const members = (team?.members ?? []).filter((m) => !team?.defined || m.in_team);
+  const responsible = team?.members.find((m) => m.user_id === activity.responsible_id);
+  const canTrack = canPlan || activity.responsible_id === meId;
+  const status = activity.status ?? "todo";
+  return (
+    <section className="space-y-3 rounded-lg border border-slate-200 p-3">
+      <h3 className="text-sm font-semibold">{t("schedule.task")}</h3>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="block text-sm">
+          <span className="mb-1 block text-xs font-medium text-slate-600">
+            {t("schedule.responsible")}
+          </span>
+          {canPlan ? (
+            <select
+              className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm"
+              value={activity.responsible_id ?? ""}
+              disabled={assign.isPending}
+              onChange={(e) => assign.mutate(e.target.value || null)}
+            >
+              <option value="">{t("schedule.noResponsible")}</option>
+              {members.map((m) => (
+                <option key={m.user_id} value={m.user_id}>
+                  {m.full_name}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <span className="block py-1.5">
+              {responsible?.full_name ?? t("schedule.noResponsible")}
+            </span>
+          )}
+        </label>
+        <label className="block text-sm">
+          <span className="mb-1 block text-xs font-medium text-slate-600">
+            {t("schedule.statusLabel")}
+          </span>
+          {canTrack ? (
+            <select
+              className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm"
+              value={status}
+              disabled={progress.isPending}
+              onChange={(e) => progress.mutate(e.target.value as TaskStatus)}
+            >
+              {STATUSES.map((value) => (
+                <option key={value} value={value}>
+                  {t(`schedule.status.${value}`)}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <span className="block py-1.5">{t(`schedule.status.${status}`)}</span>
+          )}
+        </label>
+      </div>
+      {status === "done" && activity.actual_end && (
+        <p className="text-xs text-slate-500">
+          {t("schedule.doneOn", { date: activity.actual_end })}
+        </p>
+      )}
+      <p className="text-xs text-slate-500">{t("schedule.taskHelp")}</p>
+      <ErrorText error={assign.error ?? progress.error} />
+    </section>
+  );
+}
+
+/** Équipe du projet : les membres qui y travaillent reçoivent ses rappels. */
+function TeamCard({
+  orgId,
+  projectId,
+  team,
+}: {
+  orgId: string;
+  projectId: string;
+  team: Team | undefined;
+}) {
+  const { t } = useTranslation();
+  const { role } = useCurrentOrg();
+  const queryClient = useQueryClient();
+  const canEdit = permissions.manageProjects(role);
+  const [editing, setEditing] = useState<string[] | null>(null);
+  const save = useMutation({
+    mutationFn: (ids: string[]) => projectsApi.setTeam(orgId, projectId, ids),
+    onSuccess: (data) => {
+      queryClient.setQueryData(teamQuery(orgId, projectId).queryKey, data);
+      setEditing(null);
+    },
+  });
+  if (!team) return null;
+  const inTeam = team.members.filter((m) => !team.defined || m.in_team);
+  return (
+    <Card title={t("schedule.team.title")}>
+      <p className="mb-3 text-sm text-slate-600">
+        {team.defined ? t("schedule.team.intro") : t("schedule.team.everyone")}
+      </p>
+      {editing ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            save.mutate(editing);
+          }}
+          className="space-y-3"
+        >
+          <ul className="grid gap-1.5 sm:grid-cols-2">
+            {team.members.map((m) => (
+              <li key={m.user_id}>
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={editing.includes(m.user_id)}
+                    onChange={(e) =>
+                      setEditing((ids) =>
+                        e.target.checked
+                          ? [...(ids ?? []), m.user_id]
+                          : (ids ?? []).filter((id) => id !== m.user_id),
+                      )
+                    }
+                  />
+                  {m.full_name}
+                  <span className="text-xs text-slate-500">{t(`roles.${m.role}`)}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" disabled={save.isPending}>
+              {t("common.save")}
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => setEditing(null)}>
+              {t("common.cancel")}
+            </Button>
+          </div>
+          <ErrorText error={save.error} />
+        </form>
+      ) : (
+        <>
+          <ul className="flex flex-wrap gap-2">
+            {inTeam.map((m) => (
+              <li
+                key={m.user_id}
+                className="inline-flex items-center gap-2 rounded-full bg-slate-100 py-1 pr-3 pl-1 text-sm"
+              >
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white text-[10px] font-semibold text-slate-700">
+                  {initials(m.full_name)}
+                </span>
+                {m.full_name}
+              </li>
+            ))}
+          </ul>
+          {canEdit && (
+            <Button
+              variant="ghost"
+              className="mt-3"
+              onClick={() => setEditing(team.defined ? inTeam.map((m) => m.user_id) : [])}
+            >
+              {t("schedule.team.edit")}
+            </Button>
+          )}
+        </>
+      )}
+    </Card>
   );
 }
 
@@ -593,6 +832,8 @@ function ActivityPanel({
   period,
   state,
   canPlan,
+  team,
+  meId,
   onUnplan,
   onSetDates,
   onClose,
@@ -605,6 +846,8 @@ function ActivityPanel({
   period: Period | null;
   state: ActivityState;
   canPlan: boolean;
+  team: Team | undefined;
+  meId: string;
   onUnplan: () => void;
   onSetDates: (dates: Dates) => void;
   onClose: () => void;
@@ -678,6 +921,14 @@ function ActivityPanel({
             )}
           </div>
           {canPlan && !executed && <DatesForm activity={activity} onSave={onSetDates} />}
+          <TaskSection
+            orgId={orgId}
+            projectId={project.id}
+            activity={activity}
+            team={team}
+            canPlan={canPlan}
+            meId={meId}
+          />
 
           {executed ? (
             <>

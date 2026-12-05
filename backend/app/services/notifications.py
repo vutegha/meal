@@ -26,7 +26,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.i18n import tr
 from app.models import (
-    ActivityExecution,
     FeedbackEntry,
     Indicator,
     IndicatorValue,
@@ -38,9 +37,11 @@ from app.models import (
     Organization,
     PeriodicReport,
     Project,
+    ProjectMember,
     ProjectStatus,
     ReportStatus,
     Role,
+    TaskStatus,
     TermsOfReference,
     TorStatus,
     User,
@@ -52,9 +53,13 @@ from app.services import mailer, messaging, sms
 FEEDBACK_DUE_SOON_DAYS = 1
 # Activités qui commencent dans les N jours sans TdR approuvé.
 ACTIVITY_LOOKAHEAD_DAYS = 7
-# Activités terminées depuis moins de N jours sans exécution : au-delà, on ne relance plus
-# (évite une avalanche au premier passage sur un projet ancien).
+# Rappel au responsable N jours avant le début d'une activité.
+ACTIVITY_UPCOMING_DAYS = 3
+# Activités dont la fin prévue est passée depuis moins de N jours sans être terminées : au-delà,
+# on ne relance plus (évite une avalanche au premier passage sur un projet ancien).
 LOOKBACK_DAYS = 30
+# Activité toujours en retard N jours après sa fin prévue : le chef de projet est prévenu.
+OVERDUE_ESCALATION_DAYS = 7
 # Valeurs d'indicateur attendues pour une période terminée depuis moins de N jours.
 INDICATOR_LOOKBACK_DAYS = 30
 # Délai laissé après la fin d'un trimestre avant de rappeler le rapport trimestriel, et durée
@@ -78,6 +83,9 @@ KINDS: dict[str, str] = {
     "feedback_overdue": "feedback",
     "activity_without_tor": "tor",
     "activity_without_execution": "execution",
+    "activity_upcoming": "schedule",
+    "activity_overdue": "schedule",
+    "activity_overdue_escalated": "schedule",
     "indicator_value_due": "indicators",
     "periodic_report_due": "reports",
     "tor_review_pending": "tor",
@@ -88,7 +96,13 @@ KINDS: dict[str, str] = {
     "job_failed": "",
 }
 # Envoyées par e-mail sans attendre le résumé du lundi.
-URGENT_KINDS = {"feedback_sensitive", "feedback_overdue"}
+URGENT_KINDS = {
+    "feedback_sensitive",
+    "feedback_overdue",
+    "activity_upcoming",
+    "activity_overdue",
+    "activity_overdue_escalated",
+}
 
 
 # --- Création ------------------------------------------------------------------------------
@@ -220,6 +234,27 @@ def _node_data(node: LogframeNode, project: Project) -> dict[str, Any]:
     }
 
 
+async def project_teams(
+    session: AsyncSession, project_ids: Iterable[UUID]
+) -> dict[UUID, set[UUID]]:
+    """Équipe de chaque projet (vide : aucune équipe définie, tous les membres comptent)."""
+    teams: dict[UUID, set[UUID]] = {}
+    rows = await session.execute(
+        select(ProjectMember.project_id, ProjectMember.user_id).where(
+            ProjectMember.project_id.in_(list(project_ids))
+        )
+    )
+    for project_id, user_id in rows.all():
+        teams.setdefault(project_id, set()).add(user_id)
+    return teams
+
+
+def in_team(people: set[UUID], team: set[UUID]) -> set[UUID]:
+    """Les personnes de l'équipe du projet ; toutes si l'équipe n'est pas définie ou si aucune
+    n'en fait partie (un rappel ne doit jamais rester sans destinataire)."""
+    return (people & team) or people
+
+
 async def _activity_reminders(
     session: AsyncSession, org: Organization, projects: dict[UUID, Project], today: date
 ) -> int:
@@ -243,56 +278,85 @@ async def _activity_reminders(
             )
         )
     )
-    executed = set(
-        await session.scalars(
-            select(ActivityExecution.activity_id).where(ActivityExecution.project_id.in_(projects))
-        )
-    )
     parents = {n.id: n.parent_id for n in nodes}
-    # Une activité dont une sous-activité a un TdR ou une exécution est couverte, et
-    # inversement : on ne relance pas les deux niveaux.
+    done = {n.id for n in nodes if n.status == TaskStatus.DONE}
+    # Une activité dont une sous-activité a un TdR est couverte, et inversement : on ne relance
+    # pas les deux niveaux.
     covered_tor = approved | {parents[a] for a in approved if parents.get(a)}
-    covered_exec = executed | {parents[a] for a in executed if parents.get(a)}
     planners = await members_with_roles(session, org.id, PLANNERS)
+    managers = await members_with_roles(session, org.id, MANAGERS)
+    active = await members_with_roles(session, org.id, tuple(Role))
+    teams = await project_teams(session, projects)
     created = 0
     for node in nodes:
         project = projects[node.project_id]
-        parent_tor = node.parent_id in approved
-        parent_exec = node.parent_id in executed
+        team = teams.get(project.id, set())
         start, end = node.planned_start, node.planned_end
+        data = _node_data(node, project)
         if (
             start
             and today <= start <= today + timedelta(days=ACTIVITY_LOOKAHEAD_DAYS)
             and node.id not in covered_tor
-            and not parent_tor
+            and node.parent_id not in approved
         ):
             created += await notify(
                 session,
                 organization_id=org.id,
-                user_ids=planners,
+                user_ids=in_team(planners, team),
                 kind="activity_without_tor",
-                data=_node_data(node, project),
+                data=data,
                 dedup_key=f"activity_without_tor:{node.id}:{start.isoformat()}",
                 project_id=project.id,
                 entity_id=node.id,
             )
+        if node.id in done or node.parent_id in done:
+            continue
+        responsible = node.responsible_id if node.responsible_id in active else None
+        leads = in_team(managers, team)
+        assignees = {responsible} if responsible else leads
         if (
-            end
-            and today - timedelta(days=LOOKBACK_DAYS) <= end < today
-            and node.id not in covered_exec
-            and not parent_exec
+            start
+            and node.status == TaskStatus.TODO
+            and today <= start <= today + timedelta(days=ACTIVITY_UPCOMING_DAYS)
         ):
             created += await notify(
                 session,
                 organization_id=org.id,
-                user_ids=planners,
-                kind="activity_without_execution",
-                data=_node_data(node, project),
-                dedup_key=f"activity_without_execution:{node.id}:{end.isoformat()}",
+                user_ids=assignees,
+                kind="activity_upcoming",
+                data=data,
+                dedup_key=f"activity_upcoming:{node.id}:{start.isoformat()}",
                 project_id=project.id,
                 entity_id=node.id,
             )
+        if end and today - timedelta(days=LOOKBACK_DAYS) <= end < today:
+            created += await notify(
+                session,
+                organization_id=org.id,
+                user_ids=assignees,
+                kind="activity_overdue",
+                data=data,
+                dedup_key=f"activity_overdue:{node.id}:{end.isoformat()}",
+                project_id=project.id,
+                entity_id=node.id,
+            )
+            # Toujours en retard une semaine après : le chef de projet est prévenu.
+            if responsible and (today - end).days >= OVERDUE_ESCALATION_DAYS:
+                created += await notify(
+                    session,
+                    organization_id=org.id,
+                    user_ids=leads - {responsible},
+                    kind="activity_overdue_escalated",
+                    data={**data, "responsible": await _name(session, responsible)},
+                    dedup_key=f"activity_overdue_escalated:{node.id}:{end.isoformat()}",
+                    project_id=project.id,
+                    entity_id=node.id,
+                )
     return created
+
+
+async def _name(session: AsyncSession, user_id: UUID) -> str:
+    return (await session.scalar(select(User.full_name).where(User.id == user_id))) or ""
 
 
 async def _indicator_reminders(
@@ -569,6 +633,33 @@ def render(kind: str, data: dict[str, Any], language: str) -> str:
                 language,
                 project=project,
                 activity=label,
+                date=d.get("planned_end", ""),
+            )
+        case "activity_upcoming":
+            return tr(
+                "{project} : votre activité {activity} commence le {date}.",
+                language,
+                project=project,
+                activity=label,
+                date=d.get("planned_start", ""),
+            )
+        case "activity_overdue":
+            return tr(
+                "{project} : l'activité {activity} devait se terminer le {date} et n'est pas "
+                "marquée terminée.",
+                language,
+                project=project,
+                activity=label,
+                date=d.get("planned_end", ""),
+            )
+        case "activity_overdue_escalated":
+            return tr(
+                "{project} : l'activité {activity} confiée à {person} est en retard depuis le "
+                "{date}.",
+                language,
+                project=project,
+                activity=label,
+                person=d.get("responsible", ""),
                 date=d.get("planned_end", ""),
             )
         case "indicator_value_due":
