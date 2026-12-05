@@ -1,5 +1,5 @@
 import asyncio
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -9,7 +9,6 @@ from sqlalchemy.exc import IntegrityError
 
 from app.api.deps import AnyMember, SessionDep, require_membership
 from app.documents.render import to_docx, to_pdf
-from app.documents.storage import get_storage
 from app.models import (
     PARENT_LEVEL,
     BudgetLine,
@@ -111,9 +110,17 @@ async def _flush(session: SessionDep, conflict: str) -> None:
 
 
 @router.get("", response_model=list[ProjectOut])
-async def list_projects(org_id: UUID, _: AnyMember, session: SessionDep) -> list[Project]:
+async def list_projects(
+    org_id: UUID, _: AnyMember, session: SessionDep, archived: bool = False
+) -> list[Project]:
+    """Projets en cours ; `archived=true` donne seulement les projets archivés."""
     rows = await session.scalars(
-        select(Project).where(Project.organization_id == org_id).order_by(Project.code)
+        select(Project)
+        .where(
+            Project.organization_id == org_id,
+            Project.archived_at.is_not(None) if archived else Project.archived_at.is_(None),
+        )
+        .order_by(Project.code)
     )
     return list(rows)
 
@@ -164,16 +171,32 @@ async def update_project(
     return project
 
 
-@router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_project(
+# Un projet ne se supprime pas : il s'archive (lecture seule, hors des listes et des rappels)
+# et se désarchive. Les preuves, rapports et budgets restent pour les bailleurs et les audits.
+@router.post("/{project_id}/archive", response_model=ProjectOut)
+async def archive_project(
     org_id: UUID, project_id: UUID, member: ProjectAdmin, session: SessionDep
-) -> None:
+) -> Project:
     project = await svc.get_project(session, org_id, project_id)
-    _log(session, member, "project.deleted", "project", project.id, {"code": project.code})
-    await session.delete(project)
-    await session.commit()
-    # Documents, preuves et vignettes du projet : rien ne doit rester sur le disque.
-    await get_storage().delete_prefix(f"{org_id}/{project.id}/")
+    if project.archived_at is None:
+        project.archived_at = datetime.now(UTC)
+        _log(session, member, "project.archived", "project", project.id, {"code": project.code})
+        await session.commit()
+        await session.refresh(project)
+    return project
+
+
+@router.post("/{project_id}/unarchive", response_model=ProjectOut)
+async def unarchive_project(
+    org_id: UUID, project_id: UUID, member: ProjectAdmin, session: SessionDep
+) -> Project:
+    project = await svc.get_project(session, org_id, project_id)
+    if project.archived_at is not None:
+        project.archived_at = None
+        _log(session, member, "project.unarchived", "project", project.id, {"code": project.code})
+        await session.commit()
+        await session.refresh(project)
+    return project
 
 
 @router.get("/{project_id}/export.xlsx", response_class=Response)

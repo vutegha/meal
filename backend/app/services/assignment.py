@@ -314,7 +314,9 @@ async def run_auto_assign(
     from app.services import audit
 
     query = select(Project).where(
-        Project.auto_assign.is_(True), Project.status != ProjectStatus.CLOSED
+        Project.auto_assign.is_(True),
+        Project.status != ProjectStatus.CLOSED,
+        Project.archived_at.is_(None),
     )
     if organization_id:
         query = query.where(Project.organization_id == organization_id)

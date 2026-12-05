@@ -49,7 +49,9 @@ async def _org_profile(session: SessionDep, org: Organization) -> OrgProfileOut:
     out = OrgProfileOut.model_validate(org)
     out.members = members or 0
     out.projects_total = len(projects)
-    out.projects_active = sum(p.status == ProjectStatus.ACTIVE for p in projects)
+    out.projects_active = sum(
+        p.status == ProjectStatus.ACTIVE and p.archived_at is None for p in projects
+    )
     out.zones = zones
     out.logo_version = (
         str(int(org.logo_updated_at.timestamp())) if org.logo_updated_at is not None else None

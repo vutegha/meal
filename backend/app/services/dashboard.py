@@ -202,7 +202,9 @@ def build_dashboard(
     return OrgDashboard(
         options=options,
         projects=len(kept),
-        active_projects=sum(p.status == ProjectStatus.ACTIVE for p in kept),
+        active_projects=sum(
+            p.status == ProjectStatus.ACTIVE and p.archived_at is None for p in kept
+        ),
         executions=sum(e.count for e in selected),
         completed_executions=sum(
             e.count for e in selected if e.status == ExecutionStatus.COMPLETED

@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -52,6 +52,13 @@ export function ProjectPage() {
     if (projectCode) document.title = `${projectCode} · Tracéo`;
   }, [projectCode]);
   const { org, role } = useCurrentOrg();
+  const queryClient = useQueryClient();
+  // Un projet ne se supprime pas : il s'archive (lecture seule) et se désarchive.
+  const archive = useMutation({
+    mutationFn: (archived: boolean) =>
+      archived ? projectsApi.unarchive(orgId, projectId) : projectsApi.archive(orgId, projectId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["orgs", orgId, "projects"] }),
+  });
   const locked = (key: keyof typeof TAB_FEATURES) => {
     const feature = TAB_FEATURES[key];
     return !!feature && !!org && !hasFeature(org, feature);
@@ -103,6 +110,20 @@ export function ProjectPage() {
             </p>
           </div>
           <StatusBadge status={p.status} />
+          {permissions.manageProjects(role) && (
+            <BaseButton
+              variant="outline"
+              size="sm"
+              disabled={archive.isPending}
+              onClick={() => {
+                if (p.archived_at || window.confirm(t("projects.archiveConfirm")))
+                  archive.mutate(!!p.archived_at);
+              }}
+            >
+              <Icon name="folder" className="size-3.5" />
+              {t(p.archived_at ? "projects.unarchive" : "projects.archive")}
+            </BaseButton>
+          )}
           {exportable && (
             <div className="flex flex-wrap gap-2">
               <BaseButton
@@ -135,7 +156,15 @@ export function ProjectPage() {
             </div>
           )}
         </div>
-        <ErrorText error={exportFile.error} />
+        {p.archived_at && (
+          <p
+            role="status"
+            className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200"
+          >
+            {t("projects.archivedNotice", { date: dates.format(new Date(p.archived_at)) })}
+          </p>
+        )}
+        <ErrorText error={exportFile.error ?? archive.error} />
       </Card>
 
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:gap-6">

@@ -56,19 +56,16 @@ def test_demo_blocks_account_wide_actions_only() -> None:
     org, member = "/api/v1/orgs/0b1c", "/members/9f2e"
     for method, path in [
         ("POST", "/api/v1/auth/password"),
+        ("POST", "/api/v1/auth/password/forgot"),
         ("POST", "/api/v1/auth/totp/setup"),
         ("POST", "/api/v1/auth/logout-all"),
         ("POST", "/api/v1/auth/me/delete"),
         ("POST", "/api/v1/auth/register"),
-        ("POST", "/api/v1/orgs"),
-        ("PATCH", org),
         ("POST", f"{org}/close"),
-        ("PATCH", f"{org}{member}"),
-        ("DELETE", f"{org}{member}"),
-        ("POST", f"{org}/billing/checkout"),
-        ("POST", f"{org}/personal-data/erase"),
+        ("PATCH", "/api/v1/admin/subscriptions/0b1c"),
     ]:
         assert is_blocked(method, path), (method, path)
+    # Démo complète : tout le reste est ouvert (e-mails et messages y sont simulés).
     for method, path in [
         ("POST", "/api/v1/auth/login"),
         ("POST", "/api/v1/auth/refresh"),
@@ -77,8 +74,49 @@ def test_demo_blocks_account_wide_actions_only() -> None:
         ("POST", f"{org}/projects"),
         ("PATCH", f"{org}/projects/1"),
         ("POST", f"{org}/members"),
+        ("POST", "/api/v1/orgs"),
+        ("PATCH", org),
+        ("PATCH", f"{org}{member}"),
+        ("DELETE", f"{org}{member}"),
+        ("POST", f"{org}{member}/suspend"),
+        ("POST", f"{org}/billing/checkout"),
+        ("POST", f"{org}/personal-data/erase"),
+        ("PATCH", f"{org}/mail-settings"),
+        ("PATCH", f"{org}/settings"),
     ]:
         assert not is_blocked(method, path), (method, path)
+
+
+async def test_demo_account_keeps_its_role(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(get_settings(), "demo_password", secrets.token_urlsafe(12))
+    async with system_session() as session:
+        assert await seed_demo(session, today=date(2026, 12, 5)) is True
+    monkeypatch.setattr(get_settings(), "demo_mode", True)
+    settings = get_settings()
+    login = {"email": settings.demo_email, "password": settings.demo_password}
+    tokens = (await client.post("/api/v1/auth/login", json=login)).json()
+    h = {"Authorization": f"Bearer {tokens['access_token']}"}
+    me = (await client.get("/api/v1/auth/me", headers=h)).json()
+    org_id = me["organizations"][0]["id"]
+    assert "project_drafting" in me["organizations"][0]["features"]
+    org = f"/api/v1/orgs/{org_id}"
+    members = (await client.get(f"{org}/members", headers=h)).json()
+    mine = next(m for m in members if m["user"]["email"] == settings.demo_email)
+    other = next(m for m in members if m["role"] != "admin")
+    for method, url, body in [
+        ("PATCH", f"{org}/members/{mine['id']}", {"role": "viewer"}),
+        ("DELETE", f"{org}/members/{mine['id']}", None),
+        ("POST", f"{org}/members/{mine['id']}/reset-link", None),
+    ]:
+        r = await client.request(method, url, headers=h, json=body)
+        assert r.status_code == 403, (method, url, r.text)
+    # Les autres membres se gèrent comme dans la version commerciale.
+    r = await client.patch(f"{org}/members/{other['id']}", headers=h, json={"role": "viewer"})
+    assert r.status_code == 200, r.text
+    r = await client.post(f"{org}/members/{other['id']}/suspend", headers=h)
+    assert r.status_code == 200, r.text
 
 
 async def test_demo_info(client: AsyncClient, monkeypatch: pytest.MonkeyPatch) -> None:

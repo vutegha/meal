@@ -914,6 +914,23 @@ TEXTS: dict[str, str] = {
     "Seul l'administrateur modifie la fonction et le lieu d'affectation": "Only the administrator can change the job title and duty station",
     "Connectez d'abord le compte d'envoi": "Connect the sending account first",
     "Fournisseur non configuré": "Provider not configured",
+    "Ce projet est archivé : désarchivez-le pour le modifier": (
+        "This project is archived: unarchive it to edit it"
+    ),
+    "Session introuvable": "Session not found",
+    "{app} : votre mot de passe a été modifié": "{app}: your password was changed",
+    (
+        "Bonjour {name},\n\nLe mot de passe de votre compte {app} ({email}) vient d'être "
+        "modifié. Les autres appareils connectés ont été déconnectés.\n\nSi vous n'êtes pas "
+        "à l'origine de ce changement, choisissez tout de suite un nouveau mot de passe avec "
+        "« Mot de passe oublié » :\n{link}\npuis prévenez l'administrateur de votre espace."
+        "\n\nL'équipe {app}"
+    ): (
+        "Hello {name},\n\nThe password of your {app} account ({email}) has just been changed. "
+        "Your other signed-in devices have been signed out.\n\nIf you did not make this "
+        "change, choose a new password right away with « Forgot password »:\n{link}\nthen "
+        "tell your space administrator.\n\nThe {app} team"
+    ),
 }
 
 EN: dict[str, str] = {**ERRORS, **TEXTS}

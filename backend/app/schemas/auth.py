@@ -97,6 +97,18 @@ class PasswordChangeIn(BaseModel):
     new_password: str = Field(min_length=8, max_length=128)
 
 
+class PasswordResetOut(BaseModel):
+    """Mot de passe réinitialisé. Sans double authentification, la session s'ouvre ; avec, la
+    personne repasse par la connexion pour donner son second facteur (le lien reçu par e-mail
+    ne remplace jamais le code)."""
+
+    access_token: str | None = None
+    refresh_token: str | None = None
+    token_type: str = "bearer"
+    must_change_password: bool = False
+    login_required: bool = False
+
+
 class PasswordResetIn(BaseModel):
     token: str = Field(max_length=200)
     new_password: str = Field(min_length=8, max_length=128)

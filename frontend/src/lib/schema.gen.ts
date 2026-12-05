@@ -1098,6 +1098,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/auth/sessions/{session_id}/revoke": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Revoke Session
+     * @description Ferme une seule de ses sessions (appareil perdu, ordinateur partagé).
+     */
+    post: operations["revoke_session_api_v1_auth_sessions__session_id__revoke_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/auth/totp/disable": {
     parameters: {
       query?: never;
@@ -2214,7 +2234,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List Projects */
+    /**
+     * List Projects
+     * @description Projets en cours ; `archived=true` donne seulement les projets archivés.
+     */
     get: operations["list_projects_api_v1_orgs__org_id__projects_get"];
     put?: never;
     /** Create Project */
@@ -2236,8 +2259,7 @@ export interface paths {
     get: operations["get_project_api_v1_orgs__org_id__projects__project_id__get"];
     put?: never;
     post?: never;
-    /** Delete Project */
-    delete: operations["delete_project_api_v1_orgs__org_id__projects__project_id__delete"];
+    delete?: never;
     options?: never;
     head?: never;
     /** Update Project */
@@ -2313,6 +2335,23 @@ export interface paths {
     put?: never;
     /** Start Logframe Extraction */
     post: operations["start_logframe_extraction_api_v1_orgs__org_id__projects__project_id__ai_logframe_extraction_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/archive": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Archive Project */
+    post: operations["archive_project_api_v1_orgs__org_id__projects__project_id__archive_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -3674,6 +3713,23 @@ export interface paths {
     get: operations["export_translation_api_v1_orgs__org_id__projects__project_id__translations__job_id__export__fmt__get"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/unarchive": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Unarchive Project */
+    post: operations["unarchive_project_api_v1_orgs__org_id__projects__project_id__unarchive_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -7799,6 +7855,33 @@ export interface components {
       /** Token */
       token: string;
     };
+    /**
+     * PasswordResetOut
+     * @description Mot de passe réinitialisé. Sans double authentification, la session s'ouvre ; avec, la
+     *     personne repasse par la connexion pour donner son second facteur (le lien reçu par e-mail
+     *     ne remplace jamais le code).
+     */
+    PasswordResetOut: {
+      /** Access Token */
+      access_token?: string | null;
+      /**
+       * Login Required
+       * @default false
+       */
+      login_required: boolean;
+      /**
+       * Must Change Password
+       * @default false
+       */
+      must_change_password: boolean;
+      /** Refresh Token */
+      refresh_token?: string | null;
+      /**
+       * Token Type
+       * @default bearer
+       */
+      token_type: string;
+    };
     /** PaymentOut */
     PaymentOut: {
       /** Addon */
@@ -8319,6 +8402,8 @@ export interface components {
     };
     /** ProjectOut */
     ProjectOut: {
+      /** Archived At */
+      archived_at?: string | null;
       /** Code */
       code: string;
       /**
@@ -11758,7 +11843,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["TokenPair"];
+          "application/json": components["schemas"]["PasswordResetOut"];
         };
       };
       /** @description Validation Error */
@@ -11854,6 +11939,35 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["SessionOut"][];
+        };
+      };
+    };
+  };
+  revoke_session_api_v1_auth_sessions__session_id__revoke_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        session_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };
@@ -14184,7 +14298,9 @@ export interface operations {
   };
   list_projects_api_v1_orgs__org_id__projects_get: {
     parameters: {
-      query?: never;
+      query?: {
+        archived?: boolean;
+      };
       header?: never;
       path: {
         org_id: string;
@@ -14268,36 +14384,6 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["ProjectOut"];
         };
-      };
-      /** @description Validation Error */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["HTTPValidationError"];
-        };
-      };
-    };
-  };
-  delete_project_api_v1_orgs__org_id__projects__project_id__delete: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        org_id: string;
-        project_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      204: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content?: never;
       };
       /** @description Validation Error */
       422: {
@@ -14472,6 +14558,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["JobOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  archive_project_api_v1_orgs__org_id__projects__project_id__archive_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProjectOut"];
         };
       };
       /** @description Validation Error */
@@ -18094,6 +18212,38 @@ export interface operations {
         };
         content: {
           "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  unarchive_project_api_v1_orgs__org_id__projects__project_id__unarchive_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProjectOut"];
         };
       };
       /** @description Validation Error */

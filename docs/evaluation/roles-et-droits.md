@@ -2,6 +2,12 @@
 
 *Évaluation du 5 décembre 2026, sur `main` après la PR #82 (commit `8dd9cfb`), en tenant compte de la PR #83 en cours. Demandée par Serge.*
 
+## Suivi des décisions (5 décembre 2026, PR « archivage, connexion et démo »)
+
+* **E3 / R3, traités.** Un projet ne se supprime plus (règle de Serge) : `DELETE /projects/{id}` n'existe plus. L'administrateur ou le chef de projet l'**archive** et peut le **désarchiver**. Un projet archivé est en lecture seule (409 sur toute écriture), sort de la liste, des rappels, de « Ma journée », de l'attribution automatique et des e-mails de planning. Ces gestes sont journalisés.
+* **E2 / R2, remplacés.** Serge veut une démo **complète, avec tous les accès**. Tout y est ouvert, sauf ce qui priverait les visiteurs suivants du compte partagé (mot de passe, double authentification, suppression du compte, fermeture de l'espace, rôle et accès du compte de démonstration lui-même) et le back-office. Les e-mails, SMS et WhatsApp y restent simulés, l'IA plafonnée, la base remise à zéro chaque nuit. La Rédaction de projets y est ouverte même sans prix.
+* **Connexion, vérifiée.** La réinitialisation par e-mail **ouvrait une session sans double authentification** : c'est corrigé, la personne repasse par la connexion avec son code. Il y a maintenant un e-mail « votre mot de passe a été modifié », la fermeture d'une seule session dans Mon compte, une liste des sessions sans les sessions expirées et un temps de réponse identique que l'adresse existe ou non. Les gestes changement et réinitialisation du mot de passe, fermeture de session et « déconnecter partout » sont journalisés (une partie de E8). Le reste a été vérifié sans changement : liens à usage unique, hachés et valables 24 h ; rotation des jetons avec détection de rejeu ; sessions fermées à chaque changement de mot de passe ; limites d'essais par adresse et par IP ; cookie OAuth `HttpOnly`, `SameSite=Lax`, `Secure` en https ; politique de sécurité du contenu (CSP) stricte.
+
 ## 1. En bref
 
 Le socle est solide. Chaque route d'un espace client vérifie l'appartenance à l'organisation : un non-membre reçoit 404 et un rôle insuffisant reçoit 403. Le cloisonnement entre organisations est en plus garanti par la base (RLS). Le back-office répond 404 à toute personne qui n'est pas super admin et, en production, il exige la double authentification. Un super admin ne peut pas être membre d'une organisation (PR #54). Le rôle est relu à chaque requête, donc un changement de rôle ou une suspension prend effet tout de suite.

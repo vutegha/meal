@@ -382,13 +382,18 @@ export const api = {
     request<void>("/auth/email-otp/disable", json("POST", { code })),
   logout: () => request<void>("/auth/logout", { method: "POST" }),
   logoutAll: () => request<void>("/auth/logout-all", { method: "POST" }),
+  revokeSession: (sessionId: string) =>
+    request<void>(`/auth/sessions/${sessionId}/revoke`, { method: "POST" }),
   sessions: () => request<UserSessionInfo[]>("/auth/sessions"),
   changePassword: (current_password: string, new_password: string) =>
     request<void>("/auth/password", json("POST", { current_password, new_password })),
   forgotPassword: (email: string) =>
     request<void>("/auth/password/forgot", json("POST", { email })),
   resetPassword: (token: string, new_password: string) =>
-    request<Tokens>("/auth/password/reset", json("POST", { token, new_password })),
+    request<Partial<Tokens> & { login_required?: boolean }>(
+      "/auth/password/reset",
+      json("POST", { token, new_password }),
+    ),
   totpSetup: () => request<TotpSetup>("/auth/totp/setup", { method: "POST" }),
   totpEnable: (code: string) => request<RecoveryCodes>("/auth/totp/enable", json("POST", { code })),
   totpRecoveryCodes: (code: string) =>
@@ -495,6 +500,8 @@ export interface Project {
   target_groups: string[];
   exchange_rates: ExchangeRate[];
   created_at: string;
+  /** Archivé : lecture seule, hors de la liste des projets. Un projet ne se supprime pas. */
+  archived_at?: string | null;
 }
 
 /** 1 unité de `currency` vaut `rate` unités de la devise du projet, à partir de `valid_from`. */
@@ -668,6 +675,11 @@ const project = (orgId: string, projectId: string) => `/orgs/${orgId}/projects/$
 
 export const projectsApi = {
   list: (orgId: string) => request<Project[]>(`/orgs/${orgId}/projects`),
+  listArchived: (orgId: string) => request<Project[]>(`/orgs/${orgId}/projects?archived=true`),
+  archive: (orgId: string, projectId: string) =>
+    request<Project>(`${project(orgId, projectId)}/archive`, { method: "POST" }),
+  unarchive: (orgId: string, projectId: string) =>
+    request<Project>(`${project(orgId, projectId)}/unarchive`, { method: "POST" }),
   create: (orgId: string, body: ProjectInput) =>
     request<Project>(`/orgs/${orgId}/projects`, json("POST", body)),
   get: (orgId: string, projectId: string) => request<Project>(project(orgId, projectId)),

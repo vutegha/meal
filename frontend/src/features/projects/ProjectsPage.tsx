@@ -259,6 +259,53 @@ export function ProjectsPage() {
           </div>
         </Card>
       )}
+      <ArchivedProjects orgId={orgId} />
     </>
+  );
+}
+
+/** Projets archivés : affichés à la demande, en lecture seule. */
+function ArchivedProjects({ orgId }: { orgId: string }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const archived = useQuery({
+    queryKey: ["orgs", orgId, "projects", "archived"],
+    queryFn: () => projectsApi.listArchived(orgId),
+    enabled: open,
+  });
+  return (
+    <section className="mt-6">
+      <button
+        type="button"
+        className="inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-brand-700"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <Icon name="folder" className="size-4" />
+        {t(open ? "projects.archivedHide" : "projects.archivedList")}
+      </button>
+      {open &&
+        (archived.isPending ? (
+          <p className="mt-2 text-sm text-slate-500">{t("common.loading")}</p>
+        ) : archived.data?.length ? (
+          <ul className="mt-3 divide-y divide-slate-100 rounded-xl border border-slate-200/80 bg-white">
+            {archived.data.map((project) => (
+              <li key={project.id}>
+                <Link
+                  to="/orgs/$orgId/projects/$projectId"
+                  params={{ orgId, projectId: project.id }}
+                  search={{ tab: "dashboard" }}
+                  className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-slate-50"
+                >
+                  <span className="font-mono text-xs text-slate-500">{project.code}</span>
+                  <span className="min-w-0 flex-1 truncate text-slate-800">{project.title}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-sm text-slate-500">{t("projects.archivedEmpty")}</p>
+        ))}
+    </section>
   );
 }

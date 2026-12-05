@@ -1,10 +1,11 @@
 import enum
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
+    DateTime,
     Enum,
     ForeignKey,
     Index,
@@ -86,6 +87,9 @@ class Project(IdMixin, TimestampMixin, Base):
     exchange_rates: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
     # Tracéo désigne seul un responsable aux activités qui n'en ont pas, 14 jours avant leur début.
     auto_assign: Mapped[bool] = mapped_column(default=False, server_default=false())
+    # Projet archivé : rien n'est effacé, il passe en lecture seule et sort des listes, des
+    # rappels et de « Ma journée ». Un projet ne se supprime jamais (règle de Serge, 2026-12-05).
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class LogframeNode(IdMixin, TimestampMixin, Base):

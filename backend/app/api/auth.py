@@ -32,6 +32,7 @@ from app.schemas.auth import (
     PasswordConfirmIn,
     PasswordForgotIn,
     PasswordResetIn,
+    PasswordResetOut,
     RecoveryCodesOut,
     RefreshIn,
     RegisterIn,
@@ -113,6 +114,7 @@ async def register(body: RegisterIn, request: Request, session: SessionDep) -> R
 
 # Connexion refusée tant que l'adresse n'est pas confirmée : l'interface propose de renvoyer
 # le lien.
+_DUMMY_HASH = hash_password("compte-inexistant")
 UNVERIFIED_HEADER = "X-Email-Unverified"
 UNVERIFIED = "Confirmez d'abord votre adresse e-mail : ouvrez le lien reçu à l'inscription"
 
@@ -184,7 +186,10 @@ async def login(body: LoginIn, request: Request, session: SessionDep) -> TokenPa
                 headers={"Retry-After": str(settings.login_window_minutes * 60)},
             )
     user = await session.scalar(select(User).where(User.email == email))
-    if user is None or not user.is_active or not verify_password(body.password, user.password_hash):
+    # Le hachage est calculé même sans compte : le temps de réponse ne dit pas si l'adresse
+    # existe.
+    valid = verify_password(body.password, user.password_hash if user else _DUMMY_HASH)
+    if user is None or not user.is_active or not valid:
         for key in keys:
             await ratelimit.add_failure(key)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Identifiants invalides")
@@ -263,6 +268,7 @@ async def logout(claims: CurrentClaims, session: SessionDep) -> None:
 async def logout_all(claims: CurrentClaims, session: SessionDep) -> None:
     """Ferme toutes les sessions de la personne, sur tous ses appareils."""
     await sessions.revoke_all(session, claims.user_id)
+    await audit.account(session, claims.user_id, "auth.logout_all")
     await session.commit()
 
 
@@ -270,7 +276,11 @@ async def logout_all(claims: CurrentClaims, session: SessionDep) -> None:
 async def list_sessions(claims: CurrentClaims, session: SessionDep) -> list[SessionOut]:
     rows = await session.scalars(
         select(UserSession)
-        .where(UserSession.user_id == claims.user_id, UserSession.revoked_at.is_(None))
+        .where(
+            UserSession.user_id == claims.user_id,
+            UserSession.revoked_at.is_(None),
+            UserSession.expires_at > datetime.now(UTC),
+        )
         .order_by(UserSession.created_at.desc())
     )
     return [
@@ -285,6 +295,19 @@ async def list_sessions(claims: CurrentClaims, session: SessionDep) -> list[Sess
     ]
 
 
+@router.post("/sessions/{session_id}/revoke", status_code=status.HTTP_204_NO_CONTENT)
+async def revoke_session(session_id: UUID, claims: CurrentClaims, session: SessionDep) -> None:
+    """Ferme une seule de ses sessions (appareil perdu, ordinateur partagé)."""
+    record = await session.get(UserSession, session_id)
+    if record is None or record.user_id != claims.user_id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Session introuvable")
+    await sessions.revoke(session, session_id)
+    await audit.account(
+        session, claims.user_id, "auth.session_revoked", {"agent": record.user_agent[:80]}
+    )
+    await session.commit()
+
+
 @router.post("/password", status_code=status.HTTP_204_NO_CONTENT)
 async def change_password(
     body: PasswordChangeIn, user: CurrentUser, claims: CurrentClaims, session: SessionDep
@@ -296,7 +319,9 @@ async def change_password(
             status.HTTP_422_UNPROCESSABLE_CONTENT, "Choisissez un mot de passe différent"
         )
     await passwords.set_password(session, user, body.new_password, keep_session=claims.session_id)
+    await audit.account(session, user.id, "auth.password_changed")
     await session.commit()
+    await passwords.notify_changed(user)
 
 
 @router.post("/password/forgot", status_code=status.HTTP_204_NO_CONTENT)
@@ -330,8 +355,10 @@ async def forgot_password(body: PasswordForgotIn, request: Request, session: Ses
     )
 
 
-@router.post("/password/reset", response_model=TokenPair)
-async def reset_password(body: PasswordResetIn, request: Request, session: SessionDep) -> TokenPair:
+@router.post("/password/reset", response_model=PasswordResetOut)
+async def reset_password(
+    body: PasswordResetIn, request: Request, session: SessionDep
+) -> PasswordResetOut:
     user = await passwords.use_reset(session, body.token)
     if user is None or not user.is_active:
         raise HTTPException(
@@ -342,9 +369,17 @@ async def reset_password(body: PasswordResetIn, request: Request, session: Sessi
     if user.email_verified_at is None:
         # Le lien est arrivé dans la boîte : l'adresse est prouvée.
         user.email_verified_at = datetime.now(UTC)
+    await audit.account(session, user.id, "auth.password_reset", {"agent": _agent(request)[:80]})
+    # Double authentification active : qui détient la boîte e-mail ne doit pas entrer sans le
+    # second facteur. La personne se connecte avec son nouveau mot de passe et son code.
+    if mfa.enabled(user):
+        await session.commit()
+        await passwords.notify_changed(user)
+        return PasswordResetOut(login_required=True)
     pair = await sessions.open_session(session, user, _agent(request))
     await session.commit()
-    return pair
+    await passwords.notify_changed(user)
+    return PasswordResetOut(**pair.model_dump())
 
 
 # --- Double authentification -------------------------------------------------------------

@@ -2,15 +2,15 @@ from collections.abc import Awaitable, Callable
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import Depends, HTTPException, params, status
+from fastapi import Depends, HTTPException, Request, params, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.core.db import bind_org, get_session
+from app.core.db import bind_org, get_session, system_session
 from app.core.security import Claims, decode_token
-from app.models import Membership, Organization, Role, User, UserSession
+from app.models import Membership, Organization, Project, Role, User, UserSession
 from app.services import billing, sessions
 from app.services import mfa as mfa_service
 
@@ -135,3 +135,28 @@ def plan_feature(feature: str) -> params.Depends:
         await billing.require_feature(session, org_id, feature)
 
     return params.Depends(dependency)
+
+
+ARCHIVED = "Ce projet est archivé : désarchivez-le pour le modifier"
+_READ_METHODS = {"GET", "HEAD", "OPTIONS"}
+# Gestes permis sur un projet archivé : le désarchiver, lui poser une question.
+_ARCHIVED_ALLOWED = ("/unarchive", "/archive", "/ask")
+
+
+async def refuse_archived_writes(request: Request) -> None:
+    """Un projet archivé est en lecture seule : toute écriture sous /projects/{project_id}
+    reçoit 409, avant même le contrôle de rôle de la route (qui reste seul juge pour tout le
+    reste). Les identifiants de projet sont aléatoires : ce 409 n'apprend rien à un tiers."""
+    if request.method in _READ_METHODS or request.url.path.endswith(_ARCHIVED_ALLOWED):
+        return
+    raw = request.path_params.get("project_id")
+    if not raw:
+        return
+    try:
+        project_id = UUID(str(raw))
+    except ValueError:
+        return
+    async with system_session() as session:
+        archived = await session.scalar(select(Project.archived_at).where(Project.id == project_id))
+    if archived is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, ARCHIVED)
