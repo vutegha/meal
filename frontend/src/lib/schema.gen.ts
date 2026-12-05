@@ -172,7 +172,8 @@ export interface paths {
     put?: never;
     /**
      * Send Test
-     * @description Envoi d'essai à un numéro ou une adresse donnés par l'équipe de la plateforme.
+     * @description Envoi d'essai à un numéro ou une adresse donnés par l'équipe de la plateforme ; inscrit
+     *     au journal de la plateforme avec le destinataire masqué.
      */
     post: operations["send_test_api_v1_admin_messaging_test_post"];
     delete?: never;
@@ -708,8 +709,31 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Totp Enable */
+    /**
+     * Totp Enable
+     * @description Active la double authentification et remet les codes de secours, montrés une fois.
+     */
     post: operations["totp_enable_api_v1_auth_totp_enable_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/totp/recovery-codes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Totp Recovery Codes
+     * @description Remplace les codes de secours (les anciens ne valent plus rien).
+     */
+    post: operations["totp_recovery_codes_api_v1_auth_totp_recovery_codes_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -3185,6 +3209,8 @@ export interface components {
     };
     /** AdminPaymentRefund */
     AdminPaymentRefund: {
+      /** Code */
+      code?: string | null;
       /** Note */
       note: string;
     };
@@ -5643,6 +5669,11 @@ export interface components {
        */
       phone_alerts: boolean;
       /**
+       * Recovery Codes Left
+       * @default 0
+       */
+      recovery_codes_left: number;
+      /**
        * Totp Enabled
        * @default false
        */
@@ -6661,6 +6692,14 @@ export interface components {
       tax_number: string | null;
       /** Website */
       website: string | null;
+    };
+    /**
+     * RecoveryCodesOut
+     * @description Codes de secours, montrés une seule fois : seule leur empreinte est gardée.
+     */
+    RecoveryCodesOut: {
+      /** Recovery Codes */
+      recovery_codes: string[];
     };
     /** ReferenceIn */
     ReferenceIn: {
@@ -9288,11 +9327,46 @@ export interface operations {
     };
     responses: {
       /** @description Successful Response */
-      204: {
+      200: {
         headers: {
           [name: string]: unknown;
         };
-        content?: never;
+        content: {
+          "application/json": components["schemas"]["RecoveryCodesOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  totp_recovery_codes_api_v1_auth_totp_recovery_codes_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TotpCodeIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RecoveryCodesOut"];
+        };
       };
       /** @description Validation Error */
       422: {

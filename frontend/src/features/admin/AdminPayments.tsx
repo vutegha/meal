@@ -15,7 +15,8 @@ import {
   formatPrice,
   PAYMENT_STATUS_TONE,
 } from "@/lib/billing";
-import { adminPaymentsQuery } from "@/lib/queries";
+import { adminPaymentsQuery, meQuery } from "@/lib/queries";
+import { cn } from "@/lib/utils";
 
 const STATUSES = ["pending", "paid", "refunded", "canceled", "failed"] as const;
 const OFFLINE_METHODS = ["mobile_money", "bank_transfer", "cash", "other"] as const;
@@ -26,7 +27,6 @@ const invalidate = (queryClient: ReturnType<typeof useQueryClient>) =>
 /** Tous les paiements : confirmer un virement reçu, rembourser, télécharger un reçu. */
 export function PaymentsView() {
   const { t, i18n } = useTranslation();
-  const queryClient = useQueryClient();
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
   const [q, setQ] = useState("");
@@ -38,22 +38,11 @@ export function PaymentsView() {
   const date = (value: string | null | undefined) =>
     value ? new Date(value).toLocaleDateString(i18n.language) : "—";
 
-  const confirm = useMutation({
-    mutationFn: (p: AdminPayment) => {
-      const note = window.prompt(t("admin.payments.confirmPrompt", { reference: p.reference }));
-      if (note === null) return Promise.resolve(null);
-      return adminApi.confirm(p.id, note);
-    },
-    onSuccess: () => invalidate(queryClient),
-  });
-  const refund = useMutation({
-    mutationFn: (p: AdminPayment) => {
-      const note = window.prompt(t("admin.payments.refundPrompt", { number: p.receipt_number }));
-      if (!note?.trim()) return Promise.resolve(null);
-      return adminApi.refund(p.id, note.trim());
-    },
-    onSuccess: () => invalidate(queryClient),
-  });
+  // Confirmation ou remboursement en cours : un panneau récapitule le paiement avant l'action.
+  const [action, setAction] = useState<{
+    kind: "confirm" | "refund";
+    payment: AdminPayment;
+  } | null>(null);
   const receipt = useMutation({
     mutationFn: (p: AdminPayment) =>
       download(
@@ -116,7 +105,15 @@ export function PaymentsView() {
         </Select>
       </div>
 
-      <ErrorText error={list.error ?? confirm.error ?? refund.error ?? receipt.error} />
+      {action && (
+        <PaymentAction
+          key={`${action.kind}-${action.payment.id}`}
+          kind={action.kind}
+          payment={action.payment}
+          onClose={() => setAction(null)}
+        />
+      )}
+      <ErrorText error={list.error ?? receipt.error} />
       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
         <table className="w-full min-w-[60rem] text-sm">
           <thead>
@@ -161,9 +158,8 @@ export function PaymentsView() {
                 <td className="p-3 text-right whitespace-nowrap">
                   {p.status === "pending" && (
                     <Button
-                      disabled={confirm.isPending}
                       aria-label={t("admin.payments.confirmOf", { reference: p.reference })}
-                      onClick={() => confirm.mutate(p)}
+                      onClick={() => setAction({ kind: "confirm", payment: p })}
                     >
                       {t("admin.payments.confirm")}
                     </Button>
@@ -180,8 +176,7 @@ export function PaymentsView() {
                   {p.status === "paid" && (
                     <Button
                       variant="ghost"
-                      disabled={refund.isPending}
-                      onClick={() => refund.mutate(p)}
+                      onClick={() => setAction({ kind: "refund", payment: p })}
                     >
                       {t("admin.payments.refund")}
                     </Button>
@@ -200,6 +195,109 @@ export function PaymentsView() {
         </table>
       </div>
     </>
+  );
+}
+
+/** Récapitulatif avant de confirmer la réception d'un paiement ou de le rembourser. Le
+ * remboursement, irréversible, exige un motif et redemande le code de double authentification. */
+function PaymentAction({
+  kind,
+  payment,
+  onClose,
+}: {
+  kind: "confirm" | "refund";
+  payment: AdminPayment;
+  onClose: () => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const queryClient = useQueryClient();
+  const { data: me } = useQuery(meQuery);
+  const [note, setNote] = useState("");
+  const [code, setCode] = useState("");
+  const refund = kind === "refund";
+  const askCode = refund && !!me?.totp_enabled;
+  const run = useMutation({
+    mutationFn: () =>
+      refund
+        ? adminApi.refund(payment.id, note.trim(), askCode ? code.trim() : undefined)
+        : adminApi.confirm(payment.id, note.trim()),
+    onSuccess: async () => {
+      await invalidate(queryClient);
+      onClose();
+    },
+  });
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    run.mutate();
+  };
+
+  return (
+    <section
+      aria-labelledby="payment-action-title"
+      className={cn(
+        "rounded-xl border bg-white p-4",
+        refund ? "border-rose-300" : "border-brand-300",
+      )}
+    >
+      <h2 id="payment-action-title" className="font-semibold text-slate-900">
+        {refund
+          ? t("admin.payments.refundOf", { number: payment.receipt_number ?? payment.reference })
+          : t("admin.payments.confirmOf", { reference: payment.reference })}
+      </h2>
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-4">
+        <dt className="text-slate-500">{t("admin.columns.organization")}</dt>
+        <dd className="font-medium text-slate-900">{payment.organization_name}</dd>
+        <dt className="text-slate-500">{t("billing.amount")}</dt>
+        <dd className="font-medium text-slate-900 tabular-nums">
+          {formatPrice(payment.amount, payment.currency, i18n.language)}
+        </dd>
+        <dt className="text-slate-500">{t("billing.description")}</dt>
+        <dd>
+          {t(`billing.plans.${payment.plan}`)} · {t(`site.pricing.cycles.${payment.cycle}`)}
+        </dd>
+        <dt className="text-slate-500">{t("billing.method")}</dt>
+        <dd>{t(`billing.methods.${payment.method}`)}</dd>
+      </dl>
+      <p className="mt-3 text-sm text-slate-600">
+        {refund ? t("admin.payments.refundIntro") : t("admin.payments.confirmIntro")}
+      </p>
+      <form onSubmit={submit} className="mt-3 grid gap-3 sm:grid-cols-2">
+        <Field
+          label={refund ? t("admin.payments.refundReason") : t("admin.payments.internalNote")}
+          hint={t("admin.payments.noteHint")}
+          required={refund}
+          minLength={refund ? 3 : undefined}
+          maxLength={500}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+        {askCode && (
+          <Field
+            label={t("auth.otpCode")}
+            hint={t("account.recoveryHint")}
+            autoComplete="one-time-code"
+            required
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+          />
+        )}
+        <div className="flex flex-wrap gap-2 sm:col-span-2">
+          <Button
+            type="submit"
+            className={refund ? "bg-rose-700 hover:bg-rose-800" : undefined}
+            disabled={run.isPending}
+          >
+            {refund ? t("admin.payments.refundSubmit") : t("admin.payments.confirm")}
+          </Button>
+          <Button type="button" variant="ghost" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+        </div>
+        <div className="sm:col-span-2">
+          <ErrorText error={run.error} />
+        </div>
+      </form>
+    </section>
   );
 }
 

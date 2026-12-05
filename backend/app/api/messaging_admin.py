@@ -27,7 +27,7 @@ from app.schemas.messaging import (
     SmsStatus,
     WhatsAppStatus,
 )
-from app.services import mailer, messaging, sms
+from app.services import audit, mailer, messaging, sms
 
 router = APIRouter(prefix="/admin/messaging", tags=["administration"])
 
@@ -101,10 +101,17 @@ async def overview(_: PlatformAdmin, session: SessionDep) -> MessagingOverview:
 
 @router.put("/settings", response_model=MessagingSettingsIO)
 async def update_settings(
-    body: MessagingSettingsIO, _: PlatformAdmin, session: SessionDep
+    body: MessagingSettingsIO, admin: PlatformAdmin, session: SessionDep
 ) -> MessagingSettingsIO:
     values = messaging.MessagingSettings(**body.model_dump())
     await messaging.save_settings(session, values)
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        action="messaging.update_settings",
+        entity_type="messaging",
+        data=body.model_dump(),
+    )
     await session.commit()
     return _settings_io(values)
 
@@ -126,8 +133,25 @@ async def check(_: PlatformAdmin) -> MessagingCheck:
 
 
 @router.post("/test", response_model=MessagingTestOut)
-async def send_test(body: MessagingTestIn, _: PlatformAdmin) -> MessagingTestOut:
-    """Envoi d'essai à un numéro ou une adresse donnés par l'équipe de la plateforme."""
+async def send_test(
+    body: MessagingTestIn, admin: PlatformAdmin, session: SessionDep
+) -> MessagingTestOut:
+    """Envoi d'essai à un numéro ou une adresse donnés par l'équipe de la plateforme ; inscrit
+    au journal de la plateforme avec le destinataire masqué."""
+    result = await _send_test(body)
+    to = body.to.strip()
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        action="messaging.send_test",
+        entity_type="messaging",
+        data={"channel": body.channel, "to": f"…{to[-4:]}", "ok": result.ok},
+    )
+    await session.commit()
+    return result
+
+
+async def _send_test(body: MessagingTestIn) -> MessagingTestOut:
     app = get_settings().app_name
     text = f"{app} : message d'essai / test message."
     if body.channel == "email":

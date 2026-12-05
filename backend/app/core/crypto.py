@@ -107,6 +107,16 @@ def totp_now(secret: str, at: float | None = None) -> str:
     return _code(secret, int((at or time.time()) // TOTP_STEP))
 
 
+def totp_step(secret: str, code: str, at: float | None = None) -> int | None:
+    """Période du code s'il est valable (courante ou voisine), sinon None."""
+    code = code.strip().replace(" ", "")
+    counter = int((at or time.time()) // TOTP_STEP)
+    for delta in (-1, 0, 1):
+        if hmac.compare_digest(_code(secret, counter + delta), code):
+            return counter + delta
+    return None
+
+
 def verify_totp(secret: str, code: str, at: float | None = None) -> bool:
     """Accepte le code de la période courante et des périodes voisines (horloge décalée)."""
     code = code.strip().replace(" ", "")

@@ -24,10 +24,18 @@ def tokens(user: User, record: UserSession) -> TokenPair:
     )
 
 
+def lifetime(user: User) -> timedelta:
+    """Durée d'une session sans activité : plus courte pour l'équipe de la plateforme."""
+    settings = get_settings()
+    if user.is_platform_admin:
+        return timedelta(hours=settings.platform_admin_session_hours)
+    return timedelta(days=settings.refresh_token_days)
+
+
 async def open_session(session: AsyncSession, user: User, user_agent: str = "") -> TokenPair:
     record = UserSession(
         user_id=user.id,
-        expires_at=datetime.now(UTC) + timedelta(days=get_settings().refresh_token_days),
+        expires_at=datetime.now(UTC) + lifetime(user),
         user_agent=user_agent[:200],
     )
     session.add(record)
@@ -60,7 +68,7 @@ async def rotate(session: AsyncSession, user: User, claims: Claims) -> TokenPair
         record.generation += 1
         record.rotated_at = now
         # Une session active se prolonge : l'agent qui se connecte régulièrement reste connecté.
-        record.expires_at = now + timedelta(days=get_settings().refresh_token_days)
+        record.expires_at = now + lifetime(user)
         return tokens(user, record)
     recent = record.rotated_at is not None and now - record.rotated_at <= ROTATION_GRACE
     if claims.generation == record.generation - 1 and recent:

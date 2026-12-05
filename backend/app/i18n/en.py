@@ -25,6 +25,9 @@ ERRORS: dict[str, str] = {
     ),
     "Cette adresse e-mail est déjà utilisée": "This email address is already in use",
     "Notification introuvable": "Notification not found",
+    "Un compte d'administration de la plateforme ne peut pas être membre d'une organisation": (
+        "A platform administration account cannot be a member of an organization"
+    ),
     # Paramètres des factures
     "Pas de logo propre à ce client": "This customer has no logo of its own",
     "Logo trop lourd (2 Mo au plus)": "Logo too large (2 MB max)",

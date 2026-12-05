@@ -27,7 +27,7 @@ from app.schemas.services import (
     ServiceRequestOut,
     ServiceRequestUpdate,
 )
-from app.services import mailer, ratelimit
+from app.services import audit, mailer, ratelimit
 
 logger = logging.getLogger(__name__)
 
@@ -134,7 +134,7 @@ async def _get(session: SessionDep, request_id: UUID) -> ServiceRequest:
 
 @admin_router.patch("/{request_id}", response_model=ServiceRequestOut)
 async def update_service_request(
-    request_id: UUID, body: ServiceRequestUpdate, _: PlatformAdmin, session: SessionDep
+    request_id: UUID, body: ServiceRequestUpdate, admin: PlatformAdmin, session: SessionDep
 ) -> ServiceRequestOut:
     entry = await _get(session, request_id)
     if body.status is not None:
@@ -142,6 +142,14 @@ async def update_service_request(
     if body.note is not None:
         entry.note = body.note
     entry.updated_at = datetime.now(UTC)
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        action="service_request.update_service_request",
+        entity_type="service_request",
+        entity_id=request_id,
+        data=body.model_dump(exclude_none=True),
+    )
     await session.commit()
     await session.refresh(entry)
     return ServiceRequestOut.model_validate(entry)
@@ -149,9 +157,16 @@ async def update_service_request(
 
 @admin_router.delete("/{request_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_service_request(
-    request_id: UUID, _: PlatformAdmin, session: SessionDep
+    request_id: UUID, admin: PlatformAdmin, session: SessionDep
 ) -> Response:
     """Effacement à la demande de la personne (droit à l'effacement) ou d'une demande inutile."""
     await session.delete(await _get(session, request_id))
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        action="service_request.delete_service_request",
+        entity_type="service_request",
+        entity_id=request_id,
+    )
     await session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

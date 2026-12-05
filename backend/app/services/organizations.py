@@ -2,12 +2,17 @@ import re
 import secrets
 import unicodedata
 
+from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.db import bind_org
 from app.models import AccountType, Membership, Organization, Role, User
 from app.services import audit, billing
+
+PLATFORM_ADMIN_NOT_MEMBER = (
+    "Un compte d'administration de la plateforme ne peut pas être membre d'une organisation"
+)
 
 
 def slugify(value: str) -> str:
@@ -34,6 +39,9 @@ async def create_organization(
     cycle: str = "monthly",
 ) -> Organization:
     """Crée l'espace, son administrateur et son abonnement (essai de la formule choisie)."""
+    if owner.is_platform_admin:
+        # L'équipe de la plateforme reste hors des espaces clients (séparation des rôles).
+        raise HTTPException(status.HTTP_409_CONFLICT, PLATFORM_ADMIN_NOT_MEMBER)
     org = Organization(
         name=name, slug=await unique_slug(session, name), default_language=default_language
     )

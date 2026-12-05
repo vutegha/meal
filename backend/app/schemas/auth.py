@@ -44,7 +44,8 @@ class LoginIn(BaseModel):
     # Même plafond qu'à l'inscription : un mot de passe démesuré coûterait cher à vérifier.
     password: str = Field(max_length=128)
     # Code de l'application d'authentification, quand la double authentification est active.
-    otp: str | None = Field(default=None, max_length=10)
+    # Ou l'un des codes de secours (xxxxx-xxxxx).
+    otp: str | None = Field(default=None, max_length=16)
 
 
 class RefreshIn(BaseModel):
@@ -89,11 +90,17 @@ class TotpSetupOut(BaseModel):
 class AccountDeleteIn(BaseModel):
     password: str = Field(max_length=128)
     # Code de double authentification, quand elle est active.
-    code: str | None = Field(default=None, max_length=10)
+    code: str | None = Field(default=None, max_length=16)
 
 
 class TotpCodeIn(BaseModel):
-    code: str = Field(min_length=6, max_length=10)
+    code: str = Field(min_length=6, max_length=16)
+
+
+class RecoveryCodesOut(BaseModel):
+    """Codes de secours, montrés une seule fois : seule leur empreinte est gardée."""
+
+    recovery_codes: list[str]
 
 
 class SessionOut(BaseModel):

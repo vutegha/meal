@@ -95,7 +95,7 @@ async def get_platform(_: PlatformAdmin, session: SessionDep) -> PlatformInvoici
 
 @router.put(ADMIN, response_model=PlatformInvoicingOut)
 async def update_platform(
-    body: InvoiceIssuer, _: PlatformAdmin, session: SessionDep
+    body: InvoiceIssuer, admin: PlatformAdmin, session: SessionDep
 ) -> PlatformInvoicingOut:
     """Remplace les valeurs de la plateforme ; un champ vide revient à la valeur par défaut."""
     row = await svc.settings_row(session, None, create=True)
@@ -110,6 +110,13 @@ async def update_platform(
             *(row.head_office_history or []),
             {"address": before, "until": today},
         ]
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        action="invoicing.platform_updated",
+        entity_type="invoice_settings",
+        data={"issuer": row.issuer},
+    )
     await session.commit()
     return await _platform_out(session)
 
@@ -153,22 +160,34 @@ async def platform_logo(_: PlatformAdmin, session: SessionDep) -> Response:
 
 @router.put(f"{ADMIN}/logo", response_model=PlatformInvoicingOut)
 async def upload_platform_logo(
-    file: UploadFile, _: PlatformAdmin, session: SessionDep
+    file: UploadFile, admin: PlatformAdmin, session: SessionDep
 ) -> PlatformInvoicingOut:
     logo = await _read_logo(file)
     row = await svc.settings_row(session, None, create=True)
     assert row is not None
     row.logo, row.logo_type = logo, "image/png"
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        action="invoicing.upload_platform_logo",
+        entity_type="invoicing",
+    )
     await session.commit()
     return await _platform_out(session)
 
 
 @router.delete(f"{ADMIN}/logo", response_model=PlatformInvoicingOut)
-async def delete_platform_logo(_: PlatformAdmin, session: SessionDep) -> PlatformInvoicingOut:
+async def delete_platform_logo(admin: PlatformAdmin, session: SessionDep) -> PlatformInvoicingOut:
     """Revient au logo par défaut."""
     row = await svc.settings_row(session, None)
     if row is not None:
         row.logo, row.logo_type = None, ""
+        audit.platform(
+            session,
+            actor_id=admin.id,
+            action="invoicing.delete_platform_logo",
+            entity_type="invoicing",
+        )
         await session.commit()
     return await _platform_out(session)
 
@@ -212,24 +231,40 @@ async def org_logo(org_id: UUID, _: PlatformAdmin, session: SessionDep) -> Respo
 
 @router.put(f"{ADMIN}/orgs/{{org_id}}/logo", response_model=OrgInvoicingOut)
 async def upload_org_logo(
-    org_id: UUID, file: UploadFile, _: PlatformAdmin, session: SessionDep
+    org_id: UUID, file: UploadFile, admin: PlatformAdmin, session: SessionDep
 ) -> OrgInvoicingOut:
     organization = await _organization(session, org_id)
     logo = await _read_logo(file)
     row = await svc.settings_row(session, org_id, create=True)
     assert row is not None
     row.logo, row.logo_type = logo, "image/png"
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        action="invoicing.upload_org_logo",
+        entity_type="invoicing",
+        organization_id=org_id,
+    )
     await session.commit()
     return await _org_out(session, organization)
 
 
 @router.delete(f"{ADMIN}/orgs/{{org_id}}/logo", response_model=OrgInvoicingOut)
-async def delete_org_logo(org_id: UUID, _: PlatformAdmin, session: SessionDep) -> OrgInvoicingOut:
+async def delete_org_logo(
+    org_id: UUID, admin: PlatformAdmin, session: SessionDep
+) -> OrgInvoicingOut:
     """Revient au logo de la plateforme."""
     organization = await _organization(session, org_id)
     row = await svc.settings_row(session, org_id)
     if row is not None:
         row.logo, row.logo_type = None, ""
+        audit.platform(
+            session,
+            actor_id=admin.id,
+            action="invoicing.delete_org_logo",
+            entity_type="invoicing",
+            organization_id=org_id,
+        )
         await session.commit()
     return await _org_out(session, organization)
 

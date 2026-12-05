@@ -4,7 +4,7 @@ import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button, Card, ErrorText, Field } from "@/components/ui";
-import { api, type TotpSetup } from "@/lib/api";
+import { api, type RecoveryCodes, type TotpSetup } from "@/lib/api";
 import { meQuery } from "@/lib/queries";
 import { endSession } from "@/lib/session";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -30,7 +30,7 @@ export function AccountPage() {
       <NotificationsCard alerts={me.email_alerts} digest={me.email_digest} />
       <PhoneAlertsCard phone={me.phone ?? ""} enabled={me.phone_alerts ?? false} />
       <PasswordCard />
-      <TotpCard enabled={me.totp_enabled} />
+      <TotpCard enabled={me.totp_enabled} codesLeft={me.recovery_codes_left} />
       <SessionsCard />
       <DeleteAccountCard totp={me.totp_enabled} />
     </div>
@@ -90,28 +90,34 @@ function PasswordCard() {
   );
 }
 
-function TotpCard({ enabled }: { enabled: boolean }) {
+function TotpCard({ enabled, codesLeft }: { enabled: boolean; codesLeft: number }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [setup, setSetup] = useState<TotpSetup | null>(null);
   const [code, setCode] = useState("");
+  // Codes de secours tout juste créés : montrés une seule fois.
+  const [codes, setCodes] = useState<string[] | null>(null);
   const done = async () => {
     setSetup(null);
     setCode("");
     await queryClient.invalidateQueries({ queryKey: ["me"] });
   };
+  const showCodes = async (result: RecoveryCodes) => {
+    setCodes(result.recovery_codes);
+    await done();
+  };
   const start = useMutation({ mutationFn: api.totpSetup, onSuccess: setSetup });
-  const enable = useMutation({ mutationFn: () => api.totpEnable(code), onSuccess: done });
+  const enable = useMutation({ mutationFn: () => api.totpEnable(code), onSuccess: showCodes });
+  const renew = useMutation({
+    mutationFn: () => api.totpRecoveryCodes(code),
+    onSuccess: showCodes,
+  });
   const disable = useMutation({ mutationFn: () => api.totpDisable(code), onSuccess: done });
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    (enabled ? disable : enable).mutate();
-  };
-  const codeField = (
+  const codeField = (hint?: string) => (
     <Field
       label={t("auth.otpCode")}
-      inputMode="numeric"
+      hint={hint}
       autoComplete="one-time-code"
       required
       value={code}
@@ -119,27 +125,78 @@ function TotpCard({ enabled }: { enabled: boolean }) {
     />
   );
 
+  if (codes) {
+    return (
+      <Card title={t("account.recoveryTitle")}>
+        <p className="mb-3 text-sm text-slate-600">{t("account.recoveryIntro")}</p>
+        <ul className="mb-4 grid max-w-sm grid-cols-2 gap-2 font-mono text-sm">
+          {codes.map((c) => (
+            <li key={c} className="rounded bg-slate-100 px-2 py-1 text-center">
+              {c}
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="ghost"
+            onClick={() => void navigator.clipboard?.writeText(codes.join("\n"))}
+          >
+            {t("account.recoveryCopy")}
+          </Button>
+          <Button onClick={() => setCodes(null)}>{t("account.recoveryDone")}</Button>
+        </div>
+      </Card>
+    );
+  }
+
   return (
     <Card title={t("account.totp")}>
       <p className="mb-3 text-sm text-slate-600">
         {enabled ? t("account.totpOn") : t("account.totpIntro")}
       </p>
       {enabled ? (
-        <form onSubmit={submit} className="max-w-xs space-y-3">
-          {codeField}
-          <ErrorText error={disable.error} />
-          <Button type="submit" variant="danger" disabled={disable.isPending}>
-            {t("account.totpDisable")}
-          </Button>
+        <form
+          onSubmit={(event: FormEvent) => {
+            event.preventDefault();
+            renew.mutate();
+          }}
+          className="max-w-md space-y-3"
+        >
+          <p className={codesLeft <= 3 ? "text-sm text-amber-700" : "text-sm text-slate-600"}>
+            {t("account.recoveryLeft", { count: codesLeft })}
+            {codesLeft <= 3 && <span className="block">{t("account.recoveryLow")}</span>}
+          </p>
+          {codeField(t("account.recoveryHint"))}
+          <ErrorText error={renew.error ?? disable.error} />
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" disabled={renew.isPending}>
+              {t("account.recoveryRenew")}
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              disabled={disable.isPending || !code}
+              onClick={() => disable.mutate()}
+            >
+              {t("account.totpDisable")}
+            </Button>
+          </div>
+          <p className="text-xs text-slate-500">{t("account.recoveryRenewHint")}</p>
         </form>
       ) : setup ? (
-        <form onSubmit={submit} className="space-y-3">
+        <form
+          onSubmit={(event: FormEvent) => {
+            event.preventDefault();
+            enable.mutate();
+          }}
+          className="space-y-3"
+        >
           <p className="text-sm">{t("account.totpScan")}</p>
           <img src={setup.qr_svg} alt={t("account.totpQr")} className="h-44 w-44" />
           <p className="text-xs text-slate-500">
             {t("account.totpManual")} <code className="break-all">{setup.secret}</code>
           </p>
-          <div className="max-w-xs">{codeField}</div>
+          <div className="max-w-xs">{codeField()}</div>
           <ErrorText error={enable.error} />
           <Button type="submit" disabled={enable.isPending}>
             {t("account.totpConfirm")}

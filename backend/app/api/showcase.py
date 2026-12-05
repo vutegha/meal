@@ -27,7 +27,7 @@ from app.schemas.showcase import (
     TestimonialIn,
     TestimonialOut,
 )
-from app.services import invoicing
+from app.services import audit, invoicing
 
 public_router = APIRouter(prefix="/public", tags=["site public"])
 admin_router = APIRouter(prefix="/admin/showcase", tags=["administration"])
@@ -181,12 +181,21 @@ async def list_showcase(_: PlatformAdmin, session: SessionDep) -> ShowcaseAdminO
 
 @admin_router.post("/references", response_model=ReferenceOut, status_code=status.HTTP_201_CREATED)
 async def create_reference(
-    body: ReferenceIn, _: PlatformAdmin, session: SessionDep
+    body: ReferenceIn, admin: PlatformAdmin, session: SessionDep
 ) -> ReferenceOut:
     row = SiteReference(**body.model_dump())
     row.name = row.name.strip()
     row.website = row.website.strip()
     session.add(row)
+    await session.flush()
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        action="showcase.create_reference",
+        entity_type="showcase",
+        entity_id=row.id,
+        data={"name": row.name},
+    )
     await session.commit()
     await session.refresh(row)
     return _reference_out(row)
@@ -194,19 +203,33 @@ async def create_reference(
 
 @admin_router.put("/references/{reference_id}", response_model=ReferenceOut)
 async def update_reference(
-    reference_id: UUID, body: ReferenceIn, _: PlatformAdmin, session: SessionDep
+    reference_id: UUID, body: ReferenceIn, admin: PlatformAdmin, session: SessionDep
 ) -> ReferenceOut:
     row = await _get(session, SiteReference, reference_id)
     for key, value in body.model_dump().items():
         setattr(row, key, value.strip() if isinstance(value, str) else value)
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        action="showcase.update_reference",
+        entity_type="showcase",
+        entity_id=reference_id,
+    )
     await session.commit()
     await session.refresh(row)
     return _reference_out(row)
 
 
 @admin_router.delete("/references/{reference_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_reference(reference_id: UUID, _: PlatformAdmin, session: SessionDep) -> None:
+async def delete_reference(reference_id: UUID, admin: PlatformAdmin, session: SessionDep) -> None:
     await session.delete(await _get(session, SiteReference, reference_id))
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        action="showcase.delete_reference",
+        entity_type="showcase",
+        entity_id=reference_id,
+    )
     await session.commit()
 
 
@@ -220,19 +243,35 @@ async def admin_logo(reference_id: UUID, _: PlatformAdmin, session: SessionDep) 
 
 @admin_router.put("/references/{reference_id}/logo", response_model=ReferenceOut)
 async def upload_logo(
-    reference_id: UUID, file: UploadFile, _: PlatformAdmin, session: SessionDep
+    reference_id: UUID, file: UploadFile, admin: PlatformAdmin, session: SessionDep
 ) -> ReferenceOut:
     row = await _get(session, SiteReference, reference_id)
     row.logo = await _image(file)
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        action="showcase.upload_logo",
+        entity_type="showcase",
+        entity_id=reference_id,
+    )
     await session.commit()
     await session.refresh(row)
     return _reference_out(row)
 
 
 @admin_router.delete("/references/{reference_id}/logo", response_model=ReferenceOut)
-async def delete_logo(reference_id: UUID, _: PlatformAdmin, session: SessionDep) -> ReferenceOut:
+async def delete_logo(
+    reference_id: UUID, admin: PlatformAdmin, session: SessionDep
+) -> ReferenceOut:
     row = await _get(session, SiteReference, reference_id)
     row.logo = None
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        action="showcase.delete_logo",
+        entity_type="showcase",
+        entity_id=reference_id,
+    )
     await session.commit()
     await session.refresh(row)
     return _reference_out(row)
@@ -242,13 +281,22 @@ async def delete_logo(reference_id: UUID, _: PlatformAdmin, session: SessionDep)
     "/testimonials", response_model=TestimonialOut, status_code=status.HTTP_201_CREATED
 )
 async def create_testimonial(
-    body: TestimonialIn, _: PlatformAdmin, session: SessionDep
+    body: TestimonialIn, admin: PlatformAdmin, session: SessionDep
 ) -> TestimonialOut:
     row = SiteTestimonial(
         **{k: v.strip() if isinstance(v, str) else v for k, v in body.model_dump().items()}
     )
     _check_testimonial(row)
     session.add(row)
+    await session.flush()
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        action="showcase.create_testimonial",
+        entity_type="showcase",
+        entity_id=row.id,
+        data={"name": row.author_name},
+    )
     await session.commit()
     await session.refresh(row)
     return _testimonial_out(row)
@@ -256,20 +304,36 @@ async def create_testimonial(
 
 @admin_router.put("/testimonials/{testimonial_id}", response_model=TestimonialOut)
 async def update_testimonial(
-    testimonial_id: UUID, body: TestimonialIn, _: PlatformAdmin, session: SessionDep
+    testimonial_id: UUID, body: TestimonialIn, admin: PlatformAdmin, session: SessionDep
 ) -> TestimonialOut:
     row = await _get(session, SiteTestimonial, testimonial_id)
     for key, value in body.model_dump().items():
         setattr(row, key, value.strip() if isinstance(value, str) else value)
     _check_testimonial(row)
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        action="showcase.update_testimonial",
+        entity_type="showcase",
+        entity_id=testimonial_id,
+    )
     await session.commit()
     await session.refresh(row)
     return _testimonial_out(row)
 
 
 @admin_router.delete("/testimonials/{testimonial_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_testimonial(testimonial_id: UUID, _: PlatformAdmin, session: SessionDep) -> None:
+async def delete_testimonial(
+    testimonial_id: UUID, admin: PlatformAdmin, session: SessionDep
+) -> None:
     await session.delete(await _get(session, SiteTestimonial, testimonial_id))
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        action="showcase.delete_testimonial",
+        entity_type="showcase",
+        entity_id=testimonial_id,
+    )
     await session.commit()
 
 
@@ -283,10 +347,17 @@ async def admin_photo(testimonial_id: UUID, _: PlatformAdmin, session: SessionDe
 
 @admin_router.put("/testimonials/{testimonial_id}/photo", response_model=TestimonialOut)
 async def upload_photo(
-    testimonial_id: UUID, file: UploadFile, _: PlatformAdmin, session: SessionDep
+    testimonial_id: UUID, file: UploadFile, admin: PlatformAdmin, session: SessionDep
 ) -> TestimonialOut:
     row = await _get(session, SiteTestimonial, testimonial_id)
     row.photo = await _image(file)
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        action="showcase.upload_photo",
+        entity_type="showcase",
+        entity_id=testimonial_id,
+    )
     await session.commit()
     await session.refresh(row)
     return _testimonial_out(row)
@@ -294,10 +365,17 @@ async def upload_photo(
 
 @admin_router.delete("/testimonials/{testimonial_id}/photo", response_model=TestimonialOut)
 async def delete_photo(
-    testimonial_id: UUID, _: PlatformAdmin, session: SessionDep
+    testimonial_id: UUID, admin: PlatformAdmin, session: SessionDep
 ) -> TestimonialOut:
     row = await _get(session, SiteTestimonial, testimonial_id)
     row.photo = None
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        action="showcase.delete_photo",
+        entity_type="showcase",
+        entity_id=testimonial_id,
+    )
     await session.commit()
     await session.refresh(row)
     return _testimonial_out(row)

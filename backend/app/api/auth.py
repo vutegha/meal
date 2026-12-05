@@ -20,6 +20,7 @@ from app.schemas.auth import (
     PasswordChangeIn,
     PasswordForgotIn,
     PasswordResetIn,
+    RecoveryCodesOut,
     RefreshIn,
     RegisterIn,
     SessionOut,
@@ -28,7 +29,7 @@ from app.schemas.auth import (
     TotpSetupOut,
 )
 from app.schemas.organization import MeOut, my_organization
-from app.services import accounts, billing, mailer, passwords, ratelimit, sessions, sms
+from app.services import accounts, billing, mailer, mfa, passwords, ratelimit, sessions, sms
 from app.services.organizations import create_organization
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -104,8 +105,7 @@ async def login(body: LoginIn, request: Request, session: SessionDep) -> TokenPa
                 "Code de vérification requis",
                 headers={OTP_HEADER: "1"},
             )
-        secret = crypto.decrypt(user.totp_secret)
-        if secret is None or not crypto.verify_totp(secret, body.otp):
+        if not mfa.verify(user, body.otp):
             for key in keys:
                 await ratelimit.add_failure(key)
             raise HTTPException(
@@ -244,22 +244,37 @@ async def totp_setup(user: CurrentUser, session: SessionDep) -> TotpSetupOut:
     )
 
 
-@router.post("/totp/enable", status_code=status.HTTP_204_NO_CONTENT)
-async def totp_enable(body: TotpCodeIn, user: CurrentUser, session: SessionDep) -> None:
-    secret = crypto.decrypt(user.totp_secret) if user.totp_secret else None
-    if secret is None or not crypto.verify_totp(secret, body.code):
+@router.post("/totp/enable", response_model=RecoveryCodesOut)
+async def totp_enable(body: TotpCodeIn, user: CurrentUser, session: SessionDep) -> RecoveryCodesOut:
+    """Active la double authentification et remet les codes de secours, montrés une fois."""
+    if not mfa.accept_totp(user, body.code):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Code incorrect")
     user.totp_enabled_at = user.totp_enabled_at or datetime.now(UTC)
+    codes = mfa.new_recovery_codes(user)
     await session.commit()
+    return RecoveryCodesOut(recovery_codes=codes)
+
+
+@router.post("/totp/recovery-codes", response_model=RecoveryCodesOut)
+async def totp_recovery_codes(
+    body: TotpCodeIn, user: CurrentUser, session: SessionDep
+) -> RecoveryCodesOut:
+    """Remplace les codes de secours (les anciens ne valent plus rien)."""
+    if not user.totp_enabled_at or not mfa.verify(user, body.code):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Code incorrect")
+    codes = mfa.new_recovery_codes(user)
+    await session.commit()
+    return RecoveryCodesOut(recovery_codes=codes)
 
 
 @router.post("/totp/disable", status_code=status.HTTP_204_NO_CONTENT)
 async def totp_disable(body: TotpCodeIn, user: CurrentUser, session: SessionDep) -> None:
-    secret = crypto.decrypt(user.totp_secret) if user.totp_secret else None
-    if not user.totp_enabled_at or secret is None or not crypto.verify_totp(secret, body.code):
+    if not user.totp_enabled_at or not mfa.verify(user, body.code):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Code incorrect")
     user.totp_secret = None
     user.totp_enabled_at = None
+    user.totp_last_step = None
+    user.totp_recovery_codes = []
     await session.commit()
 
 
@@ -338,8 +353,9 @@ async def me(user: CurrentUser, session: SessionDep) -> MeOut:
         is_platform_admin=user.is_platform_admin,
         must_change_password=user.must_change_password,
         totp_enabled=user.totp_enabled_at is not None,
+        recovery_codes_left=len(user.totp_recovery_codes or []),
         # Administrateur sans double authentification : l'interface le lui recommande.
-        mfa_recommended=admin and user.totp_enabled_at is None,
+        mfa_recommended=(admin or user.is_platform_admin) and user.totp_enabled_at is None,
         organizations=[
             my_organization(m)
             for m in sorted(memberships, key=lambda m: m.organization.name.lower())

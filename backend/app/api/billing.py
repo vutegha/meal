@@ -234,13 +234,14 @@ async def cancel_addon(
 
 
 @router.get("/orgs/{org_id}/billing/payments", response_model=list[PaymentOut])
-async def list_payments(org_id: UUID, _: OrgAdmin, session: SessionDep) -> list[Payment]:
+async def list_payments(org_id: UUID, _: OrgAdmin, session: SessionDep) -> list[PaymentOut]:
     rows = await session.scalars(
         select(Payment)
         .where(Payment.organization_id == org_id)
         .order_by(Payment.created_at.desc(), Payment.id)
     )
-    return list(rows)
+    # La note de l'équipe de la plateforme (motif, référence interne) reste au back-office.
+    return [PaymentOut.model_validate(row).model_copy(update={"note": ""}) for row in rows]
 
 
 async def _payment(

@@ -40,7 +40,7 @@ from app.schemas.admin import (
     AdminSummary,
 )
 from app.schemas.billing import PaymentOut
-from app.services import audit, invoicing
+from app.services import audit, invoicing, mfa
 from app.services import billing as svc
 
 router = APIRouter(prefix="/admin", tags=["administration"])
@@ -237,10 +237,20 @@ async def update_subscription(
         sub.cancel_at_period_end = body.cancel_at_period_end
 
     after = _snapshot(sub)
+    # Le client voit le changement dans son journal ; la note interne reste à la plateforme.
     audit.record(
         session,
         organization_id=org_id,
         actor_id=admin.id,
+        action="subscription.admin_updated",
+        entity_type="subscription",
+        entity_id=sub.id,
+        data={"before": before, "after": after},
+    )
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        organization_id=org_id,
         action="subscription.admin_updated",
         entity_type="subscription",
         entity_id=sub.id,
@@ -349,7 +359,21 @@ async def _row(session: AsyncSession, payment: Payment) -> AdminPaymentRow:
     return row
 
 
-def _log(session: AsyncSession, admin: User, payment: Payment, action: str, **data: object) -> None:
+def _log(
+    session: AsyncSession,
+    admin: User,
+    payment: Payment,
+    action: str,
+    note: str = "",
+    **data: object,
+) -> None:
+    """Journal de l'organisation (sans la note interne) et journal de la plateforme (avec)."""
+    facts = {
+        "amount": str(payment.amount),
+        "reference": payment.reference,
+        "receipt_number": payment.receipt_number,
+        **data,
+    }
     audit.record(
         session,
         organization_id=payment.organization_id,
@@ -357,12 +381,16 @@ def _log(session: AsyncSession, admin: User, payment: Payment, action: str, **da
         action=action,
         entity_type="payment",
         entity_id=payment.id,
-        data={
-            "amount": str(payment.amount),
-            "reference": payment.reference,
-            "receipt_number": payment.receipt_number,
-            **data,
-        },
+        data=facts,
+    )
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        organization_id=payment.organization_id,
+        action=action,
+        entity_type="payment",
+        entity_id=payment.id,
+        data={**facts, **({"note": note} if note else {})},
     )
 
 
@@ -388,6 +416,9 @@ async def confirm_payment(
 async def refund_payment(
     payment_id: UUID, body: AdminPaymentRefund, admin: PlatformAdmin, session: SessionDep
 ) -> AdminPaymentRow:
+    # Geste irréversible : le code de double authentification est redemandé.
+    if admin.totp_enabled_at and not mfa.verify(admin, body.code):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Code de vérification incorrect")
     payment = await _get_payment(session, payment_id, for_update=True)
     sub = await svc.get_subscription(session, payment.organization_id, for_update=True)
     await svc.refund(session, sub, payment, recorded_by=admin.id, note=body.note)

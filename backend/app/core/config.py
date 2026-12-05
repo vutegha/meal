@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     secret_key: str = "change-me-in-production"
     access_token_minutes: int = 15
     refresh_token_days: int = 7
+    # Équipe de la plateforme : session plus courte (heures), le back-office touche à l'argent.
+    platform_admin_session_hours: int = 12
     cors_origins: list[str] = ["http://localhost:5173"]
     # Connexion : au-delà de N échecs dans la fenêtre, refus (429) jusqu'à sa fin. Un compteur
     # par adresse e-mail, un autre par adresse IP. "redis" (partagé) ou "memory".

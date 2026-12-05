@@ -82,6 +82,8 @@ class MeOut(UserOut):
     organizations: list[MyOrganizationOut]
     must_change_password: bool = False
     totp_enabled: bool = False
+    # Codes de secours de la double authentification encore utilisables.
+    recovery_codes_left: int = 0
     mfa_recommended: bool = False
 
 

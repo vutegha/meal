@@ -1,10 +1,11 @@
 import inspect
 import secrets
+import time
 from datetime import UTC, datetime, timedelta
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import update
+from sqlalchemy import text, update
 
 from app.core import crypto
 from app.core.config import get_settings
@@ -149,6 +150,11 @@ async def test_forgot_password_sends_email(
     assert r.status_code == 200
 
 
+def _next_code(secret: str, steps: int = 1) -> str:
+    """Code d'une période suivante (encore accepté : horloge décalée d'une période)."""
+    return crypto.totp_now(secret, at=time.time() + 30 * steps)
+
+
 async def test_two_factor_login(client: AsyncClient) -> None:
     ctx = await register(client, "a@example.org")
     h = ctx["headers"]
@@ -159,19 +165,48 @@ async def test_two_factor_login(client: AsyncClient) -> None:
     )
     secret = setup["secret"]
     bad = await client.post(f"{AUTH}/totp/enable", headers=h, json={"code": "000000"})
-    assert bad.status_code == 422 or crypto.totp_now(secret) == "000000"
-    r = await client.post(f"{AUTH}/totp/enable", headers=h, json={"code": crypto.totp_now(secret)})
-    assert r.status_code == 204
+    assert bad.status_code == 422 or crypto.totp_now(secret, at=time.time() - 30) == "000000"
+    code = crypto.totp_now(secret, at=time.time() - 30)
+    r = await client.post(f"{AUTH}/totp/enable", headers=h, json={"code": code})
+    assert r.status_code == 200
+    recovery = r.json()["recovery_codes"]
+    assert len(recovery) == 10 and len(set(recovery)) == 10
     me = (await client.get(f"{AUTH}/me", headers=h)).json()
     assert me["totp_enabled"] is True and me["mfa_recommended"] is False
+    assert me["recovery_codes_left"] == 10
 
     creds = {"email": "a@example.org", "password": PASSWORD}
     r = await client.post(f"{AUTH}/login", json=creds)
     assert r.status_code == 401 and r.headers["x-otp-required"] == "1"
+    # Un code déjà accepté ne ressert pas, même encore valable.
+    r = await client.post(f"{AUTH}/login", json={**creds, "otp": code})
+    assert r.status_code == 401
     r = await client.post(f"{AUTH}/login", json={**creds, "otp": crypto.totp_now(secret)})
     assert r.status_code == 200
+    r = await client.post(f"{AUTH}/login", json={**creds, "otp": crypto.totp_now(secret)})
+    assert r.status_code == 401
 
-    r = await client.post(f"{AUTH}/totp/disable", headers=h, json={"code": crypto.totp_now(secret)})
+    # Téléphone perdu : un code de secours ouvre la session, une seule fois.
+    r = await client.post(f"{AUTH}/login", json={**creds, "otp": recovery[0].upper()})
+    assert r.status_code == 200
+    r = await client.post(f"{AUTH}/login", json={**creds, "otp": recovery[0]})
+    assert r.status_code == 401
+    assert (await client.get(f"{AUTH}/me", headers=h)).json()["recovery_codes_left"] == 9
+
+    # Nouveaux codes : les anciens ne valent plus rien.
+    r = await client.post(
+        f"{AUTH}/totp/recovery-codes", headers=h, json={"code": _next_code(secret)}
+    )
+    assert r.status_code == 200
+    r = await client.post(f"{AUTH}/login", json={**creds, "otp": recovery[1]})
+    assert r.status_code == 401
+    assert (await client.get(f"{AUTH}/me", headers=h)).json()["recovery_codes_left"] == 10
+
+    r = await client.post(f"{AUTH}/totp/disable", headers=h, json={"code": recovery[2]})
+    assert r.status_code == 422
+    async with owner_engine.begin() as conn:
+        await conn.execute(text("UPDATE users SET totp_last_step = NULL"))
+    r = await client.post(f"{AUTH}/totp/disable", headers=h, json={"code": _next_code(secret)})
     assert r.status_code == 204
     assert (await client.post(f"{AUTH}/login", json=creds)).status_code == 200
 
