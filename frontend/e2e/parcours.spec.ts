@@ -96,7 +96,7 @@ test("du document de projet au rapport narratif validé", async ({ page }) => {
   await expect(page.getByText("Approuvé", { exact: true })).toBeVisible();
   await expect(page.locator("strong", { hasText: "Logo du bailleur" })).toBeVisible();
   const tor = page.waitForEvent("download");
-  await page.getByRole("button", { name: "PDF", exact: true }).last().click();
+  await page.getByRole("button", { name: "⬇ PDF" }).last().click();
   expect((await tor).suggestedFilename()).toMatch(/\.pdf$/);
 
   // Exécution sur le terrain
@@ -130,7 +130,7 @@ test("du document de projet au rapport narratif validé", async ({ page }) => {
   await page.getByRole("button", { name: "Approuver" }).last().click();
   await expect(page.getByText("Approuvé").first()).toBeVisible();
   const report = page.waitForEvent("download");
-  await page.getByRole("button", { name: "PDF", exact: true }).last().click();
+  await page.getByRole("button", { name: "⬇ PDF" }).last().click();
   expect((await report).suggestedFilename()).toMatch(/\.pdf$/);
 
   await page.getByRole("link", { name: "Leçons apprises" }).click();
