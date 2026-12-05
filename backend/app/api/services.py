@@ -15,7 +15,7 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 from sqlalchemy import func, select
 
-from app.api.admin import PlatformAdmin
+from app.api.admin import PlatformAdmin, PlatformOwner
 from app.api.deps import SessionDep
 from app.core.config import get_settings
 from app.models import REQUEST_STATUSES, ServiceRequest
@@ -157,7 +157,7 @@ async def update_service_request(
 
 @admin_router.delete("/{request_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_service_request(
-    request_id: UUID, admin: PlatformAdmin, session: SessionDep
+    request_id: UUID, admin: PlatformOwner, session: SessionDep
 ) -> Response:
     """Effacement à la demande de la personne (droit à l'effacement) ou d'une demande inutile."""
     await session.delete(await _get(session, request_id))

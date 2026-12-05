@@ -13,7 +13,7 @@ from sqlalchemy import delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.api.admin import PlatformAdmin, payment_rows, rows_for
+from app.api.admin import PlatformAdmin, PlatformOwner, payment_rows, rows_for
 from app.api.deps import SessionDep
 from app.models import (
     AccountEvent,
@@ -132,7 +132,7 @@ async def organization_detail(
 
 @router.post("/organizations/{org_id}/suspend", response_model=AdminSubscriptionRow)
 async def suspend_organization(
-    org_id: UUID, body: AdminSuspend, admin: PlatformAdmin, session: SessionDep
+    org_id: UUID, body: AdminSuspend, admin: PlatformOwner, session: SessionDep
 ) -> AdminSubscriptionRow:
     """Ferme l'espace à ses membres (impayé, abus) sans rien effacer."""
     org = await _organization(session, org_id)
@@ -165,7 +165,7 @@ async def suspend_organization(
 
 @router.post("/organizations/{org_id}/reactivate", response_model=AdminSubscriptionRow)
 async def reactivate_organization(
-    org_id: UUID, body: AdminUserAction, admin: PlatformAdmin, session: SessionDep
+    org_id: UUID, body: AdminUserAction, admin: PlatformOwner, session: SessionDep
 ) -> AdminSubscriptionRow:
     org = await _organization(session, org_id)
     if org.suspended_at is None:
@@ -347,7 +347,7 @@ def _log(session: AsyncSession, admin: User, user: User, action: str, reason: st
 
 @router.post("/users/{user_id}/deactivate", response_model=AdminUser)
 async def deactivate_user(
-    user_id: UUID, body: AdminUserAction, admin: PlatformAdmin, session: SessionDep
+    user_id: UUID, body: AdminUserAction, admin: PlatformOwner, session: SessionDep
 ) -> AdminUser:
     """Bloque la connexion (compte compromis, départ) ; rien n'est effacé."""
     if user_id == admin.id:
@@ -364,7 +364,7 @@ async def deactivate_user(
 
 @router.post("/users/{user_id}/reactivate", response_model=AdminUser)
 async def reactivate_user(
-    user_id: UUID, body: AdminUserAction, admin: PlatformAdmin, session: SessionDep
+    user_id: UUID, body: AdminUserAction, admin: PlatformOwner, session: SessionDep
 ) -> AdminUser:
     user = await _user(session, user_id)
     user.is_active = True
@@ -385,7 +385,7 @@ async def revoke_user_sessions(
 
 @router.post("/users/{user_id}/mfa/reset", response_model=AdminUser)
 async def reset_user_mfa(
-    user_id: UUID, body: AdminUserAction, admin: PlatformAdmin, session: SessionDep
+    user_id: UUID, body: AdminUserAction, admin: PlatformOwner, session: SessionDep
 ) -> AdminUser:
     """Téléphone perdu, plus de code de secours : la double authentification est retirée et la
     personne la réactive à la connexion. À faire seulement après avoir vérifié son identité."""

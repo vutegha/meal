@@ -11,7 +11,7 @@ from datetime import UTC, datetime, timedelta
 from fastapi import APIRouter
 from sqlalchemy import func, select
 
-from app.api.admin import PlatformAdmin
+from app.api.admin import PlatformAdmin, PlatformOwner
 from app.api.deps import SessionDep
 from app.api.sms import verify_token
 from app.core.config import get_settings
@@ -101,7 +101,7 @@ async def overview(_: PlatformAdmin, session: SessionDep) -> MessagingOverview:
 
 @router.put("/settings", response_model=MessagingSettingsIO)
 async def update_settings(
-    body: MessagingSettingsIO, admin: PlatformAdmin, session: SessionDep
+    body: MessagingSettingsIO, admin: PlatformOwner, session: SessionDep
 ) -> MessagingSettingsIO:
     values = messaging.MessagingSettings(**body.model_dump())
     await messaging.save_settings(session, values)
@@ -134,7 +134,7 @@ async def check(_: PlatformAdmin) -> MessagingCheck:
 
 @router.post("/test", response_model=MessagingTestOut)
 async def send_test(
-    body: MessagingTestIn, admin: PlatformAdmin, session: SessionDep
+    body: MessagingTestIn, admin: PlatformOwner, session: SessionDep
 ) -> MessagingTestOut:
     """Envoi d'essai à un numéro ou une adresse donnés par l'équipe de la plateforme ; inscrit
     au journal de la plateforme avec le destinataire masqué."""

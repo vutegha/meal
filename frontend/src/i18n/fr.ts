@@ -155,6 +155,10 @@ export const fr = {
     contact: "Contact pour exercer ses droits",
     contactHint: "Repris dans l'accusé de réception. Exemple : protection@ong.org ou +243…",
     saved: "Réglages enregistrés.",
+    access: "Accès aux projets",
+    projectScoping: "Limiter l'accès aux projets de leur équipe",
+    projectScopingHint:
+      "Les agents de terrain, lecteurs et la finance ne voient que les projets dont ils font partie de l'équipe ; les chefs de projet ne modifient que ceux-là. Un projet sans équipe reste ouvert à tous. L'administrateur et le chargé MEAL gardent tout l'espace.",
     person: "Demande d'une personne",
     personIntro:
       "Retrouvez tout ce qui concerne une personne (nom, numéro de téléphone, e-mail) pour lui en remettre une copie ou l'effacer. Le journal garde le nombre d'éléments, jamais ce que vous cherchez.",
@@ -2418,6 +2422,7 @@ export const fr = {
     short: "Back-office",
     open: "Back-office",
     role: "Administrateur de la plateforme",
+    supportRole: "Support (consultation et aide aux comptes)",
     leave: "Quitter le back-office",
     guard: "Accès tracé · aucune donnée de projet",
     groups: {

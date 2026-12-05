@@ -44,7 +44,7 @@ from app.api import (
     tor,
     translations,
 )
-from app.api.deps import refuse_archived_writes
+from app.api.deps import refuse_archived_writes, refuse_outside_team
 from app.core.config import get_settings
 from app.core.db import SessionLocal, check_role
 from app.core.observability import (
@@ -119,7 +119,10 @@ async def translated_validation_error(request: Request, exc: RequestValidationEr
     return await request_validation_exception_handler(request, exc)
 
 
-api = APIRouter(prefix="/api/v1", dependencies=[Depends(refuse_archived_writes)])
+api = APIRouter(
+    prefix="/api/v1",
+    dependencies=[Depends(refuse_outside_team), Depends(refuse_archived_writes)],
+)
 api.include_router(auth.router)
 api.include_router(billing.router)
 api.include_router(organizations.router)

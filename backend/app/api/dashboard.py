@@ -22,6 +22,7 @@ from app.models import (
 )
 from app.schemas.dashboard import Beneficiary, DashboardSummary, OrgDashboard
 from app.services import feedback as fb
+from app.services import scoping
 from app.services.ai import call_structured
 from app.services.dashboard import CATEGORIES, ExpenseRow, Filters, RunGroup, build_dashboard
 
@@ -41,7 +42,7 @@ DashboardReader = Annotated[
 @router.get("/dashboard", response_model=OrgDashboard)
 async def org_dashboard(
     org_id: UUID,
-    _: DashboardReader,
+    member: DashboardReader,
     session: SessionDep,
     year: Annotated[int | None, Query(ge=2000, le=2100)] = None,
     month: Annotated[int | None, Query(ge=1, le=12)] = None,
@@ -51,6 +52,10 @@ async def org_dashboard(
     beneficiary: Beneficiary | None = None,
 ) -> OrgDashboard:
     projects = list(await session.scalars(select(Project).where(Project.organization_id == org_id)))
+    # Accès limité aux projets de l'équipe : le tableau ne compte que les projets visibles.
+    visible = await scoping.visible_projects(session, member)
+    if visible is not None:
+        projects = [p for p in projects if p.id in visible]
     org = ActivityExecution.organization_id == org_id
     run_month = func.date_trunc("month", ActivityExecution.start_date).cast(Date)
     place = func.trim(ActivityExecution.location)
@@ -102,6 +107,9 @@ async def org_dashboard(
             .group_by(BudgetLine.project_id, spent_month)
         )
     ]
+    if visible is not None:
+        executions = [e for e in executions if e.project_id in visible]
+        expenses = [x for x in expenses if x.project_id in visible]
     filters = Filters(
         year=year,
         month=month,
@@ -145,6 +153,9 @@ async def dashboard_summary(
     ).where(FeedbackEntry.organization_id == org_id)
     if project_id:
         entries = entries.where(FeedbackEntry.project_id == project_id)
+    visible = await scoping.visible_projects(session, member)
+    if visible is not None:
+        entries = entries.where(FeedbackEntry.project_id.in_(visible))
     rows = list((await session.execute(entries)).all())
     stats = fb.stats(rows, hidden=0)  # type: ignore[arg-type]
     code = next((p.code for p in board.options.projects if p.id == project_id), "")

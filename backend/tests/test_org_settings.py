@@ -25,6 +25,7 @@ async def test_settings_and_logo(client: AsyncClient) -> None:
         "reminder_upcoming_days": 5,
         "reminder_escalation_days": 7,
         "auto_assign_days": 14,
+        "project_scoping": False,
     }
     assert (await client.patch(url, headers=h, json={"auto_assign_days": 0})).status_code == 422
 

@@ -106,7 +106,9 @@ export function BackOfficeLayout() {
         <LanguageSwitcher tone="dark" className="mb-1 self-start" />
         <Link to="/back-office/compte" className={linkClass(path === "/back-office/compte")}>
           <span className="block font-medium text-white">{me?.full_name}</span>
-          <span className="block text-xs text-slate-400">{t("backoffice.role")}</span>
+          <span className="block text-xs text-slate-400">
+            {me?.platform_role === "support" ? t("backoffice.supportRole") : t("backoffice.role")}
+          </span>
         </Link>
         {home && (
           <Link to="/orgs/$orgId" params={{ orgId: home.id }} className={linkClass(false)}>

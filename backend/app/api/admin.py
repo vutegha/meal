@@ -62,6 +62,21 @@ async def require_platform_admin(user: CurrentUser, session: SessionDep) -> User
 
 PlatformAdmin = Annotated[User, Depends(require_platform_admin)]
 
+SUPPORT_REFUSED = (
+    "Réservé au super admin : le rôle Support consulte et aide les comptes, sans modifier "
+    "les paiements, les réglages ni les espaces"
+)
+
+
+async def require_platform_owner(user: PlatformAdmin) -> User:
+    """Gestes réservés au rôle « admin » de l'équipe de la plateforme (pas au Support)."""
+    if user.platform_role != "admin":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, SUPPORT_REFUSED)
+    return user
+
+
+PlatformOwner = Annotated[User, Depends(require_platform_owner)]
+
 
 async def _counts(session: AsyncSession, column: Any, where: Any = None) -> dict[UUID, int]:
     query = select(column, func.count()).group_by(column)
@@ -218,7 +233,7 @@ def _filter_rows(
 
 @router.patch("/subscriptions/{org_id}", response_model=AdminSubscriptionRow)
 async def update_subscription(
-    org_id: UUID, body: AdminSubscriptionUpdate, admin: PlatformAdmin, session: SessionDep
+    org_id: UUID, body: AdminSubscriptionUpdate, admin: PlatformOwner, session: SessionDep
 ) -> AdminSubscriptionRow:
     """Change la formule, les dates ou les crédits d'un espace, sans paiement (geste commercial,
     paiement reçu hors ligne, correction). Chaque changement est inscrit au journal de l'espace."""
@@ -439,7 +454,7 @@ def _log(
 
 @router.post("/payments/{payment_id}/confirm", response_model=AdminPaymentRow)
 async def confirm_payment(
-    payment_id: UUID, body: AdminPaymentConfirm, admin: PlatformAdmin, session: SessionDep
+    payment_id: UUID, body: AdminPaymentConfirm, admin: PlatformOwner, session: SessionDep
 ) -> AdminPaymentRow:
     """Le virement ou l'envoi mobile money annoncé est arrivé : la formule s'applique."""
     payment = await _get_payment(session, payment_id, for_update=True)
@@ -457,7 +472,7 @@ async def confirm_payment(
 
 @router.post("/payments/{payment_id}/refund", response_model=AdminPaymentRow)
 async def refund_payment(
-    payment_id: UUID, body: AdminPaymentRefund, admin: PlatformAdmin, session: SessionDep
+    payment_id: UUID, body: AdminPaymentRefund, admin: PlatformOwner, session: SessionDep
 ) -> AdminPaymentRow:
     # Geste irréversible : le code de double authentification est redemandé.
     if mfa.asks_code(admin) and not mfa.verify(admin, body.code):
@@ -477,7 +492,7 @@ async def refund_payment(
     status_code=status.HTTP_201_CREATED,
 )
 async def record_payment(
-    org_id: UUID, body: AdminPaymentRecord, admin: PlatformAdmin, session: SessionDep
+    org_id: UUID, body: AdminPaymentRecord, admin: PlatformOwner, session: SessionDep
 ) -> AdminPaymentRow:
     """Enregistre un paiement reçu hors de l'application ; la formule payée s'applique."""
     if await session.get(Organization, org_id) is None:
@@ -663,7 +678,7 @@ async def list_addons(_: PlatformAdmin, session: SessionDep) -> list[AdminAddonO
 
 @router.put("/addons/{addon_id}", response_model=AdminAddonOut)
 async def update_addon(
-    addon_id: str, body: AddonPricesIO, admin: PlatformAdmin, session: SessionDep
+    addon_id: str, body: AddonPricesIO, admin: PlatformOwner, session: SessionDep
 ) -> AdminAddonOut:
     """Prix et crédits d'une option ; ils s'appliquent aux prochains achats, pas aux périodes
     déjà payées."""

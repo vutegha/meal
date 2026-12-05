@@ -55,7 +55,7 @@ from app.schemas.project import (
     TeamMemberOut,
     TeamOut,
 )
-from app.services import assignment, audit, billing, planning_mail
+from app.services import assignment, audit, billing, planning_mail, scoping
 from app.services import projects as svc
 from app.services.export import logframe_document, logframe_workbook
 
@@ -129,10 +129,11 @@ async def _flush(session: SessionDep, conflict: str) -> None:
 
 @router.get("", response_model=list[ProjectOut])
 async def list_projects(
-    org_id: UUID, _: AnyMember, session: SessionDep, archived: bool = False
+    org_id: UUID, member: AnyMember, session: SessionDep, archived: bool = False
 ) -> list[Project]:
-    """Projets en cours ; `archived=true` donne seulement les projets archivés."""
-    rows = await session.scalars(
+    """Projets en cours ; `archived=true` donne seulement les projets archivés. Avec l'accès
+    limité aux projets de l'équipe, seulement ceux que la personne voit."""
+    query = (
         select(Project)
         .where(
             Project.organization_id == org_id,
@@ -140,7 +141,10 @@ async def list_projects(
         )
         .order_by(Project.code)
     )
-    return list(rows)
+    visible = await scoping.visible_projects(session, member)
+    if visible is not None:
+        query = query.where(Project.id.in_(visible))
+    return list(await session.scalars(query))
 
 
 @router.post("", response_model=ProjectOut, status_code=status.HTTP_201_CREATED)

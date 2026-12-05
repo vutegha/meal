@@ -162,3 +162,34 @@ async def refuse_archived_writes(request: Request) -> None:
         archived = await session.scalar(select(Project.archived_at).where(Project.id == project_id))
     if archived is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, ARCHIVED)
+
+
+async def refuse_outside_team(request: Request) -> None:
+    """Accès limité aux projets de l'équipe (app/services/scoping.py) : un projet hors de son
+    équipe répond 404 comme un projet qui n'existe pas, et 403 pour une modification par un chef
+    de projet qui le voit sans en faire partie. Sans effet tant que l'espace ne l'active pas."""
+    raw_project = request.path_params.get("project_id")
+    raw_org = request.path_params.get("org_id")
+    header = request.headers.get("authorization", "")
+    if not raw_project or not raw_org or not header.lower().startswith("bearer "):
+        return
+    claims = decode_token(header[7:].strip(), "access")
+    if claims is None:
+        return  # la route répondra 401
+    try:
+        project_id, org_id = UUID(str(raw_project)), UUID(str(raw_org))
+    except ValueError:
+        return
+    from app.services import scoping
+
+    write = request.method not in _READ_METHODS
+    async with system_session() as session:
+        if not await scoping.allowed(session, org_id, claims.user_id, project_id, write=False):
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Projet introuvable")
+        if write and not await scoping.allowed(
+            session, org_id, claims.user_id, project_id, write=True
+        ):
+            raise HTTPException(
+                status.HTTP_403_FORBIDDEN,
+                "Ce projet n'est pas dans votre équipe : seuls ses membres le modifient",
+            )

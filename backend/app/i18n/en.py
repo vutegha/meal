@@ -926,6 +926,16 @@ TEXTS: dict[str, str] = {
         "This project is archived: unarchive it to edit it"
     ),
     "Session introuvable": "Session not found",
+    "Ce projet n'est pas dans votre équipe : seuls ses membres le modifient": (
+        "This project is not one of your team's: only its members can edit it"
+    ),
+    (
+        "Réservé au super admin : le rôle Support consulte et aide les comptes, sans modifier "
+        "les paiements, les réglages ni les espaces"
+    ): (
+        "Reserved to the super admin: the Support role views and helps accounts, without "
+        "changing payments, settings or spaces"
+    ),
     "{app} : votre mot de passe a été modifié": "{app}: your password was changed",
     (
         "Bonjour {name},\n\nLe mot de passe de votre compte {app} ({email}) vient d'être "

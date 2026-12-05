@@ -13,7 +13,7 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Response, UploadFile, status
 from sqlalchemy import select
 
-from app.api.admin import PlatformAdmin
+from app.api.admin import PlatformAdmin, PlatformOwner
 from app.api.deps import SessionDep
 from app.core.db import Base
 from app.models import SiteReference, SiteTestimonial
@@ -181,7 +181,7 @@ async def list_showcase(_: PlatformAdmin, session: SessionDep) -> ShowcaseAdminO
 
 @admin_router.post("/references", response_model=ReferenceOut, status_code=status.HTTP_201_CREATED)
 async def create_reference(
-    body: ReferenceIn, admin: PlatformAdmin, session: SessionDep
+    body: ReferenceIn, admin: PlatformOwner, session: SessionDep
 ) -> ReferenceOut:
     row = SiteReference(**body.model_dump())
     row.name = row.name.strip()
@@ -203,7 +203,7 @@ async def create_reference(
 
 @admin_router.put("/references/{reference_id}", response_model=ReferenceOut)
 async def update_reference(
-    reference_id: UUID, body: ReferenceIn, admin: PlatformAdmin, session: SessionDep
+    reference_id: UUID, body: ReferenceIn, admin: PlatformOwner, session: SessionDep
 ) -> ReferenceOut:
     row = await _get(session, SiteReference, reference_id)
     for key, value in body.model_dump().items():
@@ -221,7 +221,7 @@ async def update_reference(
 
 
 @admin_router.delete("/references/{reference_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_reference(reference_id: UUID, admin: PlatformAdmin, session: SessionDep) -> None:
+async def delete_reference(reference_id: UUID, admin: PlatformOwner, session: SessionDep) -> None:
     await session.delete(await _get(session, SiteReference, reference_id))
     audit.platform(
         session,
@@ -243,7 +243,7 @@ async def admin_logo(reference_id: UUID, _: PlatformAdmin, session: SessionDep) 
 
 @admin_router.put("/references/{reference_id}/logo", response_model=ReferenceOut)
 async def upload_logo(
-    reference_id: UUID, file: UploadFile, admin: PlatformAdmin, session: SessionDep
+    reference_id: UUID, file: UploadFile, admin: PlatformOwner, session: SessionDep
 ) -> ReferenceOut:
     row = await _get(session, SiteReference, reference_id)
     row.logo = await _image(file)
@@ -261,7 +261,7 @@ async def upload_logo(
 
 @admin_router.delete("/references/{reference_id}/logo", response_model=ReferenceOut)
 async def delete_logo(
-    reference_id: UUID, admin: PlatformAdmin, session: SessionDep
+    reference_id: UUID, admin: PlatformOwner, session: SessionDep
 ) -> ReferenceOut:
     row = await _get(session, SiteReference, reference_id)
     row.logo = None
@@ -281,7 +281,7 @@ async def delete_logo(
     "/testimonials", response_model=TestimonialOut, status_code=status.HTTP_201_CREATED
 )
 async def create_testimonial(
-    body: TestimonialIn, admin: PlatformAdmin, session: SessionDep
+    body: TestimonialIn, admin: PlatformOwner, session: SessionDep
 ) -> TestimonialOut:
     row = SiteTestimonial(
         **{k: v.strip() if isinstance(v, str) else v for k, v in body.model_dump().items()}
@@ -304,7 +304,7 @@ async def create_testimonial(
 
 @admin_router.put("/testimonials/{testimonial_id}", response_model=TestimonialOut)
 async def update_testimonial(
-    testimonial_id: UUID, body: TestimonialIn, admin: PlatformAdmin, session: SessionDep
+    testimonial_id: UUID, body: TestimonialIn, admin: PlatformOwner, session: SessionDep
 ) -> TestimonialOut:
     row = await _get(session, SiteTestimonial, testimonial_id)
     for key, value in body.model_dump().items():
@@ -324,7 +324,7 @@ async def update_testimonial(
 
 @admin_router.delete("/testimonials/{testimonial_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_testimonial(
-    testimonial_id: UUID, admin: PlatformAdmin, session: SessionDep
+    testimonial_id: UUID, admin: PlatformOwner, session: SessionDep
 ) -> None:
     await session.delete(await _get(session, SiteTestimonial, testimonial_id))
     audit.platform(
@@ -347,7 +347,7 @@ async def admin_photo(testimonial_id: UUID, _: PlatformAdmin, session: SessionDe
 
 @admin_router.put("/testimonials/{testimonial_id}/photo", response_model=TestimonialOut)
 async def upload_photo(
-    testimonial_id: UUID, file: UploadFile, admin: PlatformAdmin, session: SessionDep
+    testimonial_id: UUID, file: UploadFile, admin: PlatformOwner, session: SessionDep
 ) -> TestimonialOut:
     row = await _get(session, SiteTestimonial, testimonial_id)
     row.photo = await _image(file)
@@ -365,7 +365,7 @@ async def upload_photo(
 
 @admin_router.delete("/testimonials/{testimonial_id}/photo", response_model=TestimonialOut)
 async def delete_photo(
-    testimonial_id: UUID, admin: PlatformAdmin, session: SessionDep
+    testimonial_id: UUID, admin: PlatformOwner, session: SessionDep
 ) -> TestimonialOut:
     row = await _get(session, SiteTestimonial, testimonial_id)
     row.photo = None

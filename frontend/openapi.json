@@ -8754,6 +8754,11 @@
             "title": "Phone Alerts",
             "type": "boolean"
           },
+          "platform_role": {
+            "default": "admin",
+            "title": "Platform Role",
+            "type": "string"
+          },
           "recovery_codes_left": {
             "default": 0,
             "title": "Recovery Codes Left",
@@ -10400,6 +10405,11 @@
             "title": "Default Language",
             "type": "string"
           },
+          "project_scoping": {
+            "default": false,
+            "title": "Project Scoping",
+            "type": "boolean"
+          },
           "reminder_escalation_days": {
             "default": 7,
             "title": "Reminder Escalation Days",
@@ -10443,6 +10453,17 @@
               }
             ],
             "title": "Default Language"
+          },
+          "project_scoping": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Scoping"
           },
           "reminder_escalation_days": {
             "anyOf": [
@@ -23279,7 +23300,7 @@
     },
     "/api/v1/orgs/{org_id}/projects": {
       "get": {
-        "description": "Projets en cours ; `archived=true` donne seulement les projets archivés.",
+        "description": "Projets en cours ; `archived=true` donne seulement les projets archivés. Avec l'accès\nlimité aux projets de l'équipe, seulement ceux que la personne voit.",
         "operationId": "list_projects_api_v1_orgs__org_id__projects_get",
         "parameters": [
           {
