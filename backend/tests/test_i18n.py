@@ -179,7 +179,7 @@ async def test_reset_email_in_user_language(
     await client.patch("/api/v1/auth/me", json={"language": "en"}, headers=ctx["headers"])
     sent: list[tuple[str, str]] = []
 
-    async def fake_send(to: str, subject: str, body: str) -> bool:
+    async def fake_send(to: str, subject: str, body: str, **_: object) -> bool:
         sent.append((subject, body))
         return True
 

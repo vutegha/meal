@@ -7959,6 +7959,255 @@
         "title": "LoginIn",
         "type": "object"
       },
+      "MailSettingsOut": {
+        "properties": {
+          "own_smtp_available": {
+            "default": false,
+            "title": "Own Smtp Available",
+            "type": "boolean"
+          },
+          "platform_smtp": {
+            "default": false,
+            "title": "Platform Smtp",
+            "type": "boolean"
+          },
+          "reply_to": {
+            "default": "",
+            "title": "Reply To",
+            "type": "string"
+          },
+          "route": {
+            "default": "none",
+            "enum": [
+              "organization",
+              "platform",
+              "none"
+            ],
+            "title": "Route",
+            "type": "string"
+          },
+          "sender_name": {
+            "default": "",
+            "title": "Sender Name",
+            "type": "string"
+          },
+          "smtp_enabled": {
+            "default": false,
+            "title": "Smtp Enabled",
+            "type": "boolean"
+          },
+          "smtp_from": {
+            "default": "",
+            "title": "Smtp From",
+            "type": "string"
+          },
+          "smtp_host": {
+            "default": "",
+            "title": "Smtp Host",
+            "type": "string"
+          },
+          "smtp_password_set": {
+            "default": false,
+            "title": "Smtp Password Set",
+            "type": "boolean"
+          },
+          "smtp_port": {
+            "default": 587,
+            "title": "Smtp Port",
+            "type": "integer"
+          },
+          "smtp_security": {
+            "default": "auto",
+            "enum": [
+              "auto",
+              "starttls",
+              "ssl",
+              "none"
+            ],
+            "title": "Smtp Security",
+            "type": "string"
+          },
+          "smtp_user": {
+            "default": "",
+            "title": "Smtp User",
+            "type": "string"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          }
+        },
+        "title": "MailSettingsOut",
+        "type": "object"
+      },
+      "MailSettingsUpdate": {
+        "properties": {
+          "reply_to": {
+            "anyOf": [
+              {
+                "format": "email",
+                "type": "string"
+              },
+              {
+                "const": "",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply To"
+          },
+          "sender_name": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sender Name"
+          },
+          "smtp_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Smtp Enabled"
+          },
+          "smtp_from": {
+            "anyOf": [
+              {
+                "format": "email",
+                "type": "string"
+              },
+              {
+                "const": "",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Smtp From"
+          },
+          "smtp_host": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Smtp Host"
+          },
+          "smtp_password": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Smtp Password"
+          },
+          "smtp_port": {
+            "anyOf": [
+              {
+                "maximum": 65535.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Smtp Port"
+          },
+          "smtp_security": {
+            "anyOf": [
+              {
+                "enum": [
+                  "auto",
+                  "starttls",
+                  "ssl",
+                  "none"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Smtp Security"
+          },
+          "smtp_user": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Smtp User"
+          }
+        },
+        "title": "MailSettingsUpdate",
+        "type": "object"
+      },
+      "MailTestOut": {
+        "properties": {
+          "detail": {
+            "default": "",
+            "title": "Detail",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "route": {
+            "enum": [
+              "organization",
+              "platform",
+              "none"
+            ],
+            "title": "Route",
+            "type": "string"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "to",
+          "route"
+        ],
+        "title": "MailTestOut",
+        "type": "object"
+      },
       "MeOut": {
         "properties": {
           "email": {
@@ -8126,6 +8375,11 @@
             "title": "Created At",
             "type": "string"
           },
+          "duty_station": {
+            "default": "",
+            "title": "Duty Station",
+            "type": "string"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -8159,8 +8413,25 @@
             ],
             "title": "Invite Path"
           },
+          "job_title": {
+            "default": "",
+            "title": "Job Title",
+            "type": "string"
+          },
           "role": {
             "$ref": "#/components/schemas/Role"
+          },
+          "suspended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suspended At"
           },
           "user": {
             "$ref": "#/components/schemas/MemberUserOut"
@@ -8265,13 +8536,35 @@
             "title": "Created At",
             "type": "string"
           },
+          "duty_station": {
+            "default": "",
+            "title": "Duty Station",
+            "type": "string"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
             "type": "string"
           },
+          "job_title": {
+            "default": "",
+            "title": "Job Title",
+            "type": "string"
+          },
           "role": {
             "$ref": "#/components/schemas/Role"
+          },
+          "suspended_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suspended At"
           },
           "user": {
             "$ref": "#/components/schemas/MemberUserOut"
@@ -8546,6 +8839,11 @@
       },
       "MyOrganizationOut": {
         "properties": {
+          "access_suspended": {
+            "default": false,
+            "title": "Access Suspended",
+            "type": "boolean"
+          },
           "account_type": {
             "$ref": "#/components/schemas/AccountType"
           },
@@ -19652,6 +19950,159 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/mail-settings": {
+      "get": {
+        "operationId": "get_mail_settings_api_v1_orgs__org_id__mail_settings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Mail Settings",
+        "tags": [
+          "organizations"
+        ]
+      },
+      "patch": {
+        "operationId": "update_mail_settings_api_v1_orgs__org_id__mail_settings_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailSettingsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Mail Settings",
+        "tags": [
+          "organizations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/mail-settings/test": {
+      "post": {
+        "description": "Envoie un e-mail d'essai à l'administrateur, par le chemin qu'emprunteront les e-mails de\nl'espace ; l'erreur du serveur est rendue telle quelle pour l'aider à corriger.",
+        "operationId": "test_mail_api_v1_orgs__org_id__mail_settings_test_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailTestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Test Mail",
+        "tags": [
+          "organizations"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/members": {
       "get": {
         "operationId": "list_members_api_v1_orgs__org_id__members_get",
@@ -19878,6 +20329,64 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/members/{member_id}/reactivate": {
+      "post": {
+        "operationId": "reactivate_member_api_v1_orgs__org_id__members__member_id__reactivate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Member Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reactivate Member",
+        "tags": [
+          "organisations"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/members/{member_id}/reset-link": {
       "post": {
         "description": "Lien de réinitialisation à remettre à un membre qui a oublié son mot de passe.\n\nSeulement pour une personne qui n'appartient qu'à cette organisation : sinon l'administrateur\npourrait prendre la main sur un compte qui a des droits ailleurs.",
@@ -19932,6 +20441,65 @@
           }
         ],
         "summary": "Member Reset Link",
+        "tags": [
+          "organisations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/members/{member_id}/suspend": {
+      "post": {
+        "description": "Ferme l'accès d'un membre sans rien effacer : il ne peut plus ouvrir l'espace, ne reçoit\nplus d'alerte et n'est plus proposé comme responsable. Réversible.",
+        "operationId": "suspend_member_api_v1_orgs__org_id__members__member_id__suspend_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Member Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Suspend Member",
         "tags": [
           "organisations"
         ]

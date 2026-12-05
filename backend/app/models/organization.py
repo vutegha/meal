@@ -162,9 +162,33 @@ class Membership(IdMixin, TimestampMixin, Base):
     skills: Mapped[list[str]] = mapped_column(
         JSONB, default=list, server_default=text("'[]'::jsonb")
     )
+    # Accès suspendu par un administrateur de l'espace (départ, congé, compte compromis) : la
+    # personne ne l'ouvre plus et ne reçoit plus rien ; son historique reste.
+    suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     organization: Mapped[Organization] = relationship(back_populates="memberships")
     user: Mapped[User] = relationship(back_populates="memberships")
+
+
+class OrgMailSettings(IdMixin, TimestampMixin, Base):
+    """Messagerie d'un espace : nom d'expéditeur, adresse de réponse et, pour la formule
+    Institution, serveur SMTP de l'organisation (mot de passe chiffré, jamais renvoyé)."""
+
+    __tablename__ = "org_mail_settings"
+
+    organization_id: Mapped[UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), unique=True
+    )
+    sender_name: Mapped[str] = mapped_column(String(120), default="", server_default="")
+    reply_to: Mapped[str] = mapped_column(String(200), default="", server_default="")
+    smtp_enabled: Mapped[bool] = mapped_column(default=False, server_default=false())
+    smtp_host: Mapped[str] = mapped_column(String(200), default="", server_default="")
+    smtp_port: Mapped[int] = mapped_column(default=587, server_default="587")
+    smtp_security: Mapped[str] = mapped_column(String(10), default="auto", server_default="auto")
+    smtp_user: Mapped[str] = mapped_column(String(200), default="", server_default="")
+    smtp_password: Mapped[str] = mapped_column(EncryptedText, default="", server_default="")
+    smtp_from: Mapped[str] = mapped_column(String(200), default="", server_default="")
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class AuditLog(IdMixin, Base):

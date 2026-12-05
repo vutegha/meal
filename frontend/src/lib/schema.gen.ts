@@ -1524,6 +1524,45 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/mail-settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Mail Settings */
+    get: operations["get_mail_settings_api_v1_orgs__org_id__mail_settings_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Mail Settings */
+    patch: operations["update_mail_settings_api_v1_orgs__org_id__mail_settings_patch"];
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/mail-settings/test": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Test Mail
+     * @description Envoie un e-mail d'essai à l'administrateur, par le chemin qu'emprunteront les e-mails de
+     *     l'espace ; l'erreur du serveur est rendue telle quelle pour l'aider à corriger.
+     */
+    post: operations["test_mail_api_v1_orgs__org_id__mail_settings_test_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/members": {
     parameters: {
       query?: never;
@@ -1564,6 +1603,23 @@ export interface paths {
     patch: operations["update_member_api_v1_orgs__org_id__members__member_id__patch"];
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/members/{member_id}/reactivate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Reactivate Member */
+    post: operations["reactivate_member_api_v1_orgs__org_id__members__member_id__reactivate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/members/{member_id}/reset-link": {
     parameters: {
       query?: never;
@@ -1581,6 +1637,27 @@ export interface paths {
      *     pourrait prendre la main sur un compte qui a des droits ailleurs.
      */
     post: operations["member_reset_link_api_v1_orgs__org_id__members__member_id__reset_link_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/members/{member_id}/suspend": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Suspend Member
+     * @description Ferme l'accès d'un membre sans rien effacer : il ne peut plus ouvrir l'espace, ne reçoit
+     *     plus d'alerte et n'est plus proposé comme responsable. Réversible.
+     */
+    post: operations["suspend_member_api_v1_orgs__org_id__members__member_id__suspend_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -6295,6 +6372,111 @@ export interface components {
       /** Password */
       password: string;
     };
+    /** MailSettingsOut */
+    MailSettingsOut: {
+      /**
+       * Own Smtp Available
+       * @default false
+       */
+      own_smtp_available: boolean;
+      /**
+       * Platform Smtp
+       * @default false
+       */
+      platform_smtp: boolean;
+      /**
+       * Reply To
+       * @default
+       */
+      reply_to: string;
+      /**
+       * Route
+       * @default none
+       * @enum {string}
+       */
+      route: "organization" | "platform" | "none";
+      /**
+       * Sender Name
+       * @default
+       */
+      sender_name: string;
+      /**
+       * Smtp Enabled
+       * @default false
+       */
+      smtp_enabled: boolean;
+      /**
+       * Smtp From
+       * @default
+       */
+      smtp_from: string;
+      /**
+       * Smtp Host
+       * @default
+       */
+      smtp_host: string;
+      /**
+       * Smtp Password Set
+       * @default false
+       */
+      smtp_password_set: boolean;
+      /**
+       * Smtp Port
+       * @default 587
+       */
+      smtp_port: number;
+      /**
+       * Smtp Security
+       * @default auto
+       * @enum {string}
+       */
+      smtp_security: "auto" | "starttls" | "ssl" | "none";
+      /**
+       * Smtp User
+       * @default
+       */
+      smtp_user: string;
+      /** Updated At */
+      updated_at?: string | null;
+    };
+    /** MailSettingsUpdate */
+    MailSettingsUpdate: {
+      /** Reply To */
+      reply_to?: string | "" | null;
+      /** Sender Name */
+      sender_name?: string | null;
+      /** Smtp Enabled */
+      smtp_enabled?: boolean | null;
+      /** Smtp From */
+      smtp_from?: string | "" | null;
+      /** Smtp Host */
+      smtp_host?: string | null;
+      /** Smtp Password */
+      smtp_password?: string | null;
+      /** Smtp Port */
+      smtp_port?: number | null;
+      /** Smtp Security */
+      smtp_security?: ("auto" | "starttls" | "ssl" | "none") | null;
+      /** Smtp User */
+      smtp_user?: string | null;
+    };
+    /** MailTestOut */
+    MailTestOut: {
+      /**
+       * Detail
+       * @default
+       */
+      detail: string;
+      /** Ok */
+      ok: boolean;
+      /**
+       * Route
+       * @enum {string}
+       */
+      route: "organization" | "platform" | "none";
+      /** To */
+      to: string;
+    };
     /** MeOut */
     MeOut: {
       /** Email */
@@ -6379,6 +6561,11 @@ export interface components {
        */
       created_at: string;
       /**
+       * Duty Station
+       * @default
+       */
+      duty_station: string;
+      /**
        * Id
        * Format: uuid
        */
@@ -6392,7 +6579,14 @@ export interface components {
       invite_expires_at?: string | null;
       /** Invite Path */
       invite_path?: string | null;
+      /**
+       * Job Title
+       * @default
+       */
+      job_title: string;
       role: components["schemas"]["Role"];
+      /** Suspended At */
+      suspended_at?: string | null;
       user: components["schemas"]["MemberUserOut"];
     };
     /** MemberCommitments */
@@ -6432,11 +6626,23 @@ export interface components {
        */
       created_at: string;
       /**
+       * Duty Station
+       * @default
+       */
+      duty_station: string;
+      /**
        * Id
        * Format: uuid
        */
       id: string;
+      /**
+       * Job Title
+       * @default
+       */
+      job_title: string;
       role: components["schemas"]["Role"];
+      /** Suspended At */
+      suspended_at?: string | null;
       user: components["schemas"]["MemberUserOut"];
     };
     /** MemberUpdate */
@@ -6573,6 +6779,11 @@ export interface components {
     };
     /** MyOrganizationOut */
     MyOrganizationOut: {
+      /**
+       * Access Suspended
+       * @default false
+       */
+      access_suspended: boolean;
       account_type: components["schemas"]["AccountType"];
       /**
        * Created At
@@ -11936,6 +12147,103 @@ export interface operations {
       };
     };
   };
+  get_mail_settings_api_v1_orgs__org_id__mail_settings_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MailSettingsOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_mail_settings_api_v1_orgs__org_id__mail_settings_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MailSettingsUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MailSettingsOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  test_mail_api_v1_orgs__org_id__mail_settings_test_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MailTestOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   list_members_api_v1_orgs__org_id__members_get: {
     parameters: {
       query?: never;
@@ -12068,6 +12376,38 @@ export interface operations {
       };
     };
   };
+  reactivate_member_api_v1_orgs__org_id__members__member_id__reactivate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        member_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MemberOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   member_reset_link_api_v1_orgs__org_id__members__member_id__reset_link_post: {
     parameters: {
       query?: never;
@@ -12087,6 +12427,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ResetLinkOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  suspend_member_api_v1_orgs__org_id__members__member_id__suspend_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        member_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MemberOut"];
         };
       };
       /** @description Validation Error */

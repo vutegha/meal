@@ -31,7 +31,8 @@ test("du site public à l'abonnement d'un compte individuel", async ({ page }) =
   await expect(nav.getByRole("link", { name: "Membres", exact: true })).toHaveCount(0);
 
   // Passage à l'usage : achat d'un pack de crédits (paiement simulé)
-  await nav.getByRole("link", { name: "Abonnement" }).click();
+  await nav.getByRole("link", { name: "Organisation" }).click();
+  await page.getByRole("link", { name: "Abonnement", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Solo" })).toBeVisible();
   await page.getByRole("radio", { name: "À l'usage" }).click();
   await page.getByRole("button", { name: "Payer 20 $US" }).click();

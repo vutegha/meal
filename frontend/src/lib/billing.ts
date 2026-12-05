@@ -46,6 +46,7 @@ export const FEATURES = [
   "org_lessons",
   "audit",
   "messaging",
+  "own_smtp",
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

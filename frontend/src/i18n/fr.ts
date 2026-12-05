@@ -287,8 +287,85 @@ export const fr = {
     audit: "Journal d'audit",
     noAudit: "Aucune activité enregistrée.",
   },
+  orgSection: {
+    label: "Organisation {{name}}",
+    tabs: {
+      orgProfile: "Profil",
+      members: "Équipe",
+      mail: "Messagerie",
+      billing: "Abonnement",
+      privacy: "Données personnelles",
+      audit: "Journal",
+    },
+  },
+  team: {
+    counts: "{{active}} actif(s), {{suspended}} suspendu(s)",
+    proposals_one: "{{count}} rôle proposé par Tracéo",
+    proposals_other: "{{count}} rôles proposés par Tracéo",
+    proposal: "Tracéo propose : {{role}}",
+    proposalWhy: "D'après sa fonction « {{title}} ». Cliquez pour appliquer ce rôle.",
+    roleOf: "Rôle de {{name}}",
+    suspend: "Suspendre",
+    reactivate: "Réactiver",
+    suspended: "Suspendu",
+    suspendConfirm:
+      "Suspendre l'accès de {{name}} ? Cette personne ne pourra plus ouvrir l'espace ni recevoir d'alertes, et ne sera plus proposée comme responsable. Rien n'est effacé ; vous pourrez la réactiver.",
+    reactivateConfirm: "Rendre l'accès à {{name}} ?",
+    removeConfirm:
+      "Retirer {{name}} de l'organisation ? Son historique reste dans les projets, mais il faudra l'inviter de nouveau.",
+    memberSuspendedTitle: "Accès suspendu",
+    memberSuspendedText:
+      "Un administrateur de cet espace a suspendu votre accès. Vos contributions sont conservées : contactez-le pour le rétablir.",
+  },
+  mail: {
+    title: "Messagerie",
+    intro:
+      "Comment partent les e-mails de l'espace : invitations, alertes et résumé du lundi envoyés aux membres.",
+    route: {
+      organization: "Les e-mails de l'espace partent par le serveur de votre organisation.",
+      platform:
+        "Les e-mails de l'espace partent par le serveur de Tracéo, avec votre nom d'expéditeur.",
+      none: "Aucun serveur d'envoi n'est configuré : aucun e-mail ne part. Les alertes restent visibles dans Tracéo.",
+    },
+    identity: "Expéditeur",
+    senderName: "Nom d'expéditeur",
+    senderNamePlaceholder: "Ex. ONG Kivu – Suivi des projets",
+    replyTo: "Adresse de réponse",
+    identityHint:
+      "Les membres voient ce nom dans leur boîte, et leurs réponses arrivent à l'adresse de réponse.",
+    server: "Serveur SMTP de l'organisation",
+    serverIntro:
+      "Envoyez les e-mails depuis votre propre adresse institutionnelle (Microsoft 365, Google Workspace, serveur de votre hébergeur).",
+    institutionOnly: "Formule Institution",
+    useOwn: "Envoyer par le serveur de l'organisation",
+    useOwnHint: "Désactivé, les e-mails repartent par le serveur de Tracéo.",
+    host: "Serveur",
+    port: "Port",
+    security: "Chiffrement",
+    securityModes: {
+      auto: "Automatique",
+      starttls: "STARTTLS",
+      ssl: "SSL/TLS",
+      none: "Aucun",
+    },
+    user: "Identifiant",
+    password: "Mot de passe",
+    passwordKept: "Enregistré (laisser vide pour le garder)",
+    passwordNew: "Mot de passe du compte d'envoi",
+    from: "Adresse d'expédition",
+    serverHint:
+      "Le mot de passe est chiffré et n'est jamais réaffiché. Seuls les ports SMTP usuels et les serveurs publics sont acceptés.",
+    upgrade:
+      "Avec la formule Institution, les invitations et alertes partent de l'adresse de votre organisation, par votre propre serveur.",
+    seePlans: "Voir les formules",
+    saved: "Messagerie enregistrée.",
+    test: "M'envoyer un e-mail d'essai",
+    testOk: "E-mail d'essai envoyé à {{to}}.",
+    testFailed: "Échec de l'envoi : {{detail}}",
+  },
   nav: {
-    orgProfile: "Profil de l'organisation",
+    orgProfile: "Organisation",
+    mail: "Messagerie",
     bottom: "Accès rapide",
     commitments: "Engagements",
     myDay: "Ma journée",
@@ -1908,6 +1985,7 @@ export const fr = {
       org_lessons: "Leçons apprises de l'organisation",
       audit: "Journal d'audit",
       messaging: "SMS et WhatsApp avec les communautés",
+      own_smtp: "E-mails envoyés depuis le serveur de votre organisation",
       project_drafting: "Rédaction de projets avec l'assistant Tracéo (option)",
     },
     status: {
@@ -2026,6 +2104,8 @@ export const fr = {
         org_lessons: "Retrouvez les leçons apprises de tous vos projets.",
         audit: "Suivez chaque modification faite dans l'espace.",
         messaging: "Répondez par SMS ou WhatsApp aux personnes qui ont envoyé un retour.",
+        own_smtp:
+          "Les invitations et alertes partent de l'adresse de votre organisation, par votre propre serveur.",
       },
     },
   },

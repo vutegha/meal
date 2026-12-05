@@ -46,6 +46,7 @@ TENANT_TABLES = (
     "notifications",
     "project_members",
     "day_snoozes",
+    "org_mail_settings",
 )
 
 POLICY = (

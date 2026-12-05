@@ -1,9 +1,9 @@
 """Change de SECRET_KEY sans perdre ce qui est chiffré avec elle.
 
 Le contact des plaignants, les numéros des échanges SMS et WhatsApp, le téléphone des
-utilisateurs, les secrets de double authentification et l'empreinte qui permet de
-retrouver un numéro dépendent de SECRET_KEY. Après avoir mis la nouvelle valeur dans `.env` et
-redémarré, lancer :
+utilisateurs, le mot de passe SMTP des organisations, les secrets de double authentification et
+l'empreinte qui permet de retrouver un numéro dépendent de SECRET_KEY. Après avoir mis la nouvelle
+valeur dans `.env` et redémarré, lancer :
 
     docker compose exec api python -m app.scripts.rotate_secret_key
 
@@ -33,6 +33,8 @@ feedback = table(
 # Numéros des échanges SMS et WhatsApp, et téléphone des utilisateurs (alertes).
 messages = table("sms_messages", column("id"), column("phone", Text), column("phone_index", Text))
 users = table("users", column("id"), column("phone", Text))
+# Mot de passe du serveur SMTP propre à une organisation.
+mail_settings = table("org_mail_settings", column("id"), column("smtp_password", Text))
 
 
 async def _rotate_column(
@@ -108,6 +110,9 @@ async def rotate(old_key: str) -> dict[str, int]:
             counts["contacts"] += 1
         await _rotate_column(session, messages, "phone", "phone_index", old_key, new_key, counts)
         await _rotate_column(session, users, "phone", None, old_key, new_key, counts)
+        await _rotate_column(
+            session, mail_settings, "smtp_password", None, old_key, new_key, counts
+        )
         await session.commit()
     return counts
 

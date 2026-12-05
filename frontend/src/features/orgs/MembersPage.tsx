@@ -16,7 +16,7 @@ export function MembersPage() {
   return (
     <>
       <PageHeader
-        title={t("orgs.members")}
+        title={t("orgSection.tabs.members")}
         description={t("orgs.yourRole", { role: t(`roles.${org.role}`) })}
       />
       <MembersPanel orgId={orgId} isAdmin={isAdmin} currentUserId={me.id} />
