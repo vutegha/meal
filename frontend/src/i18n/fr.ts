@@ -1635,11 +1635,7 @@ export const fr = {
     importing: "Lecture du document…",
     importFile: "Document modèle : {{kind}}",
     proposal:
-<<<<<<< HEAD
-      "Trasséo vous propose ce modèle à partir de « {{name}} » : {{count}} sections reprises de ses titres, avec son contenu type comme consigne. Relisez, ajustez puis enregistrez.",
-=======
       "Trasséo vous propose ce modèle à partir de « {{name}} » : {{count}} sections reprises de ses titres, avec son contenu type comme consigne ; son texte est gardé pour que Trasséo en reprenne aussi le fond. Relisez, ajustez puis enregistrez.",
->>>>>>> origin/main
     importHint:
       "Word (.docx), PDF texte ou .txt dont les parties ont des titres. Seul le texte est gardé, pas le fichier.",
     intro:
@@ -1780,18 +1776,11 @@ export const fr = {
     "indicator.value_deleted": "Valeur d'indicateur supprimée",
     "document.uploaded": "Document importé",
     "document.deleted": "Document supprimé",
-<<<<<<< HEAD
-    "ai.extraction_started": "Extraction par Trasséo lancée",
-    "ai.proposal_applied": "Proposition de Trasséo appliquée",
-    "ai.proposal_rejected": "Proposition de Trasséo rejetée",
-    "ai.tor_generation_started": "Proposition de TdR par Trasséo lancée",
-=======
     "ai.extraction_started": "Extraction par Trasséo lancée",
     "ai.proposal_applied": "Proposition de Trasséo appliquée",
     "ai.proposal_rejected": "Proposition de Trasséo rejetée",
     "ai.tor_generation_started": "Proposition de TdR par Trasséo lancée",
     "ai.tor_elaboration_started": "Section de TdR approfondie par Trasséo",
->>>>>>> origin/main
     "tor.created": "TdR créés",
     "tor.generated": "TdR rédigés par Trasséo",
     "tor.updated": "TdR modifiés",

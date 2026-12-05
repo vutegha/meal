@@ -1603,11 +1603,7 @@ export const en: Messages = {
     importing: "Reading the document…",
     importFile: "Template document: {{kind}}",
     proposal:
-<<<<<<< HEAD
-      "Trasséo suggests this template based on “{{name}}”: {{count}} sections taken from its headings, with its typical content as guidance. Review, adjust, then save.",
-=======
       "Trasséo suggests this template based on “{{name}}”: {{count}} sections taken from its headings, with its typical content as guidance; its text is kept so Trasséo also follows its substance. Review, adjust, then save.",
->>>>>>> origin/main
     importHint:
       "Word (.docx), text PDF or .txt whose parts have headings. Only the text is kept, not the file.",
     intro:
@@ -1748,18 +1744,11 @@ export const en: Messages = {
     "indicator.value_deleted": "Indicator value deleted",
     "document.uploaded": "Document uploaded",
     "document.deleted": "Document deleted",
-<<<<<<< HEAD
-    "ai.extraction_started": "Trasséo extraction started",
-    "ai.proposal_applied": "Trasséo proposal applied",
-    "ai.proposal_rejected": "Trasséo proposal rejected",
-    "ai.tor_generation_started": "Trasséo ToR proposal started",
-=======
     "ai.extraction_started": "Trasséo extraction started",
     "ai.proposal_applied": "Trasséo proposal applied",
     "ai.proposal_rejected": "Trasséo proposal rejected",
     "ai.tor_generation_started": "Trasséo ToR proposal started",
     "ai.tor_elaboration_started": "ToR section expanded by Trasséo",
->>>>>>> origin/main
     "tor.created": "ToR created",
     "tor.generated": "ToR drafted by Trasséo",
     "tor.updated": "ToR updated",

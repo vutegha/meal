@@ -216,18 +216,12 @@ async def update_tor(
     previous = tor.sections
     tor.title, tor.sections = body.title, sections
     tor.version += 1
-<<<<<<< HEAD
-    # Avant l'instantané : la proposition de Trasséo à comparer est la dernière enregistrée.
-    await tor_knowledge.capture_edits(session, project, tor, previous, member.user_id)
-    tor_svc.snapshot(session, tor, member.user_id, "Modification")
-=======
     # Avant l'instantané : la proposition de Trasséo à comparer est la dernière enregistrée.
     await tor_knowledge.capture_edits(
         session, project, tor, previous, member.user_id, set(body.from_traceo)
     )
     note = tor_svc.ELABORATED_NOTE if body.from_traceo else "Modification"
     tor_svc.snapshot(session, tor, member.user_id, note)
->>>>>>> origin/main
     _log(
         session, member, "tor.updated", "tor", tor.id, {"title": tor.title, "version": tor.version}
     )

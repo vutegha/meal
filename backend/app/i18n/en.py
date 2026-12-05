@@ -640,13 +640,9 @@ TEXTS: dict[str, str] = {
     "Création": "Created",
     "Modification": "Edited",
     "Rédigé par l'IA": "Drafted by AI",
-<<<<<<< HEAD
-    "Rédigé par Trasséo": "Drafted by Trasséo",
-=======
     "Rédigé par Trasséo": "Drafted by Trasséo",
     "Section approfondie par Trasséo": "Section expanded by Trasséo",
     "l'approfondissement de la section du TdR": "expanding the ToR section",
->>>>>>> origin/main
     "Modèle importé : {name}": "Imported template: {name}",
     "Tableaux recalculés": "Tables recalculated",
     # Termes de référence
