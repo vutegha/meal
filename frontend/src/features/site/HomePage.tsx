@@ -22,7 +22,7 @@ export function HomePage() {
   const { data: catalog } = useQuery(catalogQuery);
   const trialDays = catalog?.trial_days ?? 14;
   // Prix d'entrée : la formule mensuelle la moins chère du catalogue.
-  const lowest = catalog?.plans.length
+  const lowest = catalog?.plans?.length
     ? Math.min(...catalog.plans.map((plan) => Number(plan.prices.monthly)))
     : null;
 
