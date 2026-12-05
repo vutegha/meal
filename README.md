@@ -32,6 +32,29 @@ L'application est servie sur https://localhost (API sous `/api/v1`). La document
 `/api/docs` n'est ouverte qu'avec `ENVIRONMENT=development`.
 Pour charger un projet de démonstration : `docker compose exec api python -m app.scripts.seed` (le mot de passe du compte `demo@wemeal.org` est affiché).
 
+## Version de démonstration publique
+
+Une démonstration complète tourne à côté de la version commerciale, sur sa propre base
+(`meal_demo`), avec l'organisation fictive LEDINX (dix projets en préparation, en cours et
+clôturés, entièrement renseignés) et le compte partagé `demo@traceo.com`, dont le mot de passe
+public est à définir dans `.env` (`DEMO_PASSWORD=…`) ; il est affiché sur la page de connexion de
+la démo.
+
+```bash
+docker compose --profile demo up -d --build
+```
+
+- Adresse : `http://demo.localhost` en local (avec le port du site, ex.
+  `http://demo.localhost:8282`) ; en ligne, `DEMO_SITE_ADDRESS=demo.votre-domaine` dans `.env`
+  et un enregistrement DNS vers le serveur. Le bouton « Essayer la démo » du site y mène
+  (`DEMO_URL` pour une autre adresse).
+- La base et les fichiers de la démo sont remis à zéro chaque nuit à `DEMO_RESET_HOUR` (UTC,
+  3 h par défaut), ou à la demande : `docker compose --profile demo run --rm demo-reset python -m app.scripts.demo_db reset`.
+- Aucun envoi réel (SMS, WhatsApp, e-mails) ; les fonctions Tracéo (IA) fonctionnent avec
+  `ANTHROPIC_API_KEY`, dans la limite de `DEMO_AI_MONTHLY_BUDGET_USD` (10 USD par mois par
+  défaut). Mot de passe, double authentification, suppression du compte ou de l'espace, droits
+  des membres et paiements sont bloqués pour le compte partagé.
+
 ## Sauvegardes
 
 Le service `backup` sauvegarde chaque jour, à `BACKUP_HOUR` heure UTC, la base et les fichiers

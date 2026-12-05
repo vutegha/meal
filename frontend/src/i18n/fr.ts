@@ -1427,6 +1427,19 @@ export const fr = {
     "evidence.updated": "Preuve modifiée",
     "evidence.deleted": "Preuve retirée",
   },
+  demo: {
+    badge: "Démo",
+    try: "Essayer la démo",
+    tryHint: "Ou explorez la démo : l'espace LEDINX et ses dix projets d'exemple",
+    loginTitle: "Version de démonstration",
+    loginIntro:
+      "Explorez Tracéo avec l'organisation fictive LEDINX : dix projets en préparation, en cours et clôturés, entièrement renseignés.",
+    enter: "Entrer dans la démo",
+    bannerTitle: "Version de démonstration",
+    bannerText:
+      "Données fictives, partagées avec les autres visiteurs et remises à zéro chaque nuit (vers {{time}}).",
+    hide: "Masquer",
+  },
   site: {
     services: {
       nav: "Services",

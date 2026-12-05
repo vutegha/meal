@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
 import { buttonVariants } from "@/components/ui/button";
+import { demoAddress, demoQuery } from "@/lib/demo";
 import { catalogQuery } from "@/lib/queries";
 import { type Service, SERVICES } from "@/lib/services";
 import { cn } from "@/lib/utils";
@@ -20,6 +21,7 @@ export function HomePage() {
   const { t } = useTranslation();
   const { data: catalog } = useQuery(catalogQuery);
   const trialDays = catalog?.trial_days ?? 14;
+  const demo = useQuery(demoQuery).data;
 
   return (
     <SiteLayout>
@@ -46,6 +48,12 @@ export function HomePage() {
             <p className="mt-3 text-sm text-slate-500">
               {t("site.home.trialNote", { days: trialDays })}
             </p>
+            <a
+              href={demoAddress(demo)}
+              className="mt-2 inline-block text-sm font-medium text-brand-700 hover:underline"
+            >
+              {t("demo.tryHint")} →
+            </a>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-2 shadow-xl shadow-brand-900/10">
             <img

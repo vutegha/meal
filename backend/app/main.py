@@ -21,6 +21,7 @@ from app.api import (
     auth,
     billing,
     dashboard,
+    demo,
     drafting,
     executions,
     forms,
@@ -74,6 +75,8 @@ app = FastAPI(
     docs_url=None if settings.is_production else "/api/docs",
     redoc_url=None,
 )
+if settings.demo_mode:
+    app.add_middleware(demo.DemoGuardMiddleware)
 app.add_middleware(ObservabilityMiddleware)
 app.add_middleware(LanguageMiddleware)
 app.add_middleware(
@@ -142,6 +145,7 @@ api.include_router(translations.router)
 api.include_router(services.public_router)
 api.include_router(services.admin_router)
 api.include_router(showcase.public_router)
+api.include_router(demo.router)
 api.include_router(showcase.admin_router)
 app.include_router(api)
 
