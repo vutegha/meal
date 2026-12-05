@@ -3,6 +3,21 @@ import { invoicingEn } from "./invoicing.en";
 
 export const en: Messages = {
   app: { name: "Tracéo", tagline: "Monitoring, evaluation, accountability and learning" },
+  errors: {
+    invalid: "Some information is not valid: please check the form.",
+    invalidField: "Please check the “{{field}}” field.",
+    unauthorized: "Your session has expired: please sign in again.",
+    forbidden: "You do not have permission for this action.",
+    notFound: "Item not found: it may have been deleted.",
+    tooLarge: "File too large.",
+    tooMany: "Too many attempts: please try again in a few minutes.",
+    server: "The service is not responding right now: please try again shortly.",
+  },
+  notFound: {
+    title: "Page not found",
+    text: "This address does not match any Tracéo page. The link may be old or mistyped.",
+    home: "Back to home",
+  },
   common: {
     email: "Email address",
     password: "Password",
@@ -1109,6 +1124,7 @@ export const en: Messages = {
   drafting: {
     title: "Project drafting",
     nav: "Drafting",
+    soon: "Soon",
     option: "Add-on",
     intro:
       "Prepare your concept notes and proposals section by section. Tracéo suggests a text; you accept it, edit it, have it rewritten or reject it: nothing is kept without validation.",
@@ -1168,6 +1184,10 @@ export const en: Messages = {
       ideaPlaceholder: "The problem, the people concerned, what you want to change…",
     },
     locked: {
+      soonEyebrow: "Coming soon",
+      soonText:
+        "This module is being prepared: it can be added to your subscription as soon as it opens, and we will let you know.",
+      askAdmin: "Ask your workspace administrator to add the option.",
       eyebrow: "Paid add-on, on every plan",
       text: "Add it from the Subscription page to use it.",
       action: "See the add-on",
@@ -1707,6 +1727,9 @@ export const en: Messages = {
     },
   },
   billing: {
+    currentPlanButton: "Your current plan",
+    renewEarly: "Extend in advance ({{amount}})",
+    renewEarlyHint: "This plan is already active: this payment extends the current period.",
     title: "Subscription",
     plans: { solo: "Solo", team: "Team", institution: "Institution" },
     planTaglines: {

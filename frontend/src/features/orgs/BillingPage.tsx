@@ -450,6 +450,10 @@ export function BillingPage() {
       ? Number(chosenPlan.prices.credit) * chosenPack
       : chosenPlan.prices[chosenCycle];
   const canCancel = sub.cycle !== "usage" && (sub.status === "active" || sub.status === "trialing");
+  // Formule déjà active sur ce cycle : on ne la « choisit » pas une seconde fois, on la prolonge.
+  const isCurrent = (planId: string) =>
+    planId === sub.plan && chosenCycle === sub.cycle && sub.status === "active";
+  const renewing = chosenCycle !== "usage" && isCurrent(chosenPlan.id);
 
   const pay = (event: FormEvent) => {
     event.preventDefault();
@@ -504,7 +508,9 @@ export function BillingPage() {
                       aria-pressed={p.id === chosenPlan.id}
                       onClick={() => setPlan(p.id)}
                     >
-                      {t("site.pricing.choose", { plan: t(`billing.plans.${p.id}`) })}
+                      {isCurrent(p.id)
+                        ? t("billing.currentPlanButton")
+                        : t("site.pricing.choose", { plan: t(`billing.plans.${p.id}`) })}
                     </Button>
                   }
                 />
@@ -560,11 +566,17 @@ export function BillingPage() {
                 </div>
               </fieldset>
               <Button type="submit" disabled={checkout.isPending}>
-                {t(method === "online" ? "billing.pay" : "billing.announce", {
-                  amount: formatPrice(amount, catalog.currency, i18n.language),
-                })}
+                {t(
+                  renewing
+                    ? "billing.renewEarly"
+                    : method === "online"
+                      ? "billing.pay"
+                      : "billing.announce",
+                  { amount: formatPrice(amount, catalog.currency, i18n.language) },
+                )}
               </Button>
               <p className="flex-1 text-xs text-slate-500">
+                {renewing && `${t("billing.renewEarlyHint")} `}
                 {method === "online" ? t("billing.simulated") : t("billing.offlineHint")}
               </p>
             </div>

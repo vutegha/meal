@@ -2,6 +2,21 @@ import { invoicingFr } from "./invoicing.fr";
 
 export const fr = {
   app: { name: "Tracéo", tagline: "Suivi, évaluation, redevabilité et apprentissage" },
+  errors: {
+    invalid: "Certaines informations ne sont pas valides : vérifiez le formulaire.",
+    invalidField: "Vérifiez le champ « {{field}} ».",
+    unauthorized: "Votre session a expiré : reconnectez-vous.",
+    forbidden: "Vous n'avez pas les droits pour cette action.",
+    notFound: "Élément introuvable : il a peut-être été supprimé.",
+    tooLarge: "Fichier trop volumineux.",
+    tooMany: "Trop de tentatives : réessayez dans quelques minutes.",
+    server: "Le service ne répond pas pour le moment : réessayez dans un instant.",
+  },
+  notFound: {
+    title: "Page introuvable",
+    text: "Cette adresse ne correspond à aucune page de Tracéo. Le lien est peut-être ancien ou mal recopié.",
+    home: "Retour à l'accueil",
+  },
   common: {
     email: "Adresse e-mail",
     password: "Mot de passe",
@@ -1129,6 +1144,7 @@ export const fr = {
   drafting: {
     title: "Rédaction de projets",
     nav: "Rédaction",
+    soon: "Bientôt",
     option: "Option",
     intro:
       "Préparez vos notes conceptuelles et propositions section par section. Tracéo vous propose un texte, vous l'acceptez, le retouchez, le faites réécrire ou le rejetez : rien n'est retenu sans validation.",
@@ -1188,6 +1204,10 @@ export const fr = {
       ideaPlaceholder: "Le problème, les personnes visées, ce que vous voulez changer…",
     },
     locked: {
+      soonEyebrow: "Bientôt disponible",
+      soonText:
+        "Ce module est en préparation : il s'ajoutera à votre abonnement dès son ouverture, et nous vous préviendrons.",
+      askAdmin: "Demandez à l'administrateur de votre espace d'ajouter l'option.",
       eyebrow: "Option payante, sur toutes les formules",
       text: "Ajoutez l'option depuis la page Abonnement pour l'utiliser.",
       action: "Voir l'option",
@@ -1730,6 +1750,9 @@ export const fr = {
     },
   },
   billing: {
+    currentPlanButton: "Votre formule actuelle",
+    renewEarly: "Prolonger d'avance ({{amount}})",
+    renewEarlyHint: "Cette formule est déjà active : ce paiement prolonge la période en cours.",
     title: "Abonnement",
     plans: { solo: "Solo", team: "Équipe", institution: "Institution" },
     planTaglines: {

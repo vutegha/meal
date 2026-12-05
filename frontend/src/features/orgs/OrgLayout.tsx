@@ -9,6 +9,8 @@ import { NAV_GROUPS, ORG_PAGES, type OrgPage, pageAccess } from "@/lib/access";
 import { api, type Organization } from "@/lib/api";
 import { type Feature, hasFeature } from "@/lib/billing";
 import { DRAFTING } from "@/lib/drafting";
+
+import { useDraftingSoon } from "../drafting/DraftingLocked";
 import { countPending } from "@/lib/outbox";
 import { permissions } from "@/lib/permissions";
 import { meQuery, subscriptionQuery } from "@/lib/queries";
@@ -37,13 +39,15 @@ const PAGE_LINKS: Record<OrgPage, { to: string; label: string; feature?: Feature
 const editable = (page: OrgPage) => Object.values(ORG_PAGES[page]).includes("edit");
 
 /** La page du menu où se trouve l'adresse affichée (les projets englobent chaque projet). */
-function currentPage(path: string): OrgPage {
+function currentPage(path: string): OrgPage | null {
   const match = Object.entries(PAGE_LINKS).find(
     ([page, { to }]) =>
       page !== "projects" &&
       new RegExp(`^${to.replace("$orgId", "[^/]+")}(/|$)`).test(path.replace(/\/$/, "")),
   );
-  return (match?.[0] as OrgPage | undefined) ?? "projects";
+  if (match) return match[0] as OrgPage;
+  // À faire, Mon compte… ne sont pas dans le menu : aucune entrée n'est alors surlignée.
+  return /^\/orgs\/[^/]+(\/projects(\/.*)?)?\/?$/.test(path) ? "projects" : null;
 }
 
 export function OrgLayout() {
@@ -54,6 +58,7 @@ export function OrgLayout() {
   const online = useOnline();
   const path = useRouterState({ select: (state) => state.location.pathname });
   const active = currentPage(path);
+  const draftingSoon = useDraftingSoon();
   // Une page de projet porte son propre menu vertical : on lui laisse plus de largeur.
   const width = /\/projects\/[^/]+/.test(path) ? "max-w-7xl" : "max-w-5xl";
   useOutboxSync();
@@ -128,7 +133,7 @@ export function OrgLayout() {
                     <span>{t(link.label)}</span>
                     {page === "drafting" && org && !org.features.includes(DRAFTING) ? (
                       <span className="rounded bg-mango-50 px-1 py-0.5 text-[10px] font-semibold text-mango-700 uppercase">
-                        {t("drafting.option")}
+                        {t(draftingSoon ? "drafting.soon" : "drafting.option")}
                       </span>
                     ) : (
                       access === "read" &&

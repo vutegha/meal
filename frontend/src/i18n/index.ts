@@ -26,6 +26,11 @@ export function storedLanguage(): Language {
   }
 }
 
+/** Traduction hors composant React (messages d'erreur du client de l'API). */
+export function translate(key: string, options?: Record<string, unknown>): string {
+  return i18n.t(key, options);
+}
+
 /** Langue affichée en ce moment (celle envoyée à l'API dans Accept-Language). */
 export function currentLanguage(): Language {
   return isLanguage(i18n.language) ? i18n.language : DEFAULT_LANGUAGE;

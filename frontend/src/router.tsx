@@ -1,4 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
+import { NotFoundPage } from "@/components/NotFoundPage";
 import {
   createRootRouteWithContext,
   createRoute,
@@ -147,7 +148,10 @@ interface RouterContext {
   queryClient: QueryClient;
 }
 
-const rootRoute = createRootRouteWithContext<RouterContext>()({ component: Outlet });
+const rootRoute = createRootRouteWithContext<RouterContext>()({
+  component: Outlet,
+  notFoundComponent: NotFoundPage,
+});
 
 const requireAuth = () => {
   if (!tokenStore.get()) throw redirect({ to: "/login" });
