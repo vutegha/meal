@@ -81,8 +81,9 @@ async def test_project_crud_and_unique_code(client: AsyncClient) -> None:
     )
     assert bad.status_code == 422
 
-    assert (await client.delete(f"{base}/{pid}", headers=ctx["headers"])).status_code == 204
-    assert (await client.get(f"{base}/{pid}", headers=ctx["headers"])).status_code == 404
+    # Un projet ne se supprime pas : il s'archive (tests/test_archive_and_sessions.py).
+    assert (await client.delete(f"{base}/{pid}", headers=ctx["headers"])).status_code == 405
+    assert (await client.get(f"{base}/{pid}", headers=ctx["headers"])).status_code == 200
 
 
 async def test_logframe_hierarchy_and_tree(client: AsyncClient) -> None:

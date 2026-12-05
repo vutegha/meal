@@ -161,26 +161,42 @@ function SessionsCard() {
       await navigate({ to: "/login" });
     },
   });
+  const revoke = useMutation({
+    mutationFn: api.revokeSession,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["sessions"] }),
+  });
   const date = (value: string) =>
     new Date(value).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" });
   return (
     <Card title={t("account.sessions")}>
       <ul className="divide-y divide-slate-100">
         {sessions.data?.map((s) => (
-          <li key={s.id} className="py-2 text-sm">
-            <p className="truncate font-medium">
-              {s.user_agent || t("account.unknownDevice")}
-              {s.current && (
-                <span className="ml-2 text-xs text-emerald-700">{t("account.thisDevice")}</span>
-              )}
-            </p>
-            <p className="text-xs text-slate-500">
-              {t("account.openedOn", { date: date(s.created_at) })}
-            </p>
+          <li key={s.id} className="flex items-center gap-3 py-2 text-sm">
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-medium">
+                {s.user_agent || t("account.unknownDevice")}
+                {s.current && (
+                  <span className="ml-2 text-xs text-emerald-700">{t("account.thisDevice")}</span>
+                )}
+              </p>
+              <p className="text-xs text-slate-500">
+                {t("account.openedOn", { date: date(s.created_at) })}
+              </p>
+            </div>
+            {!s.current && (
+              <button
+                type="button"
+                className="shrink-0 rounded px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-50"
+                disabled={revoke.isPending}
+                onClick={() => revoke.mutate(s.id)}
+              >
+                {t("account.revokeSession")}
+              </button>
+            )}
           </li>
         ))}
       </ul>
-      <ErrorText error={sessions.error ?? logoutAll.error} />
+      <ErrorText error={sessions.error ?? revoke.error ?? logoutAll.error} />
       <Button variant="danger" className="mt-3" onClick={() => logoutAll.mutate()}>
         {t("account.logoutAll")}
       </Button>

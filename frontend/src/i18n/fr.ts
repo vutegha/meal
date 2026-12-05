@@ -102,6 +102,9 @@ export const fr = {
       "Si cette adresse correspond à un compte, un lien vient d'être envoyé. Il est valable 24 heures. Sans e-mail reçu, demandez un lien à l'administrateur de votre organisation.",
     backToLogin: "Retour à la connexion",
     resetTitle: "Choisir un nouveau mot de passe",
+    resetLoginRequired:
+      "Mot de passe changé. La double authentification est active sur ce compte : connectez-vous avec votre nouveau mot de passe et votre code.",
+    resetGoToLogin: "Aller à la connexion",
     resetSubmit: "Enregistrer et se connecter",
     resetMissingToken: "Ce lien est incomplet : demandez-en un nouveau.",
     loginTitle: "Connexion",
@@ -318,6 +321,7 @@ export const fr = {
     thisDevice: "cet appareil",
     openedOn: "Ouverte le {{date}}",
     logoutAll: "Déconnecter tous mes appareils",
+    revokeSession: "Déconnecter",
   },
   orgs: {
     suspendedTitle: "Espace suspendu",
@@ -563,6 +567,15 @@ export const fr = {
     },
     export: "Exporter en Excel",
     back: "Tous les projets",
+    archive: "Archiver",
+    unarchive: "Désarchiver",
+    archiveConfirm:
+      "Archiver ce projet ? Il passe en lecture seule et sort de la liste, des rappels et de « Ma journée ». Rien n'est effacé : vous pourrez le désarchiver.",
+    archivedNotice:
+      "Projet archivé le {{date}} : il est en lecture seule. Un chef de projet ou l'administrateur peut le désarchiver.",
+    archivedList: "Projets archivés",
+    archivedHide: "Masquer les projets archivés",
+    archivedEmpty: "Aucun projet archivé.",
     tabGroups: {
       overview: "Vue d'ensemble",
       plan: "Planifier",

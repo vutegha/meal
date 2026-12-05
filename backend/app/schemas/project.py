@@ -76,6 +76,8 @@ class ProjectOut(ORMModel):
     target_groups: list[str]
     exchange_rates: list[ExchangeRate] = []
     created_at: datetime
+    # Archivé : lecture seule, hors des listes par défaut. Désarchivable.
+    archived_at: datetime | None = None
 
 
 # --- Cadre logique --------------------------------------------------------

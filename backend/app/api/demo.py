@@ -22,7 +22,12 @@ router = APIRouter(prefix="/public", tags=["site public"])
 DEMO_BLOCKED = "Cette action n'est pas disponible dans la version de démonstration."
 
 _ID = r"[^/]+"
-# (méthodes, chemin) refusés en démonstration.
+# (méthodes, chemin) refusés en démonstration. La démo est complète (règle de Serge,
+# 2026-12-05) : tout est ouvert, sauf ce qui priverait les visiteurs suivants du compte partagé
+# (mot de passe, double authentification, suppression du compte, fermeture de l'espace) et le
+# back-office. Les e-mails, SMS et WhatsApp y sont simulés (docker-compose, `demo-env`) et la
+# base revient à zéro chaque nuit. Le rôle et l'accès du compte de démonstration lui-même sont
+# protégés dans les routes des membres (`protect_demo_account`).
 BLOCKED: list[tuple[set[str], re.Pattern[str]]] = [
     (
         {"POST"},
@@ -30,13 +35,7 @@ BLOCKED: list[tuple[set[str], re.Pattern[str]]] = [
             r"/api/v1/auth/(register|logout-all|password(/forgot|/reset)?|totp/.+|email-code|email-otp/.+|passkeys(/.+)?|me/delete)"
         ),
     ),
-    ({"POST"}, re.compile(r"/api/v1/orgs/?")),
-    ({"PATCH"}, re.compile(rf"/api/v1/orgs/{_ID}(/privacy)?")),
     ({"POST"}, re.compile(rf"/api/v1/orgs/{_ID}/close")),
-    ({"PATCH", "DELETE"}, re.compile(rf"/api/v1/orgs/{_ID}/members/{_ID}")),
-    ({"POST"}, re.compile(rf"/api/v1/orgs/{_ID}/members/{_ID}/reset-link")),
-    ({"POST", "PATCH", "PUT", "DELETE"}, re.compile(rf"/api/v1/orgs/{_ID}/personal-data/.*")),
-    ({"POST", "PATCH", "PUT", "DELETE"}, re.compile(rf"/api/v1/orgs/{_ID}/billing/.*")),
     ({"POST", "PATCH", "PUT", "DELETE"}, re.compile(r"/api/v1/admin/.*")),
 ]
 
@@ -77,3 +76,13 @@ async def demo_info() -> DemoInfo:
         password=settings.demo_password,
         reset_hour_utc=settings.demo_reset_hour,
     )
+
+
+def protect_demo_account(user_email: str) -> None:
+    """Démonstration : le compte partagé garde son rôle et son accès (sinon le visiteur suivant
+    trouverait un espace fermé)."""
+    settings = get_settings()
+    if settings.demo_mode and user_email.lower() == settings.demo_email.lower():
+        from fastapi import HTTPException
+
+        raise HTTPException(status.HTTP_403_FORBIDDEN, DEMO_BLOCKED)

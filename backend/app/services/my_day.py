@@ -90,6 +90,7 @@ async def _projects(
             select(Project).where(
                 Project.organization_id == organization_id,
                 Project.status != ProjectStatus.CLOSED,
+                Project.archived_at.is_(None),
             )
         )
     }

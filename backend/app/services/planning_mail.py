@@ -212,6 +212,7 @@ async def send_period(session: AsyncSession, kind: str, today: date | None = Non
             LogframeNode.responsible_id.is_not(None),
             LogframeNode.status != TaskStatus.DONE,
             Project.status == ProjectStatus.ACTIVE,
+            Project.archived_at.is_(None),
             LogframeNode.planned_start.is_not(None),
             LogframeNode.planned_start <= end,
         )

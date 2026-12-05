@@ -8,6 +8,7 @@ from sqlalchemy import Select, func, select
 from sqlalchemy.orm import selectinload
 
 from app import i18n
+from app.api import demo
 from app.api.deps import AnyMember, CurrentUser, OrgAdmin, SessionDep
 from app.core.config import get_settings
 from app.core.security import hash_password
@@ -382,6 +383,7 @@ async def update_member(
     org_id: UUID, member_id: UUID, body: MemberUpdate, admin: OrgAdmin, session: SessionDep
 ) -> Membership:
     membership = await _get_member(session, org_id, member_id)
+    demo.protect_demo_account(membership.user.email)
     if membership.role == Role.ADMIN and body.role != Role.ADMIN:
         await _ensure_other_admin(session, org_id)
     previous = membership.role
@@ -406,6 +408,7 @@ async def suspend_member(
     """Ferme l'accès d'un membre sans rien effacer : il ne peut plus ouvrir l'espace, ne reçoit
     plus d'alerte et n'est plus proposé comme responsable. Réversible."""
     membership = await _get_member(session, org_id, member_id)
+    demo.protect_demo_account(membership.user.email)
     if membership.user_id == admin.user_id:
         raise HTTPException(status.HTTP_409_CONFLICT, "Vous ne pouvez pas suspendre votre accès")
     if membership.suspended_at is None:
@@ -450,6 +453,7 @@ async def remove_member(
     org_id: UUID, member_id: UUID, admin: OrgAdmin, session: SessionDep
 ) -> None:
     membership = await _get_member(session, org_id, member_id)
+    demo.protect_demo_account(membership.user.email)
     if membership.role == Role.ADMIN:
         await _ensure_other_admin(session, org_id)
     audit.record(
@@ -502,6 +506,7 @@ async def member_reset_link(
     pourrait prendre la main sur un compte qui a des droits ailleurs.
     """
     membership = await _get_member(session, org_id, member_id)
+    demo.protect_demo_account(membership.user.email)
     others = await session.scalar(
         select(func.count())
         .select_from(Membership)

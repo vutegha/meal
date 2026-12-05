@@ -1085,6 +1085,14 @@ async def seed_demo(
     sub = await billing.get_subscription(session, org.id)
     sub.status, sub.trial_ends_at = "active", None
     sub.current_period_end = datetime.now(UTC) + timedelta(days=365)
+    # Démo complète : l'option « Rédaction de projets » est ouverte, même sans prix fixé.
+    sub.addons = {
+        billing.DRAFTING: {
+            "cycle": "annual",
+            "current_period_end": sub.current_period_end.isoformat(),
+            "cancel_at_period_end": False,
+        }
+    }
 
     people: list[User] = []
     unusable = hash_password(f"!{UUID(int=random.getrandbits(128))}")

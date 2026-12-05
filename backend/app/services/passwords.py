@@ -58,3 +58,30 @@ async def use_reset(session: AsyncSession, token: str) -> User | None:
 
 def reset_path(token: str) -> str:
     return f"/reset-password?token={token}"
+
+
+async def notify_changed(user: User) -> bool:
+    """Prévient la personne que son mot de passe vient de changer : si ce n'est pas elle, elle
+    le sait tout de suite et peut réagir (mot de passe oublié, administrateur)."""
+    from app import i18n
+    from app.i18n import tr
+    from app.services import mailer
+
+    settings = get_settings()
+    language = i18n.resolve(user.language)
+    return await mailer.send(
+        user.email,
+        tr("{app} : votre mot de passe a été modifié", language, app=settings.app_name),
+        tr(
+            "Bonjour {name},\n\nLe mot de passe de votre compte {app} ({email}) vient d'être "
+            "modifié. Les autres appareils connectés ont été déconnectés.\n\nSi vous n'êtes pas "
+            "à l'origine de ce changement, choisissez tout de suite un nouveau mot de passe avec "
+            "« Mot de passe oublié » :\n{link}\npuis prévenez l'administrateur de votre espace."
+            "\n\nL'équipe {app}",
+            language,
+            name=user.full_name,
+            app=settings.app_name,
+            email=user.email,
+            link=settings.public_url.rstrip("/") + "/forgot-password",
+        ),
+    )

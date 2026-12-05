@@ -632,7 +632,9 @@ async def run_reminders(
             p.id: p
             for p in await session.scalars(
                 select(Project).where(
-                    Project.organization_id == org.id, Project.status != ProjectStatus.CLOSED
+                    Project.organization_id == org.id,
+                    Project.status != ProjectStatus.CLOSED,
+                    Project.archived_at.is_(None),
                 )
             )
         }

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -15,13 +15,39 @@ export function ResetPasswordPage() {
   const queryClient = useQueryClient();
   const { token } = useSearch({ from: "/reset-password" });
   const [password, setPassword] = useState("");
+  // Double authentification active : le lien reçu par e-mail ne remplace pas le code, la
+  // personne se connecte avec son nouveau mot de passe et son second facteur.
+  const [loginRequired, setLoginRequired] = useState(false);
   const reset = useMutation({
     mutationFn: () => api.resetPassword(token ?? "", password),
-    onSuccess: async (tokens) => {
-      await startSession(queryClient, tokens);
+    onSuccess: async (result) => {
+      if (result.login_required || !result.access_token || !result.refresh_token) {
+        setLoginRequired(true);
+        return;
+      }
+      await startSession(queryClient, {
+        access_token: result.access_token,
+        refresh_token: result.refresh_token,
+        must_change_password: result.must_change_password,
+      });
       await navigate({ to: "/" });
     },
   });
+
+  if (loginRequired)
+    return (
+      <AuthLayout title={t("auth.resetTitle")}>
+        <p role="status" className="text-sm text-slate-700">
+          {t("auth.resetLoginRequired")}
+        </p>
+        <Link
+          to="/login"
+          className="mt-4 inline-block text-sm font-medium text-brand-700 hover:underline"
+        >
+          {t("auth.resetGoToLogin")}
+        </Link>
+      </AuthLayout>
+    );
 
   const submit = (event: FormEvent) => {
     event.preventDefault();

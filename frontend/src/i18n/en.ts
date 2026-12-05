@@ -98,6 +98,9 @@ export const en: Messages = {
       "If this address matches an account, a link has been sent. It is valid for 24 hours. If no email arrives, ask your organisation's administrator for a link.",
     backToLogin: "Back to sign in",
     resetTitle: "Choose a new password",
+    resetLoginRequired:
+      "Password changed. Two-factor authentication is on for this account: sign in with your new password and your code.",
+    resetGoToLogin: "Go to sign-in",
     resetSubmit: "Save and sign in",
     resetMissingToken: "This link is incomplete: ask for a new one.",
     loginTitle: "Sign in",
@@ -308,6 +311,7 @@ export const en: Messages = {
     thisDevice: "this device",
     openedOn: "Opened on {{date}}",
     logoutAll: "Sign out all my devices",
+    revokeSession: "Sign out",
   },
   orgs: {
     suspendedTitle: "Workspace suspended",
@@ -549,6 +553,15 @@ export const en: Messages = {
     },
     export: "Export to Excel",
     back: "All projects",
+    archive: "Archive",
+    unarchive: "Unarchive",
+    archiveConfirm:
+      "Archive this project? It becomes read-only and leaves the list, reminders and « My day ». Nothing is deleted: you can unarchive it.",
+    archivedNotice:
+      "Project archived on {{date}}: it is read-only. A project manager or the administrator can unarchive it.",
+    archivedList: "Archived projects",
+    archivedHide: "Hide archived projects",
+    archivedEmpty: "No archived project.",
     tabGroups: {
       overview: "Overview",
       plan: "Plan",
