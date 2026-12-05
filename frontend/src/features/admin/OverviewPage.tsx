@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Badge, ErrorText } from "@/components/ui";
 import { formatPrice } from "@/lib/billing";
 import { adminPaymentsQuery, adminSubscriptionsQuery } from "@/lib/queries";
+import { servicesApi } from "@/lib/services";
 
 import { BackOfficeTitle } from "./BackOfficeLayout";
 import { STATUS_TONE } from "./status";
@@ -26,11 +27,21 @@ export function OverviewPage() {
 
   const s = subs.data?.summary;
   const p = payments.data?.summary;
-  const tiles: [string, string][] = [
+  const requests = useQuery({
+    queryKey: ["admin", "service-requests", "new"],
+    queryFn: () => servicesApi.list("new"),
+  });
+  const tiles: [string, string, string?][] = [
     [t("admin.summary.organizations"), s ? String(s.organizations) : "…"],
     [t("billing.status.trialing"), s ? String(s.by_status.trialing ?? 0) : "…"],
-    [t("admin.payments.pending"), p ? String(p.pending) : "…"],
+    [t("admin.payments.pending"), p ? String(p.pending) : "…", "/back-office/paiements"],
+    [
+      t("backoffice.newRequests"),
+      requests.data ? String(requests.data.counts.new ?? 0) : "…",
+      "/back-office/demandes",
+    ],
     [t("admin.summary.recurring"), s ? money(s.monthly_recurring) : "…"],
+    [t("admin.summary.complimentary"), s ? String(s.complimentary) : "…"],
     [t("admin.summary.revenue"), s ? money(s.revenue_last_30_days) : "…"],
   ];
   // Essais qui finissent dans la semaine et espaces expirés : à relancer.
@@ -47,15 +58,28 @@ export function OverviewPage() {
         subtitle={t("backoffice.overviewIntro")}
       />
       <ErrorText error={subs.error ?? payments.error} />
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {tiles.map(([label, value]) => (
-          <li key={label} className="rounded-xl border border-slate-200 bg-white p-3">
-            <p className="text-xs text-slate-500">{label}</p>
-            <p className="mt-1 font-display text-xl font-semibold text-slate-900 tabular-nums">
-              {value}
-            </p>
-          </li>
-        ))}
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+        {tiles.map(([label, value, to]) => {
+          const body = (
+            <>
+              <p className="text-xs text-slate-500">{label}</p>
+              <p className="mt-1 font-display text-xl font-semibold text-slate-900 tabular-nums">
+                {value}
+              </p>
+            </>
+          );
+          return (
+            <li key={label} className="rounded-xl border border-slate-200 bg-white p-3">
+              {to ? (
+                <Link to={to} className="block hover:text-brand-700">
+                  {body}
+                </Link>
+              ) : (
+                body
+              )}
+            </li>
+          );
+        })}
       </ul>
 
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
@@ -100,9 +124,13 @@ export function OverviewPage() {
                 key={r.organization_id}
                 className="flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm"
               >
-                <span className="min-w-0 flex-1 font-medium text-slate-900">
+                <Link
+                  to="/back-office/clients/$orgId"
+                  params={{ orgId: r.organization_id }}
+                  className="min-w-0 flex-1 font-medium text-slate-900 hover:underline"
+                >
                   {r.organization_name}
-                </span>
+                </Link>
                 <Badge tone={STATUS_TONE[r.status]}>{t(`billing.status.${r.status}`)}</Badge>
                 <span className="text-slate-600">
                   {date(r.status === "trialing" ? r.trial_ends_at : r.current_period_end)}

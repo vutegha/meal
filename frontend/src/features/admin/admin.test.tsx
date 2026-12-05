@@ -148,6 +148,37 @@ const invoicingOrg = {
   platform_has_logo: false,
 };
 
+const organizationDetail = {
+  subscription: row,
+  members: [
+    {
+      user_id: "u9",
+      full_name: "Awa Kahindo",
+      email: "awa@kivu.org",
+      role: "admin",
+      joined_at: "2026-10-01T10:00:00Z",
+      last_login_at: "2026-12-01T10:00:00Z",
+      totp_enabled: false,
+      is_active: true,
+    },
+  ],
+  payments: [],
+  journal: [
+    {
+      id: "j1",
+      created_at: "2026-12-04T10:00:00Z",
+      actor_id: "u1",
+      actor_email: "ops@wemeal.org",
+      organization_id: "org-2",
+      organization_name: "ONG Kivu",
+      action: "subscription.admin_updated",
+      entity_type: "subscription",
+      entity_id: null,
+      data: { note: "Virement reçu" },
+    },
+  ],
+};
+
 let patched: { url: string; body: Record<string, unknown> } | null = null;
 
 function setup(admin: boolean, path = "/back-office/abonnements") {
@@ -158,7 +189,12 @@ function setup(admin: boolean, path = "/back-office/abonnements") {
     let body: unknown = [];
     if (url.endsWith("/auth/me")) body = me(admin);
     else if (url.endsWith("/billing/plans")) body = catalog;
-    else if (url.includes("/confirm")) {
+    else if (url.includes("/admin/organizations/")) {
+      if (typeof input !== "string" && input.method === "POST") {
+        patched = { url, body: (await input.json()) as Record<string, unknown> };
+        body = { ...row, suspended_at: "2026-12-05T09:00:00Z" };
+      } else body = organizationDetail;
+    } else if (url.includes("/confirm")) {
       patched = { url, body: (await (input as Request).json()) as Record<string, unknown> };
       body = { ...payment, status: "paid", receipt_number: "WM-2026-000007" };
     } else if (url.includes("/admin/payments")) body = payments;
@@ -274,4 +310,19 @@ it("règle l'identité légale et les bureaux de l'éditeur pour la plateforme s
     await screen.findByText(/Un champ vide reprend la valeur de la plateforme/),
   ).toBeInTheDocument();
   expect(screen.queryByText("Mentions légales du site")).not.toBeInTheDocument();
+});
+
+it("ouvre la fiche d'un client et suspend son espace avec un motif", async () => {
+  setup(true, "/back-office/clients/org-2");
+  expect(await screen.findByRole("heading", { level: 1, name: "ONG Kivu" })).toBeInTheDocument();
+  expect(screen.getByText("Awa Kahindo")).toBeInTheDocument();
+  // Le journal de la plateforme montre le geste, avec sa note interne.
+  expect(screen.getByText("Abonnement modifié")).toBeInTheDocument();
+  expect(screen.getByText("Virement reçu")).toBeInTheDocument();
+  const user = userEvent.setup();
+  const section = screen.getByRole("heading", { name: "Suspendre l'espace" }).closest("section")!;
+  await user.type(within(section).getByLabelText("Motif"), "Impayé depuis 3 mois");
+  await user.click(within(section).getByRole("button", { name: "Suspendre" }));
+  await waitFor(() => expect(patched?.url).toContain("/api/v1/admin/organizations/org-2/suspend"));
+  expect(patched?.body).toEqual({ reason: "Impayé depuis 3 mois" });
 });

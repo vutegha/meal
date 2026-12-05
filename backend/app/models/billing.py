@@ -91,7 +91,7 @@ class Payment(IdMixin, TimestampMixin, Base):
     )
     status: Mapped[str] = mapped_column(String(20), server_default=text("'paid'"))
     method: Mapped[str] = mapped_column(String(30), server_default=text("'online'"))
-    # Numéro de reçu, attribué à l'encaissement : WM-2026-000042.
+    # Numéro de reçu, attribué à l'encaissement : TR-2026-000042 (WM- avant décembre 2026).
     receipt_number: Mapped[str | None] = mapped_column(String(30), unique=True)
     paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     refunded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

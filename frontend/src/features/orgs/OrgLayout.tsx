@@ -227,7 +227,17 @@ export function OrgLayout() {
         <SecurityBanner orgId={orgId} width={width} />
         <SubscriptionBanner org={org} width={width} />
         <main className={`mx-auto ${width} space-y-6 px-4 py-6`}>
-          <Outlet />
+          {org?.suspended ? (
+            <div
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50 p-5 text-red-900"
+            >
+              <h1 className="text-lg font-semibold">{t("orgs.suspendedTitle")}</h1>
+              <p className="mt-1 text-sm">{t("orgs.suspendedText")}</p>
+            </div>
+          ) : (
+            <Outlet />
+          )}
         </main>
       </div>
     </div>

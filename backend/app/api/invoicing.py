@@ -217,6 +217,15 @@ async def update_org(
         entity_id=row.id,
         data={"by": "platform", "issuer": sorted(row.issuer), "customer": sorted(row.customer)},
     )
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        organization_id=org_id,
+        action="invoicing.org_updated",
+        entity_type="invoice_settings",
+        entity_id=row.id,
+        data={"issuer": row.issuer, "customer": row.customer},
+    )
     await session.commit()
     return await _org_out(session, organization)
 

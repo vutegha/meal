@@ -110,7 +110,60 @@ export type AdminPayments = S["AdminPayments"];
 export type AdminPayment = S["AdminPaymentRow"];
 export type AdminPaymentRecord = S["AdminPaymentRecord"];
 
+export type AdminOrganization = S["AdminOrganization"];
+export type AdminUser = S["AdminUser"];
+export type AdminUsers = S["AdminUsers"];
+export type AdminAuditEntry = S["AdminAuditEntry"];
+export type AdminUserFilters = {
+  q?: string;
+  kind?: "platform" | "inactive" | "no_mfa";
+  limit?: number;
+  offset?: number;
+};
+export type AdminAuditFilters = {
+  action?: string;
+  organization_id?: string;
+  limit?: number;
+  offset?: number;
+};
+export type UserAction = "deactivate" | "reactivate" | "sessions/revoke" | "mfa/reset";
+
 export const adminApi = {
+  organization: (orgId: string) =>
+    unwrap(
+      client.GET("/api/v1/admin/organizations/{org_id}", { params: { path: { org_id: orgId } } }),
+    ),
+  suspend: (orgId: string, reason: string) =>
+    unwrap(
+      client.POST("/api/v1/admin/organizations/{org_id}/suspend", {
+        params: { path: { org_id: orgId } },
+        body: { reason },
+      }),
+    ),
+  reactivate: (orgId: string) =>
+    unwrap(
+      client.POST("/api/v1/admin/organizations/{org_id}/reactivate", {
+        params: { path: { org_id: orgId } },
+        body: { reason: "" },
+      }),
+    ),
+  users: (filters: AdminUserFilters) =>
+    unwrap(client.GET("/api/v1/admin/users", { params: { query: filters } })),
+  userAction: (userId: string, action: UserAction, body: { reason: string; code?: string }) => {
+    const path = { params: { path: { user_id: userId } }, body };
+    switch (action) {
+      case "deactivate":
+        return unwrap(client.POST("/api/v1/admin/users/{user_id}/deactivate", path));
+      case "reactivate":
+        return unwrap(client.POST("/api/v1/admin/users/{user_id}/reactivate", path));
+      case "sessions/revoke":
+        return unwrap(client.POST("/api/v1/admin/users/{user_id}/sessions/revoke", path));
+      case "mfa/reset":
+        return unwrap(client.POST("/api/v1/admin/users/{user_id}/mfa/reset", path));
+    }
+  },
+  audit: (filters: AdminAuditFilters) =>
+    unwrap(client.GET("/api/v1/admin/audit", { params: { query: filters } })),
   subscriptions: (filters: AdminFilters) =>
     unwrap(client.GET("/api/v1/admin/subscriptions", { params: { query: filters } })),
   update: (orgId: string, body: AdminUpdate) =>

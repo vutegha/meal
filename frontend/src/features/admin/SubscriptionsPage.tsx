@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -122,7 +123,18 @@ export function SubscriptionsPage() {
                 }`}
               >
                 <td className="p-3">
-                  <p className="font-medium text-slate-900">{r.organization_name}</p>
+                  <Link
+                    to="/back-office/clients/$orgId"
+                    params={{ orgId: r.organization_id }}
+                    className="font-medium text-slate-900 hover:text-brand-700 hover:underline"
+                  >
+                    {r.organization_name}
+                  </Link>
+                  {r.suspended_at && (
+                    <Badge tone="danger" className="ml-2">
+                      {t("backoffice.client.suspended")}
+                    </Badge>
+                  )}
                   <p className="text-xs text-slate-500">
                     {r.contact_email ?? "—"} ·{" "}
                     {t("admin.since", { date: date(r.organization_created_at) })}
@@ -192,7 +204,7 @@ const toDateInput = (value: string | null | undefined) => (value ? value.slice(0
 const fromDateInput = (value: string) =>
   value ? new Date(`${value}T23:59:59Z`).toISOString() : null;
 
-function EditSubscription({
+export function EditSubscription({
   row,
   plans,
   onClose,
@@ -221,7 +233,7 @@ function EditSubscription({
       setSaved(true);
       setCredits("");
       setEnds(toDateInput(updated[field]));
-      await queryClient.invalidateQueries({ queryKey: ["admin", "subscriptions"] });
+      await queryClient.invalidateQueries({ queryKey: ["admin"] });
     },
   });
 

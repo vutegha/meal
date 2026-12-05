@@ -1,11 +1,11 @@
 from datetime import datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from app.models import AccountType
+from app.models import AccountType, Role
 from app.schemas.billing import Cycle, PaymentMethod, PaymentOut
 
 Status = Literal["trialing", "active", "canceled", "expired"]
@@ -31,14 +31,19 @@ class AdminSubscriptionRow(BaseModel):
     credits_used_this_month: int
     last_payment_at: datetime | None
     total_paid: Decimal
+    # Espace suspendu par l'équipe de la plateforme.
+    suspended_at: datetime | None = None
 
 
 class AdminSummary(BaseModel):
     organizations: int
     by_status: dict[str, int]
     by_plan: dict[str, int]
-    # Revenu mensuel récurrent : abonnements actifs, l'annuel compté pour un douzième.
+    # Revenu mensuel récurrent : abonnements actifs et payés, l'annuel compté pour un douzième.
     monthly_recurring: Decimal
+    # Abonnements actifs sans aucun paiement encaissé (offerts) : hors revenu récurrent.
+    complimentary: int = 0
+    suspended: int = 0
     revenue_last_30_days: Decimal
     currency: str
 
@@ -106,3 +111,78 @@ class AdminPaymentRecord(BaseModel):
     # Référence du virement ou de la transaction mobile money.
     reference: str = Field(default="", max_length=80)
     note: str = Field(default="", max_length=500)
+
+
+# --- Fiche d'un client, comptes et journal de la plateforme -------------------------------
+
+
+class AdminMember(BaseModel):
+    user_id: UUID
+    full_name: str
+    email: str
+    role: Role
+    joined_at: datetime
+    last_login_at: datetime | None
+    totp_enabled: bool
+    is_active: bool
+
+
+class AdminAuditEntry(BaseModel):
+    id: UUID
+    created_at: datetime
+    actor_id: UUID | None
+    actor_email: str | None
+    organization_id: UUID | None
+    organization_name: str | None
+    action: str
+    entity_type: str
+    entity_id: UUID | None
+    data: dict[str, Any]
+
+
+class AdminOrganization(BaseModel):
+    subscription: AdminSubscriptionRow
+    members: list[AdminMember]
+    payments: list[AdminPaymentRow]
+    journal: list[AdminAuditEntry]
+
+
+class AdminSuspend(BaseModel):
+    reason: str = Field(min_length=3, max_length=500)
+
+
+class AdminUserOrg(BaseModel):
+    id: UUID
+    name: str
+    role: Role
+
+
+class AdminUser(BaseModel):
+    id: UUID
+    email: str
+    full_name: str
+    is_active: bool
+    is_platform_admin: bool
+    totp_enabled: bool
+    recovery_codes_left: int
+    created_at: datetime
+    last_login_at: datetime | None
+    open_sessions: int
+    organizations: list[AdminUserOrg]
+
+
+class AdminUsers(BaseModel):
+    total: int
+    items: list[AdminUser]
+
+
+class AdminUserAction(BaseModel):
+    # Motif, gardé au journal de la plateforme.
+    reason: str = Field(default="", max_length=500)
+    # Code de double authentification de la personne qui agit (gestes sensibles).
+    code: str | None = Field(default=None, max_length=16)
+
+
+class AdminAudit(BaseModel):
+    total: int
+    items: list[AdminAuditEntry]

@@ -29,6 +29,8 @@ export interface Organization {
   features: string[];
   /** État de l'abonnement, pour prévenir les membres d'un espace expiré. */
   subscription_status: "trialing" | "active" | "canceled" | "expired" | null;
+  /** Espace suspendu par l'équipe de la plateforme : ses pages sont fermées. */
+  suspended: boolean;
 }
 
 export interface User {

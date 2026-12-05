@@ -4,6 +4,27 @@
  */
 
 export interface paths {
+  "/api/v1/admin/audit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Platform Audit
+     * @description Gestes de l'équipe de la plateforme, les plus récents d'abord. `action` filtre par
+     *     préfixe (ex. « payment. »).
+     */
+    get: operations["platform_audit_api_v1_admin_audit_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/admin/invoicing": {
     parameters: {
       query?: never;
@@ -176,6 +197,63 @@ export interface paths {
      *     au journal de la plateforme avec le destinataire masqué.
      */
     post: operations["send_test_api_v1_admin_messaging_test_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/organizations/{org_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Organization Detail
+     * @description L'espace, ses membres, ses paiements et les gestes de l'équipe qui le concernent.
+     */
+    get: operations["organization_detail_api_v1_admin_organizations__org_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/organizations/{org_id}/reactivate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Reactivate Organization */
+    post: operations["reactivate_organization_api_v1_admin_organizations__org_id__reactivate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/organizations/{org_id}/suspend": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Suspend Organization
+     * @description Ferme l'espace à ses membres (impayé, abus) sans rien effacer.
+     */
+    post: operations["suspend_organization_api_v1_admin_organizations__org_id__suspend_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -474,6 +552,104 @@ export interface paths {
      * @description Enregistre un paiement reçu hors de l'application ; la formule payée s'applique.
      */
     post: operations["record_payment_api_v1_admin_subscriptions__org_id__payments_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/users": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Users
+     * @description Comptes de toute la plateforme ; les comptes effacés (anonymisés) n'apparaissent pas.
+     */
+    get: operations["list_users_api_v1_admin_users_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/users/{user_id}/deactivate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Deactivate User
+     * @description Bloque la connexion (compte compromis, départ) ; rien n'est effacé.
+     */
+    post: operations["deactivate_user_api_v1_admin_users__user_id__deactivate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/users/{user_id}/mfa/reset": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Reset User Mfa
+     * @description Téléphone perdu, plus de code de secours : la double authentification est retirée et la
+     *     personne la réactive à la connexion. À faire seulement après avoir vérifié son identité.
+     */
+    post: operations["reset_user_mfa_api_v1_admin_users__user_id__mfa_reset_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/users/{user_id}/reactivate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Reactivate User */
+    post: operations["reactivate_user_api_v1_admin_users__user_id__reactivate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/users/{user_id}/sessions/revoke": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Revoke User Sessions
+     * @description Déconnecte la personne de tous ses appareils.
+     */
+    post: operations["revoke_user_sessions_api_v1_admin_users__user_id__sessions_revoke_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -3165,6 +3341,78 @@ export interface components {
       /** Monthly */
       monthly: string | null;
     };
+    /** AdminAudit */
+    AdminAudit: {
+      /** Items */
+      items: components["schemas"]["AdminAuditEntry"][];
+      /** Total */
+      total: number;
+    };
+    /** AdminAuditEntry */
+    AdminAuditEntry: {
+      /** Action */
+      action: string;
+      /** Actor Email */
+      actor_email: string | null;
+      /** Actor Id */
+      actor_id: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Data */
+      data: {
+        [key: string]: unknown;
+      };
+      /** Entity Id */
+      entity_id: string | null;
+      /** Entity Type */
+      entity_type: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Organization Id */
+      organization_id: string | null;
+      /** Organization Name */
+      organization_name: string | null;
+    };
+    /** AdminMember */
+    AdminMember: {
+      /** Email */
+      email: string;
+      /** Full Name */
+      full_name: string;
+      /** Is Active */
+      is_active: boolean;
+      /**
+       * Joined At
+       * Format: date-time
+       */
+      joined_at: string;
+      /** Last Login At */
+      last_login_at: string | null;
+      role: components["schemas"]["Role"];
+      /** Totp Enabled */
+      totp_enabled: boolean;
+      /**
+       * User Id
+       * Format: uuid
+       */
+      user_id: string;
+    };
+    /** AdminOrganization */
+    AdminOrganization: {
+      /** Journal */
+      journal: components["schemas"]["AdminAuditEntry"][];
+      /** Members */
+      members: components["schemas"]["AdminMember"][];
+      /** Payments */
+      payments: components["schemas"]["AdminPaymentRow"][];
+      subscription: components["schemas"]["AdminSubscriptionRow"];
+    };
     /** AdminPaymentConfirm */
     AdminPaymentConfirm: {
       /** Method */
@@ -3339,6 +3587,8 @@ export interface components {
        * @enum {string}
        */
       status: "trialing" | "active" | "canceled" | "expired";
+      /** Suspended At */
+      suspended_at?: string | null;
       /** Total Paid */
       total_paid: string;
       /** Trial Ends At */
@@ -3384,6 +3634,11 @@ export interface components {
       by_status: {
         [key: string]: number;
       };
+      /**
+       * Complimentary
+       * @default 0
+       */
+      complimentary: number;
       /** Currency */
       currency: string;
       /** Monthly Recurring */
@@ -3392,6 +3647,75 @@ export interface components {
       organizations: number;
       /** Revenue Last 30 Days */
       revenue_last_30_days: string;
+      /**
+       * Suspended
+       * @default 0
+       */
+      suspended: number;
+    };
+    /** AdminSuspend */
+    AdminSuspend: {
+      /** Reason */
+      reason: string;
+    };
+    /** AdminUser */
+    AdminUser: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Email */
+      email: string;
+      /** Full Name */
+      full_name: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Is Active */
+      is_active: boolean;
+      /** Is Platform Admin */
+      is_platform_admin: boolean;
+      /** Last Login At */
+      last_login_at: string | null;
+      /** Open Sessions */
+      open_sessions: number;
+      /** Organizations */
+      organizations: components["schemas"]["AdminUserOrg"][];
+      /** Recovery Codes Left */
+      recovery_codes_left: number;
+      /** Totp Enabled */
+      totp_enabled: boolean;
+    };
+    /** AdminUserAction */
+    AdminUserAction: {
+      /** Code */
+      code?: string | null;
+      /**
+       * Reason
+       * @default
+       */
+      reason: string;
+    };
+    /** AdminUserOrg */
+    AdminUserOrg: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      role: components["schemas"]["Role"];
+    };
+    /** AdminUsers */
+    AdminUsers: {
+      /** Items */
+      items: components["schemas"]["AdminUser"][];
+      /** Total */
+      total: number;
     };
     /**
      * Aggregation
@@ -5869,6 +6193,11 @@ export interface components {
       slug: string;
       /** Subscription Status */
       subscription_status?: ("trialing" | "active" | "canceled" | "expired") | null;
+      /**
+       * Suspended
+       * @default false
+       */
+      suspended: boolean;
     };
     /** NodeIn */
     NodeIn: {
@@ -7776,6 +8105,41 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  platform_audit_api_v1_admin_audit_get: {
+    parameters: {
+      query?: {
+        action?: string | null;
+        organization_id?: string | null;
+        actor_id?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminAudit"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   get_platform_api_v1_admin_invoicing_get: {
     parameters: {
       query?: never;
@@ -8189,6 +8553,107 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MessagingTestOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  organization_detail_api_v1_admin_organizations__org_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminOrganization"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  reactivate_organization_api_v1_admin_organizations__org_id__reactivate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AdminUserAction"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminSubscriptionRow"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  suspend_organization_api_v1_admin_organizations__org_id__suspend_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AdminSuspend"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminSubscriptionRow"];
         };
       };
       /** @description Validation Error */
@@ -8928,6 +9393,180 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AdminPaymentRow"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_users_api_v1_admin_users_get: {
+    parameters: {
+      query?: {
+        q?: string | null;
+        kind?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminUsers"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  deactivate_user_api_v1_admin_users__user_id__deactivate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AdminUserAction"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminUser"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  reset_user_mfa_api_v1_admin_users__user_id__mfa_reset_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AdminUserAction"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminUser"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  reactivate_user_api_v1_admin_users__user_id__reactivate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AdminUserAction"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminUser"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  revoke_user_sessions_api_v1_admin_users__user_id__sessions_revoke_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AdminUserAction"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminUser"];
         };
       };
       /** @description Validation Error */

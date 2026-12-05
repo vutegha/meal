@@ -23,7 +23,7 @@ async def test_online_payment_gets_a_receipt(client: AsyncClient) -> None:
     out = await announce(client, ctx, plan="team", cycle="annual")
     payment = out["payment"]
     assert (payment["status"], payment["method"]) == ("paid", "online")
-    assert payment["receipt_number"].startswith("WM-")
+    assert payment["receipt_number"].startswith("TR-")
     assert payment["paid_at"] is not None
 
     url = f"/api/v1/orgs/{ctx['org_id']}/billing/payments/{payment['id']}/receipt.pdf"
@@ -47,7 +47,7 @@ async def test_bank_transfer_waits_for_confirmation(client: AsyncClient) -> None
     out = await announce(client, ctx, plan="institution", cycle="annual", method="bank_transfer")
     payment = out["payment"]
     assert (payment["status"], payment["receipt_number"]) == ("pending", None)
-    assert payment["reference"].startswith("WM-")
+    assert payment["reference"].startswith("TR-")
     # Rien ne change tant que le virement n'est pas reçu.
     assert out["subscription"]["plan"] == "team"
     assert out["subscription"]["status"] == "trialing"

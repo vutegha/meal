@@ -237,3 +237,101 @@ async def test_back_office_actions_are_logged(client: AsyncClient) -> None:
     # Destinataire de l'essai masqué.
     test = next(row.data for row in rows if row.action == "messaging.send_test")
     assert test["to"] == "…1234"
+
+
+async def test_client_record_suspension_and_journal(client: AsyncClient) -> None:
+    admin = await platform_admin(client)
+    org = await register(client, "fiche@x.org", "ONG Fiche")
+    url = f"/api/v1/admin/organizations/{org['org_id']}"
+    r = await client.get(url, headers=admin["headers"])
+    assert r.status_code == 200, r.text
+    fiche = r.json()
+    assert fiche["subscription"]["organization_name"] == "ONG Fiche"
+    assert [m["email"] for m in fiche["members"]] == ["fiche@x.org"]
+    assert fiche["members"][0]["last_login_at"] is not None
+    # Réservé à l'équipe de la plateforme.
+    assert (await client.get(url, headers=org["headers"])).status_code == 404
+
+    r = await client.post(f"{url}/suspend", headers=admin["headers"], json={"reason": "Impayé"})
+    assert r.status_code == 200 and r.json()["suspended_at"]
+    r = await client.get(f"/api/v1/orgs/{org['org_id']}/projects", headers=org["headers"])
+    assert r.status_code == 403
+    me = (await client.get("/api/v1/auth/me", headers=org["headers"])).json()
+    assert me["organizations"][0]["suspended"] is True
+    summary = (await client.get("/api/v1/admin/subscriptions", headers=admin["headers"])).json()
+    assert summary["summary"]["suspended"] == 1
+
+    r = await client.post(f"{url}/reactivate", headers=admin["headers"], json={})
+    assert r.status_code == 200 and r.json()["suspended_at"] is None
+    r = await client.get(f"/api/v1/orgs/{org['org_id']}/projects", headers=org["headers"])
+    assert r.status_code == 200
+
+    r = await client.get(
+        "/api/v1/admin/audit",
+        headers=admin["headers"],
+        params={"organization_id": org["org_id"], "action": "organization."},
+    )
+    journal = r.json()
+    assert journal["total"] == 2
+    assert [e["action"] for e in journal["items"]] == [
+        "organization.reactivated",
+        "organization.suspended",
+    ]
+    assert journal["items"][1]["data"]["reason"] == "Impayé"
+    assert journal["items"][1]["actor_email"] == "ops@wemeal.org"
+    assert journal["items"][1]["organization_name"] == "ONG Fiche"
+
+
+async def test_accounts_page_actions(client: AsyncClient) -> None:
+    admin = await platform_admin(client)
+    user = await register(client, "agent@x.org", "ONG Agents")
+    r = await client.get("/api/v1/admin/users", headers=admin["headers"], params={"q": "agent@"})
+    [row] = r.json()["items"]
+    assert row["organizations"][0]["name"] == "ONG Agents"
+    assert row["open_sessions"] == 1
+    base = f"/api/v1/admin/users/{row['id']}"
+
+    r = await client.post(f"{base}/deactivate", headers=admin["headers"], json={"reason": "Départ"})
+    assert r.status_code == 200 and r.json()["is_active"] is False
+    assert r.json()["open_sessions"] == 0
+    assert (await client.get("/api/v1/auth/me", headers=user["headers"])).status_code == 401
+    r = await client.post(
+        "/api/v1/auth/login", json={"email": "agent@x.org", "password": "motdepasse1"}
+    )
+    assert r.status_code == 401
+    r = await client.post(f"{base}/reactivate", headers=admin["headers"], json={})
+    assert r.json()["is_active"] is True
+    r = await client.post(
+        "/api/v1/auth/login", json={"email": "agent@x.org", "password": "motdepasse1"}
+    )
+    assert r.status_code == 200
+
+    # Pas d'auto-blocage.
+    me = (await client.get("/api/v1/auth/me", headers=admin["headers"])).json()
+    r = await client.post(
+        f"/api/v1/admin/users/{me['id']}/deactivate", headers=admin["headers"], json={}
+    )
+    assert r.status_code == 409
+    r = await client.get(
+        "/api/v1/admin/users", headers=admin["headers"], params={"kind": "platform"}
+    )
+    assert [u["email"] for u in r.json()["items"]] == ["ops@wemeal.org"]
+    # Réservé à l'équipe de la plateforme.
+    assert (await client.get("/api/v1/admin/users", headers=user["headers"])).status_code in (
+        401,
+        404,
+    )
+
+
+async def test_recurring_revenue_ignores_complimentary_plans(client: AsyncClient) -> None:
+    admin = await platform_admin(client)
+    org = await register(client, "offert@x.org")
+    r = await client.patch(
+        f"/api/v1/admin/subscriptions/{org['org_id']}",
+        headers=admin["headers"],
+        json={"plan": "team", "cycle": "monthly", "status": "active"},
+    )
+    assert r.status_code == 200
+    summary = (await client.get("/api/v1/admin/subscriptions", headers=admin["headers"])).json()
+    assert summary["summary"]["monthly_recurring"] == "0.00"
+    assert summary["summary"]["complimentary"] == 1

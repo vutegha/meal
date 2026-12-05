@@ -11,11 +11,22 @@ import { cn } from "@/lib/utils";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 const SECTIONS = [
-  { key: "steering", links: [{ to: "/back-office", label: "overview", exact: true }] },
+  {
+    key: "steering",
+    links: [
+      { to: "/back-office", label: "overview", exact: true },
+      { to: "/back-office/journal", label: "journal", exact: false },
+    ],
+  },
   {
     key: "clients",
     links: [
-      { to: "/back-office/abonnements", label: "subscriptions", exact: false },
+      {
+        to: "/back-office/abonnements",
+        label: "subscriptions",
+        exact: false,
+        also: "/back-office/clients",
+      },
       { to: "/back-office/paiements", label: "payments", exact: false },
       { to: "/back-office/factures", label: "invoicing", exact: false },
     ],
@@ -29,6 +40,7 @@ const SECTIONS = [
     links: [
       { to: "/back-office/site", label: "site", exact: false },
       { to: "/back-office/messagerie", label: "messaging", exact: false },
+      { to: "/back-office/comptes", label: "accounts", exact: false },
     ],
   },
 ] as const;
@@ -73,7 +85,9 @@ export function BackOfficeLayout() {
               {t(`backoffice.groups.${section.key}`)}
             </p>
             {section.links.map((link) => {
-              const active = link.exact ? path === link.to : path.startsWith(link.to);
+              const active = link.exact
+                ? path === link.to
+                : path.startsWith(link.to) || ("also" in link && path.startsWith(link.also));
               return (
                 <Link
                   key={link.to}

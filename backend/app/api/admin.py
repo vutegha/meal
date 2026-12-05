@@ -69,6 +69,10 @@ async def _counts(session: AsyncSession, column: Any, where: Any = None) -> dict
     return {org_id: count for org_id, count in (await session.execute(query)).all()}
 
 
+async def rows_for(session: AsyncSession, org_ids: list[UUID]) -> list[AdminSubscriptionRow]:
+    return await _rows(session, org_ids)
+
+
 async def _rows(
     session: AsyncSession, org_ids: list[UUID] | None = None
 ) -> list[AdminSubscriptionRow]:
@@ -132,6 +136,7 @@ async def _rows(
                 credits_used_this_month=credits_used.get(org.id, 0),
                 last_payment_at=last,
                 total_paid=(total or Decimal("0")).quantize(Decimal("0.01")),
+                suspended_at=org.suspended_at,
             )
         )
     return rows
@@ -141,19 +146,27 @@ def _summary(rows: list[AdminSubscriptionRow], revenue: Decimal) -> AdminSummary
     by_status = dict.fromkeys(("trialing", "active", "canceled", "expired"), 0)
     by_plan = dict.fromkeys(svc.PLANS, 0)
     recurring = Decimal("0")
+    complimentary = 0
     for row in rows:
         by_status[row.status] += 1
         by_plan[row.plan] = by_plan.get(row.plan, 0) + 1
         plan = svc.PLANS[row.plan]
-        if row.status == "active" and row.cycle == "monthly":
+        if row.status != "active" or row.cycle == "usage":
+            continue
+        # Activé sans aucun paiement (geste commercial, essai prolongé) : rien n'est encaissé.
+        if row.total_paid <= 0:
+            complimentary += 1
+        elif row.cycle == "monthly":
             recurring += plan.monthly
-        elif row.status == "active" and row.cycle == "annual":
+        else:
             recurring += plan.annual / 12
     return AdminSummary(
         organizations=len(rows),
         by_status=by_status,
         by_plan=by_plan,
         monthly_recurring=recurring.quantize(Decimal("0.01")),
+        complimentary=complimentary,
+        suspended=sum(1 for row in rows if row.suspended_at is not None),
         revenue_last_30_days=revenue.quantize(Decimal("0.01")),
         currency=svc.CURRENCY,
     )
@@ -283,7 +296,7 @@ def _snapshot(sub: Subscription) -> dict[str, object]:
 # --- Paiements -----------------------------------------------------------------------------
 
 
-async def _payment_rows(session: AsyncSession, query: Any) -> list[AdminPaymentRow]:
+async def payment_rows(session: AsyncSession, query: Any) -> list[AdminPaymentRow]:
     rows = await session.execute(
         query.add_columns(Organization.name, User.email)
         .join(Organization, Organization.id == Payment.organization_id)
@@ -324,7 +337,7 @@ async def list_payments(
             | Payment.receipt_number.ilike(needle)
             | User.email.ilike(needle)
         )
-    items = await _payment_rows(session, query)
+    items = await payment_rows(session, query)
     since = datetime.now(UTC) - timedelta(days=30)
     pending = await session.scalar(
         select(func.count()).select_from(Payment).where(Payment.status == PaymentStatus.PENDING)
@@ -355,7 +368,7 @@ async def _get_payment(
 
 
 async def _row(session: AsyncSession, payment: Payment) -> AdminPaymentRow:
-    [row] = await _payment_rows(session, select(Payment).where(Payment.id == payment.id))
+    [row] = await payment_rows(session, select(Payment).where(Payment.id == payment.id))
     return row
 
 
