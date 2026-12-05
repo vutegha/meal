@@ -94,7 +94,7 @@ it("montre tout le menu à l'administrateur, regroupé par usage", async () => {
     "Projets",
     "Tableau de bord",
     "Leçons apprises",
-    "RédactionOption",
+    "Rédaction ProDocOption",
     "Organisation",
   ]);
 });

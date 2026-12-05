@@ -17,7 +17,7 @@ const FIELDS = ["acronym", "country", "city", "address", "phone", "email", "webs
 /** Profil de l'organisation : identité, implantation, contacts et chiffres clés. */
 export function OrgProfilePage() {
   const { t } = useTranslation();
-  const { orgId, role } = useCurrentOrg();
+  const { orgId, org, role } = useCurrentOrg();
   const profile = useQuery(orgProfileQuery(orgId));
   const [editing, setEditing] = useState(false);
   const p = profile.data;
@@ -84,6 +84,7 @@ export function OrgProfilePage() {
         <>
           <LogoCard orgId={orgId} profile={p} />
           <EditForm orgId={orgId} profile={p} onDone={() => setEditing(false)} />
+          <FixedInfo orgId={orgId} createdAt={p.created_at} plan={org?.plan} />
         </>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
@@ -332,6 +333,48 @@ function EditForm({
           </Button>
         </div>
       </form>
+    </Card>
+  );
+}
+
+/** Ce que l'administrateur ne change pas ici : identifiant, date d'ouverture, formule (onglet
+ * Abonnement). Affiché pendant la modification pour que la différence soit claire. */
+function FixedInfo({
+  orgId,
+  createdAt,
+  plan,
+}: {
+  orgId: string;
+  createdAt: string;
+  plan: string | null | undefined;
+}) {
+  const { t } = useTranslation();
+  return (
+    <Card title={t("orgProfile.fixed.title")}>
+      <p className="mb-3 text-sm text-slate-500">{t("orgProfile.fixed.intro")}</p>
+      <dl className="grid gap-3 text-sm sm:grid-cols-3">
+        <div>
+          <dt className="text-xs font-medium text-slate-500">{t("orgProfile.fixed.id")}</dt>
+          <dd className="font-mono text-xs break-all text-slate-800">{orgId}</dd>
+        </div>
+        <div>
+          <dt className="text-xs font-medium text-slate-500">{t("orgProfile.fixed.created")}</dt>
+          <dd className="text-slate-800">{new Date(createdAt).toLocaleDateString()}</dd>
+        </div>
+        <div>
+          <dt className="text-xs font-medium text-slate-500">{t("orgProfile.fixed.plan")}</dt>
+          <dd className="text-slate-800">
+            {plan ? t(`billing.plans.${plan}`, { defaultValue: plan }) : "—"}
+            <Link
+              to="/orgs/$orgId/billing"
+              params={{ orgId }}
+              className="ml-2 text-brand-700 hover:underline"
+            >
+              {t("orgProfile.fixed.planLink")}
+            </Link>
+          </dd>
+        </div>
+      </dl>
     </Card>
   );
 }

@@ -1,3 +1,4 @@
+import base64
 import inspect
 import secrets
 import time
@@ -163,6 +164,9 @@ async def test_two_factor_login(client: AsyncClient) -> None:
     assert setup["uri"].startswith("otpauth://totp/") and setup["qr_svg"].startswith(
         "data:image/svg"
     )
+    # Image autonome : sans espace de noms, le navigateur ne l'affiche pas dans une <img>.
+    qr = base64.b64decode(setup["qr_svg"].split(",", 1)[1])
+    assert b'xmlns="http://www.w3.org/2000/svg"' in qr
     secret = setup["secret"]
     bad = await client.post(f"{AUTH}/totp/enable", headers=h, json={"code": "000000"})
     assert bad.status_code == 422 or crypto.totp_now(secret, at=time.time() - 30) == "000000"
