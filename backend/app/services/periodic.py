@@ -587,10 +587,24 @@ def _safe(name: str) -> str:
     return keep.strip(" .")[:80] or "fichier"
 
 
+def _has_faces(evidence: Evidence) -> bool:
+    return evidence.kind == EvidenceKind.PHOTO and bool((evidence.extra or {}).get("faces"))
+
+
 async def evidence_archive(
-    session: AsyncSession, project: Project, report: PeriodicReport, report_pdf: bytes
-) -> bytes:
-    """Archive ZIP du rapport et de ses pièces justificatives, rangées par activité."""
+    session: AsyncSession,
+    project: Project,
+    report: PeriodicReport,
+    report_pdf: bytes,
+    *,
+    originals: bool = True,
+    user_id: UUID | None = None,
+) -> tuple[bytes, int]:
+    """Archive ZIP du rapport et de ses pièces justificatives, rangées par activité, et nombre
+    d'originaux avec visages qu'elle contient.
+
+    `originals` faux : une photo avec visages n'y entre que floutée (sa vignette), sauf pour la
+    personne qui l'a prise (`user_id`), comme à l'ouverture d'une photo une par une."""
     lang = project.language
     executions = await executions_in(session, project, report.period_start, report.period_end)
     nodes = {n.id: n for n in await svc.list_nodes(session, project.id)}
@@ -602,6 +616,7 @@ async def evidence_archive(
         "",
     ]
     budget = MAX_ZIP_BYTES
+    with_faces = 0
     buffer = BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr(f"{_safe(report.title)}.pdf", report_pdf)
@@ -625,12 +640,31 @@ async def evidence_archive(
                 name = label
                 if name in names:
                     name = f"{folder}/{item.id.hex[:8]}-{_safe(item.filename)}"
+                faces = _has_faces(item)
+                if faces and not originals and item.uploaded_by != user_id:
+                    if not item.thumbnail_key:
+                        manifest.append(
+                            tr(
+                                "Non incluse (visages, réservée aux responsables) : {name}",
+                                lang,
+                                name=label,
+                            )
+                        )
+                        continue
+                    name = name.rsplit(".", 1)[0] + "-floutee.jpg"
+                    names.add(name)
+                    blurred = await storage.get(item.thumbnail_key)
+                    archive.writestr(name, await asyncio.to_thread(_to_jpeg, blurred))
+                    manifest.append(tr("Incluse floutée : {name}", lang, name=name))
+                    continue
                 names.add(name)
                 archive.writestr(name, await storage.get(item.storage_key))
                 budget -= item.size_bytes
+                if faces:
+                    with_faces += 1
                 manifest.append(tr("Incluse : {name}", lang, name=name))
         archive.writestr(tr("LISEZ-MOI.txt", lang), "\n".join(manifest) + "\n")
-    return buffer.getvalue()
+    return buffer.getvalue(), with_faces
 
 
 async def reports_for(

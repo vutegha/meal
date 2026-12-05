@@ -50,7 +50,7 @@ PROJECT = "/projects/{project_id}"
 
 @router.get(f"{PROJECT}/documents", response_model=list[DocumentOut])
 async def list_documents(
-    org_id: UUID, project_id: UUID, _: AnyMember, session: SessionDep
+    org_id: UUID, project_id: UUID, _: Planner, session: SessionDep
 ) -> list[SourceDocument]:
     project = await svc.get_project(session, org_id, project_id)
     rows = await session.scalars(
@@ -123,7 +123,7 @@ async def delete_document(
 async def search_documents(
     org_id: UUID,
     project_id: UUID,
-    _: AnyMember,
+    _: Planner,
     session: SessionDep,
     q: str = Query(min_length=2, max_length=200),
 ) -> list[SearchHit]:
@@ -245,7 +245,7 @@ async def _get_proposal(
 
 @router.get(f"{PROJECT}/proposals", response_model=list[ProposalOut])
 async def list_proposals(
-    org_id: UUID, project_id: UUID, _: AnyMember, session: SessionDep
+    org_id: UUID, project_id: UUID, _: Planner, session: SessionDep
 ) -> list[AiProposal]:
     project = await svc.get_project(session, org_id, project_id)
     rows = await session.scalars(
@@ -258,7 +258,7 @@ async def list_proposals(
 
 @router.get(f"{PROJECT}/proposals/{{proposal_id}}", response_model=ProposalOut)
 async def get_proposal(
-    org_id: UUID, project_id: UUID, proposal_id: UUID, _: AnyMember, session: SessionDep
+    org_id: UUID, project_id: UUID, proposal_id: UUID, _: Planner, session: SessionDep
 ) -> AiProposal:
     return await _get_proposal(session, org_id, project_id, proposal_id)
 

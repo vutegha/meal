@@ -1,5 +1,6 @@
 import asyncio
 from datetime import UTC, date, datetime
+from decimal import Decimal
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -77,6 +78,23 @@ Collector = Annotated[
     ),
 ]
 ProjectAdmin = Annotated[Membership, Depends(require_membership(Role.ADMIN, Role.PROJECT_MANAGER))]
+
+# Lectures alignées sur les onglets de l'écran (frontend/src/lib/access.ts) : l'API ne donne pas
+# à un rôle ce que son menu ne lui montre pas.
+BUDGET_READERS = (Role.ADMIN, Role.PROJECT_MANAGER, Role.FINANCE, Role.VIEWER)
+BudgetReader = Annotated[Membership, Depends(require_membership(*BUDGET_READERS))]
+LogframeReader = Annotated[
+    Membership,
+    Depends(
+        require_membership(
+            Role.ADMIN, Role.PROJECT_MANAGER, Role.MEAL_OFFICER, Role.FINANCE, Role.VIEWER
+        )
+    ),
+]
+LessonReader = Annotated[
+    Membership,
+    Depends(require_membership(Role.ADMIN, Role.PROJECT_MANAGER, Role.MEAL_OFFICER, Role.VIEWER)),
+]
 
 
 def _log(
@@ -201,10 +219,12 @@ async def unarchive_project(
 
 @router.get("/{project_id}/export.xlsx", response_class=Response)
 async def export_project(
-    org_id: UUID, project_id: UUID, member: AnyMember, session: SessionDep
+    org_id: UUID, project_id: UUID, member: LogframeReader, session: SessionDep
 ) -> Response:
     project = await svc.get_project(session, org_id, project_id)
-    content = await logframe_workbook(session, project)
+    content = await logframe_workbook(
+        session, project, include_budget=member.role in BUDGET_READERS
+    )
     _log(session, member, "export.project", "project", project.id, {"format": "xlsx"})
     await session.commit()
     filename = f"cadre-logique-{project.code}.xlsx"
@@ -217,12 +237,14 @@ async def export_project(
 
 @router.get("/{project_id}/export.{fmt}", response_class=Response)
 async def export_project_document(
-    org_id: UUID, project_id: UUID, fmt: str, member: AnyMember, session: SessionDep
+    org_id: UUID, project_id: UUID, fmt: str, member: LogframeReader, session: SessionDep
 ) -> Response:
     if fmt not in DOCUMENT_TYPES:
         raise svc.not_found("Format")
     project = await svc.get_project(session, org_id, project_id)
-    document = await logframe_document(session, project)
+    document = await logframe_document(
+        session, project, include_budget=member.role in BUDGET_READERS
+    )
     content = await asyncio.to_thread(to_docx if fmt == "docx" else to_pdf, document)
     _log(session, member, "export.project", "project", project.id, {"format": fmt})
     await session.commit()
@@ -627,7 +649,7 @@ async def _get_line(session: SessionDep, project: Project, line_id: UUID) -> Bud
 
 @router.get("/{project_id}/budget/lines", response_model=list[BudgetLineOut])
 async def list_budget_lines(
-    org_id: UUID, project_id: UUID, _: AnyMember, session: SessionDep
+    org_id: UUID, project_id: UUID, member: AnyMember, session: SessionDep
 ) -> list[BudgetLineOut]:
     project = await svc.get_project(session, org_id, project_id)
     lines = await session.scalars(
@@ -636,7 +658,24 @@ async def list_budget_lines(
         .order_by(BudgetLine.donor_line_code, BudgetLine.created_at)
     )
     spent = await svc.spent_by_line(session, project.id)
-    return [svc.budget_line_out(line, spent.get(line.id)) for line in lines]
+    out = [svc.budget_line_out(line, spent.get(line.id)) for line in lines]
+    if member.role not in BUDGET_READERS:
+        # Chargé MEAL, agent de terrain : les lignes servent à rattacher une dépense, sans les
+        # montants du budget (onglet Budget réservé à la direction, à la finance et au lecteur).
+        zero = Decimal(0)
+        out = [
+            line.model_copy(
+                update={
+                    "quantity": zero,
+                    "unit_cost": zero,
+                    "frequency": zero,
+                    "planned": zero,
+                    "spent": zero,
+                }
+            )
+            for line in out
+        ]
+    return out
 
 
 @router.put("/{project_id}/exchange-rates", response_model=ProjectOut)
@@ -751,7 +790,7 @@ async def delete_budget_line(
 
 @router.get("/{project_id}/budget/lines/{line_id}/expenses", response_model=list[ExpenseOut])
 async def list_expenses(
-    org_id: UUID, project_id: UUID, line_id: UUID, _: AnyMember, session: SessionDep
+    org_id: UUID, project_id: UUID, line_id: UUID, _: BudgetReader, session: SessionDep
 ) -> list[Expense]:
     project = await svc.get_project(session, org_id, project_id)
     line = await _get_line(session, project, line_id)

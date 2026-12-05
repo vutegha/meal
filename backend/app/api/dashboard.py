@@ -3,15 +3,23 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import Date, Integer, func, select
 
 from app import i18n
-from app.api.deps import AnyMember, SessionDep
+from app.api.deps import SessionDep, require_membership
 from app.core.config import get_settings
 from app.llm.client import LLMError
 from app.llm.prompts import dashboard_summary as prompt
-from app.models import ActivityExecution, BudgetLine, Expense, FeedbackEntry, Project
+from app.models import (
+    ActivityExecution,
+    BudgetLine,
+    Expense,
+    FeedbackEntry,
+    Membership,
+    Project,
+    Role,
+)
 from app.schemas.dashboard import Beneficiary, DashboardSummary, OrgDashboard
 from app.services import feedback as fb
 from app.services.ai import call_structured
@@ -19,11 +27,21 @@ from app.services.dashboard import CATEGORIES, ExpenseRow, Filters, RunGroup, bu
 
 router = APIRouter(prefix="/orgs/{org_id}", tags=["tableau de bord"])
 
+# Tableau de bord de l'organisation : tous les rôles sauf l'agent de terrain (comme le menu).
+DashboardReader = Annotated[
+    Membership,
+    Depends(
+        require_membership(
+            Role.ADMIN, Role.PROJECT_MANAGER, Role.MEAL_OFFICER, Role.FINANCE, Role.VIEWER
+        )
+    ),
+]
+
 
 @router.get("/dashboard", response_model=OrgDashboard)
 async def org_dashboard(
     org_id: UUID,
-    _: AnyMember,
+    _: DashboardReader,
     session: SessionDep,
     year: Annotated[int | None, Query(ge=2000, le=2100)] = None,
     month: Annotated[int | None, Query(ge=1, le=12)] = None,
@@ -102,7 +120,7 @@ SUMMARY_MONTHS = 6
 @router.post("/dashboard/summary", response_model=DashboardSummary)
 async def dashboard_summary(
     org_id: UUID,
-    member: AnyMember,
+    member: DashboardReader,
     session: SessionDep,
     year: Annotated[int | None, Query(ge=2000, le=2100)] = None,
     month: Annotated[int | None, Query(ge=1, le=12)] = None,
