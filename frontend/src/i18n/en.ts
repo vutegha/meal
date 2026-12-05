@@ -2175,7 +2175,8 @@ export const en: Messages = {
       paid: "Total paid",
     },
     since: "since {{date}}",
-    usageLine: "Projects: {{projects}} · Members: {{members}} · Tracéo credits this month: {{credits}}",
+    usageLine:
+      "Projects: {{projects}} · Members: {{members}} · Tracéo credits this month: {{credits}}",
     manage: "Manage",
     manageOf: "Manage {{name}}'s subscription",
     empty: "No workspace matches these filters.",

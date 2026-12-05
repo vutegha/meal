@@ -70,7 +70,8 @@ export const fr = {
     title: "Données personnelles",
     adminOnly: "Page réservée aux administrateurs de l'organisation.",
     settings: "Réglages de l'espace",
-    aiEnabled: "Utiliser l'assistant Tracéo (extraction, rédaction, classement des retours, recherche)",
+    aiEnabled:
+      "Utiliser l'assistant Tracéo (extraction, rédaction, classement des retours, recherche)",
     aiHint:
       "Désactivée, aucun texte de l'espace n'est envoyé à Anthropic ni à Voyage AI. Les listes de présence ne leur sont jamais envoyées.",
     smsAck: "Accusé de réception par SMS ou WhatsApp",
@@ -2200,7 +2201,8 @@ export const fr = {
       paid: "Total payé",
     },
     since: "depuis le {{date}}",
-    usageLine: "Projets : {{projects}} · Membres : {{members}} · Crédits Tracéo du mois : {{credits}}",
+    usageLine:
+      "Projets : {{projects}} · Membres : {{members}} · Crédits Tracéo du mois : {{credits}}",
     manage: "Gérer",
     manageOf: "Gérer l'abonnement de {{name}}",
     empty: "Aucun espace ne correspond à ces filtres.",
