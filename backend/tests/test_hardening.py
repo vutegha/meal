@@ -281,3 +281,17 @@ async def test_long_job_notifies_its_author_and_estimates_duration(
 
 async def _empty() -> dict[str, Any]:
     return {}
+
+
+@pytest.mark.parametrize(
+    ("given", "expected"),
+    [
+        ("https://:80", "http://localhost"),
+        ("http://:8282", "http://localhost:8282"),
+        ("https://www.traceo.ledinitiatives.com", "https://www.traceo.ledinitiatives.com"),
+    ],
+)
+def test_public_url_without_host_falls_back_to_localhost(given: str, expected: str) -> None:
+    from app.core.config import Settings
+
+    assert Settings(public_url=given).public_url == expected

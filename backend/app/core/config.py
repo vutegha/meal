@@ -1,7 +1,7 @@
 from decimal import Decimal
 from functools import lru_cache
 from typing import Self
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from pydantic import AliasChoices, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -194,6 +194,20 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.environment == "production"
+
+    @field_validator("public_url")
+    @classmethod
+    def _public_url_has_host(cls, value: str) -> str:
+        """Une adresse sans nom d'hôte (SITE_ADDRESS=:80 donne « https://:80 ») casserait les
+        liens des e-mails : on retombe sur localhost, avec le port s'il n'est pas standard."""
+        parsed = urlsplit(value)
+        if parsed.hostname:
+            return value
+        try:
+            port = parsed.port
+        except ValueError:
+            port = None
+        return f"http://localhost:{port}" if port and port not in (80, 443) else "http://localhost"
 
     @model_validator(mode="after")
     def _strong_secret(self) -> Self:

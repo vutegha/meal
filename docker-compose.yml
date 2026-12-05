@@ -53,13 +53,14 @@ x-backend-env: &backend-env
   WHATSAPP_TEMPLATE_LANGUAGE: ${WHATSAPP_TEMPLATE_LANGUAGE:-fr}
   # E-mails (mot de passe oublié, alertes, résumé du lundi). Sans SMTP_HOST, aucun e-mail ne
   # part : un administrateur remet le lien depuis la page Membres. docs/messagerie/e-mails-smtp.md
+  # Les réglages MAIL_* (format Laravel : MAIL_HOST, MAIL_USERNAME…) servent de repli.
   PUBLIC_URL: ${PUBLIC_URL:-https://${SITE_ADDRESS:-localhost}}
-  SMTP_HOST: ${SMTP_HOST:-}
-  SMTP_PORT: ${SMTP_PORT:-587}
-  SMTP_SECURITY: ${SMTP_SECURITY:-auto}
-  SMTP_USER: ${SMTP_USER:-}
-  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-  SMTP_FROM: ${SMTP_FROM:-}
+  SMTP_HOST: ${SMTP_HOST:-${MAIL_HOST:-}}
+  SMTP_PORT: ${SMTP_PORT:-${MAIL_PORT:-587}}
+  SMTP_SECURITY: ${SMTP_SECURITY:-${MAIL_ENCRYPTION:-auto}}
+  SMTP_USER: ${SMTP_USER:-${MAIL_USERNAME:-}}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-${MAIL_PASSWORD:-}}
+  SMTP_FROM: ${SMTP_FROM:-${MAIL_FROM_ADDRESS:-}}
 
 services:
   db:
