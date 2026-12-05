@@ -70,7 +70,7 @@ async def startup(ctx: dict[str, Any]) -> None:
 
 class WorkerSettings:
     on_startup = startup
-    functions = [run_job_task, triage_feedback_task]
+    functions = [run_job_task, triage_feedback_task, alert_emails_task]
     cron_jobs = [
         # Durées de conservation des données personnelles, chaque nuit.
         cron(purge_task, hour=3, minute=0, run_at_startup=False),

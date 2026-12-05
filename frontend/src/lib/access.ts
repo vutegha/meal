@@ -111,6 +111,15 @@ export const ORG_SECTION: OrgPage[] = [
 /** Onglets d'un projet. */
 export const PROJECT_TAB_ACCESS: Record<ProjectTab, Matrix> = {
   dashboard: ALL,
+  // Liste des tâches de l'équipe : tout le monde écrit et confie des tâches, sauf le lecteur.
+  tasks: {
+    admin: "edit",
+    project_manager: "edit",
+    meal_officer: "edit",
+    field_agent: "edit",
+    finance: "edit",
+    viewer: "read",
+  },
   logframe: {
     admin: "edit",
     project_manager: "edit",

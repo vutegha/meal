@@ -86,6 +86,9 @@ KINDS: dict[str, str] = {
     "activity_without_tor": "tor",
     "activity_without_execution": "execution",
     "activity_assigned": "schedule",
+    "task_assigned": "tasks",
+    # Commentaire : onglet donné par sa cible (data["tab"] : schedule ou tasks).
+    "comment_added": "",
     "activity_upcoming": "schedule",
     "activity_overdue": "schedule",
     "activity_overdue_escalated": "schedule",
@@ -102,6 +105,8 @@ KINDS: dict[str, str] = {
 # Envoyées par e-mail sans attendre le résumé du lundi.
 URGENT_KINDS = {
     "activity_assigned",
+    "task_assigned",
+    "comment_added",
     "feedback_sensitive",
     "feedback_overdue",
     "activity_upcoming",
@@ -759,6 +764,31 @@ def render(kind: str, data: dict[str, Any], language: str) -> str:
                 activity=label,
                 start=d.get("planned_start", ""),
                 end=d.get("planned_end", ""),
+            )
+        case "task_assigned":
+            return tr(
+                "{project} : {person} vous confie la tâche « {task} » (pour le {date})."
+                if d.get("due_on")
+                else "{project} : {person} vous confie la tâche « {task} ».",
+                language,
+                project=project,
+                person=d.get("person", ""),
+                task=d.get("title", ""),
+                date=d.get("due_on", ""),
+            )
+        case "comment_added":
+            target = (
+                tr("l'activité {activity}", language, activity=label)
+                if data.get("target") == "activity"
+                else tr("la tâche « {task} »", language, task=d.get("title", ""))
+            )
+            return tr(
+                "{project} : {person} a commenté {target} : « {comment} »",
+                language,
+                project=project,
+                person=d.get("person", ""),
+                target=target,
+                comment=d.get("excerpt", ""),
             )
         case "activity_upcoming":
             return tr(

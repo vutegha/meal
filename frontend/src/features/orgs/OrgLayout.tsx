@@ -1,13 +1,13 @@
-import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, Outlet, useNavigate, useParams, useRouterState } from "@tanstack/react-router";
-import { type FormEvent, type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Icon, type IconName } from "@/components/icons";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui";
 import { NAV_GROUPS, ORG_PAGES, ORG_SECTION, type OrgPage, pageAccess } from "@/lib/access";
-import { api, type Organization } from "@/lib/api";
+import { type Organization } from "@/lib/api";
 import { type Feature, hasFeature } from "@/lib/billing";
 import { DRAFTING } from "@/lib/drafting";
 
@@ -468,7 +468,8 @@ function BottomNav({
   );
 }
 
-/** Organisation courante ; ouvre la liste des autres et la création d'une nouvelle. */
+/** Organisation courante ; ouvre la liste des autres espaces dont la personne est membre.
+ * Pas de création ici : un espace se crée à l'inscription, pas depuis un autre espace. */
 function OrgSwitcher({
   orgs,
   current,
@@ -477,24 +478,7 @@ function OrgSwitcher({
   current: Organization | undefined;
 }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState("");
-
-  const create = useMutation({
-    mutationFn: () => api.createOrganization(name),
-    onSuccess: async (created) => {
-      await queryClient.invalidateQueries({ queryKey: ["me"] });
-      setOpen(false);
-      setName("");
-      await navigate({ to: "/orgs/$orgId", params: { orgId: created.id } });
-    },
-  });
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    create.mutate();
-  };
 
   return (
     <div className="rounded-xl border border-slate-200/80 bg-slate-50/60">
@@ -546,23 +530,6 @@ function OrgSwitcher({
               </li>
             ))}
           </ul>
-          <form
-            onSubmit={submit}
-            className="mt-2 flex flex-col gap-2 border-t border-slate-100 pt-2"
-          >
-            <input
-              aria-label={t("orgs.newOrganization")}
-              placeholder={t("orgs.newOrganization")}
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm"
-              required
-              minLength={2}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-            <Button type="submit" size="sm" disabled={create.isPending}>
-              {t("orgs.create")}
-            </Button>
-          </form>
         </div>
       )}
     </div>

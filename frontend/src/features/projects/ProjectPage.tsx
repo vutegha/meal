@@ -39,6 +39,7 @@ const LessonsTab = lazy(() => import("./LessonsTab").then((m) => ({ default: m.L
 const LogframeTab = lazy(() => import("./LogframeTab").then((m) => ({ default: m.LogframeTab })));
 const PeriodicTab = lazy(() => import("./PeriodicTab").then((m) => ({ default: m.PeriodicTab })));
 const ScheduleTab = lazy(() => import("./ScheduleTab").then((m) => ({ default: m.ScheduleTab })));
+const TasksTab = lazy(() => import("./TasksTab").then((m) => ({ default: m.TasksTab })));
 const TorTab = lazy(() => import("./TorTab").then((m) => ({ default: m.TorTab })));
 
 export function ProjectPage() {
@@ -242,6 +243,7 @@ export function ProjectPage() {
             ) : (
               <>
                 {tab === "dashboard" && <DashboardTab orgId={orgId} project={p} />}
+                {tab === "tasks" && <TasksTab orgId={orgId} project={p} />}
                 {tab === "logframe" && <LogframeTab orgId={orgId} projectId={projectId} />}
                 {tab === "schedule" && <ScheduleTab orgId={orgId} project={p} />}
                 {tab === "budget" && <BudgetTab orgId={orgId} project={p} />}
