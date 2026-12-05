@@ -48,7 +48,11 @@ export function commentTarget(item: AppNotification): CommentTarget | null {
     (item.kind === "comment_added" && item.tab === "schedule")
   )
     return { activity_id: item.entity_id };
-  if (item.kind === "task_assigned" || (item.kind === "comment_added" && item.tab === "tasks"))
+  if (
+    item.kind === "task_assigned" ||
+    item.kind === "task_done" ||
+    (item.kind === "comment_added" && item.tab === "tasks")
+  )
     return { task_id: item.entity_id };
   return null;
 }

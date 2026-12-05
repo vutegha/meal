@@ -257,6 +257,23 @@ export const en: Messages = {
     markOpen: "Reopen task",
     delete: "Delete",
     mentionList: "Team members",
+    outcome: {
+      title: "Result achieved",
+      by: "by {{name}} on {{date}}",
+      noConsent: "no consent, left out of reports",
+    },
+    complete: {
+      title: "Complete the task",
+      result: "Result achieved (required)",
+      resultPlaceholder: "E.g. 60 attendance sheets printed and handed to the facilitator.",
+      files: "Supporting evidence (optional, up to 5): photos, minutes, lists, report…",
+      consent: "The people visible in the photos agreed that they appear in reports.",
+      help: "The result and files are used in the project reports (monthly report, evidence archive). The person who created the task is notified.",
+      addFile: "Attach a file",
+      removeFile: "Remove {{name}}",
+      submit: "Complete task",
+      sending: "Sending…",
+    },
   },
   notifications: {
     comment: "Comment",

@@ -1,11 +1,16 @@
+import io
+import zipfile
+from datetime import date
 from unittest.mock import AsyncMock, patch
 
 from httpx import AsyncClient
+from PIL import Image
 from sqlalchemy import select
 
 from app.core.db import system_session
 from app.models import Notification
 from app.services import notifications
+from app.services import periodic as periodic_svc
 from tests.conftest import register
 from tests.test_organizations import add_member, login
 from tests.test_projects import build_logframe, create_project
@@ -67,8 +72,13 @@ async def test_tasks_assigned_with_mentions_and_notified(client: AsyncClient) ->
 
     # La personne désignée coche la tâche ; un autre agent ne peut pas la modifier.
     tid = task["id"]
+    # Terminer demande le résultat atteint.
     r = await client.patch(f"{base}/tasks/{tid}", headers=agent2, json={"done": True})
-    assert r.status_code == 200 and r.json()["done_at"]
+    assert r.status_code == 422
+    r = await client.post(
+        f"{base}/tasks/{tid}/complete", headers=agent2, data={"result": "60 listes prêtes"}
+    )
+    assert r.status_code == 200 and r.json()["done_at"] and r.json()["result"] == "60 listes prêtes"
     await add_member(client, ctx, "agent3@example.org", "field_agent")
     agent3 = await login(client, "agent3@example.org")
     r = await client.patch(f"{base}/tasks/{tid}", headers=agent3, json={"done": False})
@@ -148,3 +158,68 @@ async def test_team_limits_who_can_be_assigned(client: AsyncClient) -> None:
     assert r.status_code == 422
     r = await client.post(f"{base}/tasks", headers=h, json={"title": "t", "assignee_id": inside})
     assert r.status_code == 201
+
+
+async def test_completed_task_feeds_the_monthly_report(client: AsyncClient) -> None:
+    ctx = await register(client, "pm@example.org")
+    h = ctx["headers"]
+    base = f"/api/v1/orgs/{ctx['org_id']}/projects/{await create_project(client, ctx)}"
+    await add_member(client, ctx, "agent@example.org", "field_agent")
+    await add_member(client, ctx, "agent2@example.org", "field_agent")
+    agent = await login(client, "agent@example.org")
+    agent2 = await login(client, "agent2@example.org")
+    agent_id = await _me(client, agent)
+    task = (
+        await client.post(
+            f"{base}/tasks",
+            headers=h,
+            json={"title": "@Agent distribuer les kits", "assignee_id": agent_id},
+        )
+    ).json()
+    photo = io.BytesIO()
+    Image.new("RGB", (64, 48), "green").save(photo, "JPEG")
+    r = await client.post(
+        f"{base}/tasks/{task['id']}/complete",
+        headers=agent,
+        data={"result": "120 kits remis à 4 écoles"},
+        files=[
+            ("files", ("pv.txt", b"Proces-verbal de remise\n", "text/plain")),
+            ("files", ("remise.jpg", photo.getvalue(), "image/jpeg")),
+        ],
+    )
+    assert r.status_code == 200, r.text
+    done = r.json()
+    assert done["done_by_name"] and [f["filename"] for f in done["files"]] == [
+        "pv.txt",
+        "remise.jpg",
+    ]
+    photo_file = next(f for f in done["files"] if f["is_photo"])
+    assert photo_file["consent_given"] is False
+    url = f"{base}/tasks/{task['id']}/files/{photo_file['id']}"
+    # Photo sans consentement : un autre agent ne l'ouvre pas, le chef de projet si.
+    assert (await client.get(url, headers=agent2)).status_code == 403
+    assert (await client.get(url, headers=h)).status_code == 200
+    assert (await client.get(url, headers=agent)).status_code == 200
+    async with system_session() as session:
+        kinds = {n.kind for n in await session.scalars(select(Notification))}
+    assert "task_done" in kinds
+
+    start = date.today().replace(day=1)
+    end = periodic_svc.month_bounds(start)[1]
+    r = await client.post(
+        f"{base}/periodic-reports",
+        headers=h,
+        json={"kind": "monthly", "period_start": str(start), "period_end": str(end)},
+    )
+    assert r.status_code == 201, r.text
+    sections = {s["key"]: s["content"] for s in r.json()["sections"]}
+    assert "120 kits remis à 4 écoles" in sections["activites"]
+    assert "distribuer les kits" in sections["activites"] and "@" not in sections["activites"]
+    assert "pv.txt" in sections["preuves"]
+    archive = await client.get(f"{base}/periodic-reports/{r.json()['id']}/evidence.zip", headers=h)
+    assert archive.status_code == 200, archive.text
+    with zipfile.ZipFile(io.BytesIO(archive.content)) as z:
+        names = z.namelist()
+        readme = z.read("LISEZ-MOI.txt").decode()
+    assert any(n.startswith("Tâches/") and n.endswith("pv.txt") for n in names)
+    assert "remise.jpg" in readme and not any(n.endswith("remise.jpg") for n in names)

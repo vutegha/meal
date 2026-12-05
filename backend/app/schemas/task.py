@@ -25,7 +25,19 @@ class TaskUpdate(BaseModel):
     assignee_id: UUID | None = None
     due_on: date | None = None
     activity_id: UUID | None = None
+    # Rouvrir (false). Terminer passe par POST …/complete, qui demande le résultat atteint ; ici,
+    # true n'est admis que si le résultat est déjà décrit.
     done: bool | None = None
+    result: str | None = Field(default=None, max_length=2000)
+
+
+class TaskFileOut(BaseModel):
+    id: UUID
+    filename: str
+    content_type: str
+    size_bytes: int
+    is_photo: bool
+    consent_given: bool
 
 
 class TaskOut(BaseModel):
@@ -39,6 +51,10 @@ class TaskOut(BaseModel):
     activity_id: UUID | None
     activity_label: str | None
     done_at: datetime | None
+    done_by_name: str | None
+    # Résultat atteint et pièces justificatives, saisis en terminant la tâche.
+    result: str
+    files: list[TaskFileOut]
     created_at: datetime
     comments: int
     # La personne connectée peut modifier ou supprimer la tâche.

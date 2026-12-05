@@ -37,7 +37,10 @@ from app.models import (
     PeriodicReport,
     PeriodicReportVersion,
     Project,
+    ProjectTask,
     ReportStatus,
+    TaskFile,
+    User,
 )
 from app.schemas.accountability import PeriodicDraft
 from app.schemas.execution import Participants
@@ -342,6 +345,57 @@ async def budget_markdown(session: AsyncSession, project: Project, start: date, 
     return "\n".join(rows)
 
 
+async def tasks_done_in(
+    session: AsyncSession, project: Project, start: date, end: date
+) -> list[tuple[ProjectTask, str, list[TaskFile]]]:
+    """Tâches du projet terminées sur la période, avec la personne qui les a terminées et leurs
+    pièces justificatives."""
+    rows = (
+        await session.execute(
+            select(ProjectTask, User.full_name)
+            .outerjoin(User, User.id == ProjectTask.done_by_id)
+            .where(
+                ProjectTask.project_id == project.id,
+                ProjectTask.done_at >= datetime.combine(start, time.min, UTC),
+                ProjectTask.done_at < datetime.combine(end + timedelta(days=1), time.min, UTC),
+            )
+            .order_by(ProjectTask.done_at)
+        )
+    ).all()
+    files: dict[UUID, list[TaskFile]] = defaultdict(list)
+    if rows:
+        for f in await session.scalars(
+            select(TaskFile)
+            .where(TaskFile.task_id.in_([task.id for task, _ in rows]))
+            .order_by(TaskFile.created_at)
+        ):
+            files[f.task_id].append(f)
+    return [(task, name or "", files.get(task.id, [])) for task, name in rows]
+
+
+def _task_title(task: ProjectTask) -> str:
+    # « @Prénom Nom » sert à confier la tâche ; dans un rapport, le nom suffit.
+    return " ".join(task.title.replace("@", "").split())
+
+
+def tasks_markdown(done: list[tuple[ProjectTask, str, list[TaskFile]]], language: str) -> str:
+    if not done:
+        return ""
+    lines = [tr("**Tâches terminées et résultats atteints :**", language)]
+    for task, person, files in done:
+        when = day(task.done_at.date()) if task.done_at else ""
+        line = f"- {when} · {_task_title(task)}"
+        if person:
+            line += f" ({person})"
+        line += f" : {' '.join(task.result.split()) or '–'}"
+        if files:
+            line += " " + tr(
+                "[pièces : {names}]", language, names=", ".join(f.filename for f in files)
+            )
+        lines.append(line)
+    return "\n".join(lines)
+
+
 async def computed_sections(
     session: AsyncSession,
     project: Project,
@@ -352,8 +406,12 @@ async def computed_sections(
     executions = await executions_in(session, project, start, end)
     nodes = {n.id: n for n in await svc.list_nodes(session, project.id)}
     reports = await reports_for(session, executions)
+    done = await tasks_done_in(session, project, start, end)
+    activities = activities_markdown(executions, nodes, reports, project.language)
+    if done:
+        activities += "\n\n" + tasks_markdown(done, project.language)
     computed = {
-        "activites": activities_markdown(executions, nodes, reports, project.language),
+        "activites": activities,
         "budget": await budget_markdown(session, project, start, end),
     }
     if kind == PeriodicKind.MONTHLY:
@@ -363,6 +421,15 @@ async def computed_sections(
         computed["preuves"] = await evidence_markdown(
             session, project, start, end, executions, nodes, reports
         )
+        task_files = [f for _, _, files in done for f in files]
+        if task_files:
+            computed["preuves"] += "\n\n" + tr(
+                "Pièces jointes aux tâches terminées : {count} fichier(s) ({names}), "
+                "incluses dans l'archive des pièces justificatives.",
+                project.language,
+                count=len(task_files),
+                names=", ".join(f.filename for f in task_files[:20]),
+            )
     else:
         computed["indicateurs"] = await indicators_markdown(session, project, start, end)
     return computed
@@ -663,6 +730,28 @@ async def evidence_archive(
                 if faces:
                     with_faces += 1
                 manifest.append(tr("Incluse : {name}", lang, name=name))
+        for task, _, files in await tasks_done_in(
+            session, project, report.period_start, report.period_end
+        ):
+            when = task.done_at.date().isoformat() if task.done_at else ""
+            folder = _safe(f"{when} {_task_title(task)}")
+            folder = f"{_safe(tr('Tâches', lang))}/{folder}"
+            for attached in files:
+                label = f"{folder}/{_safe(attached.filename)}"
+                if attached.is_photo and not attached.consent_given:
+                    manifest.append(
+                        tr("Non incluse (photo sans consentement) : {name}", lang, name=label)
+                    )
+                    continue
+                if attached.size_bytes > budget:
+                    manifest.append(
+                        tr("Non incluse (archive trop lourde) : {name}", lang, name=label)
+                    )
+                    continue
+                name = f"{folder}/{attached.id.hex[:8]}-{_safe(attached.filename)}"
+                archive.writestr(name, await storage.get(attached.storage_key))
+                budget -= attached.size_bytes
+                manifest.append(tr("Incluse : {name}", lang, name=name))
         archive.writestr(tr("LISEZ-MOI.txt", lang), "\n".join(manifest) + "\n")
     return buffer.getvalue(), with_faces
 
@@ -732,6 +821,19 @@ async def build_sources(
                 f"Participants : {p.total} ({p.women} femmes, {p.men} hommes)\n"
                 f"Notes : {execution.notes or 'aucune'}",
             )
+
+    done = await tasks_done_in(session, project, start, end)
+    if done:
+        add(
+            tr("Tâches terminées et résultats atteints", lang),
+            "taches",
+            "\n".join(
+                f"- {day(task.done_at.date()) if task.done_at else ''} · {_task_title(task)}"
+                f"{f' ({person})' if person else ''} : {task.result}"
+                + (f" [pièces : {', '.join(f.filename for f in files)}]" if files else "")
+                for task, person, files in done
+            ),
+        )
 
     entries = list(
         await session.scalars(

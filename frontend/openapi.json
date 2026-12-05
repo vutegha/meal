@@ -2135,6 +2135,40 @@
         "title": "BillingUsage",
         "type": "object"
       },
+      "Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post": {
+        "properties": {
+          "consent_given": {
+            "default": false,
+            "title": "Consent Given",
+            "type": "boolean"
+          },
+          "files": {
+            "anyOf": [
+              {
+                "items": {
+                  "contentMediaType": "application/octet-stream",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Files"
+          },
+          "result": {
+            "maxLength": 2000,
+            "title": "Result",
+            "type": "string"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post",
+        "type": "object"
+      },
       "Body_import_members_api_v1_orgs__org_id__members_import_post": {
         "properties": {
           "file": {
@@ -15066,6 +15100,45 @@
         "title": "SubscriptionOut",
         "type": "object"
       },
+      "TaskFileOut": {
+        "properties": {
+          "consent_given": {
+            "title": "Consent Given",
+            "type": "boolean"
+          },
+          "content_type": {
+            "title": "Content Type",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_photo": {
+            "title": "Is Photo",
+            "type": "boolean"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "filename",
+          "content_type",
+          "size_bytes",
+          "is_photo",
+          "consent_given"
+        ],
+        "title": "TaskFileOut",
+        "type": "object"
+      },
       "TaskIn": {
         "properties": {
           "activity_id": {
@@ -15217,6 +15290,17 @@
             ],
             "title": "Done At"
           },
+          "done_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done By Name"
+          },
           "due_on": {
             "anyOf": [
               {
@@ -15229,9 +15313,20 @@
             ],
             "title": "Due On"
           },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/TaskFileOut"
+            },
+            "title": "Files",
+            "type": "array"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
+            "type": "string"
+          },
+          "result": {
+            "title": "Result",
             "type": "string"
           },
           "title": {
@@ -15250,6 +15345,9 @@
           "activity_id",
           "activity_label",
           "done_at",
+          "done_by_name",
+          "result",
+          "files",
           "created_at",
           "comments",
           "can_edit",
@@ -15316,6 +15414,18 @@
               }
             ],
             "title": "Due On"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
           },
           "title": {
             "anyOf": [
@@ -31836,6 +31946,230 @@
           }
         ],
         "summary": "Update Task",
+        "tags": [
+          "tâches"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/tasks/{task_id}/complete": {
+      "post": {
+        "description": "Terminer une tâche : bref résultat atteint (obligatoire) et, au besoin, des pièces\njustificatives. Les deux sont repris dans les rapports du projet.",
+        "operationId": "complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Complete Task",
+        "tags": [
+          "tâches"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/tasks/{task_id}/files/{file_id}": {
+      "delete": {
+        "operationId": "delete_task_file_api_v1_orgs__org_id__projects__project_id__tasks__task_id__files__file_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "file_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "File Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Task File",
+        "tags": [
+          "tâches"
+        ]
+      },
+      "get": {
+        "operationId": "download_task_file_api_v1_orgs__org_id__projects__project_id__tasks__task_id__files__file_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "task_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Task Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "file_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "File Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Download Task File",
         "tags": [
           "tâches"
         ]

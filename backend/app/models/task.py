@@ -37,6 +37,34 @@ class ProjectTask(IdMixin, TimestampMixin, Base):
     )
     done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     done_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    # Résultat atteint, décrit par la personne qui termine la tâche (repris dans les rapports).
+    result: Mapped[str] = mapped_column(Text, default="", server_default="")
+
+
+class TaskFile(IdMixin, TimestampMixin, Base):
+    """Pièce justificative jointe à une tâche terminée (photo sans ses métadonnées, document,
+    enregistrement)."""
+
+    __tablename__ = "task_files"
+
+    organization_id: Mapped[UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), index=True
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        ForeignKey("projects.id", ondelete="CASCADE"), index=True
+    )
+    task_id: Mapped[UUID] = mapped_column(
+        ForeignKey("project_tasks.id", ondelete="CASCADE"), index=True
+    )
+    filename: Mapped[str] = mapped_column(String(300))
+    content_type: Mapped[str] = mapped_column(String(120))
+    size_bytes: Mapped[int]
+    sha256: Mapped[str] = mapped_column(String(64))
+    storage_key: Mapped[str] = mapped_column(String(300))
+    is_photo: Mapped[bool] = mapped_column(default=False)
+    # Les personnes visibles sur la photo ont accepté qu'elle figure dans les rapports.
+    consent_given: Mapped[bool] = mapped_column(default=False)
+    uploaded_by: Mapped[UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
 
 
 class Comment(IdMixin, TimestampMixin, Base):

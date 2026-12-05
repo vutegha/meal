@@ -2364,6 +2364,15 @@ export interface ProjectPerson {
   role: Role;
 }
 
+export interface TaskFile {
+  id: string;
+  filename: string;
+  content_type: string;
+  size_bytes: number;
+  is_photo: boolean;
+  consent_given: boolean;
+}
+
 export interface ProjectTask {
   id: string;
   title: string;
@@ -2375,6 +2384,10 @@ export interface ProjectTask {
   activity_id: string | null;
   activity_label: string | null;
   done_at: string | null;
+  done_by_name: string | null;
+  /** Résultat atteint, décrit en terminant la tâche. */
+  result: string;
+  files: TaskFile[];
   created_at: string;
   comments: number;
   can_edit: boolean;
@@ -2415,10 +2428,34 @@ export const tasksApi = {
     orgId: string,
     projectId: string,
     taskId: string,
-    body: Partial<ProjectTaskInput> & { done?: boolean },
+    body: Partial<ProjectTaskInput> & { done?: boolean; result?: string },
   ) => request<ProjectTask>(`${project(orgId, projectId)}/tasks/${taskId}`, json("PATCH", body)),
   remove: (orgId: string, projectId: string, taskId: string) =>
     request<void>(`${project(orgId, projectId)}/tasks/${taskId}`, { method: "DELETE" }),
+  /** Terminer : résultat atteint (obligatoire) et pièces justificatives (facultatives). */
+  complete: (
+    orgId: string,
+    projectId: string,
+    taskId: string,
+    result: string,
+    files: File[],
+    consentGiven: boolean,
+  ) => {
+    const body = new FormData();
+    body.append("result", result);
+    body.append("consent_given", String(consentGiven));
+    for (const file of files) body.append("files", file);
+    return request<ProjectTask>(`${project(orgId, projectId)}/tasks/${taskId}/complete`, {
+      method: "POST",
+      body,
+    });
+  },
+  filePath: (orgId: string, projectId: string, taskId: string, fileId: string) =>
+    `${project(orgId, projectId)}/tasks/${taskId}/files/${fileId}`,
+  removeFile: (orgId: string, projectId: string, taskId: string, fileId: string) =>
+    request<void>(`${project(orgId, projectId)}/tasks/${taskId}/files/${fileId}`, {
+      method: "DELETE",
+    }),
   comments: (orgId: string, projectId: string, target: CommentTarget) =>
     request<TaskComment[]>(`${project(orgId, projectId)}/comments?${targetQuery(target)}`),
   comment: (
