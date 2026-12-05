@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Button, Card, ErrorText, Field } from "@/components/ui";
+import { Button, Card, ErrorText, Field, PageHeader } from "@/components/ui";
 import { api, type RecoveryCodes, type TotpSetup } from "@/lib/api";
 import { meQuery } from "@/lib/queries";
 import { endSession } from "@/lib/session";
@@ -15,7 +15,7 @@ export function AccountPage() {
   const { data: me } = useSuspenseQuery(meQuery);
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t("account.title")}</h1>
+      <PageHeader title={t("account.title")} />
       {me.must_change_password && (
         <p role="status" className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
           {t("account.mustChange")}

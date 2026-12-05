@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import { Card } from "@/components/ui";
+import { Card, PageHeader } from "@/components/ui";
 import { permissions } from "@/lib/permissions";
 
 import { MembersPanel } from "./MembersPanel";
@@ -15,12 +15,10 @@ export function MembersPage() {
 
   return (
     <>
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t("orgs.members")}</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          {t("orgs.yourRole", { role: t(`roles.${org.role}`) })}
-        </p>
-      </div>
+      <PageHeader
+        title={t("orgs.members")}
+        description={t("orgs.yourRole", { role: t(`roles.${org.role}`) })}
+      />
       <MembersPanel orgId={orgId} isAdmin={isAdmin} currentUserId={me.id} />
       <RolesMatrix />
     </>

@@ -3,19 +3,22 @@ import type { HTMLAttributes } from "react";
 
 import { cn } from "@/lib/utils";
 
-export const badgeVariants = cva("inline-flex rounded-full px-2 py-0.5 text-xs font-medium", {
-  variants: {
-    tone: {
-      neutral: "bg-slate-100 text-slate-700",
-      brand: "bg-brand-50 text-brand-800",
-      success: "bg-emerald-100 text-emerald-800",
-      warning: "bg-amber-100 text-amber-800",
-      danger: "bg-red-100 text-red-800",
-      info: "bg-sky-100 text-sky-800",
+export const badgeVariants = cva(
+  "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset",
+  {
+    variants: {
+      tone: {
+        neutral: "bg-slate-50 text-slate-700 ring-slate-200",
+        brand: "bg-brand-50 text-brand-800 ring-brand-200/70",
+        success: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+        warning: "bg-mango-50 text-mango-700 ring-mango-100",
+        danger: "bg-red-50 text-red-700 ring-red-200",
+        info: "bg-sky-50 text-sky-800 ring-sky-200",
+      },
     },
+    defaultVariants: { tone: "neutral" },
   },
-  defaultVariants: { tone: "neutral" },
-});
+);
 
 export function Badge({
   className,

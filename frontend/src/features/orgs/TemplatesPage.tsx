@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Button, Card, ErrorText, Field } from "@/components/ui";
+import { Button, Card, ErrorText, Field, PageHeader } from "@/components/ui";
 import {
   type DocumentTemplate,
   TEMPLATE_KINDS,
@@ -279,8 +279,7 @@ export function TemplatesPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t("templates.title")}</h1>
-      <p className="text-sm text-slate-600">{t("templates.intro")}</p>
+      <PageHeader title={t("templates.title")} description={t("templates.intro")} />
       <ErrorText error={templates.error} />
       {TEMPLATE_KINDS.map((kind) => {
         const rows = (templates.data ?? []).filter((tpl) => tpl.kind === kind);

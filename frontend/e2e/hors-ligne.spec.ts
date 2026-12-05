@@ -16,7 +16,7 @@ test("l'application se rouvre sans réseau puis vide la file à la déconnexion"
   await page.getByLabel("Mot de passe").fill("motdepasse-e2e");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
 
-  await page.getByRole("button", { name: "+ Nouveau projet" }).click();
+  await page.getByRole("button", { name: "Nouveau projet" }).click();
   await page.getByLabel("Code").fill("OFF-01");
   await page.getByLabel("Intitulé").fill("Projet de terrain");
   await page.getByLabel("Devise").fill("USD");

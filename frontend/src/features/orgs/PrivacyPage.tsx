@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Button, Card, ErrorText, Field } from "@/components/ui";
+import { Button, Card, ErrorText, Field, PageHeader } from "@/components/ui";
 import { api, type PersonalData, type PrivacySettings } from "@/lib/api";
 import { meQuery } from "@/lib/queries";
 import { endSession } from "@/lib/session";
@@ -17,7 +17,7 @@ export function PrivacyPage() {
   if (role !== "admin") return <p className="text-sm text-slate-600">{t("privacy.adminOnly")}</p>;
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t("privacy.title")}</h1>
+      <PageHeader title={t("privacy.title")} />
       <SettingsCard orgId={orgId} />
       <PersonCard orgId={orgId} />
       <CloseCard orgId={orgId} />

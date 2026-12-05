@@ -43,7 +43,7 @@ export function Kpi({
   children?: ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(23,36,42,0.04),0_1px_3px_rgba(23,36,42,0.06)]">
       <p className="text-xs font-medium tracking-wide text-slate-500 uppercase">{label}</p>
       <p className="mt-1 text-2xl font-semibold text-brand-800 tabular-nums">{value}</p>
       <div className="mt-2 space-y-1 text-xs text-slate-600">{children}</div>

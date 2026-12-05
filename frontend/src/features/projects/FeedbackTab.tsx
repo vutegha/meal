@@ -717,7 +717,10 @@ export function FeedbackTab({ orgId, projectId }: { orgId: string; projectId: st
                 : "",
             ],
           ].map(([label, value, sub], index) => (
-            <div key={label} className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+            <div
+              key={label}
+              className="rounded-xl border border-slate-200/80 bg-white p-3 shadow-sm"
+            >
               <p className="text-xs text-slate-500">{label}</p>
               <p
                 className={`text-xl font-semibold tabular-nums ${

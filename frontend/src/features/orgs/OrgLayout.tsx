@@ -1,8 +1,9 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, Outlet, useNavigate, useParams, useRouterState } from "@tanstack/react-router";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Icon, type IconName } from "@/components/icons";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui";
 import { NAV_GROUPS, ORG_PAGES, type OrgPage, pageAccess } from "@/lib/access";
@@ -17,24 +18,38 @@ import { meQuery, subscriptionQuery } from "@/lib/queries";
 import { endSession } from "@/lib/session";
 import { useOnline } from "@/lib/useOnline";
 import { useOutboxSync } from "@/lib/useOutboxSync";
+import { initials } from "@/lib/schedule";
 import { cn } from "@/lib/utils";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { NotificationBell } from "@/features/notifications/NotificationBell";
 
 /** Adresse et libellé de chaque page du menu. */
-const PAGE_LINKS: Record<OrgPage, { to: string; label: string; feature?: Feature }> = {
-  myDay: { to: "/orgs/$orgId/ma-journee", label: "nav.myDay" },
-  fieldHome: { to: "/orgs/$orgId/saisies", label: "nav.fieldHome" },
-  commitments: { to: "/orgs/$orgId/engagements", label: "nav.commitments" },
-  projects: { to: "/orgs/$orgId", label: "nav.projects" },
-  dashboard: { to: "/orgs/$orgId/dashboard", label: "nav.dashboard" },
-  lessons: { to: "/orgs/$orgId/lessons", label: "nav.lessons", feature: "org_lessons" },
-  drafting: { to: "/orgs/$orgId/drafting", label: "drafting.nav" },
-  templates: { to: "/orgs/$orgId/templates", label: "nav.templates", feature: "templates" },
-  members: { to: "/orgs/$orgId/members", label: "nav.members", feature: "team" },
-  billing: { to: "/orgs/$orgId/billing", label: "nav.billing" },
-  privacy: { to: "/orgs/$orgId/privacy", label: "nav.privacy" },
-  audit: { to: "/orgs/$orgId/audit", label: "nav.audit", feature: "team" },
+const PAGE_LINKS: Record<
+  OrgPage,
+  { to: string; label: string; icon: IconName; feature?: Feature }
+> = {
+  myDay: { to: "/orgs/$orgId/ma-journee", label: "nav.myDay", icon: "sun" },
+  fieldHome: { to: "/orgs/$orgId/saisies", label: "nav.fieldHome", icon: "clipboard" },
+  commitments: { to: "/orgs/$orgId/engagements", label: "nav.commitments", icon: "target" },
+  projects: { to: "/orgs/$orgId", label: "nav.projects", icon: "folder" },
+  dashboard: { to: "/orgs/$orgId/dashboard", label: "nav.dashboard", icon: "chart" },
+  lessons: {
+    to: "/orgs/$orgId/lessons",
+    label: "nav.lessons",
+    icon: "bulb",
+    feature: "org_lessons",
+  },
+  drafting: { to: "/orgs/$orgId/drafting", label: "drafting.nav", icon: "pen" },
+  templates: {
+    to: "/orgs/$orgId/templates",
+    label: "nav.templates",
+    icon: "layers",
+    feature: "templates",
+  },
+  members: { to: "/orgs/$orgId/members", label: "nav.members", icon: "users", feature: "team" },
+  billing: { to: "/orgs/$orgId/billing", label: "nav.billing", icon: "card" },
+  privacy: { to: "/orgs/$orgId/privacy", label: "nav.privacy", icon: "shield" },
+  audit: { to: "/orgs/$orgId/audit", label: "nav.audit", icon: "list", feature: "team" },
 };
 
 /** Pages qu'au moins un rôle peut modifier : « lecture » y signale un accès restreint. */
@@ -108,7 +123,7 @@ export function OrgLayout() {
   };
 
   const sidebar = (
-    <div className="flex h-full flex-col gap-5 overflow-y-auto px-3 py-4">
+    <div className="flex h-full flex-col gap-5 overflow-y-auto px-3 py-5">
       {/* Sur téléphone, le logo et la cloche sont déjà dans la barre du haut. */}
       <div className="hidden items-center justify-between gap-2 px-2 md:flex">
         <Link to="/orgs/$orgId" params={{ orgId }} aria-label={t("app.name")}>
@@ -123,7 +138,7 @@ export function OrgLayout() {
           if (pages.length === 0) return null;
           return (
             <div key={group.key} className="flex flex-col gap-0.5">
-              <p className="px-2 pb-1 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+              <p className="px-2.5 pb-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">
                 {t(`nav.groups.${group.key}`)}
               </p>
               {pages.map((page) => {
@@ -138,13 +153,22 @@ export function OrgLayout() {
                     search={page === "projects" ? { projets: true } : {}}
                     aria-current={active === page ? "page" : undefined}
                     className={cn(
-                      "flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm",
+                      "group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors",
                       active === page
-                        ? "bg-brand-50 font-semibold text-brand-800"
-                        : "text-slate-700 hover:bg-slate-100",
+                        ? "bg-brand-50 font-semibold text-brand-800 ring-1 ring-brand-100"
+                        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
                     )}
                   >
-                    <span>{t(link.label)}</span>
+                    <Icon
+                      name={link.icon}
+                      className={cn(
+                        "size-[18px]",
+                        active === page
+                          ? "text-brand-700"
+                          : "text-slate-400 group-hover:text-slate-600",
+                      )}
+                    />
+                    <span className="flex-1 truncate">{t(link.label)}</span>
                     {page === "drafting" && org && !org.features.includes(DRAFTING) ? (
                       <span className="rounded bg-mango-50 px-1 py-0.5 text-[10px] font-semibold text-mango-700 uppercase">
                         {t(draftingSoon ? "drafting.soon" : "drafting.option")}
@@ -164,39 +188,52 @@ export function OrgLayout() {
           );
         })}
       </nav>
-      <div className="mt-auto flex flex-col gap-1 border-t border-slate-200 pt-3 text-sm">
-        {!online && (
-          <span
-            role="status"
-            className="mb-1 self-start rounded bg-mango-100 px-2 py-0.5 text-xs font-medium text-mango-700"
-          >
-            {t("offline.badge")}
-          </span>
-        )}
-        <LanguageSwitcher className="mb-1 self-start" />
+      <div className="mt-auto flex flex-col gap-2 border-t border-slate-200/80 pt-4 text-sm">
+        <div className="flex items-center justify-between gap-2 px-1">
+          <LanguageSwitcher />
+          {!online && (
+            <span
+              role="status"
+              className="inline-flex items-center gap-1 rounded-full bg-mango-50 px-2 py-0.5 text-xs font-medium text-mango-700 ring-1 ring-mango-100"
+            >
+              <Icon name="wifiOff" className="size-3.5" />
+              {t("offline.badge")}
+            </span>
+          )}
+        </div>
         <Link
           to="/orgs/$orgId/account"
           params={{ orgId }}
-          className="rounded-md px-2 py-1.5 hover:bg-slate-100 [&.active]:bg-brand-50"
+          className="flex items-center gap-2.5 rounded-lg p-2 hover:bg-slate-100 [&.active]:bg-brand-50"
         >
-          <span className="block font-medium text-slate-900">{me.full_name}</span>
-          <span className="block text-xs text-slate-500">
-            {role ? t(`roles.${role}`) : ""} · {t("account.nav")}
+          <span
+            aria-hidden="true"
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-700 text-xs font-semibold text-white"
+          >
+            {initials(me.full_name)}
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate font-medium text-slate-900">{me.full_name}</span>
+            <span className="block truncate text-xs text-slate-500">
+              {role ? t(`roles.${role}`) : ""} · {t("account.nav")}
+            </span>
           </span>
         </Link>
         {me.is_platform_admin && (
           <Link
             to="/back-office"
-            className="rounded-md px-2 py-1.5 text-slate-700 hover:bg-slate-100"
+            className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
           >
+            <Icon name="settings" className="size-[18px] text-slate-400" />
             {t("backoffice.open")}
           </Link>
         )}
         <button
           type="button"
           onClick={logout}
-          className="rounded-md px-2 py-1.5 text-left text-slate-700 hover:bg-slate-100"
+          className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-slate-600 hover:bg-slate-100 hover:text-slate-900"
         >
+          <Icon name="logout" className="size-[18px] text-slate-400" />
           {t("common.logout")}
         </button>
       </div>
@@ -206,24 +243,26 @@ export function OrgLayout() {
   return (
     <div className="min-h-screen md:flex">
       {/* Téléphone : barre du haut et menu en tiroir. */}
-      <header className="sticky top-0 z-50 flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-4 md:hidden">
+      <header className="sticky top-0 z-50 flex h-14 items-center gap-2 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur md:hidden">
         <Link to="/orgs/$orgId" params={{ orgId }} aria-label={t("app.name")}>
           <Logo className="text-base" />
         </Link>
         {!online && (
-          <span className="rounded bg-mango-100 px-2 py-0.5 text-xs font-medium text-mango-700">
+          <span className="inline-flex items-center gap-1 rounded-full bg-mango-50 px-2 py-0.5 text-xs font-medium text-mango-700 ring-1 ring-mango-100">
+            <Icon name="wifiOff" className="size-3.5" />
             {t("offline.badge")}
           </span>
         )}
         <NotificationBell orgId={orgId} className="ml-auto" />
         <Button
           variant="ghost"
-          className="border border-slate-300"
+          size="icon"
+          aria-label={t("site.nav.menu")}
           aria-expanded={menuOpen}
           aria-controls="org-menu"
           onClick={() => setMenuOpen(!menuOpen)}
         >
-          {t("site.nav.menu")}
+          <Icon name={menuOpen ? "close" : "menu"} className="size-5" />
         </Button>
       </header>
       {menuOpen && (
@@ -236,16 +275,16 @@ export function OrgLayout() {
       <aside
         id="org-menu"
         className={cn(
-          "fixed top-14 bottom-0 left-0 z-40 w-72 max-w-[85vw] border-r border-slate-200 bg-white shadow-xl md:sticky md:top-0 md:z-auto md:block md:h-screen md:w-60 md:shrink-0 md:shadow-none",
+          "fixed top-14 bottom-0 left-0 z-40 w-72 max-w-[85vw] border-r border-slate-200/80 bg-white shadow-xl md:sticky md:top-0 md:z-auto md:block md:h-screen md:w-64 md:shrink-0 md:shadow-none",
           menuOpen ? "block" : "hidden",
         )}
       >
         {sidebar}
       </aside>
       <div className="min-w-0 flex-1">
-        <SecurityBanner orgId={orgId} width={width} />
-        <SubscriptionBanner org={org} width={width} />
-        <main className={`mx-auto ${width} space-y-6 px-4 pt-6 pb-24 md:pb-6`}>
+        <main className={`mx-auto ${width} space-y-6 px-4 pt-6 pb-24 sm:px-6 md:pt-8 md:pb-10`}>
+          <SecurityBanner orgId={orgId} />
+          <SubscriptionBanner org={org} />
           {org?.suspended ? (
             <div
               role="alert"
@@ -287,13 +326,23 @@ function BottomNav({
   );
   const item = (current: boolean) =>
     cn(
-      "flex flex-1 flex-col items-center justify-center gap-0.5 px-1 py-2 text-[11px] font-medium",
-      current ? "text-brand-800" : "text-slate-600",
+      "flex flex-1 flex-col items-center justify-center gap-1 px-1 pt-2 pb-1.5 text-[11px] font-medium",
+      current ? "text-brand-800" : "text-slate-500",
     );
+  const icon = (name: IconName, current: boolean) => (
+    <span
+      className={cn(
+        "inline-flex h-7 w-12 items-center justify-center rounded-full transition-colors",
+        current ? "bg-brand-50 text-brand-700" : "text-slate-500",
+      )}
+    >
+      <Icon name={name} className="size-5" />
+    </span>
+  );
   return (
     <nav
       aria-label={t("nav.bottom")}
-      className="fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-200/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
       {pages.map((page) => (
         <Link
@@ -304,13 +353,7 @@ function BottomNav({
           aria-current={active === page ? "page" : undefined}
           className={item(active === page)}
         >
-          <span
-            aria-hidden="true"
-            className={cn(
-              "h-1 w-6 rounded-full",
-              active === page ? "bg-brand-700" : "bg-transparent",
-            )}
-          />
+          {icon(PAGE_LINKS[page].icon, active === page)}
           {t(PAGE_LINKS[page].label)}
         </Link>
       ))}
@@ -320,13 +363,7 @@ function BottomNav({
         aria-current={path.endsWith("/notifications") ? "page" : undefined}
         className={item(path.endsWith("/notifications"))}
       >
-        <span
-          aria-hidden="true"
-          className={cn(
-            "h-1 w-6 rounded-full",
-            path.endsWith("/notifications") ? "bg-brand-700" : "bg-transparent",
-          )}
-        />
+        {icon("inbox", path.endsWith("/notifications"))}
         {t("notifications.bell")}
       </Link>
     </nav>
@@ -362,15 +399,21 @@ function OrgSwitcher({
   };
 
   return (
-    <div className="rounded-lg border border-slate-200">
+    <div className="rounded-xl border border-slate-200/80 bg-slate-50/60">
       <button
         type="button"
         aria-expanded={open}
         aria-label={t("orgs.switch")}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left"
+        className="flex w-full items-center gap-2.5 rounded-xl p-2 text-left hover:bg-slate-100/70"
       >
-        <span className="min-w-0">
+        <span
+          aria-hidden="true"
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-xs font-bold text-brand-800 shadow-sm ring-1 ring-slate-200"
+        >
+          {initials(current?.name ?? "")}
+        </span>
+        <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold text-slate-900">
             {current?.name ?? "—"}
           </span>
@@ -380,9 +423,10 @@ function OrgSwitcher({
             </span>
           )}
         </span>
-        <span aria-hidden="true" className="text-slate-400">
-          {open ? "▴" : "▾"}
-        </span>
+        <Icon
+          name="chevronDown"
+          className={cn("text-slate-400 transition-transform", open && "rotate-180")}
+        />
       </button>
       {open && (
         <div className="border-t border-slate-200 p-2">
@@ -411,7 +455,7 @@ function OrgSwitcher({
             <input
               aria-label={t("orgs.newOrganization")}
               placeholder={t("orgs.newOrganization")}
-              className="rounded-md border border-slate-300 px-2 py-1.5 text-sm"
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm"
               required
               minLength={2}
               value={name}
@@ -428,34 +472,31 @@ function OrgSwitcher({
 }
 
 /** Mot de passe initial à remplacer, ou double authentification conseillée à un administrateur. */
-function SecurityBanner({ orgId, width }: { orgId: string; width: string }) {
+function SecurityBanner({ orgId }: { orgId: string }) {
   const { t } = useTranslation();
   const { data: me } = useSuspenseQuery(meQuery);
   const onAccount = useRouterState({ select: (s) => s.location.pathname.endsWith("/account") });
   if (onAccount || !(me.must_change_password || me.mfa_recommended)) return null;
   return (
-    <div className="bg-mango-50 text-mango-700">
-      <div
-        className={`mx-auto flex ${width} flex-wrap items-center gap-x-3 gap-y-0.5 px-4 py-1.5 text-xs sm:py-2 sm:text-sm`}
+    <Notice tone="warning" icon="shield">
+      <span className="flex-1">
+        {me.must_change_password ? t("account.mustChange") : t("account.mfaRecommended")}
+      </span>
+      <Link
+        to="/orgs/$orgId/account"
+        params={{ orgId }}
+        className="inline-flex shrink-0 items-center gap-1 font-semibold underline-offset-2 hover:underline"
       >
-        <span>
-          {me.must_change_password ? t("account.mustChange") : t("account.mfaRecommended")}
-        </span>
-        <Link
-          to="/orgs/$orgId/account"
-          params={{ orgId }}
-          className="font-medium underline underline-offset-2"
-        >
-          {t("account.goToAccount")}
-        </Link>
-      </div>
-    </div>
+        {t("account.goToAccount")}
+        <Icon name="arrowRight" className="size-3.5" />
+      </Link>
+    </Notice>
   );
 }
 
 /** Essai en cours, abonnement expiré ou crédits épuisés. Le détail de l'abonnement est réservé à
  * l'administrateur ; les autres membres ne voient que l'expiration, qui bloque leur travail. */
-function SubscriptionBanner({ org, width }: { org: Organization | undefined; width: string }) {
+function SubscriptionBanner({ org }: { org: Organization | undefined }) {
   const { t } = useTranslation();
   const isAdmin = permissions.manageOrg(org?.role);
   const { data: sub } = useQuery({
@@ -465,40 +506,68 @@ function SubscriptionBanner({ org, width }: { org: Organization | undefined; wid
   const [now] = useState(() => Date.now());
   if (!org) return null;
   let text = "";
-  let tone = "bg-brand-50 text-brand-900";
+  let tone: NoticeTone = "info";
   if (!isAdmin) {
     if (org.subscription_status !== "expired") return null;
     text = t("billing.banner.expiredMember");
-    tone = "bg-red-50 text-red-900";
+    tone = "danger";
   } else if (!sub) {
     return null;
   } else if (sub.status === "expired") {
     text = t("billing.banner.expired");
-    tone = "bg-red-50 text-red-900";
+    tone = "danger";
   } else if (sub.status === "trialing" && sub.trial_ends_at) {
     const days = Math.max(0, Math.ceil((Date.parse(sub.trial_ends_at) - now) / 86_400_000));
     text = t("billing.banner.trial", { count: days });
   } else if (sub.cycle === "usage" && sub.credits === 0) {
     text = t("billing.banner.noCredits");
-    tone = "bg-mango-50 text-mango-700";
+    tone = "warning";
   }
   if (!text) return null;
   return (
-    <div className={tone}>
-      <div
-        className={`mx-auto flex ${width} flex-wrap items-center gap-x-3 gap-y-0.5 px-4 py-1.5 text-xs sm:py-2 sm:text-sm`}
-      >
-        <span>{text}</span>
-        {isAdmin && (
-          <Link
-            to="/orgs/$orgId/billing"
-            params={{ orgId: org.id }}
-            className="font-medium underline underline-offset-2"
-          >
-            {t("billing.banner.action")}
-          </Link>
-        )}
-      </div>
+    <Notice tone={tone} icon={tone === "info" ? "clock" : "alert"}>
+      <span className="flex-1">{text}</span>
+      {isAdmin && (
+        <Link
+          to="/orgs/$orgId/billing"
+          params={{ orgId: org.id }}
+          className="inline-flex shrink-0 items-center gap-1 font-semibold underline-offset-2 hover:underline"
+        >
+          {t("billing.banner.action")}
+          <Icon name="arrowRight" className="size-3.5" />
+        </Link>
+      )}
+    </Notice>
+  );
+}
+
+type NoticeTone = "info" | "warning" | "danger";
+
+const NOTICE_TONES: Record<NoticeTone, string> = {
+  info: "border-brand-100 bg-brand-50/70 text-brand-900 [&_svg]:text-brand-700",
+  warning: "border-mango-100 bg-mango-50 text-mango-700 [&_svg]:text-mango-600",
+  danger: "border-red-200 bg-red-50 text-red-900 [&_svg]:text-red-600",
+};
+
+/** Bandeau d'information en tête de page (sécurité, abonnement). */
+function Notice({
+  tone,
+  icon,
+  children,
+}: {
+  tone: NoticeTone;
+  icon: IconName;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex flex-col gap-1.5 rounded-xl border px-3.5 py-2.5 text-[13px] leading-snug sm:flex-row sm:items-center sm:gap-3 sm:px-4 sm:py-3 sm:text-sm",
+        NOTICE_TONES[tone],
+      )}
+    >
+      <Icon name={icon} className="hidden size-5 sm:block" />
+      {children}
     </div>
   );
 }

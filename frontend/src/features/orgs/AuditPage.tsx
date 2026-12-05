@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import { Card } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
 
 import { AuditPanel } from "./AuditPanel";
 import { useCurrentOrg } from "./useCurrentOrg";
@@ -11,10 +11,7 @@ export function AuditPage() {
   const { orgId } = useCurrentOrg();
   return (
     <>
-      <Card>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t("orgs.audit")}</h1>
-        <p className="mt-1 max-w-2xl text-sm text-slate-600">{t("orgs.auditIntro")}</p>
-      </Card>
+      <PageHeader title={t("orgs.audit")} description={t("orgs.auditIntro")} />
       <AuditPanel orgId={orgId} />
     </>
   );

@@ -3,7 +3,7 @@ import { Link, useParams } from "@tanstack/react-router";
 import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Card, ErrorText } from "@/components/ui";
+import { Card, ErrorText, PageHeader } from "@/components/ui";
 import { lessonsQuery, projectsQuery } from "@/lib/queries";
 
 /** Leçons apprises de tous les projets de l'organisation : recherche, étiquettes, projet. */
@@ -26,7 +26,7 @@ export function OrgLessonsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t("lessons.title")}</h1>
+      <PageHeader title={t("lessons.title")} />
       <Card>
         <p className="mb-3 text-sm text-slate-600">{t("lessons.orgIntro")}</p>
         <div className="mb-3 flex flex-wrap items-center gap-2">
