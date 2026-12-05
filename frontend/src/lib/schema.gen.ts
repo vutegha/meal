@@ -3913,6 +3913,28 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/templates/import": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Import Template
+     * @description Modèle proposé à partir d'un document téléversé (Word, PDF texte, .txt) : ses titres
+     *     deviennent les sections, son contenu type la consigne de chacune. Rien n'est enregistré :
+     *     l'équipe relit la proposition, puis l'enregistre comme un modèle saisi à la main.
+     */
+    post: operations["import_template_api_v1_orgs__org_id__templates_import_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/templates/{template_id}": {
     parameters: {
       query?: never;
@@ -4953,6 +4975,17 @@ export interface components {
     Body_import_members_api_v1_orgs__org_id__members_import_post: {
       /** File */
       file: string;
+    };
+    /** Body_import_template_api_v1_orgs__org_id__templates_import_post */
+    Body_import_template_api_v1_orgs__org_id__templates_import_post: {
+      /** File */
+      file: string;
+      /**
+       * Kind
+       * @default tor
+       * @enum {string}
+       */
+      kind: "tor" | "report" | "periodic";
     };
     /** Body_upload_document_api_v1_orgs__org_id__projects__project_id__documents_post */
     Body_upload_document_api_v1_orgs__org_id__projects__project_id__documents_post: {
@@ -19062,6 +19095,41 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["BuiltinTemplates"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  import_template_api_v1_orgs__org_id__templates_import_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_import_template_api_v1_orgs__org_id__templates_import_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TemplateIn"];
         };
       };
       /** @description Validation Error */

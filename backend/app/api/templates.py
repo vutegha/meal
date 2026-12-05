@@ -3,7 +3,7 @@
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile, status
 from sqlalchemy import func, select
 
 from app.api.deps import AnyMember, SessionDep, require_membership
@@ -14,6 +14,7 @@ from app.schemas.template import (
     BuiltinSection,
     BuiltinTemplates,
     TemplateIn,
+    TemplateKind,
     TemplateOut,
     TemplateUpdate,
 )
@@ -22,6 +23,7 @@ from app.services import periodic as periodic_svc
 from app.services import projects as svc
 from app.services import report as report_svc
 from app.services import tor as tor_svc
+from app.services import tor_knowledge as knowledge
 
 router = APIRouter(prefix="/orgs/{org_id}/templates", tags=["modèles"])
 
@@ -86,6 +88,50 @@ async def _single_default(session: SessionDep, template: DocumentTemplate) -> No
 
 def _dump(body: TemplateIn | TemplateUpdate) -> dict[str, Any]:
     return body.model_dump(exclude_unset=isinstance(body, TemplateUpdate))
+
+
+def _builtin_sections(kind: str) -> tuple[list[tuple[str, str]], set[str]]:
+    if kind == "tor":
+        sections, computed = tor_svc.DEFAULT_SECTIONS, {tor_svc.BUDGET_KEY}
+    elif kind == "report":
+        sections, computed = report_svc.REPORT_SECTIONS, set(report_svc.COMPUTED)
+    else:
+        sections = periodic_svc.PERIODIC_SECTIONS + periodic_svc.MONTHLY_SECTIONS
+        computed = set(periodic_svc.COMPUTED)
+    # Intitulés français et anglais : un document en anglais retrouve aussi les sections.
+    return [*sections, *((k, tr(t, "en")) for k, t in sections)], computed
+
+
+@router.post("/import", response_model=TemplateIn)
+async def import_template(
+    org_id: UUID,
+    file: UploadFile,
+    member: Manager,
+    session: SessionDep,
+    kind: Annotated[TemplateKind, Form()] = "tor",
+) -> TemplateIn:
+    """Modèle proposé à partir d'un document téléversé (Word, PDF texte, .txt) : ses titres
+    deviennent les sections, son contenu type la consigne de chacune. Rien n'est enregistré :
+    l'équipe relit la proposition, puis l'enregistre comme un modèle saisi à la main."""
+    await billing.require_feature(session, org_id, "templates")
+    data = await file.read()
+    filename = file.filename or "modele"
+    text, file_kind = knowledge.read_upload(data, filename, file.content_type)
+    parts = knowledge.outline(data, file_kind, text)
+    if not parts:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "Aucune section repérée dans ce document : donnez des titres à ses parties (styles "
+            "Titre 1 ou Titre 2 de Word, ou titres numérotés), puis réessayez",
+        )
+    builtin, computed = _builtin_sections(kind)
+    sections = knowledge.template_sections(parts, builtin, computed)
+    _log(session, member, "template.imported", "organization", org_id, {"filename": filename})
+    await session.commit()
+    name = filename.rsplit(".", 1)[0].strip()[:200]
+    return TemplateIn.model_validate(
+        {"kind": kind, "name": name if len(name) >= 2 else "Modèle", "sections": sections}
+    )
 
 
 @router.post("", response_model=TemplateOut, status_code=status.HTTP_201_CREATED)

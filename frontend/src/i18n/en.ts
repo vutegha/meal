@@ -1527,6 +1527,13 @@ export const en: Messages = {
   },
   templates: {
     title: "Document templates",
+    import: "Upload a template document",
+    importing: "Reading the document…",
+    importFile: "Template document: {{kind}}",
+    proposal:
+      "Tracéo suggests this template based on “{{name}}”: {{count}} sections taken from its headings, with its typical content as guidance. Review, adjust, then save.",
+    importHint:
+      "Word (.docx), text PDF or .txt whose parts have headings. Only the text is read; the file is not kept.",
     intro:
       "Sections, Tracéo drafting guidance and layout for ToR and reports. A template linked to a donor applies to that donor's projects; otherwise the organization's default template, then the built-in sections.",
     kinds: {
