@@ -1,4 +1,5 @@
-{$SITE_ADDRESS:localhost} {
+# Configuration commune au site et à sa démonstration ; l'argument est l'API à joindre.
+(traceo) {
 	encode zstd gzip
 
 	# En-têtes de sécurité, pour l'interface comme pour l'API (fichiers des preuves compris).
@@ -14,15 +15,15 @@
 		-Server
 	}
 	# HSTS seulement sur un vrai domaine : sur localhost il gênerait les autres sites locaux.
-	@public not host localhost 127.0.0.1
+	@public not host localhost 127.0.0.1 demo.localhost
 	header @public Strict-Transport-Security "max-age=31536000; includeSubDomains"
 
 	handle /api/* {
-		reverse_proxy api:8000
+		reverse_proxy {args[0]}
 	}
 
 	handle /health {
-		reverse_proxy api:8000
+		reverse_proxy {args[0]}
 	}
 
 	# Le service worker et le manifeste doivent toujours être revérifiés pour que les mises à
@@ -47,4 +48,15 @@
 		}
 		file_server
 	}
+}
+
+{$SITE_ADDRESS:localhost} {
+	import traceo api:8000
+}
+
+# Démonstration publique (docker compose --profile demo) : même interface, API et base à part.
+# En local : http://demo.localhost (avec le port du site, ex. http://demo.localhost:8282).
+# En ligne : DEMO_SITE_ADDRESS=demo.votre-domaine, avec l'enregistrement DNS correspondant.
+{$DEMO_SITE_ADDRESS:http://demo.localhost} {
+	import traceo api-demo:8000
 }

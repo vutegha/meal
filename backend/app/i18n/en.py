@@ -58,6 +58,10 @@ ERRORS: dict[str, str] = {
         "workspace before deleting your account."
     ),
     "Compte supprimé": "Deleted account",
+    # Version de démonstration
+    "Cette action n'est pas disponible dans la version de démonstration.": (
+        "This action is not available in the demo version."
+    ),
     # Organisations et membres
     "Organisation introuvable": "Organisation not found",
     "Un avis ne peut être publié qu'avec l'accord écrit de la personne.": (

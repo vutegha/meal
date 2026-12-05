@@ -62,6 +62,21 @@ class Settings(BaseSettings):
     services_contact_email: str = "info@ledinitiatives.com"
     services_requests_per_hour: int = 5
 
+    # Démonstration publique (services *-demo de docker-compose, base `meal_demo` à part) :
+    # compte partagé affiché sur la page de connexion, actions sur les comptes bloquées
+    # (mot de passe, double authentification, suppression…), envois réels coupés. La base est
+    # remise à zéro chaque nuit par `python -m app.scripts.demo_db schedule`.
+    demo_mode: bool = False
+    demo_email: str = "demo@traceo.com"
+    # Mot de passe public du compte de démonstration, affiché sur la page de connexion de la
+    # démo : à définir dans .env (DEMO_PASSWORD), jamais dans le code.
+    demo_password: str = ""
+    # Adresse de la démonstration, pour le bouton « Essayer la démo » du site. Vide : celle du
+    # site précédée de « demo. » (demo.localhost en local).
+    demo_url: str = ""
+    # Heure (UTC) de la remise à zéro quotidienne de la base de démonstration.
+    demo_reset_hour: int = 3
+
     # Stockage des fichiers : "local" (dossier) ou "s3" (MinIO, S3, R2…)
     storage_backend: str = "local"
     storage_local_path: str = "./data/files"

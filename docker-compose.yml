@@ -62,6 +62,36 @@ x-backend-env: &backend-env
   SMTP_PASSWORD: ${SMTP_PASSWORD:-${MAIL_PASSWORD:-}}
   SMTP_FROM: ${SMTP_FROM:-${MAIL_FROM_ADDRESS:-}}
 
+# Démonstration publique (profil « demo ») : même code, base `meal_demo` à part sur le même
+# serveur PostgreSQL, fichiers et file d'attente à part. Aucun envoi réel (SMS, WhatsApp,
+# e-mails) et un plafond IA dédié. Lancer avec `docker compose --profile demo up -d --build`.
+x-demo-env: &demo-env
+  <<: *backend-env
+  DEMO_MODE: "true"
+  DATABASE_URL: postgresql+asyncpg://${APP_DB_USER:-meal_api}:${APP_DB_PASSWORD:-${POSTGRES_PASSWORD}}@db:5432/meal_demo
+  REDIS_URL: redis://redis:6379/1
+  STORAGE_BACKEND: local
+  STORAGE_LOCAL_PATH: /data/files
+  ERASURE_LOG_PATH: /data/files/.effacements/erasures.jsonl
+  # Plafond mensuel des appels IA de la démonstration (USD), tous visiteurs confondus.
+  AI_MONTHLY_BUDGET_USD: ${DEMO_AI_MONTHLY_BUDGET_USD:-10}
+  SMS_PROVIDER: simulated
+  WHATSAPP_PROVIDER: simulated
+  SMTP_HOST: ""
+  SMTP_USER: ""
+  SMTP_PASSWORD: ""
+  PUBLIC_URL: ${DEMO_PUBLIC_URL:-http://demo.localhost}
+  DEMO_EMAIL: ${DEMO_EMAIL:-demo@traceo.com}
+  # Mot de passe public du compte de démonstration (affiché sur sa page de connexion).
+  DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+  DEMO_RESET_HOUR: ${DEMO_RESET_HOUR:-3}
+
+x-demo-owner: &demo-owner
+  <<: *demo-env
+  MIGRATION_DATABASE_URL: postgresql+asyncpg://meal:${POSTGRES_PASSWORD:?Définir POSTGRES_PASSWORD dans .env}@db:5432/meal_demo
+  APP_DB_USER: ${APP_DB_USER:-meal_api}
+  APP_DB_PASSWORD: ${APP_DB_PASSWORD:-${POSTGRES_PASSWORD}}
+
 services:
   db:
     image: pgvector/pgvector:pg16
@@ -206,12 +236,64 @@ services:
     restart: unless-stopped
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+      # Adresse de la démonstration (profil « demo »), ex. demo.traceo.ledinitiatives.com.
+      DEMO_SITE_ADDRESS: ${DEMO_SITE_ADDRESS:-http://demo.localhost}
     ports: ["80:80", "443:443"]
     volumes: [caddy-data:/data]
     depends_on: [api]
 
+  # --- Démonstration (profil « demo ») -------------------------------------------------------
+  # Crée la base meal_demo si besoin, la migre et y ajoute l'espace LEDINX, puis s'arrête.
+  demo-setup:
+    build: ./backend
+    profiles: [demo]
+    command: ["python", "-m", "app.scripts.demo_db", "setup"]
+    environment: *demo-owner
+    volumes: [demo-files:/data/files]
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+
+  api-demo:
+    build: ./backend
+    profiles: [demo]
+    restart: unless-stopped
+    environment:
+      <<: *demo-env
+      API_WORKERS: ${DEMO_API_WORKERS:-1}
+    tmpfs: [/tmp/metrics]
+    mem_limit: ${DEMO_API_MEM_LIMIT:-768m}
+    volumes: [demo-files:/data/files]
+    depends_on:
+      demo-setup: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  worker-demo:
+    build: ./backend
+    profiles: [demo]
+    restart: unless-stopped
+    command: arq app.workers.settings.WorkerSettings
+    environment: *demo-env
+    mem_limit: ${DEMO_WORKER_MEM_LIMIT:-1g}
+    volumes: [demo-files:/data/files]
+    depends_on:
+      demo-setup: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  # Remise à zéro chaque nuit à DEMO_RESET_HOUR (UTC) : base et fichiers recréés.
+  demo-reset:
+    build: ./backend
+    profiles: [demo]
+    restart: unless-stopped
+    command: ["python", "-m", "app.scripts.demo_db", "schedule"]
+    environment: *demo-owner
+    volumes: [demo-files:/data/files]
+    depends_on:
+      demo-setup: { condition: service_completed_successfully }
+
 volumes:
   files:
+  demo-files:
   erasures:
   db-data:
   redis-data:

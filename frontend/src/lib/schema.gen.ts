@@ -3385,6 +3385,23 @@ export interface paths {
     patch: operations["update_template_api_v1_orgs__org_id__templates__template_id__patch"];
     trace?: never;
   };
+  "/api/v1/public/demo": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Demo Info */
+    get: operations["demo_info_api_v1_public_demo_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/public/references/{reference_id}/logo": {
     parameters: {
       query?: never;
@@ -4570,6 +4587,19 @@ export interface components {
       tab: string;
       /** Urgency */
       urgency: string;
+    };
+    /** DemoInfo */
+    DemoInfo: {
+      /** Email */
+      email?: string | null;
+      /** Enabled */
+      enabled: boolean;
+      /** Password */
+      password?: string | null;
+      /** Reset Hour Utc */
+      reset_hour_utc?: number | null;
+      /** Url */
+      url: string;
     };
     /** DocumentOut */
     DocumentOut: {
@@ -16771,6 +16801,26 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  demo_info_api_v1_public_demo_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DemoInfo"];
         };
       };
     };

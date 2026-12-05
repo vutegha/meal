@@ -100,7 +100,14 @@ def require_membership(
             raise HTTPException(status.HTTP_403_FORBIDDEN, SUSPENDED)
         if roles and membership.role not in roles:
             raise HTTPException(status.HTTP_403_FORBIDDEN, "Droits insuffisants")
-        if mfa and user.totp_enabled_at is None and get_settings().is_production:
+        settings = get_settings()
+        # Démonstration : compte partagé, la double authentification y est bloquée.
+        if (
+            mfa
+            and user.totp_enabled_at is None
+            and settings.is_production
+            and not settings.demo_mode
+        ):
             members = await session.scalar(
                 select(func.count(Membership.id)).where(Membership.organization_id == org_id)
             )

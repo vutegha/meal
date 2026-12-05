@@ -1406,6 +1406,19 @@ export const en: Messages = {
     "evidence.updated": "Evidence updated",
     "evidence.deleted": "Evidence removed",
   },
+  demo: {
+    badge: "Demo",
+    try: "Try the demo",
+    tryHint: "Or explore the demo: the LEDINX workspace and its ten sample projects",
+    loginTitle: "Demo version",
+    loginIntro:
+      "Explore Tracéo with the fictional organisation LEDINX: ten projects in preparation, ongoing and closed, fully filled in.",
+    enter: "Enter the demo",
+    bannerTitle: "Demo version",
+    bannerText:
+      "Fictional data, shared with other visitors and reset every night (around {{time}}).",
+    hide: "Hide",
+  },
   site: {
     services: {
       nav: "Services",

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { Logo } from "@/components/Logo";
 import { buttonVariants } from "@/components/ui/button";
+import { demoAddress, demoQuery } from "@/lib/demo";
 import { SERVICES } from "@/lib/services";
 import { publisherQuery } from "@/lib/publisher";
 import { tokenStore } from "@/lib/tokens";
@@ -29,6 +30,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   const brand = company.replace(/\s+SARL$/i, "");
   const site = publisher?.website || "www.ledinitiatives.com";
   const website = /^https?:\/\//.test(site) ? site : `https://${site}`;
+  const demo = useQuery(demoQuery).data;
 
   const links = (
     <>
@@ -52,6 +54,9 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     </Link>
   ) : (
     <>
+      <a href={demoAddress(demo)} className={cn(navLink, "text-mango-700")}>
+        {t("demo.try")}
+      </a>
       <Link to="/login" className={navLink}>
         {t("site.nav.login")}
       </Link>

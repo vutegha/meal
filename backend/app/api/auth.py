@@ -84,6 +84,10 @@ async def login(body: LoginIn, request: Request, session: SessionDep) -> TokenPa
             settings.login_max_failures_per_ip
         ),
     }
+    if settings.demo_mode and email == settings.demo_email.lower():
+        # Compte partagé de la démonstration : des essais ratés ne doivent pas le bloquer pour
+        # tous les visiteurs ; le plafond par adresse IP reste.
+        del keys[f"email:{email}"]
     for key, limit in keys.items():
         if await ratelimit.failures(key) >= limit:
             raise HTTPException(
@@ -356,7 +360,10 @@ async def me(user: CurrentUser, session: SessionDep) -> MeOut:
         totp_enabled=user.totp_enabled_at is not None,
         recovery_codes_left=len(user.totp_recovery_codes or []),
         # Administrateur sans double authentification : l'interface le lui recommande.
-        mfa_recommended=(admin or user.is_platform_admin) and user.totp_enabled_at is None,
+        # Démonstration : compte partagé, la double authentification n'y est pas proposée.
+        mfa_recommended=(admin or user.is_platform_admin)
+        and user.totp_enabled_at is None
+        and not get_settings().demo_mode,
         organizations=[
             my_organization(m)
             for m in sorted(memberships, key=lambda m: m.organization.name.lower())

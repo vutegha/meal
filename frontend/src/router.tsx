@@ -1,11 +1,11 @@
 import type { QueryClient } from "@tanstack/react-query";
+import { RootLayout } from "@/components/RootLayout";
 import { NotFoundPage } from "@/components/NotFoundPage";
 import {
   createRootRouteWithContext,
   createRoute,
   createRouter,
   lazyRouteComponent,
-  Outlet,
   redirect,
   type RouterHistory,
 } from "@tanstack/react-router";
@@ -163,7 +163,7 @@ interface RouterContext {
 }
 
 const rootRoute = createRootRouteWithContext<RouterContext>()({
-  component: Outlet,
+  component: RootLayout,
   notFoundComponent: NotFoundPage,
 });
 
