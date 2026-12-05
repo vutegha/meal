@@ -1,4 +1,4 @@
-import { currentLanguage, type Language } from "../i18n";
+import { currentLanguage, type Language, translate } from "../i18n";
 import { type Tokens, tokenStore } from "./tokens";
 
 export type Role =
@@ -217,14 +217,41 @@ async function refreshTokens(): Promise<Tokens | null> {
   return fresh;
 }
 
+/** Champ signalé par une erreur de validation de l'API (`loc` : ["body", "email"]). */
+const FIELD_NAMES: Record<string, string> = {
+  email: "common.email",
+  password: "common.password",
+  new_password: "common.password",
+  full_name: "common.fullName",
+};
+
 async function errorMessage(response: Response): Promise<string> {
   try {
     const body = (await response.json()) as { detail?: unknown };
     if (typeof body.detail === "string") return body.detail;
+    // Erreur de validation : jamais le libellé technique (« Unprocessable Content »), mais le
+    // champ en cause, dans la langue de l'interface.
+    if (Array.isArray(body.detail) && body.detail.length) {
+      const loc = (body.detail[0] as { loc?: unknown[] }).loc ?? [];
+      const field = String(loc[loc.length - 1] ?? "");
+      return FIELD_NAMES[field]
+        ? translate("errors.invalidField", { field: translate(FIELD_NAMES[field]) })
+        : translate("errors.invalid");
+    }
   } catch {
     // corps non JSON
   }
-  return response.statusText;
+  return statusMessage(response.status);
+}
+
+function statusMessage(status: number): string {
+  if (status === 401) return translate("errors.unauthorized");
+  if (status === 403) return translate("errors.forbidden");
+  if (status === 404) return translate("errors.notFound");
+  if (status === 413) return translate("errors.tooLarge");
+  if (status === 422) return translate("errors.invalid");
+  if (status === 429) return translate("errors.tooMany");
+  return translate("errors.server");
 }
 
 /** fetch authentifié pour le client généré : jeton, puis nouvel essai après rafraîchissement. */
