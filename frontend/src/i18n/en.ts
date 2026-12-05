@@ -826,6 +826,15 @@ export const en: Messages = {
     contact: "Contact details",
     notSet: "Not provided",
     seeTeam: "See the team",
+    fixed: {
+      title: "Fixed information",
+      intro:
+        "These are not changed from the profile: the workspace identifier and opening date never change, and the plan is managed in the Subscription tab.",
+      id: "Workspace identifier",
+      created: "Opened on",
+      plan: "Plan",
+      planLink: "Manage the subscription",
+    },
     fields: {
       name: "Name",
       acronym: "Acronym",
@@ -1614,7 +1623,7 @@ export const en: Messages = {
   },
   drafting: {
     title: "Project drafting",
-    nav: "Drafting",
+    nav: "ProDoc Drafting",
     soon: "Soon",
     option: "Add-on",
     intro:
