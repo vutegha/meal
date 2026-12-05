@@ -1,6 +1,6 @@
 # Vidéo de présentation Tracéo
 
-Vidéo promotionnelle de 84 secondes, en français, pour présenter Tracéo aux ONG et aux projets de
+Vidéo promotionnelle d'environ 84 secondes, en français et en anglais, pour présenter Tracéo aux ONG et aux projets de
 développement.
 
 | Fichier | Format | Usage conseillé |
@@ -9,10 +9,15 @@ développement.
 | `frontend/public/site/videos/traceo-presentation-poster.jpg` | 1920 × 1080 | image d'attente du lecteur vidéo |
 | Fichiers du projet, `meal/video/traceo-presentation-16x9.mp4` | 1920 × 1080, pleine qualité (20 Mo) | YouTube, LinkedIn, présentations |
 | Fichiers du projet, `meal/video/traceo-presentation-9x16.mp4` | 1080 × 1920, 9:16 (20 Mo) | statut WhatsApp, Reels, TikTok, Shorts |
+| `frontend/public/site/videos/traceo-presentation-16x9-en.mp4` et `…-poster-en.jpg` | version anglaise, web | site en anglais |
+| Fichiers du projet, `meal/video/traceo-presentation-16x9-en.mp4` et `…-9x16-en.mp4` | version anglaise, pleine qualité | diffusion en anglais |
+
+La page d'accueil sert la vidéo de la langue choisie (clés `site.home.videoSrc` et
+`site.home.videoPoster` des fichiers de traduction).
 
 La version verticale n'est pas dans le dépôt, pour ne pas alourdir le site.
 
-Chaque MP4 contient la voix off, la musique et une piste de sous-titres français (désactivée par
+Chaque MP4 contient la voix off, la musique et une piste de sous-titres dans sa langue (désactivée par
 défaut, à activer dans le lecteur). Les fichiers `.srt` sont dans `docs/marketing/video/`, pour LinkedIn ou YouTube
 qui les demandent à part.
 
@@ -34,6 +39,25 @@ qui les demandent à part.
 
 Charte : Kivu `#0F5F58`, Lagon `#1A9C91`, Mangue `#E59A2F`, Encre `#17242A`, Brume `#EEF3F2` ;
 titres en Bricolage Grotesque, textes en Inter.
+
+## Version anglaise
+
+Mêmes plans, captures de l'application en anglais (dossier `shots-en/`), voix de synthèse
+anglaise (Kokoro, voix « af_heart »), « Tracéo AI » à la place de « Tracéo IA ». Voix off :
+
+| Plan | Voix off |
+|---|---|
+| Accroche | Late reports. Data scattered across Excel files. Complaints left unanswered. |
+| Logo | Meet Tracéo: monitoring and evaluation for your projects, from the project document to the final report. |
+| 01 Plan | Import your project document. Tracéo builds the logframe, the indicators and the budget. |
+| 02 Prepare | For every activity, Tracéo AI proposes terms of reference. Your team reviews, then approves. |
+| 03 Collect | In the field, your agents enter data on their phones, even without a connection. |
+| Accountability | Communities reach you by WhatsApp or SMS. Tracéo sorts the complaints and flags sensitive cases right away. |
+| 04 Report | The dashboard tracks your indicators and budget in real time, with a clear summary for your donors. |
+| Ask | Have a question? Ask your project: every answer cites its sources. |
+| Learn | Every lesson learned is tagged by area. Tracéo AI turns them into concept notes that meet the real needs of communities. |
+| Built for the field | French and English. Works offline. GDPR compliant. Word, PDF and Excel exports. |
+| Fin | Tracéo. Less paperwork, more impact. Try it free at traceo.ledinitiatives.com. |
 
 ## Comment elle est faite
 
@@ -61,7 +85,7 @@ Les scripts sont dans `docs/marketing/video/` :
 2. `prep.py` : prépare les captures (retire le bandeau 2FA) dans `shots/`.
 3. `render.py 16x9|9x16 sortie.mp4` : monte l'image.
 4. `mix.py 16x9|9x16` : musique (`music.py`), voix et sous-titres `.srt`.
-5. `renderall.sh` : enchaîne tout et assemble les MP4 finaux.
+5. `renderall.sh` : enchaîne tout et assemble les MP4 finaux ; `VLANG=en bash renderall.sh` pour la version anglaise (voix : `vo_en.py`, textes des sous-titres : `vo_texts_en.json`).
 
 Pour une voix enregistrée par une personne : enregistrer chaque phrase du tableau dans
 `vo_s1.wav` … `vo_s10.wav`, mettre leurs durées en secondes dans `vo.json`, puis lancer

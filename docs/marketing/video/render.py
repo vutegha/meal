@@ -15,7 +15,17 @@ PREVIEW = sys.argv[3] if len(sys.argv) > 3 else None  # "preview" : une image pa
 W, H = (1920, 1080) if FMT == "16x9" else (1080, 1920)
 FPS = 30
 D = os.path.dirname(os.path.abspath(__file__)) + "/"
-SH = D + "shots/"
+# Langue : VLANG=fr (par défaut) ou VLANG=en
+LANG = os.environ.get("VLANG", "fr")
+EN = LANG == "en"
+SUFFIX = "-en" if EN else ""
+
+
+def T(fr, en):
+    return en if EN else fr
+
+
+SH = D + ("shots-en/" if EN else "shots/")
 
 KIVU = (15, 95, 88)
 LAGON = (26, 156, 145)
@@ -48,7 +58,7 @@ def ease_io(x):
     return x * x * (3 - 2 * x)
 
 
-VO = json.load(open(D + "vo.json"))
+VO = json.load(open(D + ("vo-en.json" if EN else "vo.json")))
 
 # ---------------------------------------------------------------- éléments graphiques
 
@@ -271,8 +281,8 @@ SUB = 32 if V else 40
 
 def scene_hook(t, dur):
     im = bg_dark(t)
-    lines = [("Rapports en retard.", 0.3), ("Données éparpillées.", 1.6), ("Plaintes sans réponse.", 3.4)]
-    f = font("title", 92 if V else 88)
+    lines = [(T("Rapports en retard.", "Late reports."), 0.3), (T("Données éparpillées.", "Scattered data."), 1.6), (T("Plaintes sans réponse.", "Unanswered complaints."), 3.4)]
+    f = font("title", 92 if V else (78 if EN else 88))
     y0 = H / 2 - 170
     for i, (txt, dl) in enumerate(lines):
         p = ease((t - dl) / 0.6)
@@ -306,7 +316,7 @@ def scene_logo(t, dur):
     if p3 > 0:
         d.text((W / 2, cy + size / 2 + 170 + 15 * (1 - p3)), "MEAL TRACKING SYSTEM", font=font("semi", 26), fill=(127, 211, 200, int(255 * p3)), anchor="mm")
     im.alpha_composite(layer)
-    lines = ["Le suivi-évaluation de vos projets,", "du document de projet au rapport final."]
+    lines = T(["Le suivi-évaluation de vos projets,", "du document de projet au rapport final."], ["Monitoring and evaluation for your projects,", "from project document to final report."])
     text_block(None, W / 2, cy + size / 2 + 240, lines, font("med", 38 if V else 40), (220, 232, 230), t, delay=2.4, anchor="ma", canvas=im)
     return im
 
@@ -345,12 +355,12 @@ def make_feature(step, title_lines, sub_lines, device, side_note=None):
 def scene_features(t, dur):
     im = bg_dark(t + 40)
     items = [
-        ("FR · EN", "Bilingue"),
-        ("Hors ligne", "Saisie sur le terrain"),
-        ("RGPD", "Données protégées"),
-        ("Word · PDF · Excel", "Exports prêts à envoyer"),
-        ("WhatsApp · SMS", "Redevabilité"),
-        ("Tracéo IA", "Sources citées"),
+        ("FR · EN", T("Bilingue", "Bilingual")),
+        (T("Hors ligne", "Offline"), T("Saisie sur le terrain", "Field data entry")),
+        (T("RGPD", "GDPR"), T("Données protégées", "Protected data")),
+        ("Word · PDF · Excel", T("Exports prêts à envoyer", "Ready-to-send exports")),
+        ("WhatsApp · SMS", T("Redevabilité", "Accountability")),
+        (T("Tracéo IA", "Tracéo AI"), T("Sources citées", "Sources cited")),
     ]
     cols = 3 if V else 2
     cw, ch = (500, 200) if V else (440, 220)
@@ -363,7 +373,7 @@ def scene_features(t, dur):
     tf = font("title", 60 if V else 66)
     p = ease((t - 0.1) / 0.6)
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(layer).text((W / 2, y0 - 110 + 20 * (1 - p)), "Pensé pour le terrain", font=tf, fill=WHITE + (int(255 * p),), anchor="mm")
+    ImageDraw.Draw(layer).text((W / 2, y0 - 110 + 20 * (1 - p)), T("Pensé pour le terrain", "Built for the field"), font=tf, fill=WHITE + (int(255 * p),), anchor="mm")
     im.alpha_composite(layer)
     for i, (big, small) in enumerate(items):
         r, c = divmod(i, cols)
@@ -396,17 +406,17 @@ def scene_cta(t, dur):
     d.text((W / 2, cy + 140), "Tracéo", font=font("title", 104), fill=WHITE + (int(255 * p),), anchor="mm")
     im.alpha_composite(layer)
     if V:
-        y = text_block(None, W / 2, cy + 230, ["Moins d'administratif,"], font("title", 72), WHITE, t, delay=0.6, anchor="ma", canvas=im)
-        text_block(None, W / 2, y, ["plus d'impact."], font("title", 72), MANGUE, t, delay=0.9, anchor="ma", canvas=im)
+        y = text_block(None, W / 2, cy + 230, [T("Moins d'administratif,", "Less paperwork,")], font("title", 72), WHITE, t, delay=0.6, anchor="ma", canvas=im)
+        text_block(None, W / 2, y, [T("plus d'impact.", "more impact.")], font("title", 72), MANGUE, t, delay=0.9, anchor="ma", canvas=im)
     else:
-        y = text_block(None, W / 2, cy + 240, ["Moins d'administratif,"], font("title", 78), WHITE, t, delay=0.6, anchor="ma", canvas=im)
-        text_block(None, W / 2, y, ["plus d'impact."], font("title", 78), MANGUE, t, delay=0.9, anchor="ma", canvas=im)
+        y = text_block(None, W / 2, cy + 240, [T("Moins d'administratif,", "Less paperwork,")], font("title", 78), WHITE, t, delay=0.6, anchor="ma", canvas=im)
+        text_block(None, W / 2, y, [T("plus d'impact.", "more impact.")], font("title", 78), MANGUE, t, delay=0.9, anchor="ma", canvas=im)
     q = ease((t - 2.6) / 0.6)
     if q > 0:
         layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(layer)
         by = (H / 2 + 300) if V else (H / 2 + 260)
-        label = "Essai gratuit de 14 jours"
+        label = T("Essai gratuit de 14 jours", "14-day free trial")
         f = font("bold", 40)
         tw = f.getlength(label)
         bw = tw + 110
@@ -418,7 +428,7 @@ def scene_cta(t, dur):
     if r > 0:
         layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(layer)
-        d.text((W / 2, H - (55 if V else 140)), "Sans carte bancaire  ·  Une solution LED Initiatives", font=font("med", 26), fill=(220, 232, 230, int(220 * r)), anchor="mm")
+        d.text((W / 2, H - (55 if V else 140)), T("Sans carte bancaire  ·  Une solution LED Initiatives", "No credit card  ·  A solution by LED Initiatives"), font=font("med", 26), fill=(220, 232, 230, int(220 * r)), anchor="mm")
         im.alpha_composite(layer)
     return im
 
@@ -443,10 +453,10 @@ def build():
     scenes.append(("s2", dur("s2", 0.6), scene_logo))
 
     b3 = Browser(SH + "cadre-logique.png", BW, BH, start=(0, 0, 1), end=(0.18, 0.12, 0.7))
-    scenes.append(("s3", dur("s3"), make_feature("01  Planifier", ["Du document", "au cadre logique"], ["Cadre logique, indicateurs et budget", "tirés de votre document de projet."], [(b3, bx, by, 0.3)])))
+    scenes.append(("s3", dur("s3"), make_feature(T("01  Planifier", "01  Plan"), T(["Du document", "au cadre logique"], ["From document", "to logframe"]), T(["Cadre logique, indicateurs et budget", "tirés de votre document de projet."], ["Logframe, indicators and budget", "drawn from your project document."]), [(b3, bx, by, 0.3)])))
 
     b4 = Browser(SH + "tdr.png", BW, BH, start=(0, 0, 1), end=(0.22, 0.1, 0.72))
-    scenes.append(("s4", dur("s4"), make_feature("02  Préparer", ["Des TdR pour", "chaque activité"], ["Tracéo IA vous les propose ;", "votre équipe relit et approuve."], [(b4, bx, by, 0.3)])))
+    scenes.append(("s4", dur("s4"), make_feature(T("02  Préparer", "02  Prepare"), T(["Des TdR pour", "chaque activité"], ["Terms of reference", "for every activity"]), T(["Tracéo IA vous les propose ;", "votre équipe relit et approuve."], ["Tracéo AI proposes them;", "your team reviews and approves."]), [(b4, bx, by, 0.3)])))
 
     if V:
         p5 = Phone(SH + "saisie-mobile.png", 400, start=0.0, end=0.42)
@@ -459,7 +469,7 @@ def build():
 
     def offline_note(im, t, dur):
         x, y = pill_xy
-        for i, (label, sub, col, dl) in enumerate([("Hors ligne", "3 saisies en attente d'envoi", MANGUE, 1.2), ("Réseau retrouvé", "Saisies envoyées ✓", LAGON, dur * 0.62)]):
+        for i, (label, sub, col, dl) in enumerate([(T("Hors ligne", "Offline"), T("3 saisies en attente d'envoi", "3 entries waiting to sync"), MANGUE, 1.2), (T("Réseau retrouvé", "Back online"), T("Saisies envoyées ✓", "Entries synced ✓"), LAGON, dur * 0.62)]):
             p = ease((t - dl) / 0.5)
             if p <= 0:
                 continue
@@ -479,7 +489,7 @@ def build():
             im.alpha_composite(sh, (int(x - pad), int(yy - pad)))
             im.alpha_composite(layer)
 
-    scenes.append(("s5", dur("s5"), make_feature("03  Collecter", ["Sur le terrain,", "même sans réseau"], ["Les agents saisissent sur téléphone ;", "tout part au retour du réseau."], dev5, offline_note)))
+    scenes.append(("s5", dur("s5"), make_feature(T("03  Collecter", "03  Collect"), T(["Sur le terrain,", "même sans réseau"], ["In the field,", "even offline"]), T(["Les agents saisissent sur téléphone ;", "tout part au retour du réseau."], ["Agents enter data on their phones;", "everything syncs once back online."]), dev5, offline_note)))
 
     if V:
         b6 = Browser(SH + "plaintes.png", 960, 630, start=(0, 0, 1), end=(0.2, 0.15, 0.75))
@@ -489,13 +499,13 @@ def build():
         b6 = Browser(SH + "plaintes.png", 1000, 960, start=(0.1, 0, 1), end=(0.25, 0.1, 0.5))
         p6 = Phone(SH + "whatsapp-mobile.png", 330, start=0, end=0.2)
         dev6 = [(b6, 40, 860, 0.3), (p6, 700, 560, 0.8)]
-    scenes.append(("s6", dur("s6"), make_feature("Redevabilité", ["Chaque voix", "est entendue"], ["Plaintes par WhatsApp ou SMS, triées ;", "cas sensibles signalés aussitôt."], dev6)))
+    scenes.append(("s6", dur("s6"), make_feature(T("Redevabilité", "Accountability"), T(["Chaque voix", "est entendue"], ["Every voice", "is heard"]), T(["Plaintes par WhatsApp ou SMS, triées ;", "cas sensibles signalés aussitôt."], ["WhatsApp and SMS complaints, sorted;", "sensitive cases flagged at once."]), dev6)))
 
     b7 = Browser(SH + "tableau-de-bord.png", BW, BH, start=(0, 0, 1), end=(0.2, 0.05, 0.72))
-    scenes.append(("s7", dur("s7"), make_feature("04  Rapporter", ["Vos indicateurs", "en temps réel"], ["Tableau de bord, budget et synthèse", "claire pour vos bailleurs."], [(b7, bx, by, 0.3)])))
+    scenes.append(("s7", dur("s7"), make_feature(T("04  Rapporter", "04  Report"), T(["Vos indicateurs", "en temps réel"], ["Your indicators", "in real time"]), T(["Tableau de bord, budget et synthèse", "claire pour vos bailleurs."], ["Dashboard, budget and a clear", "summary for your donors."]), [(b7, bx, by, 0.3)])))
 
     b8 = Browser(SH + "demander.png", BW, BH, start=(0, 0, 1), end=(0.2, 0.08, 0.7))
-    scenes.append(("s8", dur("s8", 0.6), make_feature("Interroger", ["Demandez", "à votre projet"], ["Des réponses qui citent", "leurs sources."], [(b8, bx, by, 0.3)])))
+    scenes.append(("s8", dur("s8", 0.6), make_feature(T("Interroger", "Ask"), T(["Demandez", "à votre projet"], ["Ask", "your project"]), T(["Des réponses qui citent", "leurs sources."], ["Answers that cite", "their sources."]), [(b8, bx, by, 0.3)])))
 
     # Apprentissage : leçons localisées, puis note conceptuelle proposée à partir d'elles
     if V:
@@ -514,7 +524,7 @@ def build():
         if p <= 0:
             return
         x, y = tag_xy
-        label = "Tracéo IA · idées de projets"
+        label = T("Tracéo IA · idées de projets", "Tracéo AI · project ideas")
         f = font("bold", 26)
         w = f.getlength(label) + 60
         layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
@@ -524,7 +534,7 @@ def build():
         d.text((x + 30, yy + 27), label, font=f, fill=ENCRE + (int(255 * p),), anchor="lm")
         im.alpha_composite(layer)
 
-    scenes.append(("s11", dur("s11", 0.6), make_feature("Apprendre", ["Des leçons", "aux notes", "conceptuelles"], ["Leçons apprises par zone ; Tracéo IA", "en tire des idées de projets."], dev11, soon_tag)))
+    scenes.append(("s11", dur("s11", 0.6), make_feature(T("Apprendre", "Learn"), T(["Des leçons", "aux notes", "conceptuelles"], ["From lessons", "to concept", "notes"]), T(["Leçons apprises par zone ; Tracéo IA", "en tire des idées de projets."], ["Lessons learned by area; Tracéo AI", "turns them into project ideas."]), dev11, soon_tag)))
     scenes.append(("s9", dur("s9", 0.8), scene_features))
     scenes.append(("s10", dur("s10", 2.8), scene_cta))
     return scenes
@@ -540,7 +550,7 @@ def main():
         t += d - XF
     total = t + XF
     timeline = {"total": total, "scenes": [{"key": k, "start": s, "dur": d} for (k, d, f), s in zip(scenes, starts)]}
-    json.dump(timeline, open(D + f"timeline-{FMT}.json", "w"), indent=1)
+    json.dump(timeline, open(D + f"timeline-{FMT}{SUFFIX}.json", "w"), indent=1)
     print("durée totale", round(total, 2))
     if PREVIEW:
         for (k, d, f), s in zip(scenes, starts):
