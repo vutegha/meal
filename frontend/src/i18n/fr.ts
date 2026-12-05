@@ -459,6 +459,33 @@ export const fr = {
     test: "M'envoyer un e-mail d'essai",
     testOk: "E-mail d'essai envoyé à {{to}}.",
     testFailed: "Échec de l'envoi : {{detail}}",
+    method: "Mode de connexion",
+    methods: {
+      password: "Mot de passe SMTP",
+      microsoft: "Compte Microsoft 365",
+      google: "Compte Google Workspace",
+    },
+    methodHint:
+      "Microsoft désactive par défaut le mot de passe SMTP fin décembre 2026 : pour un compte Microsoft 365, choisissez la connexion par le compte.",
+    oauthIntro:
+      "Connectez une fois le compte qui enverra les e-mails (par exemple alertes@organisation.org) sur la page de {{provider}}. Tracéo ne voit jamais son mot de passe.",
+    oauthConnect: "Se connecter avec {{provider}}",
+    oauthConnected: "Compte connecté : {{email}}",
+    oauthConnectedSince: "depuis le {{date}}",
+    oauthDisconnect: "Déconnecter",
+    oauthReconnect: "Changer de compte",
+    oauthUnavailable:
+      "La connexion {{provider}} n'est pas configurée sur ce serveur Tracéo. L'administrateur de la plateforme doit l'activer (voir la documentation de la messagerie).",
+    oauthFromHint:
+      "Laissez vide pour envoyer depuis le compte connecté. Une autre adresse (boîte partagée) doit être autorisée pour ce compte chez {{provider}}.",
+    oauthResult: {
+      ok: "Le compte d'envoi est connecté. Envoyez-vous un e-mail d'essai pour vérifier.",
+      cancelled: "Connexion annulée : aucun compte n'a été enregistré.",
+      disabled: "Cette connexion n'est plus configurée sur ce serveur.",
+      unverified: "Le fournisseur n'a pas indiqué d'adresse e-mail pour ce compte.",
+      failed:
+        "La connexion a échoué. Réessayez ; si le problème persiste, vérifiez l'inscription de l'application.",
+    },
   },
   orgSettings: {
     title: "Réglages",

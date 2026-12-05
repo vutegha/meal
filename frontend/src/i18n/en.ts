@@ -446,6 +446,32 @@ export const en: Messages = {
     test: "Send me a test e-mail",
     testOk: "Test e-mail sent to {{to}}.",
     testFailed: "Sending failed: {{detail}}",
+    method: "Sign-in method",
+    methods: {
+      password: "SMTP password",
+      microsoft: "Microsoft 365 account",
+      google: "Google Workspace account",
+    },
+    methodHint:
+      "Microsoft turns off SMTP passwords by default at the end of December 2026: for a Microsoft 365 account, choose account sign-in.",
+    oauthIntro:
+      "Connect the account that will send the e-mails (for example alerts@organisation.org) once, on the {{provider}} page. Tracéo never sees its password.",
+    oauthConnect: "Sign in with {{provider}}",
+    oauthConnected: "Connected account: {{email}}",
+    oauthConnectedSince: "since {{date}}",
+    oauthDisconnect: "Disconnect",
+    oauthReconnect: "Use another account",
+    oauthUnavailable:
+      "{{provider}} sign-in is not set up on this Tracéo server. The platform administrator must turn it on (see the messaging documentation).",
+    oauthFromHint:
+      "Leave empty to send from the connected account. Another address (shared mailbox) must be allowed for this account at {{provider}}.",
+    oauthResult: {
+      ok: "The sending account is connected. Send yourself a test e-mail to check.",
+      cancelled: "Sign-in cancelled: no account was saved.",
+      disabled: "This sign-in is no longer set up on this server.",
+      unverified: "The provider did not give an e-mail address for this account.",
+      failed: "Sign-in failed. Try again; if it keeps failing, check the app registration.",
+    },
   },
   orgSettings: {
     title: "Settings",

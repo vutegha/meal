@@ -235,6 +235,15 @@ class OrgMailSettings(IdMixin, TimestampMixin, Base):
     smtp_user: Mapped[str] = mapped_column(String(200), default="", server_default="")
     smtp_password: Mapped[str] = mapped_column(EncryptedText, default="", server_default="")
     smtp_from: Mapped[str] = mapped_column(String(200), default="", server_default="")
+    # « password » : identifiant et mot de passe ; « oauth » : compte Microsoft 365 ou Google
+    # Workspace connecté (jeton de rafraîchissement chiffré, voir services/mail_oauth.py).
+    smtp_auth: Mapped[str] = mapped_column(
+        String(10), default="password", server_default="password"
+    )
+    oauth_provider: Mapped[str] = mapped_column(String(20), default="", server_default="")
+    oauth_email: Mapped[str] = mapped_column(String(320), default="", server_default="")
+    oauth_refresh_token: Mapped[str] = mapped_column(EncryptedText, default="", server_default="")
+    oauth_connected_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 

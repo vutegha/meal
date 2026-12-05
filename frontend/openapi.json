@@ -8153,6 +8153,36 @@
       },
       "MailSettingsOut": {
         "properties": {
+          "oauth_connected_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oauth Connected At"
+          },
+          "oauth_email": {
+            "default": "",
+            "title": "Oauth Email",
+            "type": "string"
+          },
+          "oauth_provider": {
+            "default": "",
+            "title": "Oauth Provider",
+            "type": "string"
+          },
+          "oauth_providers": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Oauth Providers",
+            "type": "array"
+          },
           "own_smtp_available": {
             "default": false,
             "title": "Own Smtp Available",
@@ -8181,6 +8211,15 @@
           "sender_name": {
             "default": "",
             "title": "Sender Name",
+            "type": "string"
+          },
+          "smtp_auth": {
+            "default": "password",
+            "enum": [
+              "password",
+              "oauth"
+            ],
+            "title": "Smtp Auth",
             "type": "string"
           },
           "smtp_enabled": {
@@ -8269,6 +8308,21 @@
               }
             ],
             "title": "Sender Name"
+          },
+          "smtp_auth": {
+            "anyOf": [
+              {
+                "enum": [
+                  "password",
+                  "oauth"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Smtp Auth"
           },
           "smtp_enabled": {
             "anyOf": [
@@ -9745,6 +9799,19 @@
           "providers"
         ],
         "title": "OAuthProvidersOut",
+        "type": "object"
+      },
+      "OAuthStartOut": {
+        "properties": {
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "OAuthStartOut",
         "type": "object"
       },
       "OAuthTicketIn": {
@@ -21263,6 +21330,122 @@
           }
         ],
         "summary": "Update Mail Settings",
+        "tags": [
+          "organizations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/mail-settings/oauth": {
+      "delete": {
+        "operationId": "oauth_disconnect_api_v1_orgs__org_id__mail_settings_oauth_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailSettingsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Oauth Disconnect",
+        "tags": [
+          "organizations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/mail-settings/oauth/{name}/start": {
+      "post": {
+        "description": "Adresse de la page du fournisseur où l'administrateur connecte le compte d'envoi.",
+        "operationId": "oauth_start_api_v1_orgs__org_id__mail_settings_oauth__name__start_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "login_hint",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Login Hint",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthStartOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Oauth Start",
         "tags": [
           "organizations"
         ]
