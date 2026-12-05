@@ -46,6 +46,10 @@ class AdminSummary(BaseModel):
     suspended: int = 0
     revenue_last_30_days: Decimal
     currency: str
+    # Environnement du serveur : hors « production », la double authentification n'est pas
+    # exigée (back-office, administrateurs d'espaces partagés).
+    environment: str = "production"
+    demo_mode: bool = False
 
 
 class AdminSubscriptions(BaseModel):

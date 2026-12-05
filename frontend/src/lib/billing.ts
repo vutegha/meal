@@ -173,6 +173,12 @@ export const adminApi = {
         body: { reason: "" },
       }),
     ),
+  securityEvents: (userId: string) =>
+    unwrap(
+      client.GET("/api/v1/admin/users/{user_id}/security-events", {
+        params: { path: { user_id: userId } },
+      }),
+    ),
   users: (filters: AdminUserFilters) =>
     unwrap(client.GET("/api/v1/admin/users", { params: { query: filters } })),
   userAction: (userId: string, action: UserAction, body: { reason: string; code?: string }) => {

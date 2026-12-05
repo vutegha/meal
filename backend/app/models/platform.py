@@ -51,3 +51,22 @@ class PlatformAuditLog(IdMixin, Base):
         JSONB, default=dict, server_default=text("'{}'::jsonb")
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AccountEvent(IdMixin, Base):
+    """Journal de sécurité d'un compte : connexions réussies ou refusées, mot de passe, double
+    authentification, sessions fermées. Pour tous les comptes, super admins compris (qui n'ont
+    pas d'espace où l'inscrire). Lu par la personne (Mon compte) et par l'équipe de la plateforme.
+    Hors RLS ; effacé avec le compte, et après 180 jours (services/retention.py)."""
+
+    __tablename__ = "account_events"
+    __table_args__ = (Index("ix_account_events_user_recent", "user_id", "created_at"),)
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    action: Mapped[str] = mapped_column(String(40))
+    ip: Mapped[str] = mapped_column(String(45), default="", server_default="")
+    user_agent: Mapped[str] = mapped_column(String(200), default="", server_default="")
+    data: Mapped[dict[str, Any]] = mapped_column(
+        JSONB, default=dict, server_default=text("'{}'::jsonb")
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

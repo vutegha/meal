@@ -15,9 +15,10 @@ from app.core import crypto
 from app.core.config import get_settings
 from app.core.security import decode_token, hash_password, verify_password
 from app.i18n import tr
-from app.models import Membership, Passkey, Role, User, UserSession
+from app.models import AccountEvent, Membership, Passkey, Role, User, UserSession
 from app.schemas.auth import (
     AccountDeleteIn,
+    AccountEventOut,
     EmailCodeSent,
     LoginIn,
     MeUpdate,
@@ -71,6 +72,10 @@ EMAIL_HEADER = "X-OTP-Email"
 
 def _agent(request: Request) -> str:
     return request.headers.get("user-agent", "")
+
+
+def _ip(request: Request) -> str:
+    return request.client.host if request.client else ""
 
 
 @router.post("/register", response_model=RegisterOut, status_code=status.HTTP_201_CREATED)
@@ -134,7 +139,7 @@ async def verify_email(body: VerifyEmailIn, request: Request, session: SessionDe
         raise HTTPException(status.HTTP_409_CONFLICT, "Adresse déjà confirmée : connectez-vous")
     user.email_verified_at = datetime.now(UTC)
     pair = await sessions.open_session(session, user, _agent(request))
-    await audit.login(session, user.id, _agent(request), "email_link")
+    await audit.login(session, user.id, _agent(request), "email_link", ip=_ip(request))
     await session.commit()
     return pair
 
@@ -192,6 +197,17 @@ async def login(body: LoginIn, request: Request, session: SessionDep) -> TokenPa
     if user is None or not user.is_active or not valid:
         for key in keys:
             await ratelimit.add_failure(key)
+        if user is not None:
+            # Essai refusé sur un compte existant : la personne le voit dans Mon compte.
+            audit.security(
+                session,
+                user.id,
+                "login_failed",
+                {"reason": "password" if user.is_active else "inactive"},
+                ip=_ip(request),
+                user_agent=_agent(request),
+            )
+            await session.commit()
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Identifiants invalides")
     if not verification.is_verified(user):
         raise HTTPException(status.HTTP_403_FORBIDDEN, UNVERIFIED, headers={UNVERIFIED_HEADER: "1"})
@@ -200,7 +216,7 @@ async def login(body: LoginIn, request: Request, session: SessionDep) -> TokenPa
         method = await _second_factor(body, user, keys, session)
     await ratelimit.reset(f"email:{email}")
     pair = await sessions.open_session(session, user, _agent(request))
-    await audit.login(session, user.id, _agent(request), method)
+    await audit.login(session, user.id, _agent(request), method, ip=_ip(request))
     await session.commit()
     return pair
 
@@ -236,6 +252,8 @@ async def _second_factor(
         return "password+email"
     if mfa.accept_recovery(user, body.otp):
         return "password+recovery"
+    # Mot de passe juste, code faux : signe possible d'un mot de passe connu d'un tiers.
+    audit.security(session, user.id, "mfa_failed")
     await session.commit()  # essais du code par e-mail
     for key in keys:
         await ratelimit.add_failure(key)
@@ -308,6 +326,18 @@ async def revoke_session(session_id: UUID, claims: CurrentClaims, session: Sessi
     await session.commit()
 
 
+@router.get("/security-events", response_model=list[AccountEventOut])
+async def my_security_events(user: CurrentUser, session: SessionDep) -> list[AccountEvent]:
+    """Activité de sécurité de son compte (180 derniers jours, 50 plus récentes)."""
+    rows = await session.scalars(
+        select(AccountEvent)
+        .where(AccountEvent.user_id == user.id)
+        .order_by(AccountEvent.created_at.desc())
+        .limit(50)
+    )
+    return list(rows)
+
+
 @router.post("/password", status_code=status.HTTP_204_NO_CONTENT)
 async def change_password(
     body: PasswordChangeIn, user: CurrentUser, claims: CurrentClaims, session: SessionDep
@@ -369,7 +399,14 @@ async def reset_password(
     if user.email_verified_at is None:
         # Le lien est arrivé dans la boîte : l'adresse est prouvée.
         user.email_verified_at = datetime.now(UTC)
-    await audit.account(session, user.id, "auth.password_reset", {"agent": _agent(request)[:80]})
+    await audit.account(
+        session,
+        user.id,
+        "auth.password_reset",
+        {"agent": _agent(request)[:80]},
+        ip=_ip(request),
+        user_agent=_agent(request),
+    )
     # Double authentification active : qui détient la boîte e-mail ne doit pas entrer sans le
     # second facteur. La personne se connecte avec son nouveau mot de passe et son code.
     if mfa.enabled(user):
@@ -595,7 +632,7 @@ async def passkey_login(
     if not verification.is_verified(user):
         raise HTTPException(status.HTTP_403_FORBIDDEN, UNVERIFIED, headers={UNVERIFIED_HEADER: "1"})
     pair = await sessions.open_session(session, user, _agent(request))
-    await audit.login(session, user.id, _agent(request), "passkey")
+    await audit.login(session, user.id, _agent(request), "passkey", ip=_ip(request))
     await session.commit()
     return pair
 
@@ -690,7 +727,7 @@ async def oauth_exchange(body: OAuthTicketIn, request: Request, session: Session
     if user is None or not user.is_active or mfa.enabled(user):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Identifiants invalides")
     pair = await sessions.open_session(session, user, _agent(request))
-    await audit.login(session, user.id, _agent(request), data[1])
+    await audit.login(session, user.id, _agent(request), data[1], ip=_ip(request))
     await session.commit()
     return pair
 

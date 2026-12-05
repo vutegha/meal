@@ -170,6 +170,8 @@ def _summary(rows: list[AdminSubscriptionRow], revenue: Decimal) -> AdminSummary
         suspended=sum(1 for row in rows if row.suspended_at is not None),
         revenue_last_30_days=revenue.quantize(Decimal("0.01")),
         currency=svc.CURRENCY,
+        environment=get_settings().environment,
+        demo_mode=get_settings().demo_mode,
     )
 
 
