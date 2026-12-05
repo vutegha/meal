@@ -8,7 +8,11 @@ import { Logo } from "./Logo";
 export function NotFoundPage() {
   const { t } = useTranslation();
   useEffect(() => {
+    const previous = document.title;
     document.title = `${t("notFound.title")} · Tracéo`;
+    return () => {
+      document.title = previous;
+    };
   }, [t]);
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-slate-50 px-4 text-center">

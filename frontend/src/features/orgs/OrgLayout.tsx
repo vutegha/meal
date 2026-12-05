@@ -64,6 +64,18 @@ export function OrgLayout() {
   useOutboxSync();
   const { data: me } = useSuspenseQuery(meQuery);
   const org = me.organizations.find((o) => o.id === orgId);
+  // Titre de l'onglet du navigateur : la page, puis l'espace (la page d'un projet pose le sien).
+  useEffect(() => {
+    if (/\/projects\/[^/]+/.test(path)) return;
+    const label = path.endsWith("/notifications")
+      ? t("notifications.bell")
+      : path.endsWith("/account")
+        ? t("account.title")
+        : active
+          ? t(PAGE_LINKS[active].label)
+          : "";
+    document.title = [label, org?.name, "Tracéo"].filter(Boolean).join(" · ");
+  }, [path, active, org?.name, t]);
   const role = org?.role;
   // Le menu du téléphone s'ouvre pour la page affichée et se referme quand on en change.
   const [menuPath, setMenuPath] = useState<string | null>(null);

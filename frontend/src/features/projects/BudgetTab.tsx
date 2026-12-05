@@ -371,49 +371,119 @@ export function BudgetTab({ orgId, project }: { orgId: string; project: Project 
 
       <Card title={t("budget.lines")}>
         {lines.data?.length ? (
-          <div className="-mx-5 overflow-x-auto">
-            <table className="w-full min-w-[900px] text-sm">
-              <thead className="text-left text-xs text-slate-500">
-                <tr>
-                  <th className="px-5 py-2">{t("budget.donorCode")}</th>
-                  <th className="px-3 py-2">{t("budget.label")}</th>
-                  <th className="px-3 py-2">{t("budget.activity")}</th>
-                  <th className="px-3 py-2 text-right whitespace-nowrap">{t("budget.quantity")}</th>
-                  <th className="px-3 py-2 text-right whitespace-nowrap">{t("budget.unitCost")}</th>
-                  <th className="px-3 py-2 text-right whitespace-nowrap">{t("budget.planned")}</th>
-                  <th className="px-3 py-2 text-right whitespace-nowrap">{t("budget.spent")}</th>
-                  <th className="px-5 py-2" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {lines.data.map((line) => (
-                  <LineRow
-                    key={line.id}
-                    line={line}
-                    activity={
-                      line.activity_id
+          <>
+            <ul className="divide-y divide-slate-100 md:hidden">
+              {lines.data.map((line) => {
+                const over = Number(line.spent) > Number(line.planned);
+                return (
+                  <li key={line.id} className="py-3 text-sm">
+                    <p className="font-medium">
+                      {line.donor_line_code && (
+                        <span className="mr-2 font-mono text-xs text-slate-500">
+                          {line.donor_line_code}
+                        </span>
+                      )}
+                      {line.label}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {line.activity_id
                         ? (activityName.get(line.activity_id) ?? "")
-                        : t("budget.support")
-                    }
-                    money={money}
-                    language={i18n.language}
-                    canEdit={canEdit}
-                    expenseOpen={expenseLine === line.id}
-                    onExpense={() => setExpenseLine(line.id)}
-                    onRemove={() => removeLine.mutate(line.id)}
-                    expenseForm={
+                        : t("budget.support")}
+                    </p>
+                    <p className="mt-1 flex justify-between gap-3">
+                      <span>
+                        {t("budget.planned")} <strong>{money(line.planned)}</strong>
+                      </span>
+                      <span className={over ? "font-medium text-red-700" : ""}>
+                        {t("budget.spent")} {money(line.spent)}
+                      </span>
+                    </p>
+                    {canEdit && (
+                      <div className="mt-2 flex gap-2">
+                        <Button
+                          variant="ghost"
+                          className="!px-2 !py-1 text-xs"
+                          onClick={() => setExpenseLine(line.id)}
+                        >
+                          + {t("budget.addExpense")}
+                        </Button>
+                        <Button
+                          variant="danger"
+                          className="!px-2 !py-1 text-xs"
+                          onClick={() =>
+                            window.confirm(t("budget.confirmRemove", { label: line.label })) &&
+                            removeLine.mutate(line.id)
+                          }
+                        >
+                          {t("common.remove")}
+                        </Button>
+                      </div>
+                    )}
+                    {expenseLine === line.id && (
                       <ExpenseForm
                         orgId={orgId}
                         project={project}
                         line={line}
                         onDone={() => setExpenseLine(null)}
                       />
-                    }
-                  />
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="-mx-5 hidden overflow-x-auto md:block">
+              <table className="w-full min-w-[780px] text-sm">
+                <thead className="text-left text-xs text-slate-500">
+                  <tr>
+                    <th className="px-5 py-2">{t("budget.donorCode")}</th>
+                    <th className="px-3 py-2">{t("budget.label")}</th>
+                    <th className="px-3 py-2">{t("budget.activity")}</th>
+                    <th className="px-3 py-2 text-right whitespace-nowrap">
+                      {t("budget.quantity")}
+                    </th>
+                    <th className="px-3 py-2 text-right whitespace-nowrap">
+                      {t("budget.unitCost")}
+                    </th>
+                    <th className="px-3 py-2 text-right whitespace-nowrap">
+                      {t("budget.planned")}
+                    </th>
+                    <th className="px-3 py-2 text-right whitespace-nowrap">{t("budget.spent")}</th>
+                    <th className="px-5 py-2" />
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {lines.data.map((line) => (
+                    <LineRow
+                      key={line.id}
+                      line={line}
+                      activity={
+                        line.activity_id
+                          ? (activityName.get(line.activity_id) ?? "")
+                          : t("budget.support")
+                      }
+                      money={money}
+                      language={i18n.language}
+                      canEdit={canEdit}
+                      expenseOpen={expenseLine === line.id}
+                      onExpense={() => setExpenseLine(line.id)}
+                      onRemove={() =>
+                        window.confirm(t("budget.confirmRemove", { label: line.label })) &&
+                        removeLine.mutate(line.id)
+                      }
+                      expenseForm={
+                        <ExpenseForm
+                          orgId={orgId}
+                          project={project}
+                          line={line}
+                          onDone={() => setExpenseLine(null)}
+                        />
+                      }
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         ) : (
           <p className="text-sm text-slate-500">{t("budget.empty")}</p>
         )}
@@ -534,14 +604,14 @@ function LineRow({
         </td>
         <td className="px-5 py-2 text-right whitespace-nowrap">
           {canEdit && (
-            <>
+            <div className="flex flex-col items-end gap-1">
               <Button variant="ghost" className="!px-2 !py-1 text-xs" onClick={onExpense}>
                 + {t("budget.addExpense")}
               </Button>
               <Button variant="danger" className="!px-2 !py-1 text-xs" onClick={onRemove}>
                 {t("common.remove")}
               </Button>
-            </>
+            </div>
           )}
         </td>
       </tr>

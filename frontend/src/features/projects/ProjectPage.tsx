@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button, Card, ErrorText } from "@/components/ui";
@@ -45,6 +45,10 @@ export function ProjectPage() {
   const { orgId, projectId } = useParams({ from: "/orgs/$orgId/projects/$projectId" });
   const { tab } = useSearch({ from: "/orgs/$orgId/projects/$projectId" });
   const project = useQuery(projectQuery(orgId, projectId));
+  const projectCode = project.data?.code;
+  useEffect(() => {
+    if (projectCode) document.title = `${projectCode} · Tracéo`;
+  }, [projectCode]);
   const { org, role } = useCurrentOrg();
   const locked = (key: keyof typeof TAB_FEATURES) => {
     const feature = TAB_FEATURES[key];

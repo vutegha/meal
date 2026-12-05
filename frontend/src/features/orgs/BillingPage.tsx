@@ -30,6 +30,7 @@ import { catalogQuery, paymentsQuery, subscriptionQuery } from "@/lib/queries";
 
 import { CustomerFields } from "../admin/InvoicingPage";
 import { CycleToggle, PlanCard } from "../site/plans";
+import { AiUsagePanel } from "./AiUsagePanel";
 import { useCurrentOrg } from "./useCurrentOrg";
 
 const STATUS_TONE = {
@@ -633,6 +634,7 @@ export function BillingPage() {
           <InvoiceDetails orgId={orgId} />
         </>
       )}
+      {isAdmin && <AiUsagePanel orgId={orgId} />}
     </>
   );
 }
