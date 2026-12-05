@@ -5,6 +5,7 @@ qui gèrent les modèles de documents (administrateur, chef de projet, chargé d
 Activer ou couper l'apprentissage : l'administrateur.
 """
 
+import re
 from typing import Annotated
 from uuid import UUID
 
@@ -45,7 +46,8 @@ PREVIEW_CHARS = 280
 
 
 def _out(row: TorKnowledge, cls: type[KnowledgeOut] = KnowledgeOut) -> KnowledgeOut:
-    preview = " ".join(row.content.split())
+    # Aperçu sur une ligne, sans les marques de titre Markdown des TdR approuvés.
+    preview = " ".join(re.sub(r"(?m)^#+\s*", "", row.content).split())
     extra = {"before": row.before, "content": row.content} if cls is KnowledgeDetail else {}
     return cls.model_validate(
         {
