@@ -2,8 +2,8 @@
 
 Deux tables sous Row Level Security.
 
-Revision ID: 0052
-Revises: 0051
+Revision ID: 0053
+Revises: 0052
 Create Date: 2026-12-05 16:11:47.792565
 """
 
@@ -14,8 +14,8 @@ from alembic import op
 
 from app.core import rls
 
-revision: str = "0052"
-down_revision: str | None = "0051"
+revision: str = "0053"
+down_revision: str | None = "0052"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

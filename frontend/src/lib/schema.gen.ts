@@ -4036,6 +4036,103 @@ export interface paths {
     patch: operations["update_template_api_v1_orgs__org_id__templates__template_id__patch"];
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/tor-knowledge": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Knowledge */
+    get: operations["list_knowledge_api_v1_orgs__org_id__tor_knowledge_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/tor-knowledge/learning": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Set Learning
+     * @description Couper l'apprentissage n'efface rien : les éléments déjà retenus restent, inutilisés.
+     */
+    put: operations["set_learning_api_v1_orgs__org_id__tor_knowledge_learning_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/tor-knowledge/notes": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Add Note */
+    post: operations["add_note_api_v1_orgs__org_id__tor_knowledge_notes_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/tor-knowledge/upload": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Upload Reference
+     * @description TdR existant (Word, PDF, texte) : comme modèle (structure et style à suivre, et modèle de
+     *     sections quand la formule les permet) ou comme contexte. Seul son texte est gardé.
+     */
+    post: operations["upload_reference_api_v1_orgs__org_id__tor_knowledge_upload_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/tor-knowledge/{item_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Knowledge */
+    get: operations["get_knowledge_api_v1_orgs__org_id__tor_knowledge__item_id__get"];
+    put?: never;
+    post?: never;
+    /**
+     * Delete Knowledge
+     * @description Oublie l'élément ; un modèle de sections créé depuis un import reste dans les modèles.
+     */
+    delete: operations["delete_knowledge_api_v1_orgs__org_id__tor_knowledge__item_id__delete"];
+    options?: never;
+    head?: never;
+    /** Update Knowledge */
+    patch: operations["update_knowledge_api_v1_orgs__org_id__tor_knowledge__item_id__patch"];
+    trace?: never;
+  };
   "/api/v1/public/demo": {
     parameters: {
       query?: never;
@@ -5027,6 +5124,22 @@ export interface components {
     Body_upload_platform_logo_api_v1_admin_invoicing_logo_put: {
       /** File */
       file: string;
+    };
+    /** Body_upload_reference_api_v1_orgs__org_id__tor_knowledge_upload_post */
+    Body_upload_reference_api_v1_orgs__org_id__tor_knowledge_upload_post: {
+      /**
+       * Donor
+       * @default
+       */
+      donor: string;
+      /** File */
+      file: string;
+      /**
+       * Use As
+       * @default context
+       * @enum {string}
+       */
+      use_as: "context" | "model";
     };
     /**
      * Breakdown
@@ -6666,6 +6779,20 @@ export interface components {
        */
       status: "ok" | "added" | "error";
     };
+    /** ImportedTemplate */
+    ImportedTemplate: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Is Default */
+      is_default: boolean;
+      /** Name */
+      name: string;
+      /** Sections */
+      sections: number;
+    };
     /** IndicatorCommitments */
     IndicatorCommitments: {
       /** Due */
@@ -7059,6 +7186,142 @@ export interface components {
      * @enum {string}
      */
     JobStatus: "queued" | "running" | "succeeded" | "failed";
+    /** KnowledgeDetail */
+    KnowledgeDetail: {
+      /** Active */
+      active: boolean;
+      /** Before */
+      before: string;
+      /** Chars */
+      chars: number;
+      /** Content */
+      content: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Donor */
+      donor: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "edit" | "approved" | "reference" | "note";
+      /** Last Used At */
+      last_used_at: string | null;
+      /** Preview */
+      preview: string;
+      /** Section Key */
+      section_key: string;
+      /** Source Project Id */
+      source_project_id: string | null;
+      /** Source Tor Id */
+      source_tor_id: string | null;
+      /** Template Id */
+      template_id: string | null;
+      /** Title */
+      title: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /**
+       * Use As
+       * @enum {string}
+       */
+      use_as: "context" | "model";
+      /** Used Count */
+      used_count: number;
+      /** Validated */
+      validated: boolean;
+    };
+    /** KnowledgeList */
+    KnowledgeList: {
+      /** Items */
+      items: components["schemas"]["KnowledgeOut"][];
+      /**
+       * Learning
+       * @description Tracéo retient les améliorations et les TdR approuvés
+       */
+      learning: boolean;
+    };
+    /** KnowledgeOut */
+    KnowledgeOut: {
+      /** Active */
+      active: boolean;
+      /** Chars */
+      chars: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Donor */
+      donor: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "edit" | "approved" | "reference" | "note";
+      /** Last Used At */
+      last_used_at: string | null;
+      /** Preview */
+      preview: string;
+      /** Section Key */
+      section_key: string;
+      /** Source Project Id */
+      source_project_id: string | null;
+      /** Source Tor Id */
+      source_tor_id: string | null;
+      /** Template Id */
+      template_id: string | null;
+      /** Title */
+      title: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /**
+       * Use As
+       * @enum {string}
+       */
+      use_as: "context" | "model";
+      /** Used Count */
+      used_count: number;
+      /** Validated */
+      validated: boolean;
+    };
+    /** KnowledgeUpdate */
+    KnowledgeUpdate: {
+      /** Active */
+      active?: boolean | null;
+      /** Content */
+      content?: string | null;
+      /** Donor */
+      donor?: string | null;
+      /** Title */
+      title?: string | null;
+      /** Use As */
+      use_as?: ("context" | "model") | null;
+    };
+    /** LearningIn */
+    LearningIn: {
+      /** Enabled */
+      enabled: boolean;
+    };
     /** LessonIn */
     LessonIn: {
       /** Activity Id */
@@ -7782,6 +8045,16 @@ export interface components {
       status?: components["schemas"]["TaskStatus"] | null;
       /** Title */
       title?: string | null;
+    };
+    /** NoteIn */
+    NoteIn: {
+      /** Content */
+      content: string;
+      /**
+       * Donor
+       * @default
+       */
+      donor: string;
     };
     /** NotificationOut */
     NotificationOut: {
@@ -10047,6 +10320,17 @@ export interface components {
     UnreadCount: {
       /** Unread */
       unread: number;
+    };
+    /** UploadOut */
+    UploadOut: {
+      item: components["schemas"]["KnowledgeOut"];
+      template?: components["schemas"]["ImportedTemplate"] | null;
+      /**
+       * Template Note
+       * @default
+       * @enum {string}
+       */
+      template_note: "" | "no_sections" | "plan";
     };
     /**
      * UploadProgress
@@ -19329,6 +19613,240 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["TemplateOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_knowledge_api_v1_orgs__org_id__tor_knowledge_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["KnowledgeList"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  set_learning_api_v1_orgs__org_id__tor_knowledge_learning_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LearningIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LearningIn"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  add_note_api_v1_orgs__org_id__tor_knowledge_notes_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NoteIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["KnowledgeOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  upload_reference_api_v1_orgs__org_id__tor_knowledge_upload_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_upload_reference_api_v1_orgs__org_id__tor_knowledge_upload_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UploadOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_knowledge_api_v1_orgs__org_id__tor_knowledge__item_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["KnowledgeDetail"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_knowledge_api_v1_orgs__org_id__tor_knowledge__item_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_knowledge_api_v1_orgs__org_id__tor_knowledge__item_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["KnowledgeUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["KnowledgeOut"];
         };
       };
       /** @description Validation Error */

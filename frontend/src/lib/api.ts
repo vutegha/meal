@@ -1097,6 +1097,72 @@ export const torApi = {
     `${project(orgId, projectId)}/tors/${torId}/export.${format}`,
 };
 
+// --- Apprentissage des TdR : ce que Tracéo retient pour l'organisation ------------
+
+export type KnowledgeKind = "edit" | "approved" | "reference" | "note";
+export type KnowledgeUse = "context" | "model";
+
+export interface KnowledgeItem {
+  id: string;
+  kind: KnowledgeKind;
+  use_as: KnowledgeUse;
+  title: string;
+  section_key: string;
+  donor: string;
+  active: boolean;
+  validated: boolean;
+  preview: string;
+  chars: number;
+  used_count: number;
+  last_used_at: string | null;
+  source_tor_id: string | null;
+  source_project_id: string | null;
+  template_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface KnowledgeDetail extends KnowledgeItem {
+  before: string;
+  content: string;
+}
+
+export interface KnowledgeList {
+  learning: boolean;
+  items: KnowledgeItem[];
+}
+
+export interface KnowledgeUpload {
+  item: KnowledgeItem;
+  template: { id: string; name: string; sections: number; is_default: boolean } | null;
+  template_note: "" | "no_sections" | "plan";
+}
+
+const knowledgePath = (orgId: string) => `/orgs/${orgId}/tor-knowledge`;
+
+export const torKnowledgeApi = {
+  list: (orgId: string) => request<KnowledgeList>(knowledgePath(orgId)),
+  get: (orgId: string, id: string) => request<KnowledgeDetail>(`${knowledgePath(orgId)}/${id}`),
+  setLearning: (orgId: string, enabled: boolean) =>
+    request<{ enabled: boolean }>(`${knowledgePath(orgId)}/learning`, json("PUT", { enabled })),
+  addNote: (orgId: string, content: string, donor = "") =>
+    request<KnowledgeItem>(`${knowledgePath(orgId)}/notes`, json("POST", { content, donor })),
+  upload: (orgId: string, file: File, useAs: KnowledgeUse, donor = "") => {
+    const body = new FormData();
+    body.append("file", file);
+    body.append("use_as", useAs);
+    body.append("donor", donor);
+    return request<KnowledgeUpload>(`${knowledgePath(orgId)}/upload`, { method: "POST", body });
+  },
+  update: (
+    orgId: string,
+    id: string,
+    body: Partial<Pick<KnowledgeDetail, "active" | "title" | "content" | "donor" | "use_as">>,
+  ) => request<KnowledgeItem>(`${knowledgePath(orgId)}/${id}`, json("PATCH", body)),
+  remove: (orgId: string, id: string) =>
+    request<void>(`${knowledgePath(orgId)}/${id}`, { method: "DELETE" }),
+};
+
 // --- Exécution et collecte (étape 5) -------------------------------------------
 
 export interface Participants {

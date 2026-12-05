@@ -26,7 +26,7 @@ from app.models import (
     TorVersion,
 )
 from app.schemas.tor import TorDraft
-from app.services import audit, search, templates
+from app.services import audit, search, templates, tor_knowledge
 from app.services import projects as svc
 from app.services.ai import call_structured
 
@@ -178,7 +178,11 @@ async def relevant_passages(
 
 
 async def build_context(
-    session: AsyncSession, project: Project, activity: LogframeNode, instructions: str
+    session: AsyncSession,
+    project: Project,
+    activity: LogframeNode,
+    instructions: str,
+    knowledge: str = "",
 ) -> str:
     nodes = {node.id: node for node in await svc.list_nodes(session, project.id)}
     chain = [activity]
@@ -226,6 +230,8 @@ async def build_context(
     passages = await relevant_passages(session, project, f"{activity.title} {activity.code}")
     for filename, page, text in passages:
         parts.append(f'<extrait document="{filename}" page="{page}">\n{text.strip()}\n</extrait>')
+    if knowledge:
+        parts.append(knowledge)
     if instructions.strip():
         parts.append(f"<consignes_utilisateur>\n{instructions.strip()}\n</consignes_utilisateur>")
     return "\n".join(parts)
@@ -247,10 +253,15 @@ async def run_tor_generation(session: AsyncSession, job: Job) -> dict[str, Any]:
     if tor is not None and tor.status != TorStatus.DRAFT:
         raise LLMError("Ces TdR sont soumis ou approuvés : repassez-les en brouillon d'abord.")
 
-    context = await build_context(session, project, activity, job.params.get("instructions", ""))
     chosen = job.params.get("template_id") or (tor.template_id if tor else None)
     plan = await templates.resolve(
         session, project, "tor", DEFAULT_SECTIONS, UUID(str(chosen)) if chosen else None
+    )
+    learned = await tor_knowledge.for_generation(
+        session, project, activity, [key for key, _, _ in templates.wanted(plan, {BUDGET_KEY})]
+    )
+    context = await build_context(
+        session, project, activity, job.params.get("instructions", ""), learned.text
     )
     result = await call_structured(
         session,
@@ -298,7 +309,11 @@ async def run_tor_generation(session: AsyncSession, job: Job) -> dict[str, Any]:
         data={"title": tor.title, "version": tor.version},
     )
     await session.flush()
-    return {"tor_id": str(tor.id), "missing_information": len(draft.missing_information)}
+    return {
+        "tor_id": str(tor.id),
+        "missing_information": len(draft.missing_information),
+        "knowledge": len(learned.used),
+    }
 
 
 async def render_document(

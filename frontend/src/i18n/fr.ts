@@ -982,6 +982,82 @@ export const fr = {
     open: "Ouvrir",
     close: "Fermer",
   },
+  torKnowledge: {
+    title: "Ce que Tracéo a appris pour vos TdR",
+    intro:
+      "Tracéo retient les améliorations que votre équipe apporte aux TdR, les TdR approuvés, vos consignes et les TdR que vous téléversez. Il en tient compte dans les prochains TdR qu'il vous propose, pour tous les projets de l'organisation. Ces éléments restent propres à votre organisation : ils ne sont jamais utilisés pour une autre.",
+    summary_one: "{{count}} élément pris en compte dans les prochaines propositions.",
+    summary_other: "{{count}} éléments pris en compte dans les prochaines propositions.",
+    learning: "Retenir les améliorations de l'équipe et les TdR approuvés",
+    learningHint:
+      "Décocher n'efface rien : les éléments déjà retenus restent, sans être utilisés. Les consignes et les TdR téléversés restent utilisés.",
+    learningAdminOnly: "Réglé par l'administrateur de l'espace.",
+    upload: "Téléverser un TdR",
+    note: "Ajouter une consigne",
+    uploadTitle: "Téléverser un TdR existant",
+    use: {
+      model: "Comme modèle",
+      context: "Pour enrichir le contexte",
+    },
+    useHint: {
+      model:
+        "Tracéo reprend sa structure, son ton et son niveau de détail ; ses sections deviennent un modèle de TdR quand votre formule comprend les modèles.",
+      context:
+        "Tracéo s'en sert comme exemple et source d'éléments récurrents (politiques, procédures, exigences du bailleur).",
+    },
+    donor: "Bailleur (facultatif)",
+    donorHint: "Rempli : seulement pour les projets de ce bailleur. Vide : pour tous les projets.",
+    chooseFile: "Fichier du TdR",
+    fileHint:
+      "Word (.docx), PDF ou texte (.txt). Seul le texte est gardé, pas le fichier ; un PDF scanné n'est pas lisible.",
+    reading: "Lecture du document…",
+    uploaded: "« {{name}} » est enregistré.",
+    templateCreated:
+      "Tracéo vous propose le modèle de TdR « {{name}} » ({{count}} sections), à choisir pour un bailleur ou comme modèle par défaut.",
+    templateDefault:
+      "Tracéo vous propose le modèle de TdR « {{name}} » ({{count}} sections) : il devient le modèle par défaut, puisque vous n'en aviez pas.",
+    templateNote: {
+      no_sections:
+        "Aucune section repérée dans ce document : Tracéo suivra son style, sans créer de modèle de sections.",
+      plan: "Les modèles de sections font partie de la formule Équipe : Tracéo suivra la structure et le style de ce document.",
+    },
+    seeTemplate: "Voir les modèles",
+    noteTitle: "Consigne pour les prochains TdR",
+    notePlaceholder:
+      "Ex. : citer la politique PSEA et le mécanisme de plainte dans chaque TdR ; per diem selon la grille 2026.",
+    addNote: "Ajouter",
+    filter: {
+      all: "Tout",
+      note: "Consignes",
+      reference: "TdR téléversés",
+      approved: "TdR approuvés",
+      edit: "Améliorations",
+    },
+    kind: {
+      edit: "Amélioration",
+      approved: "TdR approuvé",
+      reference_model: "Modèle téléversé",
+      reference_context: "TdR téléversé",
+      note: "Consigne",
+    },
+    validated: "approuvée",
+    paused: "Mis de côté",
+    used_one: "utilisé {{count}} fois",
+    used_other: "utilisé {{count}} fois",
+    show: "Voir le texte",
+    before: "Proposition initiale de Tracéo",
+    after: "Version retenue par l'équipe",
+    pause: "Ne plus utiliser",
+    resume: "Utiliser à nouveau",
+    forget: "Oublier",
+    confirmForget: "Oublier cet élément ? Tracéo n'en tiendra plus compte.",
+    empty:
+      "Rien encore : enregistrez vos améliorations d'un TdR proposé par Tracéo, faites approuver des TdR, téléversez un TdR existant ou ajoutez une consigne.",
+    willUse_one: "Tracéo tiendra compte d'un élément appris pour votre organisation.",
+    willUse_other: "Tracéo tiendra compte de {{count}} éléments appris pour votre organisation.",
+    editHint:
+      "Tracéo retient vos améliorations à l'enregistrement, pour vous proposer de meilleurs TdR ensuite.",
+  },
   tor: {
     title: "Termes de référence des activités",
     intro:

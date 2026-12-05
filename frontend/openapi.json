@@ -2365,6 +2365,35 @@
         "title": "Body_upload_platform_logo_api_v1_admin_invoicing_logo_put",
         "type": "object"
       },
+      "Body_upload_reference_api_v1_orgs__org_id__tor_knowledge_upload_post": {
+        "properties": {
+          "donor": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Donor",
+            "type": "string"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          },
+          "use_as": {
+            "default": "context",
+            "enum": [
+              "context",
+              "model"
+            ],
+            "title": "Use As",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_reference_api_v1_orgs__org_id__tor_knowledge_upload_post",
+        "type": "object"
+      },
       "Breakdown": {
         "description": "Une ligne de ventilation : un mois, un lieu, une zone ou un projet.",
         "properties": {
@@ -6731,6 +6760,35 @@
         "title": "ImportRow",
         "type": "object"
       },
+      "ImportedTemplate": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_default": {
+            "title": "Is Default",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "sections": {
+            "title": "Sections",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "sections",
+          "is_default"
+        ],
+        "title": "ImportedTemplate",
+        "type": "object"
+      },
       "IndicatorCommitments": {
         "properties": {
           "due": {
@@ -8176,6 +8234,397 @@
         ],
         "title": "JobStatus",
         "type": "string"
+      },
+      "KnowledgeDetail": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "before": {
+            "title": "Before",
+            "type": "string"
+          },
+          "chars": {
+            "title": "Chars",
+            "type": "integer"
+          },
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "donor": {
+            "title": "Donor",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "edit",
+              "approved",
+              "reference",
+              "note"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "preview": {
+            "title": "Preview",
+            "type": "string"
+          },
+          "section_key": {
+            "title": "Section Key",
+            "type": "string"
+          },
+          "source_project_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Project Id"
+          },
+          "source_tor_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Tor Id"
+          },
+          "template_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Id"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "use_as": {
+            "enum": [
+              "context",
+              "model"
+            ],
+            "title": "Use As",
+            "type": "string"
+          },
+          "used_count": {
+            "title": "Used Count",
+            "type": "integer"
+          },
+          "validated": {
+            "title": "Validated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "use_as",
+          "title",
+          "section_key",
+          "donor",
+          "active",
+          "validated",
+          "preview",
+          "chars",
+          "used_count",
+          "last_used_at",
+          "source_tor_id",
+          "source_project_id",
+          "template_id",
+          "created_at",
+          "updated_at",
+          "before",
+          "content"
+        ],
+        "title": "KnowledgeDetail",
+        "type": "object"
+      },
+      "KnowledgeList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "learning": {
+            "description": "Tracéo retient les améliorations et les TdR approuvés",
+            "title": "Learning",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "learning",
+          "items"
+        ],
+        "title": "KnowledgeList",
+        "type": "object"
+      },
+      "KnowledgeOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "chars": {
+            "title": "Chars",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "donor": {
+            "title": "Donor",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "edit",
+              "approved",
+              "reference",
+              "note"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "preview": {
+            "title": "Preview",
+            "type": "string"
+          },
+          "section_key": {
+            "title": "Section Key",
+            "type": "string"
+          },
+          "source_project_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Project Id"
+          },
+          "source_tor_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Tor Id"
+          },
+          "template_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Id"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "use_as": {
+            "enum": [
+              "context",
+              "model"
+            ],
+            "title": "Use As",
+            "type": "string"
+          },
+          "used_count": {
+            "title": "Used Count",
+            "type": "integer"
+          },
+          "validated": {
+            "title": "Validated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "use_as",
+          "title",
+          "section_key",
+          "donor",
+          "active",
+          "validated",
+          "preview",
+          "chars",
+          "used_count",
+          "last_used_at",
+          "source_tor_id",
+          "source_project_id",
+          "template_id",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "KnowledgeOut",
+        "type": "object"
+      },
+      "KnowledgeUpdate": {
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "maxLength": 50000,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content"
+          },
+          "donor": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Donor"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "use_as": {
+            "anyOf": [
+              {
+                "enum": [
+                  "context",
+                  "model"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Use As"
+          }
+        },
+        "title": "KnowledgeUpdate",
+        "type": "object"
+      },
+      "LearningIn": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "LearningIn",
+        "type": "object"
       },
       "LessonIn": {
         "properties": {
@@ -9988,6 +10437,27 @@
           }
         },
         "title": "NodeUpdate",
+        "type": "object"
+      },
+      "NoteIn": {
+        "properties": {
+          "content": {
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Content",
+            "type": "string"
+          },
+          "donor": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Donor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content"
+        ],
+        "title": "NoteIn",
         "type": "object"
       },
       "NotificationOut": {
@@ -15722,6 +16192,38 @@
           "unread"
         ],
         "title": "UnreadCount",
+        "type": "object"
+      },
+      "UploadOut": {
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/KnowledgeOut"
+          },
+          "template": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImportedTemplate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "template_note": {
+            "default": "",
+            "enum": [
+              "",
+              "no_sections",
+              "plan"
+            ],
+            "title": "Template Note",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item"
+        ],
+        "title": "UploadOut",
         "type": "object"
       },
       "UploadProgress": {
@@ -32916,6 +33418,404 @@
         "summary": "Update Template",
         "tags": [
           "modèles"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/tor-knowledge": {
+      "get": {
+        "operationId": "list_knowledge_api_v1_orgs__org_id__tor_knowledge_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Knowledge",
+        "tags": [
+          "TdR"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/tor-knowledge/learning": {
+      "put": {
+        "description": "Couper l'apprentissage n'efface rien : les éléments déjà retenus restent, inutilisés.",
+        "operationId": "set_learning_api_v1_orgs__org_id__tor_knowledge_learning_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LearningIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearningIn"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Learning",
+        "tags": [
+          "TdR"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/tor-knowledge/notes": {
+      "post": {
+        "operationId": "add_note_api_v1_orgs__org_id__tor_knowledge_notes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Note",
+        "tags": [
+          "TdR"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/tor-knowledge/upload": {
+      "post": {
+        "description": "TdR existant (Word, PDF, texte) : comme modèle (structure et style à suivre, et modèle de\nsections quand la formule les permet) ou comme contexte. Seul son texte est gardé.",
+        "operationId": "upload_reference_api_v1_orgs__org_id__tor_knowledge_upload_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_reference_api_v1_orgs__org_id__tor_knowledge_upload_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload Reference",
+        "tags": [
+          "TdR"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/tor-knowledge/{item_id}": {
+      "delete": {
+        "description": "Oublie l'élément ; un modèle de sections créé depuis un import reste dans les modèles.",
+        "operationId": "delete_knowledge_api_v1_orgs__org_id__tor_knowledge__item_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Knowledge",
+        "tags": [
+          "TdR"
+        ]
+      },
+      "get": {
+        "operationId": "get_knowledge_api_v1_orgs__org_id__tor_knowledge__item_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Knowledge",
+        "tags": [
+          "TdR"
+        ]
+      },
+      "patch": {
+        "operationId": "update_knowledge_api_v1_orgs__org_id__tor_knowledge__item_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Knowledge",
+        "tags": [
+          "TdR"
         ]
       }
     },
