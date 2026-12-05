@@ -23,6 +23,15 @@ ERRORS: dict[str, str] = {
     "Clé d'accès refusée par la vérification": "The passkey failed verification",
     "Cette clé d'accès est déjà enregistrée": "This passkey is already registered",
     "Clé d'accès inconnue": "Unknown passkey",
+    # Apprentissage des TdR
+    "Seul un TdR importé peut servir de modèle": "Only an imported ToR can serve as a model",
+    "Format non pris en charge : Word (.docx), PDF ou texte (.txt)": (
+        "Unsupported format: Word (.docx), PDF or text (.txt)"
+    ),
+    "Aucun texte lisible : document scanné ? Importez une version Word, PDF texte ou .txt": (
+        "No readable text: scanned document? Import a Word, text PDF or .txt version"
+    ),
+    "Élément introuvable": "Item not found",
     # Authentification et comptes
     "Authentification requise": "Authentication required",
     "Identifiants invalides": "Invalid credentials",
@@ -626,6 +635,7 @@ TEXTS: dict[str, str] = {
     "Modification": "Edited",
     "Rédigé par l'IA": "Drafted by AI",
     "Rédigé par Tracéo": "Drafted by Tracéo",
+    "Modèle importé : {name}": "Imported template: {name}",
     "Tableaux recalculés": "Tables recalculated",
     # Termes de référence
     "Termes de référence": "Terms of reference",
