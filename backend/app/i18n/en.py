@@ -595,10 +595,12 @@ TEXTS: dict[str, str] = {
         "Your workspace: {link}\n\n"
         "Any question? Write to us at {contact}.\n\nThe {app} team"
     ),
-    (
-        "Votre essai de la formule {plan} est ouvert jusqu'au {date}, avec {credits} "
-        "crédits de génération offerts."
-    ): "Your {plan} plan trial runs until {date}, with {credits} generation credits included.",
+    "Votre essai de la formule {plan} est ouvert jusqu'au {date}.": (
+        "Your {plan} plan trial runs until {date}."
+    ),
+    "{credits} crédits de génération vous sont offerts.": (
+        "{credits} generation credits are included."
+    ),
     "{app} : réinitialisation du mot de passe": "{app}: password reset",
     "Bonjour {name},\n\nPour choisir un nouveau mot de passe, ouvrez ce lien (valable {hours} heures, une seule fois) :\n{link}\n\nSi vous n'avez rien demandé, ignorez ce message.\n\nL'équipe {app}": (
         "Hello {name},\n\nTo choose a new password, open this link (valid for {hours} hours, once only):\n{link}\n\nIf you did not ask for anything, ignore this message.\n\nThe {app} team"

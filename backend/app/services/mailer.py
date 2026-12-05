@@ -167,6 +167,10 @@ def build(
     if profile and profile.reply_to:
         message["Reply-To"] = str(Address(addr_spec=profile.reply_to))
     message.set_content(body)
+    # Version mise en page, aux couleurs de Tracéo ; le texte reste pour les messageries simples.
+    from app.services.mail_layout import render
+
+    message.add_alternative(render(subject, body), subtype="html")
     return message
 
 
