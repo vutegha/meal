@@ -55,7 +55,7 @@ test("rédaction d'une proposition section par section, avec validation", async 
     .getByLabel("Consignes pour Tracéo (facultatif)")
     .fill("Insister sur la saison sèche");
   await context.getByRole("button", { name: /Lancer la rédaction/ }).click();
-  await expect(context.getByText("Proposition de l'IA, à relire")).toBeVisible();
+  await expect(context.getByText("Proposition de Tracéo, à relire")).toBeVisible();
   await expect(
     context.getByText("Nombre de ménages déplacés en 2026", { exact: true }),
   ).toBeVisible();
