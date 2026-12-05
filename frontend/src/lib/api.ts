@@ -65,6 +65,7 @@ export interface Me extends User {
   /** E-mails de notification : alertes immédiates et résumé du lundi. */
   email_alerts: boolean;
   email_digest: boolean;
+  email_planning: boolean;
   /** Téléphone des alertes (WhatsApp, repli SMS), et accord pour les y recevoir. */
   phone?: string;
   phone_alerts?: boolean;
@@ -201,6 +202,17 @@ export interface PersonalData {
   }[];
 }
 
+export type SsoProvider = "google" | "microsoft";
+
+/** Inscription : lien de validation envoyé (pas de session), ou compte actif tout de suite. */
+export interface RegisterResult {
+  verification_required: boolean;
+  email: string | null;
+  emailed: boolean;
+  access_token: string | null;
+  refresh_token: string | null;
+}
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -211,12 +223,14 @@ export class ApiError extends Error {
     public mfaMethods: string[] = [],
     /** Adresse (masquée) où le code vient de partir, ou « unavailable » / « limited ». */
     public otpEmail: string | null = null,
+    /** Compte créé mais adresse pas encore confirmée par le lien reçu à l'inscription. */
+    public emailUnverified = false,
   ) {
     super(message);
   }
 }
 
-const BASE = "/api/v1";
+export const BASE = "/api/v1";
 
 async function send(path: string, init: RequestInit, token?: string): Promise<Response> {
   const headers = new Headers(init.headers);
@@ -328,6 +342,7 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
       otpRequired,
       methods,
       response.headers.get("X-OTP-Email"),
+      response.headers.get("X-Email-Unverified") === "1",
     );
   }
   return (response.status === 204 ? undefined : await response.json()) as T;
@@ -399,12 +414,19 @@ export const api = {
     plan?: string;
     cycle?: "monthly" | "annual" | "usage";
     language?: Language;
-  }) => request<Tokens>("/auth/register", json("POST", body)),
+  }) => request<RegisterResult>("/auth/register", json("POST", body)),
+  verifyEmail: (token: string) => request<Tokens>("/auth/verify-email", json("POST", { token })),
+  resendVerification: (email: string) =>
+    request<void>("/auth/verify-email/resend", json("POST", { email })),
+  ssoProviders: () => request<{ providers: SsoProvider[] }>("/auth/oauth/providers"),
+  ssoExchange: (ticket: string) =>
+    request<Tokens>("/auth/oauth/exchange", json("POST", { ticket })),
   me: () => request<Me>("/auth/me"),
   updateMe: (body: {
     language?: Language | null;
     email_alerts?: boolean;
     email_digest?: boolean;
+    email_planning?: boolean;
     phone?: string;
     phone_alerts?: boolean;
   }) => request<Me>("/auth/me", json("PATCH", body)),

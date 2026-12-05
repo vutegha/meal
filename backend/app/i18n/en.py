@@ -40,6 +40,10 @@ ERRORS: dict[str, str] = {
         "Too many sign-in attempts. Try again in {minutes} minutes."
     ),
     "Cette adresse e-mail est déjà utilisée": "This email address is already in use",
+    "Confirmez d'abord votre adresse e-mail : ouvrez le lien reçu à l'inscription": (
+        "Confirm your email address first: open the link you received when you signed up"
+    ),
+    "Adresse déjà confirmée : connectez-vous": ("Address already confirmed: sign in"),
     "Notification introuvable": "Notification not found",
     "Cet espace est suspendu : contactez l'équipe de Tracéo": (
         "This workspace is suspended: contact the Tracéo team"
@@ -516,6 +520,55 @@ TEXTS: dict[str, str] = {
         "Hello {name},\n\n{intro}\n\n{code}\n\nIt is valid for {minutes} minutes and works only once. Do not share it with anyone: the {app} team will never ask you for it.\n\nIf you did not request it, change your password as soon as possible: someone else knows it."
     ),
     # Comptes et e-mails
+    "{app} : confirmez votre adresse e-mail": ("{app}: confirm your email address"),
+    "Bonjour {name},\n\nMerci d'avoir créé votre compte {app}. Pour l'activer, confirmez votre adresse e-mail en ouvrant ce lien (valable {hours} heures) :\n{link}\n\nTant que l'adresse n'est pas confirmée, la connexion reste fermée.\n\nSi vous n'avez pas créé de compte, ignorez ce message.\n\nL'équipe {app}": (
+        "Hello {name},\n\nThank you for creating your {app} account. To activate it, confirm your email address by opening this link (valid for {hours} hours):\n{link}\n\nUntil the address is confirmed, sign-in stays closed.\n\nIf you did not create an account, ignore this message.\n\nThe {app} team"
+    ),
+    "Votre journée et vos activités : {link}\n\nVous recevez ce message parce que le planning par e-mail est activé dans Mon compte (Notifications).": (
+        "Your day and your activities: {link}\n\nYou receive this message because the planning email is turned on in My account (Notifications)."
+    ),
+    "dates à fixer": ("dates to be set"),
+    " (en cours)": (" (in progress)"),
+    "{app} : votre planning de la semaine du {day} ({org})": (
+        "{app}: your plan for the week of {day} ({org})"
+    ),
+    "Bonjour {name},\n\n{app} vous propose votre planning de la semaine du {start} au {end} dans l'espace {org}.": (
+        "Hello {name},\n\n{app} suggests your plan for the week from {start} to {end} in the {org} workspace."
+    ),
+    "Cette semaine :": ("This week:"),
+    "{app} : votre planning du mois ({org})": ("{app}: your plan for the month ({org})"),
+    "Bonjour {name},\n\n{app} vous propose votre planning du mois, du {start} au {end}, dans l'espace {org}.": (
+        "Hello {name},\n\n{app} suggests your plan for the month, from {start} to {end}, in the {org} workspace."
+    ),
+    "Ce mois-ci :": ("This month:"),
+    "Bonjour {name},\n\n{app} vous propose un planning pour le projet {project} (espace {org}), retenu par l'équipe. Vous êtes responsable de ces activités :": (
+        "Hello {name},\n\n{app} suggested a plan for the project {project} ({org} workspace), and the team kept it. You are responsible for these activities:"
+    ),
+    "Si une date ou une attribution ne vous convient pas, parlez-en au chef de projet.": (
+        "If a date or an assignment does not suit you, talk to the project manager."
+    ),
+    "{app} : vos activités planifiées ({project})": ("{app}: your planned activities ({project})"),
+    "En retard, à terminer :": ("Overdue, to finish:"),
+    "Votre compte vient d'être créé. Connectez-vous avec cette adresse ({email}) et le mot de passe provisoire que votre administrateur vous a communiqué : il vous sera demandé d'en choisir un nouveau.": (
+        "Your account has just been created. Sign in with this address ({email}) and the temporary password your administrator gave you: you will be asked to choose a new one."
+    ),
+    "Connectez-vous avec votre compte habituel ({email}) : le nouvel espace apparaît dans la liste de vos espaces.": (
+        "Sign in with your usual account ({email}): the new workspace appears in your list of workspaces."
+    ),
+    " par {inviter}": (" by {inviter}"),
+    "Bonjour {name},\n\nVous êtes invité(e){by} à rejoindre l'espace {org} sur {app}, avec le rôle « {role} ». {app} sert à suivre les projets de l'équipe : activités à réaliser, indicateurs, retours des communautés et rapports.\n\nPour activer votre compte, choisissez votre mot de passe avec ce lien (valable {days} jours, une seule fois) :\n{link}\n\nVotre identifiant de connexion est cette adresse : {email}\n\nSi vous ne vous attendiez pas à ce message, ignorez-le.\n\nL'équipe {app}": (
+        "Hello {name},\n\nYou have been invited{by} to join the {org} workspace on {app}, with the role “{role}”. {app} is where the team follows its projects: activities to carry out, indicators, community feedback and reports.\n\nTo activate your account, choose your password with this link (valid for {days} days, once only):\n{link}\n\nYour sign-in username is this address: {email}\n\nIf you were not expecting this message, ignore it.\n\nThe {app} team"
+    ),
+    "{app} : vous avez été ajouté(e) à {org}": ("{app}: you have been added to {org}"),
+    "Bonjour {name},\n\nVous avez été ajouté(e){by} à l'espace {org} sur {app}, avec le rôle « {role} ».\n\n{access}\n\n{link}\n\nSi vous pensez qu'il s'agit d'une erreur, répondez à ce message ou écrivez à l'administrateur de l'espace.\n\nL'équipe {app}": (
+        "Hello {name},\n\nYou have been added{by} to the {org} workspace on {app}, with the role “{role}”.\n\n{access}\n\n{link}\n\nIf you think this is a mistake, reply to this message or write to the workspace administrator.\n\nThe {app} team"
+    ),
+    "Administrateur": ("Administrator"),
+    "Chef de projet": ("Project manager"),
+    "Chargé MEAL": ("MEAL officer"),
+    "Agent terrain": ("Field agent"),
+    "Finance": ("Finance"),
+    "Lecteur": ("Viewer"),
     "Espace de {name}": "{name}'s workspace",
     "{app} : réinitialisation du mot de passe": "{app}: password reset",
     "Bonjour {name},\n\nPour choisir un nouveau mot de passe, ouvrez ce lien (valable {hours} heures, une seule fois) :\n{link}\n\nSi vous n'avez rien demandé, ignorez ce message.": (

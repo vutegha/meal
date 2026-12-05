@@ -13,6 +13,37 @@ export const en: Messages = {
     tooMany: "Too many attempts: please try again in a few minutes.",
     server: "The service is not responding right now: please try again shortly.",
   },
+  verify: {
+    checkTitle: "Check your mailbox",
+    checkIntro:
+      "Your workspace is created. To activate it, open the link we have just sent to {{email}} (valid for 48 hours).",
+    checkSpam: "Nothing after a few minutes? Look in your spam folder, or send the link again.",
+    resend: "Send the link again",
+    resent: "Link sent again",
+    toLogin: "Go to sign-in",
+    title: "Confirming your address",
+    pending: "Confirming…",
+    done: "Address confirmed: welcome to Tracéo!",
+    already: "This address is already confirmed. Sign in with your password.",
+    missing: "Incomplete link: open the whole link received by e-mail.",
+    expiredHint: "Sign in with your address: Tracéo will offer to send a new link.",
+    loginBlocked:
+      "Your address is not confirmed yet. Open the link received when you signed up, or send it again:",
+  },
+  sso: {
+    google: "Continue with Google",
+    microsoft: "Continue with Microsoft",
+    hint: "Uses the account already open on this computer, if it has the same address as your Tracéo username.",
+    errors: {
+      unknown:
+        "No Tracéo account has this address. Use the address of your Tracéo username, or ask your administrator to invite you.",
+      mfa: "Your account is protected by two-factor authentication: sign in with your password and code, or your passkey.",
+      unverified: "The provider did not confirm this e-mail address: sign in with your password.",
+      failed: "Signing in with this provider did not work. Try again, or use your password.",
+      cancelled: "Sign-in cancelled.",
+      disabled: "This sign-in option is not turned on for this site.",
+    },
+  },
   notFound: {
     title: "Page not found",
     text: "This address does not match any Tracéo page. The link may be old or mistyped.",
@@ -200,6 +231,8 @@ export const en: Messages = {
       "Reminders appear under “To do”. You can also receive them by email, if the platform is set up to send email. Emails only contain references, never the text of a complaint or contact details.",
     emailAlerts: "Immediate alerts: sensitive feedback received, response deadline missed",
     emailDigest: "Weekly summary, on Monday morning",
+    emailPlanning:
+      "My plan by e-mail: activities of the week (Monday) and of the month (the 1st), and as soon as a plan suggested by Tracéo is kept",
     phoneTitle: "WhatsApp alerts",
     phoneIntro:
       "Receive urgent alerts (sensitive feedback, overdue response) on WhatsApp, with SMS then email as fallback. Your number is encrypted and used only for these alerts; untick the box to stop them at any time.",
@@ -299,6 +332,9 @@ export const en: Messages = {
     inviteLink: "Invitation link",
     inviteReady:
       "{{name}} has been added. Give them this invitation link, valid for 7 days and usable once, to choose their password:",
+    addedEmailed: "{{name}} has been added and notified by e-mail.",
+    addedNotEmailed:
+      "{{name}} has been added. No e-mail was sent (no mail server configured): let them know.",
     inviteEmailed:
       "{{name}} has been added and received this invitation link by e-mail (valid for 7 days, once only). You can also give it to them:",
     auditFilter: "Action type",

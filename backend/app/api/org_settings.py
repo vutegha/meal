@@ -257,7 +257,7 @@ async def import_members(
             continue
         await nested.commit()
         await session.commit()
-        added = await added_out(session, org_id, membership, invite)
+        added = await added_out(session, org_id, admin.user_id, membership, invite)
         item.status, item.invite_emailed = "added", added.invite_emailed
     out.added = sum(row.status == "added" for row in out.rows)
     out.errors = sum(row.status == "error" for row in out.rows)

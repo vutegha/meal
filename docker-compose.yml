@@ -61,6 +61,14 @@ x-backend-env: &backend-env
   SMTP_USER: ${SMTP_USER:-${MAIL_USERNAME:-}}
   SMTP_PASSWORD: ${SMTP_PASSWORD:-${MAIL_PASSWORD:-}}
   SMTP_FROM: ${SMTP_FROM:-${MAIL_FROM_ADDRESS:-}}
+  # Inscription : compte actif après le lien reçu par e-mail ("auto" : dès que SMTP marche).
+  EMAIL_VERIFICATION: ${EMAIL_VERIFICATION:-auto}
+  # Connexion avec Google / Microsoft (docs/messagerie/connexion-google-microsoft.md).
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+  MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+  MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+  MICROSOFT_TENANT: ${MICROSOFT_TENANT:-common}
 
 # Démonstration publique (profil « demo ») : même code, base `meal_demo` à part sur le même
 # serveur PostgreSQL, fichiers et file d'attente à part. Aucun envoi réel (SMS, WhatsApp,

@@ -8421,6 +8421,11 @@
             "title": "Email Otp Enabled",
             "type": "boolean"
           },
+          "email_planning": {
+            "default": true,
+            "title": "Email Planning",
+            "type": "boolean"
+          },
           "full_name": {
             "title": "Full Name",
             "type": "string"
@@ -8532,6 +8537,17 @@
               }
             ],
             "title": "Email Digest"
+          },
+          "email_planning": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email Planning"
           },
           "language": {
             "anyOf": [
@@ -9713,6 +9729,36 @@
           "unread"
         ],
         "title": "NotificationPage",
+        "type": "object"
+      },
+      "OAuthProvidersOut": {
+        "properties": {
+          "providers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Providers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "providers"
+        ],
+        "title": "OAuthProvidersOut",
+        "type": "object"
+      },
+      "OAuthTicketIn": {
+        "properties": {
+          "ticket": {
+            "maxLength": 4096,
+            "title": "Ticket",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticket"
+        ],
+        "title": "OAuthTicketIn",
         "type": "object"
       },
       "OrgDashboard": {
@@ -12622,6 +12668,61 @@
         "title": "RegisterIn",
         "type": "object"
       },
+      "RegisterOut": {
+        "description": "Inscription : soit le lien de validation est parti (pas encore de session), soit le compte\nest actif tout de suite (aucun serveur d'envoi configuré) et la session est ouverte.",
+        "properties": {
+          "access_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Token"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "emailed": {
+            "default": false,
+            "title": "Emailed",
+            "type": "boolean"
+          },
+          "refresh_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refresh Token"
+          },
+          "token_type": {
+            "default": "bearer",
+            "title": "Token Type",
+            "type": "string"
+          },
+          "verification_required": {
+            "default": false,
+            "title": "Verification Required",
+            "type": "boolean"
+          }
+        },
+        "title": "RegisterOut",
+        "type": "object"
+      },
       "RemindersRun": {
         "properties": {
           "created": {
@@ -14926,6 +15027,34 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VerifyEmailIn": {
+        "properties": {
+          "token": {
+            "maxLength": 2048,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "VerifyEmailIn",
+        "type": "object"
+      },
+      "VerifyEmailResendIn": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "VerifyEmailResendIn",
         "type": "object"
       },
       "WhatsAppStatus": {
@@ -17930,6 +18059,70 @@
         ]
       }
     },
+    "/api/v1/auth/oauth/exchange": {
+      "post": {
+        "description": "Échange le ticket remis au retour du fournisseur (60 s, une fois) contre une session.",
+        "operationId": "oauth_exchange_api_v1_auth_oauth_exchange_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OAuthTicketIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPair"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Oauth Exchange",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/oauth/providers": {
+      "get": {
+        "description": "Fournisseurs configurés : la page de connexion n'affiche que leurs boutons.",
+        "operationId": "oauth_providers_api_v1_auth_oauth_providers_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthProvidersOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Oauth Providers",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/v1/auth/passkey/login": {
       "post": {
         "description": "Connexion par clé d'accès : l'appareil prouve la clé et la personne (empreinte, visage\nou code de l'appareil). Vaut connexion complète, sans mot de passe ni autre code.",
@@ -18329,6 +18522,7 @@
     },
     "/api/v1/auth/register": {
       "post": {
+        "description": "Crée le compte et son espace. Avec un serveur d'envoi, le compte s'active par le lien\nreçu à l'adresse donnée : pas de session avant.",
         "operationId": "register_api_v1_auth_register_post",
         "requestBody": {
           "content": {
@@ -18345,7 +18539,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TokenPair"
+                  "$ref": "#/components/schemas/RegisterOut"
                 }
               }
             },
@@ -18553,6 +18747,83 @@
           }
         ],
         "summary": "Totp Setup",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/verify-email": {
+      "post": {
+        "description": "Confirme l'adresse avec le lien reçu et ouvre la session (premier clic seulement).",
+        "operationId": "verify_email_api_v1_auth_verify_email_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEmailIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPair"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify Email",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/verify-email/resend": {
+      "post": {
+        "description": "Renvoie le lien de validation ; la réponse ne dit jamais si le compte existe.",
+        "operationId": "resend_verification_api_v1_auth_verify_email_resend_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEmailResendIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Resend Verification",
         "tags": [
           "auth"
         ]

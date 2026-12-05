@@ -847,6 +847,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/auth/oauth/exchange": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Oauth Exchange
+     * @description Échange le ticket remis au retour du fournisseur (60 s, une fois) contre une session.
+     */
+    post: operations["oauth_exchange_api_v1_auth_oauth_exchange_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/oauth/providers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Oauth Providers
+     * @description Fournisseurs configurés : la page de connexion n'affiche que leurs boutons.
+     */
+    get: operations["oauth_providers_api_v1_auth_oauth_providers_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/auth/passkey/login": {
     parameters: {
       query?: never;
@@ -1029,7 +1069,11 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Register */
+    /**
+     * Register
+     * @description Crée le compte et son espace. Avec un serveur d'envoi, le compte s'active par le lien
+     *     reçu à l'adresse donnée : pas de session avant.
+     */
     post: operations["register_api_v1_auth_register_post"];
     delete?: never;
     options?: never;
@@ -1125,6 +1169,46 @@ export interface paths {
      * @description Prépare un nouveau secret ; il n'est actif qu'une fois confirmé par un code.
      */
     post: operations["totp_setup_api_v1_auth_totp_setup_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/verify-email": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Verify Email
+     * @description Confirme l'adresse avec le lien reçu et ouvre la session (premier clic seulement).
+     */
+    post: operations["verify_email_api_v1_auth_verify_email_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/verify-email/resend": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Resend Verification
+     * @description Renvoie le lien de validation ; la réponse ne dit jamais si le compte existe.
+     */
+    post: operations["resend_verification_api_v1_auth_verify_email_resend_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -6816,6 +6900,11 @@ export interface components {
        * @default false
        */
       email_otp_enabled: boolean;
+      /**
+       * Email Planning
+       * @default true
+       */
+      email_planning: boolean;
       /** Full Name */
       full_name: string;
       /**
@@ -6881,6 +6970,8 @@ export interface components {
       email_alerts?: boolean | null;
       /** Email Digest */
       email_digest?: boolean | null;
+      /** Email Planning */
+      email_planning?: boolean | null;
       /** Language */
       language?: ("fr" | "en") | null;
       /** Phone */
@@ -7313,6 +7404,16 @@ export interface components {
       total: number;
       /** Unread */
       unread: number;
+    };
+    /** OAuthProvidersOut */
+    OAuthProvidersOut: {
+      /** Providers */
+      providers: string[];
+    };
+    /** OAuthTicketIn */
+    OAuthTicketIn: {
+      /** Ticket */
+      ticket: string;
     };
     /** OrgDashboard */
     OrgDashboard: {
@@ -8403,6 +8504,34 @@ export interface components {
       /** Plan */
       plan?: string | null;
     };
+    /**
+     * RegisterOut
+     * @description Inscription : soit le lien de validation est parti (pas encore de session), soit le compte
+     *     est actif tout de suite (aucun serveur d'envoi configuré) et la session est ouverte.
+     */
+    RegisterOut: {
+      /** Access Token */
+      access_token?: string | null;
+      /** Email */
+      email?: string | null;
+      /**
+       * Emailed
+       * @default false
+       */
+      emailed: boolean;
+      /** Refresh Token */
+      refresh_token?: string | null;
+      /**
+       * Token Type
+       * @default bearer
+       */
+      token_type: string;
+      /**
+       * Verification Required
+       * @default false
+       */
+      verification_required: boolean;
+    };
     /** RemindersRun */
     RemindersRun: {
       /** Created */
@@ -9404,6 +9533,19 @@ export interface components {
       msg: string;
       /** Error Type */
       type: string;
+    };
+    /** VerifyEmailIn */
+    VerifyEmailIn: {
+      /** Token */
+      token: string;
+    };
+    /** VerifyEmailResendIn */
+    VerifyEmailResendIn: {
+      /**
+       * Email
+       * Format: email
+       */
+      email: string;
     };
     /** WhatsAppStatus */
     WhatsAppStatus: {
@@ -11234,6 +11376,59 @@ export interface operations {
       };
     };
   };
+  oauth_exchange_api_v1_auth_oauth_exchange_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OAuthTicketIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TokenPair"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  oauth_providers_api_v1_auth_oauth_providers_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OAuthProvidersOut"];
+        };
+      };
+    };
+  };
   passkey_login_api_v1_auth_passkey_login_post: {
     parameters: {
       query?: never;
@@ -11560,7 +11755,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["TokenPair"];
+          "application/json": components["schemas"]["RegisterOut"];
         };
       };
       /** @description Validation Error */
@@ -11707,6 +11902,70 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["TotpSetupOut"];
+        };
+      };
+    };
+  };
+  verify_email_api_v1_auth_verify_email_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["VerifyEmailIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TokenPair"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  resend_verification_api_v1_auth_verify_email_resend_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["VerifyEmailResendIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };

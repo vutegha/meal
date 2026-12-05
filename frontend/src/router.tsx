@@ -114,6 +114,10 @@ const RegisterPage = lazyRouteComponent(
   () => import("@/features/auth/RegisterPage"),
   "RegisterPage",
 );
+const VerifyEmailPage = lazyRouteComponent(
+  () => import("@/features/auth/VerifyEmailPage"),
+  "VerifyEmailPage",
+);
 const ResetPasswordPage = lazyRouteComponent(
   () => import("@/features/auth/ResetPasswordPage"),
   "ResetPasswordPage",
@@ -256,7 +260,20 @@ const licenceRoute = createRoute({
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/login",
+  // Retour de Google / Microsoft sans succès : motif court (unknown, mfa, unverified…).
+  validateSearch: (search: Record<string, unknown>): { sso_error?: string } => ({
+    sso_error: typeof search.sso_error === "string" ? search.sso_error : undefined,
+  }),
   component: LoginPage,
+});
+
+const verifyEmailRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/verify-email",
+  validateSearch: (search: Record<string, unknown>): { token?: string } => ({
+    token: typeof search.token === "string" ? search.token : undefined,
+  }),
+  component: VerifyEmailPage,
 });
 
 const forgotPasswordRoute = createRoute({
@@ -609,6 +626,7 @@ const routeTree = rootRoute.addChildren([
   forgotPasswordRoute,
   resetPasswordRoute,
   registerRoute,
+  verifyEmailRoute,
   adminRoute,
   backOfficeRoute.addChildren([
     backOfficeIndexRoute,

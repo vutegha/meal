@@ -65,3 +65,18 @@ l'erreur exacte du serveur en cas d'échec :
 
 Le même essai se fait depuis **Back-office › Messagerie › Envoi d'essai** (canal E-mail), qui
 montre aussi le serveur, le port et l'expéditeur pris en compte.
+
+## E-mails envoyés par Tracéo
+
+| Quand | À qui | Réglage |
+| --- | --- | --- |
+| Inscription | La personne qui crée son compte : lien de validation (48 h). Pas de connexion avant. | `EMAIL_VERIFICATION` (`auto` : exigé dès que SMTP marche) |
+| Ajout d'un membre | Nouvelle personne : invitation pour choisir son mot de passe. Compte existant ou mot de passe provisoire : avis d'ajout (rôle, lien). Le mot de passe n'est jamais envoyé. | — |
+| « Planifier et attribuer avec Tracéo » retenu | Chaque personne désignée : ses activités du projet et leurs dates | Mon compte › « Mon planning par e-mail » |
+| Lundi 5 h 15 UTC | Chaque responsable d'activités : planning de la semaine (et retards) | idem |
+| 1er du mois 5 h 20 UTC | Chaque responsable d'activités : planning du mois | idem |
+| Mot de passe oublié, code de double authentification, alertes, résumé du lundi | La personne concernée | Mon compte |
+
+Les comptes existant avant la mise à jour sont tenus pour confirmés. Un compte en attente de
+validation se débloque aussi par « Mot de passe oublié » ou par « Continuer avec Google /
+Microsoft » (docs/messagerie/connexion-google-microsoft.md).
