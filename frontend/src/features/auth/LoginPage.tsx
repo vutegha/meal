@@ -260,7 +260,13 @@ export function LoginPage() {
             {t(`sso.errors.${SSO_ERRORS.includes(ssoError) ? ssoError : "failed"}`)}
           </p>
         )}
-        <ErrorText error={firstOtpPrompt ? null : (login.error ?? passkeyError ?? sso.error)} />
+        <ErrorText
+          error={
+            firstOtpPrompt || (login.error instanceof ApiError && login.error.emailUnverified)
+              ? null
+              : (login.error ?? passkeyError ?? sso.error)
+          }
+        />
         {login.error instanceof ApiError && login.error.emailUnverified && (
           <div className="space-y-2 rounded-md bg-slate-50 p-3 text-sm text-slate-700">
             <p>{t("verify.loginBlocked")}</p>
