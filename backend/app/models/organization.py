@@ -1,5 +1,5 @@
 import enum
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
@@ -115,6 +115,15 @@ class User(IdMixin, TimestampMixin, Base):
     # résumé du lundi. Sans serveur SMTP configuré, rien ne part.
     email_alerts: Mapped[bool] = mapped_column(default=True, server_default=true())
     email_digest: Mapped[bool] = mapped_column(default=True, server_default=true())
+    # Planning de la semaine (lundi) et du mois (1er) : activités dont la personne est
+    # responsable, par e-mail.
+    email_planning: Mapped[bool] = mapped_column(default=True, server_default=true())
+    # Adresse confirmée par le lien de validation. Vide : compte créé par inscription et pas
+    # encore confirmé, la connexion est refusée. Les comptes créés autrement (invitation,
+    # administrateur, scripts) sont tenus pour confirmés.
+    email_verified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), default=lambda: datetime.now(UTC), server_default=func.now()
+    )
     # Téléphone pour les alertes (WhatsApp, repli SMS), chiffré en base. Rien n'y part sans
     # l'accord de la personne (`phone_alerts`, cochée par elle dans Mon compte).
     phone: Mapped[str] = mapped_column(EncryptedText, default="", server_default="")

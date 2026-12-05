@@ -12,6 +12,40 @@ export const fr = {
     tooMany: "Trop de tentatives : réessayez dans quelques minutes.",
     server: "Le service ne répond pas pour le moment : réessayez dans un instant.",
   },
+  verify: {
+    checkTitle: "Vérifiez votre boîte mail",
+    checkIntro:
+      "Votre espace est créé. Pour l'activer, ouvrez le lien que nous venons d'envoyer à {{email}} (valable 48 heures).",
+    checkSpam:
+      "Rien reçu après quelques minutes ? Regardez dans les courriers indésirables, ou renvoyez le lien.",
+    resend: "Renvoyer le lien",
+    resent: "Lien renvoyé",
+    toLogin: "Aller à la connexion",
+    title: "Confirmation de votre adresse",
+    pending: "Confirmation en cours…",
+    done: "Adresse confirmée : bienvenue sur Tracéo !",
+    already: "Cette adresse est déjà confirmée. Connectez-vous avec votre mot de passe.",
+    missing: "Lien incomplet : ouvrez le lien reçu par e-mail en entier.",
+    expiredHint: "Connectez-vous avec votre adresse : Tracéo vous proposera de renvoyer un lien.",
+    loginBlocked:
+      "Votre adresse n'est pas encore confirmée. Ouvrez le lien reçu à l'inscription, ou renvoyez-le :",
+  },
+  sso: {
+    google: "Continuer avec Google",
+    microsoft: "Continuer avec Microsoft",
+    hint: "Utilise le compte déjà ouvert sur cet ordinateur, s'il porte la même adresse que votre identifiant Tracéo.",
+    errors: {
+      unknown:
+        "Aucun compte Tracéo ne porte cette adresse. Utilisez l'adresse de votre identifiant Tracéo, ou demandez à votre administrateur de vous inviter.",
+      mfa: "Votre compte est protégé par la double authentification : connectez-vous avec votre mot de passe et votre code, ou votre clé d'accès.",
+      unverified:
+        "Le fournisseur n'a pas confirmé cette adresse e-mail : connectez-vous avec votre mot de passe.",
+      failed:
+        "La connexion avec ce fournisseur n'a pas abouti. Réessayez, ou utilisez votre mot de passe.",
+      cancelled: "Connexion annulée.",
+      disabled: "Cette connexion n'est pas activée sur ce site.",
+    },
+  },
   notFound: {
     title: "Page introuvable",
     text: "Cette adresse ne correspond à aucune page de Tracéo. Le lien est peut-être ancien ou mal recopié.",
@@ -204,6 +238,8 @@ export const fr = {
       "Les rappels apparaissent dans « À faire ». Vous pouvez aussi les recevoir par e-mail, si la plateforme est configurée pour en envoyer. Les e-mails ne contiennent que des références, jamais le texte d'une plainte ni un contact.",
     emailAlerts: "Alertes sans attendre : retour sensible reçu, délai de réponse dépassé",
     emailDigest: "Résumé de la semaine, le lundi matin",
+    emailPlanning:
+      "Mon planning par e-mail : activités de la semaine (lundi) et du mois (le 1er), et dès qu'un planning proposé par Tracéo est retenu",
     phoneTitle: "Alertes sur WhatsApp",
     phoneIntro:
       "Recevez les alertes urgentes (retour sensible, délai dépassé) sur WhatsApp, avec repli par SMS puis par e-mail. Votre numéro est chiffré et ne sert qu'à ces alertes ; décochez la case pour les arrêter à tout moment.",
@@ -308,6 +344,9 @@ export const fr = {
     inviteLink: "Lien d'invitation",
     inviteReady:
       "{{name}} est ajouté(e). Transmettez-lui ce lien d'invitation, valable 7 jours et utilisable une seule fois, pour choisir son mot de passe :",
+    addedEmailed: "{{name}} est ajouté(e) et prévenu(e) par e-mail.",
+    addedNotEmailed:
+      "{{name}} est ajouté(e). Aucun e-mail n'est parti (serveur d'envoi non configuré) : prévenez-le ou prévenez-la.",
     inviteEmailed:
       "{{name}} est ajouté(e) et a reçu ce lien d'invitation par e-mail (valable 7 jours, une seule fois). Vous pouvez aussi le lui transmettre :",
     auditFilter: "Type d'action",

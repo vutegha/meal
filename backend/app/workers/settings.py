@@ -9,7 +9,7 @@ from arq.connections import RedisSettings
 from app.core.config import get_settings
 from app.core.db import check_role, system_session
 from app.core.observability import init_sentry, setup_logging
-from app.services import notifications, triage
+from app.services import notifications, planning_mail, triage
 from app.services.jobs import JOB_TIMEOUT, fail_stale, run_job
 from app.services.retention import purge
 
@@ -48,6 +48,16 @@ async def weekly_digest_task(ctx: dict[str, Any]) -> None:
         await session.commit()
 
 
+async def weekly_planning_task(ctx: dict[str, Any]) -> None:
+    async with system_session() as session:
+        await planning_mail.send_period(session, "week")
+
+
+async def monthly_planning_task(ctx: dict[str, Any]) -> None:
+    async with system_session() as session:
+        await planning_mail.send_period(session, "month")
+
+
 async def fail_stale_task(ctx: dict[str, Any]) -> None:
     await fail_stale()
 
@@ -72,6 +82,9 @@ class WorkerSettings:
         cron(reminders_task, hour=5, minute=0, run_at_startup=False),
         cron(alert_emails_task, minute=set(range(5, 60, 10)), run_at_startup=False),
         cron(weekly_digest_task, weekday=0, hour=5, minute=30, run_at_startup=False),
+        # Planning des activités de chacun : semaine le lundi, mois le 1er.
+        cron(weekly_planning_task, weekday=0, hour=5, minute=15, run_at_startup=False),
+        cron(monthly_planning_task, day=1, hour=5, minute=20, run_at_startup=False),
         cron(fail_stale_task, minute=set(range(0, 60, 10)), run_at_startup=True),
     ]
     redis_settings = RedisSettings.from_dsn(get_settings().redis_dsn)
