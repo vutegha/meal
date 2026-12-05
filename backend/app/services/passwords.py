@@ -29,11 +29,14 @@ async def set_password(
     )
 
 
+INVITATION_DAYS = 7
+
+
 async def create_reset(
-    session: AsyncSession, user: User, created_by: UUID | None
+    session: AsyncSession, user: User, created_by: UUID | None, hours: int | None = None
 ) -> tuple[str, datetime]:
     token = secrets.token_urlsafe(32)
-    expires = datetime.now(UTC) + timedelta(hours=get_settings().password_reset_hours)
+    expires = datetime.now(UTC) + timedelta(hours=hours or get_settings().password_reset_hours)
     session.add(
         PasswordReset(
             user_id=user.id, token_hash=token_hash(token), expires_at=expires, created_by=created_by

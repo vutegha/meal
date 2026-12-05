@@ -80,6 +80,19 @@ def _location(execution: RunGroup) -> str:
     return execution.location.strip() or "—"
 
 
+def _zone(execution: RunGroup, project: Project) -> str:
+    """Zone d'une exécution : celle du projet que son lieu nomme, ou la zone unique du projet.
+
+    Un projet couvre souvent plusieurs zones ; compter chaque exécution dans toutes faisait
+    gonfler chaque zone jusqu'au total du projet. Sans correspondance : « — »."""
+    zones = [z.strip() for z in project.zones if z.strip()]
+    place = execution.location.strip().casefold()
+    for zone in zones:
+        if place and (zone.casefold() == place or zone.casefold() in place):
+            return zone
+    return zones[0] if len(zones) == 1 else "—"
+
+
 def build_dashboard(
     projects: list[Project],
     executions: list[RunGroup],
@@ -112,6 +125,7 @@ def build_dashboard(
         for e in executions
         if e.project_id in by_id
         and filters.in_period(e.start_date)
+        and (not filters.zone or _zone(e, by_id[e.project_id]) == filters.zone)
         and (not filters.location or _location(e) == filters.location)
         and (not filters.beneficiary or _people(e, filters.beneficiary) > 0)
     ]
@@ -146,7 +160,7 @@ def build_dashboard(
     )
     by_zone = sorted(
         breakdown(
-            lambda e: [z.strip() for z in by_id[e.project_id].zones if z.strip()] or ["—"],
+            lambda e: [_zone(e, by_id[e.project_id])],
             lambda k: k,
         ),
         key=lambda r: (-r.people, r.label),
@@ -161,9 +175,19 @@ def build_dashboard(
 
     # Les montants restent dans la devise de chaque projet : pas d'addition entre devises.
     spending: dict[str, Decimal] = defaultdict(Decimal)
+    # Une dépense n'a pas de lieu : avec un filtre de zone, seuls comptent les projets qui
+    # n'ont que cette zone.
     if not filters.location and not filters.beneficiary:
         for x in expenses:
-            if x.project_id in by_id and filters.in_period(x.spent_on):
+            project = by_id.get(x.project_id)
+            if (
+                project
+                and filters.in_period(x.spent_on)
+                and (
+                    not filters.zone
+                    or [z.strip() for z in project.zones if z.strip()] == [filters.zone]
+                )
+            ):
                 spending[by_id[x.project_id].currency] += x.amount
 
     if filters.location or filters.beneficiary:

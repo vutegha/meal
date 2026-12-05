@@ -58,3 +58,12 @@ async def test_org_dashboard_filters(client: AsyncClient) -> None:
 
     elsewhere = (await client.get(url, headers=h, params={"zone": "Bunia"})).json()
     assert elsewhere["projects"] == 0 and elsewhere["executions"] == 0
+
+    # Projet sur Goma et Rutshuru : chaque exécution compte dans la zone de son lieu, pas dans
+    # toutes les zones du projet (Kiwanja ne nomme aucune zone : « — »).
+    zones = {z["key"]: (z["executions"], z["people"]) for z in data["by_zone"]}
+    assert zones == {"Rutshuru": (1, 15), "—": (1, 36)}
+    only = (await client.get(url, headers=h, params={"zone": "Rutshuru"})).json()
+    assert only["executions"] == 1 and only["people"]["total"] == 15
+    # Une dépense n'a pas de lieu : elle ne compte pas pour une zone d'un projet multi-zones.
+    assert only["spending"] == []

@@ -7,6 +7,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import get_settings
 from app.core.db import bind_org, get_session
 from app.core.security import Claims, decode_token
 from app.models import Membership, Organization, Role, User, UserSession
@@ -17,6 +18,10 @@ SessionDep = Annotated[AsyncSession, Depends(get_session)]
 _bearer = HTTPBearer(auto_error=False)
 
 SUSPENDED = "Cet espace est suspendu : contactez l'équipe de Tracéo"
+MFA_REQUIRED = (
+    "Activez la double authentification dans Mon compte pour administrer un espace partagé "
+    "avec d'autres membres"
+)
 
 
 def _unauthorized() -> HTTPException:
@@ -73,9 +78,12 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
 def require_membership(
-    *roles: Role,
+    *roles: Role, mfa: bool = False
 ) -> Callable[[UUID, CurrentUser, AsyncSession], Awaitable[Membership]]:
-    """Vérifie que l'utilisateur est membre de `org_id` (404 sinon) et a l'un des rôles."""
+    """Vérifie que l'utilisateur est membre de `org_id` (404 sinon) et a l'un des rôles.
+
+    `mfa` : en production, l'administrateur d'un espace qui compte d'autres membres doit avoir
+    activé la double authentification (il gère leurs comptes, leurs droits et le journal)."""
 
     async def dependency(org_id: UUID, user: CurrentUser, session: SessionDep) -> Membership:
         row = (
@@ -92,6 +100,12 @@ def require_membership(
             raise HTTPException(status.HTTP_403_FORBIDDEN, SUSPENDED)
         if roles and membership.role not in roles:
             raise HTTPException(status.HTTP_403_FORBIDDEN, "Droits insuffisants")
+        if mfa and user.totp_enabled_at is None and get_settings().is_production:
+            members = await session.scalar(
+                select(func.count(Membership.id)).where(Membership.organization_id == org_id)
+            )
+            if (members or 0) > 1:
+                raise HTTPException(status.HTTP_403_FORBIDDEN, MFA_REQUIRED)
         await bind_org(session, org_id)
         return membership
 
@@ -99,7 +113,7 @@ def require_membership(
 
 
 AnyMember = Annotated[Membership, Depends(require_membership())]
-OrgAdmin = Annotated[Membership, Depends(require_membership(Role.ADMIN))]
+OrgAdmin = Annotated[Membership, Depends(require_membership(Role.ADMIN, mfa=True))]
 
 
 def plan_feature(feature: str) -> params.Depends:

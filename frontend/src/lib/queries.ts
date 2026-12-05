@@ -31,8 +31,13 @@ export const meQuery = queryOptions({ queryKey: ["me"], queryFn: api.me });
 export const membersQuery = (orgId: string) =>
   queryOptions({ queryKey: ["orgs", orgId, "members"], queryFn: () => api.members(orgId) });
 
-export const auditQuery = (orgId: string) =>
-  queryOptions({ queryKey: ["orgs", orgId, "audit"], queryFn: () => api.audit(orgId) });
+export const AUDIT_PAGE = 50;
+
+export const auditQuery = (orgId: string, action = "", page = 0) =>
+  queryOptions({
+    queryKey: ["orgs", orgId, "audit", action, page],
+    queryFn: () => api.audit(orgId, { action, offset: page * AUDIT_PAGE, limit: AUDIT_PAGE }),
+  });
 
 export const projectsQuery = (orgId: string) =>
   queryOptions({ queryKey: ["orgs", orgId, "projects"], queryFn: () => projectsApi.list(orgId) });

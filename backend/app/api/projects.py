@@ -169,10 +169,12 @@ async def delete_project(
 
 @router.get("/{project_id}/export.xlsx", response_class=Response)
 async def export_project(
-    org_id: UUID, project_id: UUID, _: AnyMember, session: SessionDep
+    org_id: UUID, project_id: UUID, member: AnyMember, session: SessionDep
 ) -> Response:
     project = await svc.get_project(session, org_id, project_id)
     content = await logframe_workbook(session, project)
+    _log(session, member, "export.project", "project", project.id, {"format": "xlsx"})
+    await session.commit()
     filename = f"cadre-logique-{project.code}.xlsx"
     return Response(
         content,
@@ -183,13 +185,15 @@ async def export_project(
 
 @router.get("/{project_id}/export.{fmt}", response_class=Response)
 async def export_project_document(
-    org_id: UUID, project_id: UUID, fmt: str, _: AnyMember, session: SessionDep
+    org_id: UUID, project_id: UUID, fmt: str, member: AnyMember, session: SessionDep
 ) -> Response:
     if fmt not in DOCUMENT_TYPES:
         raise svc.not_found("Format")
     project = await svc.get_project(session, org_id, project_id)
     document = await logframe_document(session, project)
     content = await asyncio.to_thread(to_docx if fmt == "docx" else to_pdf, document)
+    _log(session, member, "export.project", "project", project.id, {"format": fmt})
+    await session.commit()
     return Response(
         content,
         media_type=DOCUMENT_TYPES[fmt],

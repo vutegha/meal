@@ -1,15 +1,21 @@
+import secrets
+from datetime import datetime
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query, status
-from sqlalchemy import func, select
+from fastapi import APIRouter, HTTPException, Query, Response, status
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import selectinload
 
+from app import i18n
 from app.api.deps import AnyMember, CurrentUser, OrgAdmin, SessionDep
+from app.core.config import get_settings
 from app.core.security import hash_password
+from app.i18n import tr
 from app.models import AuditLog, Membership, Organization, Role, User
 from app.schemas.auth import ResetLinkOut
 from app.schemas.organization import (
     AuditLogOut,
+    MemberAddedOut,
     MemberIn,
     MemberOut,
     MemberUpdate,
@@ -22,7 +28,8 @@ from app.schemas.organization import (
     PrivacyUpdate,
     my_organization,
 )
-from app.services import accounts, audit, billing, passwords
+from app.services import accounts, audit, billing, mailer, passwords
+from app.services.csv_export import csv_response
 from app.services.organizations import PLATFORM_ADMIN_NOT_MEMBER, create_organization
 
 router = APIRouter(prefix="/orgs", tags=["organisations"])
@@ -117,28 +124,38 @@ async def list_members(org_id: UUID, member: AnyMember, session: SessionDep) -> 
     return out
 
 
-@router.post("/{org_id}/members", response_model=MemberOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/{org_id}/members", response_model=MemberAddedOut, status_code=status.HTTP_201_CREATED
+)
 async def add_member(
     org_id: UUID, body: MemberIn, admin: OrgAdmin, session: SessionDep
-) -> Membership:
+) -> MemberAddedOut:
+    """Ajoute une personne. Sans compte, elle reçoit un lien d'invitation (7 jours) pour choisir
+    elle-même son mot de passe : l'administrateur ne le connaît jamais."""
     await billing.ensure_can_add_member(session, org_id)
     email = body.email.lower()
     user = await session.scalar(select(User).where(User.email == email))
+    invite: tuple[str, datetime] | None = None
     if user is None:
-        if not body.full_name or not body.initial_password:
+        if not body.full_name:
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_CONTENT,
-                "Nom complet et mot de passe initial requis pour un nouvel utilisateur",
+                "Nom complet requis pour une personne qui n'a pas encore de compte",
             )
         user = User(
             email=email,
             full_name=body.full_name,
-            password_hash=hash_password(body.initial_password),
-            # Mot de passe connu de l'administrateur : la personne en choisit un à la connexion.
-            must_change_password=True,
+            # Sans mot de passe initial : un secret que personne ne connaît, remplacé par celui
+            # que la personne choisit avec le lien d'invitation.
+            password_hash=hash_password(body.initial_password or secrets.token_urlsafe(32)),
+            must_change_password=body.initial_password is not None,
         )
         session.add(user)
         await session.flush()
+        if body.initial_password is None:
+            invite = await passwords.create_reset(
+                session, user, admin.user_id, hours=passwords.INVITATION_DAYS * 24
+            )
     elif user.is_platform_admin:
         raise HTTPException(status.HTTP_409_CONFLICT, PLATFORM_ADMIN_NOT_MEMBER)
     elif await session.scalar(
@@ -158,11 +175,38 @@ async def add_member(
         action="member.added",
         entity_type="membership",
         entity_id=membership.id,
-        data={"email": email, "role": body.role.value},
+        data={"email": email, "role": body.role.value, "invited": invite is not None},
     )
     await session.commit()
-    await session.refresh(membership, ["user"])
-    return membership
+    await session.refresh(membership, ["user", "organization"])
+    out = MemberAddedOut.model_validate(membership)
+    if invite:
+        token, expires = invite
+        out.invite_path, out.invite_expires_at = passwords.reset_path(token), expires
+        out.invite_emailed = await _send_invitation(
+            user, membership.organization.name, passwords.reset_path(token)
+        )
+    return out
+
+
+async def _send_invitation(user: User, org_name: str, path: str) -> bool:
+    settings = get_settings()
+    language = i18n.resolve(user.language)
+    return await mailer.send(
+        user.email,
+        tr("{app} : invitation à rejoindre {org}", language, app=settings.app_name, org=org_name),
+        tr(
+            "Bonjour {name},\n\nVous êtes invité(e) à rejoindre l'espace {org} sur {app}. Pour "
+            "choisir votre mot de passe, ouvrez ce lien (valable {days} jours, une seule fois) :"
+            "\n{link}\n\nSi vous ne vous attendiez pas à ce message, ignorez-le.",
+            language,
+            name=user.full_name,
+            org=org_name,
+            app=settings.app_name,
+            days=passwords.INVITATION_DAYS,
+            link=settings.public_url.rstrip("/") + path,
+        ),
+    )
 
 
 async def _get_member(session: SessionDep, org_id: UUID, member_id: UUID) -> Membership:
@@ -292,6 +336,27 @@ async def member_reset_link(
     return ResetLinkOut(path=passwords.reset_path(token), expires_at=expires)
 
 
+def _audit_query(
+    org_id: UUID, action: str | None, actor_id: UUID | None
+) -> Select[AuditLog, str, str]:
+    query = (
+        select(AuditLog, User.full_name, User.email)
+        .outerjoin(User, User.id == AuditLog.actor_id)
+        .where(AuditLog.organization_id == org_id)
+    )
+    if action:
+        query = query.where(AuditLog.action.startswith(action.strip()))
+    if actor_id:
+        query = query.where(AuditLog.actor_id == actor_id)
+    return query.order_by(AuditLog.created_at.desc(), AuditLog.id)
+
+
+def _audit_out(entry: AuditLog, name: str | None, email: str | None) -> AuditLogOut:
+    out = AuditLogOut.model_validate(entry)
+    out.actor_name, out.actor_email = name or "", email or ""
+    return out
+
+
 @router.get("/{org_id}/audit", response_model=list[AuditLogOut])
 async def list_audit(
     org_id: UUID,
@@ -299,13 +364,42 @@ async def list_audit(
     session: SessionDep,
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
-) -> list[AuditLog]:
+    action: str | None = Query(default=None, max_length=80),
+    actor_id: UUID | None = None,
+) -> list[AuditLogOut]:
+    """Journal de l'organisation, le plus récent d'abord, avec l'auteur de chaque geste.
+    `action` filtre par préfixe (ex. « member. »)."""
     await billing.require_feature(session, org_id, "audit")
-    entries = await session.scalars(
-        select(AuditLog)
-        .where(AuditLog.organization_id == org_id)
-        .order_by(AuditLog.created_at.desc(), AuditLog.id)
-        .limit(limit)
-        .offset(offset)
+    rows = await session.execute(_audit_query(org_id, action, actor_id).limit(limit).offset(offset))
+    return [_audit_out(*row) for row in rows]
+
+
+@router.get("/{org_id}/audit.csv")
+async def export_audit(
+    org_id: UUID,
+    admin: OrgAdmin,
+    session: SessionDep,
+    action: str | None = Query(default=None, max_length=80),
+    actor_id: UUID | None = None,
+) -> Response:
+    """Tout le journal (filtres compris) en CSV ; l'export est lui-même journalisé."""
+    await billing.require_feature(session, org_id, "audit")
+    rows = (await session.execute(_audit_query(org_id, action, actor_id).limit(20000))).all()
+    audit.record(
+        session,
+        organization_id=org_id,
+        actor_id=admin.user_id,
+        action="export.audit",
+        entity_type="organization",
+        entity_id=org_id,
+        data={"rows": len(rows)},
     )
-    return list(entries)
+    await session.commit()
+    return csv_response(
+        "journal.csv",
+        ["date", "action", "auteur", "e-mail", "objet", "details"],
+        [
+            [entry.created_at, entry.action, name, email, entry.entity_type, entry.data or ""]
+            for entry, name, email in rows
+        ],
+    )

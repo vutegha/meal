@@ -272,7 +272,7 @@ async def list_versions(
 
 @router.get("/tors/{tor_id}/export.{fmt}")
 async def export_tor(
-    org_id: UUID, project_id: UUID, tor_id: UUID, fmt: str, _: AnyMember, session: SessionDep
+    org_id: UUID, project_id: UUID, tor_id: UUID, fmt: str, member: AnyMember, session: SessionDep
 ) -> Response:
     if fmt not in MEDIA_TYPES:
         raise svc.not_found("Format")
@@ -285,6 +285,8 @@ async def export_tor(
     content = await asyncio.to_thread(to_docx if fmt == "docx" else to_pdf, document)
     ascii_title = unicodedata.normalize("NFKD", tor.title).encode("ascii", "ignore").decode()
     slug = re.sub(r"[^A-Za-z0-9]+", "-", ascii_title).strip("-")[:60] or "TdR"
+    _log(session, member, "export.tor", "tor", tor.id, {"title": tor.title, "format": fmt})
+    await session.commit()
     return Response(
         content,
         media_type=MEDIA_TYPES[fmt],
