@@ -14,13 +14,13 @@ test("réglages des données personnelles, recherche d'une personne puis fermetu
 
   await page.getByRole("link", { name: "Données personnelles" }).click();
   await expect(page.getByRole("heading", { name: "Données personnelles" })).toBeVisible();
-  await page.getByLabel(/Utiliser l'IA/).uncheck();
+  await page.getByLabel(/Utiliser l'assistant Tracéo/).uncheck();
   await page.getByLabel(/Contact pour exercer ses droits/).fill("protection@ong.org");
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Réglages enregistrés.")).toBeVisible();
 
   await page.reload();
-  await expect(page.getByLabel(/Utiliser l'IA/)).not.toBeChecked();
+  await expect(page.getByLabel(/Utiliser l'assistant Tracéo/)).not.toBeChecked();
 
   await page.getByLabel("Nom, numéro ou e-mail").fill("Inconnu");
   await page.getByRole("button", { name: "Rechercher" }).click();

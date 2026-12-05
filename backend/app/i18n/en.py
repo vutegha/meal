@@ -204,11 +204,11 @@ ERRORS: dict[str, str] = {
         "Rate limit reached. Try again in a few minutes."
     ),
     "Requête refusée par l'API : {message}": "Request refused by the API: {message}",
-    "Erreur du service IA ({code}). Réessayez plus tard.": (
-        "AI service error ({code}). Try again later."
+    "Erreur de l'assistant Tracéo ({code}). Réessayez plus tard.": (
+        "Tracéo assistant error ({code}). Try again later."
     ),
-    "Service IA injoignable. Vérifiez la connexion réseau.": (
-        "AI service unreachable. Check the network connection."
+    "Assistant Tracéo injoignable. Vérifiez la connexion réseau.": (
+        "Tracéo assistant unreachable. Check the network connection."
     ),
     "Le modèle a refusé de traiter ce document.": "The model refused to process this document.",
     "La réponse du modèle a été tronquée : le document est trop volumineux.": (
@@ -218,8 +218,9 @@ ERRORS: dict[str, str] = {
         "The model did not return a usable structured answer."
     ),
     "Service d'embeddings indisponible : {error}": "Embeddings service unavailable: {error}",
-    "Le plafond mensuel de dépenses IA de l'organisation ({cap} USD) est atteint.": (
-        "The organisation's monthly AI spending cap ({cap} USD) has been reached."
+    "Le plafond mensuel de dépenses de l'assistant Tracéo de l'organisation ({cap} USD) est "
+    "atteint.": (
+        "The organisation's monthly Tracéo assistant spending cap ({cap} USD) has been reached."
     ),
     "Tâche interrompue (délai dépassé ou arrêt du serveur). Relancez-la.": (
         "Task interrupted (timeout or server shutdown). Start it again."
@@ -413,13 +414,15 @@ ERRORS: dict[str, str] = {
     "davantage.": ("Your plan allows {limit} projects. Upgrade to a higher plan to create more."),
     "Votre formule permet {limit} membres. Passez à une formule supérieure pour en ajouter "
     "davantage.": ("Your plan allows {limit} members. Upgrade to a higher plan to add more."),
-    "L'IA est désactivée pour cet espace (page Données personnelles) : aucun texte n'est envoyé "
-    "aux fournisseurs d'IA.": (
-        "AI is turned off for this workspace (Personal data page): no text is sent to AI providers."
+    "L'assistant Tracéo est désactivé pour cet espace (page Données personnelles) : aucun texte "
+    "n'est envoyé aux fournisseurs d'IA.": (
+        "The Tracéo assistant is turned off for this workspace (Personal data page): no text is "
+        "sent to AI providers."
     ),
     "L'abonnement de cet espace a expiré : renouvelez-le depuis la page Abonnement pour utiliser "
-    "l'IA.": (
-        "This workspace's subscription has expired: renew it from the Subscription page to use AI."
+    "l'assistant Tracéo.": (
+        "This workspace's subscription has expired: renew it from the Subscription page to use "
+        "the Tracéo assistant."
     ),
     "L'option « {name} » n'est pas active pour cet espace : ajoutez-la depuis la page Abonnement.": (
         "The “{name}” add-on is not active for this workspace: add it from the Subscription page."
@@ -432,9 +435,9 @@ ERRORS: dict[str, str] = {
     "Plus de crédits disponibles : achetez un pack depuis la page Abonnement.": (
         "No credits left: buy a pack from the Subscription page."
     ),
-    "Les {quota} crédits IA du mois sont utilisés : ils se renouvellent le 1er du mois, ou passez "
+    "Les {quota} crédits Tracéo du mois sont utilisés : ils se renouvellent le 1er du mois, ou passez "
     "à une formule supérieure depuis la page Abonnement.": (
-        "This month's {quota} AI credits are used up: they renew on the 1st of the month, or "
+        "This month's {quota} Tracéo credits are used up: they renew on the 1st of the month, or "
         "upgrade from the Subscription page."
     ),
     "Cette formule est limitée à {limit} membre(s) : retirez d'abord des membres de l'espace.": (
@@ -500,6 +503,7 @@ TEXTS: dict[str, str] = {
     "Création": "Created",
     "Modification": "Edited",
     "Rédigé par l'IA": "Drafted by AI",
+    "Rédigé par Tracéo": "Drafted by Tracéo",
     "Tableaux recalculés": "Tables recalculated",
     # Termes de référence
     "Termes de référence": "Terms of reference",
@@ -644,7 +648,7 @@ TEXTS: dict[str, str] = {
     "{app} · reçu {number}": "{app} · receipt {number}",
     "Formule {plan}, facturation {cycle}": "{plan} plan, {cycle} billing",
     "Option {addon}, facturation {cycle}": "{addon} add-on, {cycle} billing",
-    " : {count} crédits IA": ": {count} AI credits",
+    " : {count} crédits Tracéo": ": {count} Tracéo credits",
     "| Désignation | Montant |": "| Description | Amount |",
     "Total payé": "Total paid",
     "Détail": "Details",

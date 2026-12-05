@@ -195,7 +195,7 @@ LABELS = {
         "signature": "Nom et signature :",
         "plan": "Formule {plan}, facturation {cycle}",
         "addon": "Option {addon}, facturation {cycle}",
-        "credits": " : {count} crédits IA",
+        "credits": " : {count} crédits Tracéo",
         "subscription": "abonnement à la plateforme Tracéo",
     },
     "en": {
@@ -236,7 +236,7 @@ LABELS = {
         "signature": "Name and signature:",
         "plan": "{plan} plan, {cycle} billing",
         "addon": "{addon} add-on, {cycle} billing",
-        "credits": ": {count} AI credits",
+        "credits": ": {count} Tracéo credits",
         "subscription": "Tracéo platform subscription",
     },
 }

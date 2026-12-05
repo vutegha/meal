@@ -60,7 +60,7 @@ export const fr = {
     cycle: "Facturation",
     trialNote:
       "Essai gratuit de {{days}} jours, sans paiement. Vous choisirez ensuite depuis la page Abonnement.",
-    usageNote: "{{count}} crédits IA offerts pour commencer.",
+    usageNote: "{{count}} crédits Tracéo offerts pour commencer.",
     logoutPending_one:
       "{{count}} saisie n'a pas encore été envoyée. Elle sera supprimée de ce téléphone si vous vous déconnectez. Se déconnecter quand même ?",
     logoutPending_other:
@@ -70,7 +70,7 @@ export const fr = {
     title: "Données personnelles",
     adminOnly: "Page réservée aux administrateurs de l'organisation.",
     settings: "Réglages de l'espace",
-    aiEnabled: "Utiliser l'IA (extraction, rédaction, classement des retours, recherche)",
+    aiEnabled: "Utiliser l'assistant Tracéo (extraction, rédaction, classement des retours, recherche)",
     aiHint:
       "Désactivée, aucun texte de l'espace n'est envoyé à Anthropic ni à Voyage AI. Les listes de présence ne leur sont jamais envoyées.",
     smsAck: "Accusé de réception par SMS ou WhatsApp",
@@ -129,7 +129,7 @@ export const fr = {
     run: "Traduire en {{language}}",
     running: "Traduction en {{language}} en cours…",
     ready: "Traduction en {{language}} prête :",
-    hint: "L'IA traduit le document pour un bailleur (1 crédit). L'original n'est pas modifié.",
+    hint: "Tracéo vous propose une traduction du document pour un bailleur (1 crédit). L'original n'est pas modifié.",
     saveFirst: "Enregistrez d'abord vos modifications.",
     languages: { fr: "français", en: "anglais" },
   },
@@ -139,7 +139,7 @@ export const fr = {
       "Ex. Combien de femmes ont été atteintes ce trimestre ? Quelles activités sont en retard ?",
     run: "Demander",
     running: "Recherche…",
-    hint: "L'IA répond à partir des chiffres calculés par l'application (activités, indicateurs, budget, nombre de retours) et des documents du projet, en citant ses sources. Les contacts et le texte des plaintes ne lui sont jamais transmis.",
+    hint: "Tracéo vous répond à partir des chiffres calculés par l'application (activités, indicateurs, budget, nombre de retours) et des documents du projet, en citant ses sources. Les contacts et le texte des plaintes ne sont jamais transmis.",
     unknown: "Les données saisies ne suffisent pas pour répondre complètement.",
     sources: "Sources :",
   },
@@ -289,7 +289,7 @@ export const fr = {
       reports: "Rapports",
       feedback: "Plaintes et retours",
       lessons: "Leçons apprises",
-      documents: "Documents et IA",
+      documents: "Documents et Tracéo",
     },
     export: "Exporter en Excel",
     back: "Tous les projets",
@@ -302,7 +302,7 @@ export const fr = {
     setup: {
       documents: "Documents du projet",
       documentsHint:
-        "Proposition, cadre logique, budget, chronogramme… L'IA en extrait la fiche du projet, le cadre logique, les indicateurs, les activités, le budget et le chronogramme, que vous validez avant l'enregistrement.",
+        "Proposition, cadre logique, budget, chronogramme… Tracéo vous propose la fiche du projet, le cadre logique, les indicateurs, les activités, le budget et le chronogramme, que vous validez avant l'enregistrement.",
       choose: "Choisir des fichiers",
       drop: "ou déposez-les ici",
       optional:
@@ -434,11 +434,11 @@ export const fr = {
   documents: {
     title: "Documents du projet",
     intro:
-      "Importez la proposition de projet, le cadre logique ou le budget du bailleur. L'IA en déduit un cadre logique que vous validez avant qu'il soit enregistré.",
+      "Importez la proposition de projet, le cadre logique ou le budget du bailleur. Tracéo vous propose un cadre logique que vous validez avant qu'il soit enregistré.",
     upload: "Importer des documents",
     uploading: "Import en cours…",
     formats:
-      "PDF, Word, Excel, texte ou photo de page, 25 Mo maximum. Les pages scannées sont lues par l'IA.",
+      "PDF, Word, Excel, texte ou photo de page, 25 Mo maximum. Les pages scannées sont lues par Tracéo.",
     empty: "Aucun document importé.",
     pages: "{{count}} page(s)",
     page: "p. {{page}}",
@@ -456,7 +456,7 @@ export const fr = {
     noResult: "Aucun passage trouvé.",
   },
   proposal: {
-    title: "Proposition de l'IA",
+    title: "Proposition de Tracéo",
     extract: "Extraire le cadre logique",
     running: "Analyse des documents en cours, cela peut prendre quelques minutes…",
     needDocument: "Importez d'abord un document lisible.",
@@ -522,7 +522,7 @@ export const fr = {
     torTitle: "Termes de référence",
     torNone: "Pas encore de TdR pour cette activité.",
     torGenerate: "Générer les TdR",
-    torRunning: "Rédaction des TdR par l'IA…",
+    torRunning: "Tracéo prépare les TdR…",
     torOpen: "Ouvrir les TdR",
     torBlank: "TdR vierges",
     indicatorsTitle: "Indicateurs liés",
@@ -539,12 +539,12 @@ export const fr = {
   tor: {
     title: "Termes de référence des activités",
     intro:
-      "Chaque activité planifiée peut avoir ses TdR : rédigés par l'IA à partir du cadre logique, du budget et des documents, puis relus, soumis et approuvés.",
+      "Chaque activité planifiée peut avoir ses TdR : proposés par Tracéo à partir du cadre logique, du budget et des documents, puis relus, soumis et approuvés.",
     none: "Pas de TdR",
     noActivity: "Aucune activité dans le cadre logique.",
     open: "Ouvrir",
     generate: "Lancer la rédaction",
-    generateShort: "Rédiger avec l'IA",
+    generateShort: "Rédiger avec Tracéo",
     createBlank: "Partir d'un modèle vide",
     instructions: "Précisions pour la rédaction (facultatif)",
     instructionsPlaceholder: "Ex. : formation de 3 jours à Rutshuru, 40 participants, en mars",
@@ -656,9 +656,9 @@ export const fr = {
   report: {
     title: "Rapport narratif",
     intro:
-      "L'IA rédige le rapport de cette exécution à partir des notes, des comptes rendus, des TdR et des légendes des photos consenties. Chaque fait renvoie à sa source.",
+      "Tracéo vous propose le rapport de cette exécution à partir des notes, des comptes rendus, des TdR et des légendes des photos consenties. Chaque fait renvoie à sa source.",
     none: "Aucun rapport pour cette exécution.",
-    generate: "Rédiger le rapport avec l'IA",
+    generate: "Rédiger le rapport avec Tracéo",
     regenerate: "Rédiger à nouveau",
     confirmRegenerate:
       "Rédiger à nouveau ? Vos modifications seront remplacées (l'historique les garde).",
@@ -705,18 +705,18 @@ export const fr = {
     noActivity: "Ajoutez des activités au cadre logique pour suivre le projet.",
     disaggregation: "Répartition des participants",
     empty:
-      "Rien à afficher pour l'instant : commencez par le cadre logique, ou importez la proposition dans l'onglet Documents et IA.",
+      "Rien à afficher pour l'instant : commencez par le cadre logique, ou importez la proposition dans l'onglet Documents et Tracéo.",
   },
   orgDashboard: {
     summary: {
       title: "Synthèse",
       intro:
-        "L'IA résume en quelques phrases ce que montrent les chiffres affichés : ce qui a changé, ce qui mérite attention. Seuls les chiffres sont transmis.",
-      run: "Résumer avec l'IA",
+        "Tracéo vous propose un résumé en quelques phrases de ce que montrent les chiffres affichés : ce qui a changé, ce qui mérite attention. Seuls les chiffres sont transmis.",
+      run: "Résumer avec Tracéo",
       again: "Résumer à nouveau",
       running: "Synthèse en cours…",
       concerns: "Points d'attention",
-      hint: "Proposé par l'IA à partir des chiffres affichés : à vérifier avant de le reprendre.",
+      hint: "Proposé par Tracéo à partir des chiffres affichés : à vérifier avant de le reprendre.",
     },
     title: "Tableau de bord de l'organisation",
     year: "Année",
@@ -746,7 +746,7 @@ export const fr = {
   periodic: {
     title: "Rapports périodiques et bailleur",
     intro:
-      "Le rapport d'une période rassemble les rapports d'activité, le suivi des indicateurs, l'exécution budgétaire, les plaintes et retours et les leçons apprises. Les tableaux sont calculés, le texte est rédigé par l'IA avec ses sources.",
+      "Le rapport d'une période rassemble les rapports d'activité, le suivi des indicateurs, l'exécution budgétaire, les plaintes et retours et les leçons apprises. Les tableaux sont calculés, le texte est proposé par Tracéo avec ses sources.",
     new: "Nouveau rapport",
     empty: "Aucun rapport périodique pour l'instant.",
     kind: "Type de rapport",
@@ -759,7 +759,7 @@ export const fr = {
     start: "Début de la période",
     end: "Fin de la période",
     instructionsPlaceholder: "Ex. : format du bailleur, points à mettre en avant",
-    withAi: "Rédiger le texte avec l'IA",
+    withAi: "Rédiger le texte avec Tracéo",
     create: "Créer le rapport",
     back: "Tous les rapports",
     running: "Rédaction du rapport en cours, cela peut prendre une minute…",
@@ -769,7 +769,7 @@ export const fr = {
     trends: {
       title: "Tendances des retours",
       intro:
-        "L'IA regroupe les retours des 90 derniers jours par thème, repère les signaux faibles (le même problème dans plusieurs lieux) et propose des leçons apprises. Les retours sensibles ne lui sont pas transmis : ils sont seulement comptés.",
+        "Tracéo regroupe les retours des 90 derniers jours par thème, repère les signaux faibles (le même problème dans plusieurs lieux) et vous propose des leçons apprises. Les retours sensibles ne sont pas transmis : ils sont seulement comptés.",
       run: "Analyser les tendances",
       again: "Relancer l'analyse",
       running: "Analyse des retours en cours…",
@@ -789,7 +789,7 @@ export const fr = {
       lessonTag: "retours",
       more: "Voir tous les thèmes et les leçons proposées",
       less: "Réduire",
-      hint: "Proposé par l'IA à partir des retours : vérifiez sur le terrain avant d'en tirer des conclusions.",
+      hint: "Proposé par Tracéo à partir des retours : vérifiez sur le terrain avant d'en tirer des conclusions.",
     },
     showContact: "Voir le contact",
     title: "Plaintes et retours communautaires",
@@ -801,14 +801,14 @@ export const fr = {
     queued: "Retour gardé sur l'appareil : il sera envoyé dès le retour du réseau.",
     waiting_one: "{{count}} retour en attente d'envoi.",
     waiting_other: "{{count}} retours en attente d'envoi.",
-    classify: "Suggérer le type avec l'IA",
+    classify: "Suggérer le type avec Tracéo",
     classifying: "Analyse du retour…",
     suggestionHint: "Type et confidentialité mis à jour : vérifiez avant d'enregistrer.",
     refused:
       "Le modèle a refusé de lire ce retour : il décrit peut-être des violences ou des abus. Traitez-le comme sensible et classez-le à la main.",
     triage: {
       title: "Tri automatique",
-      hint: "Proposition de l'IA à partir du message reçu : le retour reste confidentiel et à qualifier jusqu'à votre décision.",
+      hint: "Proposition de Tracéo à partir du message reçu : le retour reste confidentiel et à qualifier jusqu'à votre décision.",
       apply: "Appliquer ce type",
     },
     sensitive: "Sensible",
@@ -942,7 +942,7 @@ export const fr = {
     count_other: "{{count}} leçons",
   },
   aiUsage: {
-    title: "Consommation IA",
+    title: "Consommation de l'assistant Tracéo",
     intro:
       "Chaque appel au modèle est journalisé avec son coût. Au-delà du plafond mensuel, les nouvelles demandes sont refusées jusqu'au mois suivant.",
     thisMonth: "Ce mois-ci",
@@ -996,15 +996,15 @@ export const fr = {
   },
   forms: {
     ai: {
-      open: "Proposer avec l'IA",
+      open: "Proposer avec Tracéo",
       request: "Que voulez-vous collecter ?",
       placeholder:
         "Ex. suivi post-distribution des kits NFI un mois après la distribution : réception, utilisation, satisfaction.",
       activity: "Activité concernée (ses TdR guident la proposition)",
-      hint: "Sont transmis à l'IA : votre demande, le titre du projet, ses indicateurs et les TdR de l'activité choisie. Rien n'est enregistré avant votre relecture.",
+      hint: "Sont transmis à l'assistant Tracéo : votre demande, le titre du projet, ses indicateurs et les TdR de l'activité choisie. Rien n'est enregistré avant votre relecture.",
       run: "Proposer un formulaire",
       running: "Préparation du formulaire, quelques secondes…",
-      review: "Formulaire proposé par l'IA : relisez chaque question, ajustez puis enregistrez.",
+      review: "Formulaire proposé par Tracéo : relisez chaque question, ajustez puis enregistrez.",
     },
     title_plural: "Formulaires de collecte",
     intro:
@@ -1066,7 +1066,7 @@ export const fr = {
   templates: {
     title: "Modèles de documents",
     intro:
-      "Sections, consignes de rédaction pour l'IA et mise en page des TdR et des rapports. Un modèle rattaché à un bailleur s'applique aux projets de ce bailleur ; sinon, le modèle par défaut de l'organisation, puis les sections intégrées.",
+      "Sections, consignes de rédaction pour Tracéo et mise en page des TdR et des rapports. Un modèle rattaché à un bailleur s'applique aux projets de ce bailleur ; sinon, le modèle par défaut de l'organisation, puis les sections intégrées.",
     kinds: {
       tor: "Termes de référence",
       report: "Rapports d'activité",
@@ -1086,10 +1086,10 @@ export const fr = {
     sectionCount_other: "{{count}} sections",
     sections: "Sections",
     sectionsHint:
-      "Dans l'ordre du document. Les sections calculées (budget, participants, tableaux) sont remplies par l'application, jamais par l'IA.",
+      "Dans l'ordre du document. Les sections calculées (budget, participants, tableaux) sont calculées à partir de vos données, jamais rédigées par l'assistant Tracéo.",
     sectionTitle: "Titre de la section",
-    guidance: "Consigne pour l'IA",
-    guidancePlaceholder: "Consigne pour l'IA (facultatif) : longueur, contenu attendu, ton…",
+    guidance: "Consigne pour Tracéo",
+    guidancePlaceholder: "Consigne pour Tracéo (facultatif) : longueur, contenu attendu, ton…",
     computed: "Calculée",
     up: "Monter",
     down: "Descendre",
@@ -1109,7 +1109,7 @@ export const fr = {
     nav: "Rédaction",
     option: "Option",
     intro:
-      "Préparez vos notes conceptuelles et propositions section par section. L'IA propose un texte, vous l'acceptez, le retouchez, le faites réécrire ou le rejetez : rien n'est retenu sans validation.",
+      "Préparez vos notes conceptuelles et propositions section par section. Tracéo vous propose un texte, vous l'acceptez, le retouchez, le faites réécrire ou le rejetez : rien n'est retenu sans validation.",
     new: "Nouveau brouillon",
     create: "Créer le brouillon",
     empty: "Aucun brouillon pour l'instant.",
@@ -1117,8 +1117,8 @@ export const fr = {
     progress: "{{validated}} sur {{total}} sections validées",
     emptySection: "Section à rédiger.",
     noVersions: "Aucune version retenue.",
-    writing: "L'IA rédige la section…",
-    instructions: "Consignes pour l'IA (facultatif)",
+    writing: "Tracéo prépare une proposition…",
+    instructions: "Consignes pour Tracéo (facultatif)",
     instructionsPlaceholder: "Exemple : insister sur la saison sèche, citer l'évaluation de 2025",
     oneCredit: "Chaque rédaction ou réécriture d'une section utilise 1 crédit de l'option.",
     readOnly:
@@ -1126,16 +1126,16 @@ export const fr = {
     confirmDelete: "Supprimer définitivement ce brouillon et l'historique de ses sections ?",
     kinds: { proposal: "Proposition de projet", concept_note: "Note conceptuelle" },
     states: { to_write: "À rédiger", proposed: "Proposée", validated: "Validée" },
-    origins: { ai: "IA", ai_edited: "IA retouchée", human: "Écrite à la main" },
+    origins: { ai: "Tracéo", ai_edited: "Tracéo, retouchée", human: "Écrite à la main" },
     proposal: {
-      ai: "Proposition de l'IA, à relire",
+      ai: "Proposition de Tracéo, à relire",
       human: "Texte proposé par un membre de l'équipe, à valider",
       toVerify: "À vérifier ou à fournir",
       questions: "Questions à l'équipe",
       waiting: "En attente de la validation d'un administrateur ou d'un chef de projet.",
     },
     actions: {
-      write: "Rédiger avec l'IA",
+      write: "Rédiger avec Tracéo",
       rewrite: "Faire réécrire",
       send: "Lancer la rédaction",
       edit: "Écrire moi-même",
@@ -1197,20 +1197,20 @@ export const fr = {
     "indicator.value_deleted": "Valeur d'indicateur supprimée",
     "document.uploaded": "Document importé",
     "document.deleted": "Document supprimé",
-    "ai.extraction_started": "Extraction IA lancée",
-    "ai.proposal_applied": "Proposition IA appliquée",
-    "ai.proposal_rejected": "Proposition IA rejetée",
-    "ai.tor_generation_started": "Rédaction IA de TdR lancée",
+    "ai.extraction_started": "Extraction par Tracéo lancée",
+    "ai.proposal_applied": "Proposition de Tracéo appliquée",
+    "ai.proposal_rejected": "Proposition de Tracéo rejetée",
+    "ai.tor_generation_started": "Proposition de TdR par Tracéo lancée",
     "tor.created": "TdR créés",
-    "tor.generated": "TdR rédigés par l'IA",
+    "tor.generated": "TdR rédigés par Tracéo",
     "tor.updated": "TdR modifiés",
     "tor.submitted": "TdR soumis",
     "tor.approved": "TdR approuvés",
     "tor.returned": "TdR renvoyés pour correction",
     "tor.reopened": "TdR rouverts",
     "tor.deleted": "TdR supprimés",
-    "ai.report_generation_started": "Rédaction IA de rapport lancée",
-    "report.generated": "Rapport rédigé par l'IA",
+    "ai.report_generation_started": "Proposition de rapport par Tracéo lancée",
+    "report.generated": "Rapport rédigé par Tracéo",
     "report.updated": "Rapport modifié",
     "report.submitted": "Rapport soumis",
     "report.approved": "Rapport approuvé",
@@ -1233,10 +1233,10 @@ export const fr = {
     "lesson.created": "Leçon ajoutée",
     "lesson.updated": "Leçon modifiée",
     "lesson.deleted": "Leçon supprimée",
-    "ai.periodic_generation_started": "Rédaction IA de rapport périodique lancée",
-    "ai.feedback_trends_started": "Analyse IA des tendances des retours lancée",
+    "ai.periodic_generation_started": "Proposition de rapport périodique par Tracéo lancée",
+    "ai.feedback_trends_started": "Analyse des tendances des retours par Tracéo lancée",
     "periodic.created": "Rapport périodique créé",
-    "periodic.generated": "Rapport périodique rédigé par l'IA",
+    "periodic.generated": "Rapport périodique rédigé par Tracéo",
     "periodic.updated": "Rapport périodique modifié",
     "periodic.submitted": "Rapport périodique soumis",
     "periodic.approved": "Rapport périodique approuvé",
@@ -1588,7 +1588,7 @@ export const fr = {
           title: "Planification",
           items: {
             extraction:
-              "Extraction par l'IA de la fiche du projet, du cadre logique, des indicateurs, du budget et du chronogramme depuis vos documents (PDF, Word, Excel, scans).",
+              "Extraction par Tracéo de la fiche du projet, du cadre logique, des indicateurs, du budget et du chronogramme depuis vos documents (PDF, Word, Excel, scans).",
             citations:
               "Chaque élément proposé cite son extrait ; les citations introuvables sont signalées « à vérifier ».",
             logframe:
@@ -1603,7 +1603,7 @@ export const fr = {
         execute: {
           title: "Mise en œuvre",
           items: {
-            tor: "Termes de référence rédigés par l'IA, éditeur riche, circuit de soumission et d'approbation.",
+            tor: "Termes de référence rédigés par Tracéo, éditeur riche, circuit de soumission et d'approbation.",
             offline:
               "Application installable, consultation et saisie hors ligne, file d'envoi automatique.",
             forms: "Formulaires de collecte personnalisés et soumissions depuis le terrain.",
@@ -1644,7 +1644,7 @@ export const fr = {
     pricing: {
       title: "Des tarifs simples, à la mesure de vos projets",
       subtitle:
-        "Payez au mois, à l'année, ou seulement quand vous utilisez l'IA. Toutes les formules commencent par un essai gratuit.",
+        "Payez au mois, à l'année, ou seulement quand vous utilisez l'assistant Tracéo. Toutes les formules commencent par un essai gratuit.",
       accountTypes: { individual: "Individuel", organization: "Organisation" },
       cycles: { monthly: "Mensuel", annual: "Annuel", usage: "À l'usage" },
       annualSaving: "2 mois offerts",
@@ -1652,7 +1652,7 @@ export const fr = {
       perYear: "/ an",
       perCredit: "/ crédit",
       annualEquivalent: "soit {{price}} par mois",
-      usageNote: "Packs de {{packs}} crédits. Un crédit = une génération IA.",
+      usageNote: "Packs de {{packs}} crédits. Un crédit = une proposition de Tracéo.",
       welcomeCredits: "{{count}} crédits offerts à l'inscription",
       trial: "{{days}} jours d'essai gratuit",
       choose: "Choisir {{plan}}",
@@ -1661,8 +1661,8 @@ export const fr = {
       members: "Jusqu'à {{count}} membres",
       membersOne: "1 utilisateur",
       membersUnlimited: "Membres illimités",
-      monthlyCredits: "{{count}} crédits IA par mois",
-      creditsOnDemand: "Crédits IA selon vos besoins",
+      monthlyCredits: "{{count}} crédits Tracéo par mois",
+      creditsOnDemand: "Crédits Tracéo selon vos besoins",
       allOf: "Tout {{plan}}, plus :",
       sameAs: "Toutes les fonctions de {{plan}}, avec des limites plus larges.",
       included: "Inclus",
@@ -1672,7 +1672,7 @@ export const fr = {
       limits: {
         projects: "Projets",
         members: "Membres",
-        ai: "Crédits IA par mois",
+        ai: "Crédits Tracéo par mois",
       },
       addonsTitle: "Options",
       addonsIntro: "Une option s'ajoute à n'importe quelle formule et se paie à part.",
@@ -1680,11 +1680,11 @@ export const fr = {
       faq: {
         credit: {
           q: "Qu'est-ce qu'un crédit ?",
-          a: "Un crédit couvre une génération par l'IA : l'analyse des documents d'un projet, la rédaction d'un TdR, d'un rapport d'activité ou d'un rapport périodique. La lecture des scans, la classification des retours et la recherche sont incluses.",
+          a: "Un crédit couvre une proposition de Tracéo : l'analyse des documents d'un projet, la rédaction d'un TdR, d'un rapport d'activité ou d'un rapport périodique. La lecture des scans, la classification des retours et la recherche sont incluses.",
         },
         trial: {
           q: "Que se passe-t-il à la fin de l'essai ?",
-          a: "Vos données restent consultables. Pour créer de nouveaux projets et utiliser l'IA, choisissez une formule depuis la page Abonnement de votre espace.",
+          a: "Vos données restent consultables. Pour créer de nouveaux projets et utiliser l'assistant Tracéo, choisissez une formule depuis la page Abonnement de votre espace.",
         },
         switch: {
           q: "Puis-je passer d'un compte individuel à un compte organisation ?",
@@ -1712,8 +1712,8 @@ export const fr = {
     accountType: { individual: "Compte individuel", organization: "Compte organisation" },
     features: {
       projects: "Projets, cadre logique, indicateurs, budget et chronogramme",
-      ai_extraction: "Extraction IA depuis vos documents de projet",
-      tor: "Termes de référence rédigés par l'IA",
+      ai_extraction: "Extraction par Tracéo depuis vos documents de projet",
+      tor: "Termes de référence rédigés par Tracéo",
       offline_collection: "Collecte terrain hors ligne",
       reports: "Rapports narratifs sourcés",
       dashboard: "Tableau de bord du projet",
@@ -1726,7 +1726,7 @@ export const fr = {
       org_lessons: "Leçons apprises de l'organisation",
       audit: "Journal d'audit",
       messaging: "SMS et WhatsApp avec les communautés",
-      project_drafting: "Rédaction de projets par un agent IA (option)",
+      project_drafting: "Rédaction de projets avec l'assistant Tracéo (option)",
     },
     status: {
       label: "Statut",
@@ -1746,7 +1746,7 @@ export const fr = {
     usage: "Utilisation",
     usageProjects: "Projets",
     usageMembers: "Membres",
-    usageAi: "Crédits IA ce mois-ci",
+    usageAi: "Crédits Tracéo ce mois-ci",
     change: "Changer de formule",
     renew: "Renouveler",
     buyCredits: "Acheter des crédits",
@@ -1800,7 +1800,7 @@ export const fr = {
       names: { project_drafting: "Rédaction de projets" },
       descriptions: {
         project_drafting:
-          "Un agent IA qui propose des idées de notes conceptuelles à partir de vos leçons apprises et de vos résultats, puis rédige vos propositions de projet avec vous.",
+          "L'assistant Tracéo vous propose des idées de notes conceptuelles à partir de vos leçons apprises et de vos résultats, puis rédige vos propositions de projet avec vous.",
       },
       status: {
         active: "Active",
@@ -1825,7 +1825,7 @@ export const fr = {
         "L'abonnement de cet espace a expiré. Prévenez l'administrateur de votre organisation pour continuer à saisir.",
       trial: "Essai gratuit : encore {{count}} jour(s).",
       expired: "L'abonnement de cet espace a expiré.",
-      noCredits: "Plus de crédits IA disponibles.",
+      noCredits: "Plus de crédits Tracéo disponibles.",
       action: "Voir l'abonnement",
     },
     locked: {
@@ -1838,7 +1838,7 @@ export const fr = {
         forms:
           "Concevez vos propres questionnaires et recevez les soumissions du terrain, même hors ligne.",
         periodic_reports:
-          "Agrégez les données de toute une période en rapports trimestriels ou annuels rédigés par l'IA.",
+          "Agrégez les données de toute une période en rapports trimestriels ou annuels rédigés par Tracéo.",
         team: "Invitez votre équipe et donnez à chacun un rôle adapté.",
         templates: "Partagez les modèles de documents de votre organisation et de vos bailleurs.",
         org_lessons: "Retrouvez les leçons apprises de tous vos projets.",
@@ -2200,7 +2200,7 @@ export const fr = {
       paid: "Total payé",
     },
     since: "depuis le {{date}}",
-    usageLine: "Projets : {{projects}} · Membres : {{members}} · Crédits IA du mois : {{credits}}",
+    usageLine: "Projets : {{projects}} · Membres : {{members}} · Crédits Tracéo du mois : {{credits}}",
     manage: "Gérer",
     manageOf: "Gérer l'abonnement de {{name}}",
     empty: "Aucun espace ne correspond à ces filtres.",

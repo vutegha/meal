@@ -452,8 +452,8 @@ async def ai_block_reason(session: AsyncSession, org_id: UUID, purpose: str) -> 
         is False
     ):
         return (
-            "L'IA est désactivée pour cet espace (page Données personnelles) : aucun texte "
-            "n'est envoyé aux fournisseurs d'IA."
+            "L'assistant Tracéo est désactivé pour cet espace (page Données personnelles) : aucun "
+            "texte n'est envoyé aux fournisseurs d'IA."
         )
     sub = await session.scalar(select(Subscription).where(Subscription.organization_id == org_id))
     if sub is None:
@@ -461,7 +461,7 @@ async def ai_block_reason(session: AsyncSession, org_id: UUID, purpose: str) -> 
     if effective_status(sub) == "expired":
         return (
             "L'abonnement de cet espace a expiré : renouvelez-le depuis la page Abonnement "
-            "pour utiliser l'IA."
+            "pour utiliser l'assistant Tracéo."
         )
     addon = next((a for a in addons().values() if purpose in a.purposes), None)
     if addon is not None:
@@ -488,8 +488,8 @@ async def ai_block_reason(session: AsyncSession, org_id: UUID, purpose: str) -> 
     quota = PLANS[sub.plan].monthly_credits
     if await credits_used_this_month(session, org_id) >= quota:
         return (
-            f"Les {quota} crédits IA du mois sont utilisés : ils se renouvellent le 1er du mois, "
-            "ou passez à une formule supérieure depuis la page Abonnement."
+            f"Les {quota} crédits Tracéo du mois sont utilisés : ils se renouvellent le 1er du "
+            "mois, ou passez à une formule supérieure depuis la page Abonnement."
         )
     return None
 
