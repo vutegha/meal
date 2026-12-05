@@ -61,37 +61,49 @@ export function HomePage() {
 
       <TrustedBy />
 
-      <section className="px-4 pt-16">
-        <SectionTitle title={t("site.home.videoTitle")} intro={t("site.home.videoIntro")} />
-        <div className="mx-auto mt-8 max-w-4xl overflow-hidden rounded-xl border border-slate-200 bg-ink shadow-xl shadow-brand-900/10">
-          <video
-            controls
-            preload="none"
-            playsInline
-            poster="/site/videos/traceo-presentation-poster.jpg"
-            aria-label={t("site.home.videoLabel")}
-            className="aspect-video w-full"
-          >
-            <source src="/site/videos/traceo-presentation-16x9.mp4" type="video/mp4" />
-          </video>
-        </div>
-      </section>
-
       <section className="px-4 py-16">
-        <SectionTitle title={t("site.home.cycleTitle")} intro={t("site.home.cycleIntro")} />
-        <ol className="mx-auto mt-10 grid max-w-6xl gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((step, index) => (
-            <li key={step} className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <span className="flex size-9 items-center justify-center rounded-full bg-brand-700 font-semibold text-white">
-                {index + 1}
-              </span>
-              <h3 className="mt-4 text-lg font-semibold text-slate-900">
-                {t(`site.home.steps.${step}.title`)}
-              </h3>
-              <p className="mt-2 text-sm text-slate-600">{t(`site.home.steps.${step}.text`)}</p>
-            </li>
-          ))}
-        </ol>
+        <div className="mx-auto grid max-w-6xl items-start gap-12 lg:grid-cols-2">
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              {t("site.home.videoTitle")}
+            </h2>
+            <p className="mt-3 text-slate-600">{t("site.home.videoIntro")}</p>
+            <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-ink shadow-xl shadow-brand-900/10">
+              <video
+                controls
+                preload="none"
+                playsInline
+                poster="/site/videos/traceo-presentation-poster.jpg"
+                aria-label={t("site.home.videoLabel")}
+                className="aspect-video w-full"
+              >
+                <source src="/site/videos/traceo-presentation-16x9.mp4" type="video/mp4" />
+              </video>
+            </div>
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              {t("site.home.cycleTitle")}
+            </h2>
+            <p className="mt-3 text-slate-600">{t("site.home.cycleIntro")}</p>
+            <ol className="mt-6 grid gap-4 sm:grid-cols-2">
+              {STEPS.map((step, index) => (
+                <li
+                  key={step}
+                  className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+                >
+                  <span className="flex size-8 items-center justify-center rounded-full bg-brand-700 font-semibold text-white">
+                    {index + 1}
+                  </span>
+                  <h3 className="mt-3 text-base font-semibold text-slate-900">
+                    {t(`site.home.steps.${step}.title`)}
+                  </h3>
+                  <p className="mt-1 text-sm text-slate-600">{t(`site.home.steps.${step}.text`)}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
       </section>
 
       <section className="bg-brand-900 px-4 py-16 text-white">
