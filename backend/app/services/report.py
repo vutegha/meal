@@ -308,6 +308,8 @@ async def run_report_generation(session: AsyncSession, job: Job) -> dict[str, An
     plan = await templates.resolve(
         session, project, "report", REPORT_SECTIONS, report.template_id if report else None
     )
+    if model := templates.model_block(plan):
+        context = f"{context}\n{model}"
     result = await call_structured(
         session,
         organization_id=project.organization_id,

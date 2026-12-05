@@ -3778,6 +3778,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/tors/{tor_id}/elaborate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Elaborate Section
+     * @description « Élaborer plus » : Tracéo propose une version approfondie d'une section des TdR.
+     */
+    post: operations["elaborate_section_api_v1_orgs__org_id__projects__project_id__tors__tor_id__elaborate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/tors/{tor_id}/export.{fmt}": {
     parameters: {
       query?: never;
@@ -4032,7 +4052,8 @@ export interface paths {
     /**
      * Import Template
      * @description Modèle proposé à partir d'un document téléversé (Word, PDF texte, .txt) : ses titres
-     *     deviennent les sections, son contenu type la consigne de chacune. Rien n'est enregistré :
+     *     deviennent les sections, son contenu type la consigne de chacune, et son texte est gardé
+     *     avec le modèle pour que Tracéo en reprenne aussi le fond. Rien n'est enregistré :
      *     l'équipe relit la proposition, puis l'enregistre comme un modèle saisi à la main.
      */
     post: operations["import_template_api_v1_orgs__org_id__templates_import_post"];
@@ -5726,6 +5747,17 @@ export interface components {
       title?: string | null;
       /** Zones */
       zones?: string[] | null;
+    };
+    /** ElaborateIn */
+    ElaborateIn: {
+      /**
+       * Instructions
+       * @description Ce que la personne veut voir approfondi
+       * @default
+       */
+      instructions: string;
+      /** Section Key */
+      section_key: string;
     };
     /**
      * EmailCodeSent
@@ -10014,6 +10046,16 @@ export interface components {
       name: string;
       /** Sections */
       sections: components["schemas"]["TemplateSection"][];
+      /**
+       * Source Name
+       * @default
+       */
+      source_name: string;
+      /**
+       * Source Text
+       * @default
+       */
+      source_text: string;
     };
     /** TemplateLayout */
     TemplateLayout: {
@@ -10059,6 +10101,13 @@ export interface components {
       name: string;
       /** Sections */
       sections: components["schemas"]["TemplateSection"][];
+      /**
+       * Source Chars
+       * @default 0
+       */
+      source_chars: number;
+      /** Source Name */
+      source_name: string;
     };
     /** TemplateSection */
     TemplateSection: {
@@ -10083,6 +10132,10 @@ export interface components {
       name?: string | null;
       /** Sections */
       sections?: components["schemas"]["TemplateSection"][] | null;
+      /** Source Name */
+      source_name?: string | null;
+      /** Source Text */
+      source_text?: string | null;
     };
     /** TestimonialIn */
     TestimonialIn: {
@@ -10274,6 +10327,8 @@ export interface components {
     };
     /** TorUpdate */
     TorUpdate: {
+      /** From Traceo */
+      from_traceo?: string[];
       /** Sections */
       sections: components["schemas"]["TorSection"][];
       /** Title */
@@ -19051,6 +19106,43 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["TorOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  elaborate_section_api_v1_orgs__org_id__projects__project_id__tors__tor_id__elaborate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        tor_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ElaborateIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JobOut"];
         };
       };
       /** @description Validation Error */

@@ -32,6 +32,7 @@ ERRORS: dict[str, str] = {
         "No readable text: scanned document? Import a Word, text PDF or .txt version"
     ),
     "Élément introuvable": "Item not found",
+    "Cette section ne peut pas être approfondie.": "This section cannot be expanded.",
     "Aucune section repérée dans ce document : donnez des titres à ses parties (styles Titre 1 ou Titre 2 de Word, ou titres numérotés), puis réessayez": (
         "No sections found in this document: give its parts headings (Word Heading 1 or Heading 2 styles, or numbered headings), then try again"
     ),
@@ -640,6 +641,8 @@ TEXTS: dict[str, str] = {
     "Modification": "Edited",
     "Rédigé par l'IA": "Drafted by AI",
     "Rédigé par Tracéo": "Drafted by Tracéo",
+    "Section approfondie par Tracéo": "Section expanded by Tracéo",
+    "l'approfondissement de la section du TdR": "expanding the ToR section",
     "Modèle importé : {name}": "Imported template: {name}",
     "Tableaux recalculés": "Tables recalculated",
     # Termes de référence
