@@ -39,13 +39,13 @@ test("du site public à l'abonnement d'un compte individuel", async ({ page }) =
   await expect(page.getByText("Crédits restants")).toBeVisible();
   await expect(page.getByRole("cell", { name: /Solo · À l'usage · 10 crédits/ })).toBeVisible();
   const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: /Télécharger la facture WM-/ }).click();
+  await page.getByRole("button", { name: /Télécharger la facture TR-/ }).click();
   expect((await download).suggestedFilename()).toMatch(/^facture-TR-\d{4}-\d{6}\.pdf$/);
 
   // Virement annoncé : en attente, avec une référence, annulable
   await page.getByRole("radio", { name: "Virement bancaire" }).click();
   await page.getByRole("button", { name: "Annoncer un paiement de 20 $US" }).click();
-  await expect(page.getByText(/Paiement annoncé \(réf\. WM-/)).toBeVisible();
+  await expect(page.getByText(/Paiement annoncé \(réf\. TR-/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Paiements en attente" })).toBeVisible();
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Annuler ce paiement" }).click();
