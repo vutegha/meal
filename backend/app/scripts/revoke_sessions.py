@@ -31,6 +31,8 @@ async def main(args: list[str]) -> None:
                 if user.totp_secret and crypto.decrypt(user.totp_secret) is None:
                     user.totp_secret = None
                     user.totp_enabled_at = None
+                    user.totp_last_step = None
+                    user.totp_recovery_codes = []
                     cleared += 1
         await session.commit()
     closed = result.rowcount  # type: ignore[attr-defined]

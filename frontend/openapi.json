@@ -24,7 +24,7 @@
           "code": {
             "anyOf": [
               {
-                "maxLength": 10,
+                "maxLength": 16,
                 "type": "string"
               },
               {
@@ -366,6 +366,18 @@
       },
       "AdminPaymentRefund": {
         "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "maxLength": 16,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
           "note": {
             "maxLength": 500,
             "minLength": 3,
@@ -7281,7 +7293,7 @@
           "otp": {
             "anyOf": [
               {
-                "maxLength": 10,
+                "maxLength": 16,
                 "type": "string"
               },
               {
@@ -7373,6 +7385,11 @@
             "default": false,
             "title": "Phone Alerts",
             "type": "boolean"
+          },
+          "recovery_codes_left": {
+            "default": 0,
+            "title": "Recovery Codes Left",
+            "type": "integer"
           },
           "totp_enabled": {
             "default": false,
@@ -10141,6 +10158,23 @@
         "title": "PublisherOut",
         "type": "object"
       },
+      "RecoveryCodesOut": {
+        "description": "Codes de secours, montrés une seule fois : seule leur empreinte est gardée.",
+        "properties": {
+          "recovery_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Recovery Codes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "recovery_codes"
+        ],
+        "title": "RecoveryCodesOut",
+        "type": "object"
+      },
       "ReferenceIn": {
         "properties": {
           "name": {
@@ -12313,7 +12347,7 @@
       "TotpCodeIn": {
         "properties": {
           "code": {
-            "maxLength": 10,
+            "maxLength": 16,
             "minLength": 6,
             "title": "Code",
             "type": "string"
@@ -13166,7 +13200,7 @@
     },
     "/api/v1/admin/messaging/test": {
       "post": {
-        "description": "Envoi d'essai à un numéro ou une adresse donnés par l'équipe de la plateforme.",
+        "description": "Envoi d'essai à un numéro ou une adresse donnés par l'équipe de la plateforme ; inscrit\nau journal de la plateforme avec le destinataire masqué.",
         "operationId": "send_test_api_v1_admin_messaging_test_post",
         "requestBody": {
           "content": {
@@ -14880,6 +14914,7 @@
     },
     "/api/v1/auth/totp/enable": {
       "post": {
+        "description": "Active la double authentification et remet les codes de secours, montrés une fois.",
         "operationId": "totp_enable_api_v1_auth_totp_enable_post",
         "requestBody": {
           "content": {
@@ -14892,7 +14927,14 @@
           "required": true
         },
         "responses": {
-          "204": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodesOut"
+                }
+              }
+            },
             "description": "Successful Response"
           },
           "422": {
@@ -14912,6 +14954,53 @@
           }
         ],
         "summary": "Totp Enable",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/totp/recovery-codes": {
+      "post": {
+        "description": "Remplace les codes de secours (les anciens ne valent plus rien).",
+        "operationId": "totp_recovery_codes_api_v1_auth_totp_recovery_codes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TotpCodeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecoveryCodesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Totp Recovery Codes",
         "tags": [
           "auth"
         ]

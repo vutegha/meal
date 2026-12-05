@@ -129,11 +129,11 @@ export const adminApi = {
         body: { note },
       }),
     ),
-  refund: (paymentId: string, note: string) =>
+  refund: (paymentId: string, note: string, code?: string) =>
     unwrap(
       client.POST("/api/v1/admin/payments/{payment_id}/refund", {
         params: { path: { payment_id: paymentId } },
-        body: { note },
+        body: { note, ...(code ? { code } : {}) },
       }),
     ),
   record: (orgId: string, body: AdminPaymentRecord) =>

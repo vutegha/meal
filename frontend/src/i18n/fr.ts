@@ -25,7 +25,8 @@ export const fr = {
   },
   auth: {
     otpCode: "Code de vérification",
-    otpHint: "Les 6 chiffres affichés par votre application d'authentification.",
+    otpHint:
+      "Les 6 chiffres affichés par votre application d'authentification, ou un code de secours.",
     forgotLink: "Mot de passe oublié ?",
     forgotTitle: "Mot de passe oublié",
     forgotIntro:
@@ -205,6 +206,16 @@ export const fr = {
     totpManual: "Ou saisissez cette clé :",
     totpConfirm: "Confirmer",
     totpDisable: "Désactiver",
+    recoveryHint: "Ou l'un de vos codes de secours (xxxxx-xxxxx).",
+    recoveryTitle: "Codes de secours",
+    recoveryIntro:
+      "Si vous perdez votre téléphone, chacun de ces codes remplace une fois le code de l'application. Notez-les ou imprimez-les maintenant : ils ne seront plus affichés.",
+    recoveryLeft: "Codes de secours restants : {{count}}",
+    recoveryLow: "Il vous reste peu de codes de secours : créez-en de nouveaux.",
+    recoveryRenew: "Créer de nouveaux codes de secours",
+    recoveryRenewHint: "Les anciens codes ne vaudront plus rien.",
+    recoveryCopy: "Copier les codes",
+    recoveryDone: "J'ai noté mes codes",
     sessions: "Sessions ouvertes",
     unknownDevice: "Appareil inconnu",
     thisDevice: "cet appareil",
@@ -1989,10 +2000,16 @@ export const fr = {
       searchPlaceholder: "Espace, e-mail, référence ou reçu",
       confirm: "Confirmer la réception",
       confirmOf: "Confirmer la réception du paiement {{reference}}",
-      confirmPrompt:
-        "Confirmer la réception du paiement {{reference}} ? La formule s'appliquera à l'espace. Note (facultative) :",
+      confirmIntro:
+        "Vérifiez que l'argent est bien arrivé : la formule s'appliquera à l'espace et une facture sera émise.",
       refund: "Rembourser",
-      refundPrompt: "Motif du remboursement du reçu {{number}} :",
+      refundOf: "Rembourser le paiement {{number}}",
+      refundIntro:
+        "Geste irréversible : le paiement passe à « remboursé » et les crédits achetés non utilisés sont retirés. La formule n'est pas retirée d'office.",
+      refundReason: "Motif du remboursement",
+      refundSubmit: "Confirmer le remboursement",
+      internalNote: "Note (facultative)",
+      noteHint: "Visible seulement par l'équipe de la plateforme.",
       empty: "Aucun paiement ne correspond à ces filtres.",
     },
     record: {

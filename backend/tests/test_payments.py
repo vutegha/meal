@@ -1,8 +1,11 @@
+import time
 from typing import Any
 
 from httpx import AsyncClient
+from sqlalchemy import text
 
-from tests.conftest import register
+from app.core import crypto
+from tests.conftest import owner_engine, register
 from tests.test_admin import platform_admin
 from tests.test_billing import billing_of, signup
 
@@ -141,6 +144,8 @@ async def test_admin_records_and_refunds_payments(client: AsyncClient) -> None:
         await client.get(f"/api/v1/orgs/{ctx['org_id']}/billing/payments", headers=ctx["headers"])
     ).json()
     assert [p["status"] for p in payments] == ["refunded"]
+    # La note de l'équipe (motif, remise) ne sort pas du back-office.
+    assert [p["note"] for p in payments] == [""]
 
     # Réservé à l'administration de la plateforme
     r = await client.post(
@@ -149,3 +154,33 @@ async def test_admin_records_and_refunds_payments(client: AsyncClient) -> None:
         json={"note": "Moi-même"},
     )
     assert r.status_code == 404
+
+
+async def test_refund_asks_again_for_the_two_factor_code(client: AsyncClient) -> None:
+    admin = await platform_admin(client)
+    ctx = await signup(client, "mfa@x.org", account_type="individual", cycle="usage")
+    r = await client.post(
+        f"/api/v1/admin/subscriptions/{ctx['org_id']}/payments",
+        headers=admin["headers"],
+        json={"plan": "solo", "cycle": "usage", "pack": 50, "method": "cash"},
+    )
+    payment = r.json()
+    secret = crypto.new_totp_secret()
+    async with owner_engine.begin() as conn:
+        await conn.execute(
+            text(
+                "UPDATE users SET totp_secret = :s, totp_enabled_at = now() "
+                "WHERE email = 'ops@wemeal.org'"
+            ),
+            {"s": crypto.encrypt(secret)},
+        )
+    url = f"/api/v1/admin/payments/{payment['id']}/refund"
+    r = await client.post(url, headers=admin["headers"], json={"note": "Doublon"})
+    assert r.status_code == 422
+    r = await client.post(
+        url,
+        headers=admin["headers"],
+        json={"note": "Doublon", "code": crypto.totp_now(secret, at=time.time())},
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["status"] == "refunded"

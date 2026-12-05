@@ -5,7 +5,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import AuditLog
+from app.models import AuditLog, PlatformAuditLog
 
 
 def record(
@@ -23,6 +23,30 @@ def record(
         AuditLog(
             organization_id=organization_id,
             actor_id=actor_id,
+            action=action,
+            entity_type=entity_type,
+            entity_id=entity_id,
+            data=data or {},
+        )
+    )
+
+
+def platform(
+    session: AsyncSession,
+    *,
+    actor_id: UUID | None,
+    action: str,
+    entity_type: str,
+    entity_id: UUID | None = None,
+    organization_id: UUID | None = None,
+    data: dict[str, Any] | None = None,
+) -> None:
+    """Inscrit un geste du back-office au journal de la plateforme (validé avec la transaction).
+    Les notes internes de l'équipe vont ici, jamais dans le journal de l'organisation."""
+    session.add(
+        PlatformAuditLog(
+            actor_id=actor_id,
+            organization_id=organization_id,
             action=action,
             entity_type=entity_type,
             entity_id=entity_id,

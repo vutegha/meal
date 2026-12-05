@@ -216,13 +216,19 @@ it("renvoie les autres comptes vers leur espace", async () => {
 
 it("confirme un virement reçu depuis la page Paiements", async () => {
   setup(true, "/back-office/paiements");
-  vi.stubGlobal("prompt", () => "Reçu sur le compte");
   const user = userEvent.setup();
   const line = (await screen.findByText("WM-1A2B3C4D")).closest("tr")!;
   expect(within(line).getByText("En attente")).toBeInTheDocument();
   await user.click(
     within(line).getByRole("button", { name: "Confirmer la réception du paiement WM-1A2B3C4D" }),
   );
+  // Un récapitulatif s'ouvre avant l'action, sans boîte de dialogue du navigateur.
+  const panel = screen.getByRole("region", {
+    name: "Confirmer la réception du paiement WM-1A2B3C4D",
+  });
+  await user.type(within(panel).getByLabelText("Note (facultative)"), "Reçu sur le compte");
+  expect(patched).toBeNull();
+  await user.click(within(panel).getByRole("button", { name: "Confirmer la réception" }));
   await waitFor(() => expect(patched?.url).toContain("/api/v1/admin/payments/pay-1/confirm"));
   expect(patched?.body).toEqual({ note: "Reçu sur le compte" });
 });

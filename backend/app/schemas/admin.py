@@ -90,6 +90,8 @@ class AdminPaymentConfirm(BaseModel):
 
 class AdminPaymentRefund(BaseModel):
     note: str = Field(min_length=3, max_length=500)
+    # Code de double authentification (ou de secours), redemandé avant de rembourser.
+    code: str | None = Field(default=None, max_length=16)
 
 
 class AdminPaymentRecord(BaseModel):

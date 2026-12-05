@@ -58,7 +58,6 @@ export function LoginPage() {
           <Field
             label={t("auth.otpCode")}
             hint={t("auth.otpHint")}
-            inputMode="numeric"
             autoComplete="one-time-code"
             required
             autoFocus

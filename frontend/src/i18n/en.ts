@@ -26,7 +26,7 @@ export const en: Messages = {
   },
   auth: {
     otpCode: "Verification code",
-    otpHint: "The 6 digits shown by your authenticator app.",
+    otpHint: "The 6 digits shown by your authenticator app, or a recovery code.",
     forgotLink: "Forgot your password?",
     forgotTitle: "Forgot password",
     forgotIntro:
@@ -203,6 +203,16 @@ export const en: Messages = {
     totpManual: "Or enter this key:",
     totpConfirm: "Confirm",
     totpDisable: "Turn off",
+    recoveryHint: "Or one of your recovery codes (xxxxx-xxxxx).",
+    recoveryTitle: "Recovery codes",
+    recoveryIntro:
+      "If you lose your phone, each of these codes replaces the app code once. Write them down or print them now: they will not be shown again.",
+    recoveryLeft: "Recovery codes left: {{count}}",
+    recoveryLow: "You have few recovery codes left: create new ones.",
+    recoveryRenew: "Create new recovery codes",
+    recoveryRenewHint: "The old codes will stop working.",
+    recoveryCopy: "Copy the codes",
+    recoveryDone: "I have saved my codes",
     sessions: "Open sessions",
     unknownDevice: "Unknown device",
     thisDevice: "this device",
@@ -1965,10 +1975,16 @@ export const en: Messages = {
       searchPlaceholder: "Workspace, email, reference or receipt",
       confirm: "Confirm receipt",
       confirmOf: "Confirm receipt of payment {{reference}}",
-      confirmPrompt:
-        "Confirm receipt of payment {{reference}}? The plan will apply to the workspace. Note (optional):",
+      confirmIntro:
+        "Check that the money has actually arrived: the plan will apply to the workspace and an invoice will be issued.",
       refund: "Refund",
-      refundPrompt: "Reason for refunding receipt {{number}}:",
+      refundOf: "Refund payment {{number}}",
+      refundIntro:
+        "This cannot be undone: the payment becomes “refunded” and unused purchased credits are removed. The plan is not withdrawn automatically.",
+      refundReason: "Reason for the refund",
+      refundSubmit: "Confirm the refund",
+      internalNote: "Note (optional)",
+      noteHint: "Only visible to the platform team.",
       empty: "No payment matches these filters.",
     },
     record: {

@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
 from sqlalchemy import (
+    BigInteger,
     DateTime,
     Enum,
     ForeignKey,
@@ -12,6 +13,7 @@ from sqlalchemy import (
     UniqueConstraint,
     false,
     func,
+    text,
     true,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -73,6 +75,12 @@ class User(IdMixin, TimestampMixin, Base):
     # Double authentification (TOTP) : secret chiffré (core/crypto.py), actif une fois confirmé.
     totp_secret: Mapped[str | None] = mapped_column(String(255))
     totp_enabled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Dernière période TOTP acceptée : un même code ne sert qu'une fois.
+    totp_last_step: Mapped[int | None] = mapped_column(BigInteger)
+    # Codes de secours (empreintes HMAC), chacun utilisable une fois si le téléphone est perdu.
+    totp_recovery_codes: Mapped[list[str]] = mapped_column(
+        JSONB, default=list, server_default=text("'[]'::jsonb")
+    )
     # Langue de l'interface choisie par la personne (fr, en) ; vide : celle de l'appareil.
     language: Mapped[str | None] = mapped_column(String(8))
     # E-mails de notification : alertes sans attendre (retour sensible, délai dépassé) et

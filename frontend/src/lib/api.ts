@@ -47,6 +47,7 @@ export interface Me extends User {
   /** Mot de passe initial fixé par un administrateur : à remplacer. */
   must_change_password: boolean;
   totp_enabled: boolean;
+  recovery_codes_left: number;
   /** Administrateur sans double authentification. */
   mfa_recommended: boolean;
   /** E-mails de notification : alertes immédiates et résumé du lundi. */
@@ -84,6 +85,10 @@ export interface UserSessionInfo {
   rotated_at: string | null;
   user_agent: string;
   current: boolean;
+}
+
+export interface RecoveryCodes {
+  recovery_codes: string[];
 }
 
 export interface TotpSetup {
@@ -263,7 +268,9 @@ export const api = {
   resetPassword: (token: string, new_password: string) =>
     request<Tokens>("/auth/password/reset", json("POST", { token, new_password })),
   totpSetup: () => request<TotpSetup>("/auth/totp/setup", { method: "POST" }),
-  totpEnable: (code: string) => request<void>("/auth/totp/enable", json("POST", { code })),
+  totpEnable: (code: string) => request<RecoveryCodes>("/auth/totp/enable", json("POST", { code })),
+  totpRecoveryCodes: (code: string) =>
+    request<RecoveryCodes>("/auth/totp/recovery-codes", json("POST", { code })),
   totpDisable: (code: string) => request<void>("/auth/totp/disable", json("POST", { code })),
   deleteAccount: (password: string, code?: string) =>
     request<void>("/auth/me/delete", json("POST", { password, code: code || undefined })),

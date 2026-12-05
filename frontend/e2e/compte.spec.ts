@@ -3,13 +3,13 @@ import { createHmac } from "node:crypto";
 import { expect, test } from "@playwright/test";
 
 // Code TOTP (RFC 6238) calculé comme le ferait l'application d'authentification.
-function totp(secret: string): string {
+function totp(secret: string, steps = 0): string {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
   let bits = "";
   for (const char of secret) bits += alphabet.indexOf(char).toString(2).padStart(5, "0");
   const key = Buffer.from(bits.match(/.{8}/g)!.map((byte) => parseInt(byte, 2)));
   const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000) + steps));
   const digest = createHmac("sha1", key).update(counter).digest();
   const offset = digest[digest.length - 1]! & 0x0f;
   return String((digest.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, "0");
@@ -36,8 +36,12 @@ test("mot de passe changé et double authentification", async ({ page }) => {
   await page.getByRole("button", { name: "Activer" }).click();
   await expect(page.getByAltText("QR code de la double authentification")).toBeVisible();
   const secret = (await page.locator("code").textContent())!.trim();
-  await page.getByLabel("Code de vérification").fill(totp(secret));
+  // Code de la période précédente (encore accepté) : celui de la connexion restera neuf, car un
+  // code ne sert qu'une fois.
+  await page.getByLabel("Code de vérification").fill(totp(secret, -1));
   await page.getByRole("button", { name: "Confirmer" }).click();
+  await expect(page.getByRole("heading", { name: "Codes de secours" })).toBeVisible();
+  await page.getByRole("button", { name: "J'ai noté mes codes" }).click();
   await expect(page.getByText(/Active : un code vous est demandé/)).toBeVisible();
 
   await page.getByRole("button", { name: "Se déconnecter" }).click();

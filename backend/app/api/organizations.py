@@ -23,7 +23,7 @@ from app.schemas.organization import (
     my_organization,
 )
 from app.services import accounts, audit, billing, passwords
-from app.services.organizations import create_organization
+from app.services.organizations import PLATFORM_ADMIN_NOT_MEMBER, create_organization
 
 router = APIRouter(prefix="/orgs", tags=["organisations"])
 
@@ -139,6 +139,8 @@ async def add_member(
         )
         session.add(user)
         await session.flush()
+    elif user.is_platform_admin:
+        raise HTTPException(status.HTTP_409_CONFLICT, PLATFORM_ADMIN_NOT_MEMBER)
     elif await session.scalar(
         select(Membership.id).where(
             Membership.organization_id == org_id, Membership.user_id == user.id
