@@ -194,8 +194,7 @@ function EditForm({
   const save = useMutation({
     mutationFn: () =>
       profilesApi.updatePerson(orgId, person.user_id, {
-        job_title: jobTitle,
-        duty_station: station,
+        ...(person.can_edit_position ? { job_title: jobTitle, duty_station: station } : {}),
         skills: skills
           .split(",")
           .map((s) => s.trim())
@@ -218,15 +217,20 @@ function EditForm({
             label={t("person.fields.jobTitle")}
             maxLength={120}
             value={jobTitle}
+            disabled={!person.can_edit_position}
             onChange={(e) => setJobTitle(e.target.value)}
           />
           <Field
             label={t("person.fields.dutyStation")}
             maxLength={120}
             value={station}
+            disabled={!person.can_edit_position}
             onChange={(e) => setStation(e.target.value)}
           />
         </div>
+        {!person.can_edit_position && (
+          <p className="text-xs text-slate-500">{t("person.fields.positionByAdmin")}</p>
+        )}
         <Field
           label={t("person.fields.skills")}
           hint={t("person.fields.skillsHint")}

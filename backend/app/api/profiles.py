@@ -144,6 +144,7 @@ async def _person_profile(
         skills=list(membership.skills or []),
         member_since=membership.created_at,
         can_edit=own or admin,
+        can_edit_position=admin,
         projects=project_list,
         activities=[
             PersonActivity(
@@ -185,6 +186,13 @@ async def update_person_profile(
         )
     membership, user = await _person(session, org_id, user_id)
     changes = body.model_dump(exclude_unset=True, exclude_none=True)
+    # La fonction et le lieu d'affectation engagent l'organisation (et guident le rôle proposé) :
+    # la personne ne complète elle-même que ses compétences.
+    if viewer.role != Role.ADMIN and changes.keys() & {"job_title", "duty_station"}:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Seul l'administrateur modifie la fonction et le lieu d'affectation",
+        )
     if "skills" in changes:
         # Sans doublon, dans l'ordre saisi.
         changes["skills"] = list(dict.fromkeys(s for s in changes["skills"] if s))

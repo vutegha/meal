@@ -11208,6 +11208,10 @@
             "title": "Can Edit",
             "type": "boolean"
           },
+          "can_edit_position": {
+            "title": "Can Edit Position",
+            "type": "boolean"
+          },
           "duty_station": {
             "title": "Duty Station",
             "type": "string"
@@ -11269,6 +11273,7 @@
           "skills",
           "member_since",
           "can_edit",
+          "can_edit_position",
           "projects",
           "activities",
           "activities_done"

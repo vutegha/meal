@@ -10,7 +10,6 @@ import {
   type TemplateKind,
   templatesApi,
 } from "@/lib/api";
-import { permissions } from "@/lib/permissions";
 import { builtinTemplatesQuery, projectsQuery, templatesQuery } from "@/lib/queries";
 import { move, sectionKey, startTemplate } from "@/lib/templates";
 
@@ -252,7 +251,8 @@ function TemplateForm({
 export function TemplatesPage() {
   const { t } = useTranslation();
   const { orgId, role } = useCurrentOrg();
-  const canEdit = permissions.manageProjects(role);
+  // Modèles communs à l'organisation : l'administrateur seul les crée et les modifie.
+  const canEdit = role === "admin";
   const templates = useQuery(templatesQuery(orgId));
   const builtin = useQuery(builtinTemplatesQuery(orgId));
   const [editing, setEditing] = useState<DocumentTemplate | TemplateKind | null>(null);

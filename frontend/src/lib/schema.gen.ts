@@ -8065,6 +8065,8 @@ export interface components {
       activities_done: number;
       /** Can Edit */
       can_edit: boolean;
+      /** Can Edit Position */
+      can_edit_position: boolean;
       /** Duty Station */
       duty_station: string;
       /** Email */

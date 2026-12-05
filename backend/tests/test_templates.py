@@ -129,6 +129,12 @@ async def test_template_roles_and_isolation(client: AsyncClient) -> None:
     meal = await login(client, "meal@example.org")
     assert len((await client.get(templates, headers=meal)).json()) == 1
     assert (await client.post(templates, headers=meal, json=TOR_TEMPLATE)).status_code == 403
+    # Les chefs de projet les utilisent sans les modifier.
+    await add_member(client, ctx, "chef@example.org", "project_manager")
+    chef = await login(client, "chef@example.org")
+    assert (await client.post(templates, headers=chef, json=TOR_TEMPLATE)).status_code == 403
+    r = await client.patch(f"{templates}/{created['id']}", headers=chef, json={"name": "X"})
+    assert r.status_code == 403
 
     other = await register(client, "other@example.org", "Autre ONG")
     r = await client.patch(

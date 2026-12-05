@@ -25,7 +25,8 @@ from app.services import tor as tor_svc
 
 router = APIRouter(prefix="/orgs/{org_id}/templates", tags=["modèles"])
 
-Manager = Annotated[Membership, Depends(require_membership(Role.ADMIN, Role.PROJECT_MANAGER))]
+# Modèles communs à toute l'organisation : seul l'administrateur les crée et les modifie.
+Manager = Annotated[Membership, Depends(require_membership(Role.ADMIN))]
 
 
 def _builtin(sections: list[tuple[str, str]], computed: set[str]) -> list[BuiltinSection]:

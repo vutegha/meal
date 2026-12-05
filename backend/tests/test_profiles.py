@@ -56,19 +56,19 @@ async def test_member_profile(client: AsyncClient) -> None:
     )
     url = f"/api/v1/orgs/{org}/people/{me}"
 
-    # La personne complète son profil.
+    # La fonction et le lieu d'affectation sont fixés par l'administrateur.
+    r = await client.patch(url, headers=agent, json={"job_title": "Coordinateur"})
+    assert r.status_code == 403
     r = await client.patch(
-        url,
-        headers=agent,
-        json={
-            "job_title": "Agent de terrain",
-            "duty_station": "Rutshuru",
-            "skills": ["Kobo", "Swahili", "Kobo"],
-        },
+        url, headers=h, json={"job_title": "Agent de terrain", "duty_station": "Rutshuru"}
     )
+    assert r.status_code == 200 and r.json()["can_edit_position"] is True
+    # La personne complète ses compétences.
+    r = await client.patch(url, headers=agent, json={"skills": ["Kobo", "Swahili", "Kobo"]})
     assert r.status_code == 200, r.text
     mine = r.json()
     assert mine["skills"] == ["Kobo", "Swahili"] and mine["can_edit"] is True
+    assert mine["can_edit_position"] is False
     assert mine["email"] == "agent@example.org"
     assert [p["code"] for p in mine["projects"]] == ["P1"]
     assert [a["code"] for a in mine["activities"]] == ["A1.1.1"]

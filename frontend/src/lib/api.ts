@@ -2101,6 +2101,8 @@ export interface PersonProfile {
   skills: string[];
   member_since: string;
   can_edit: boolean;
+  /** Fonction et lieu d'affectation : administrateur seulement. */
+  can_edit_position: boolean;
   projects: { id: string; code: string; title: string; status: ProjectStatus }[];
   activities: {
     id: string;
