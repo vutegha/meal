@@ -32,6 +32,9 @@ ERRORS: dict[str, str] = {
         "No readable text: scanned document? Import a Word, text PDF or .txt version"
     ),
     "Élément introuvable": "Item not found",
+    "Aucune section repérée dans ce document : donnez des titres à ses parties (styles Titre 1 ou Titre 2 de Word, ou titres numérotés), puis réessayez": (
+        "No sections found in this document: give its parts headings (Word Heading 1 or Heading 2 styles, or numbered headings), then try again"
+    ),
     # Authentification et comptes
     "Authentification requise": "Authentication required",
     "Identifiants invalides": "Invalid credentials",

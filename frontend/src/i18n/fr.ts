@@ -1614,6 +1614,13 @@ export const fr = {
   },
   templates: {
     title: "Modèles de documents",
+    import: "Téléverser un document modèle",
+    importing: "Lecture du document…",
+    importFile: "Document modèle : {{kind}}",
+    proposal:
+      "Tracéo vous propose ce modèle à partir de « {{name}} » : {{count}} sections reprises de ses titres, avec son contenu type comme consigne. Relisez, ajustez puis enregistrez.",
+    importHint:
+      "Word (.docx), PDF texte ou .txt dont les parties ont des titres. Seul le texte est lu ; le fichier n'est pas gardé.",
     intro:
       "Sections, consignes de rédaction pour Tracéo et mise en page des TdR et des rapports. Un modèle rattaché à un bailleur s'applique aux projets de ce bailleur ; sinon, le modèle par défaut de l'organisation, puis les sections intégrées.",
     kinds: {
