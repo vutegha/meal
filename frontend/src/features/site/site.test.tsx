@@ -177,7 +177,7 @@ it("réserve les membres aux formules qui les ouvrent", async () => {
     "href",
     "/orgs/org-1/billing",
   );
-  const nav = screen.getByRole("navigation");
+  const nav = screen.getByRole("navigation", { name: "Menu principal" });
   expect(within(nav).queryByRole("link", { name: "Modèles" })).not.toBeInTheDocument();
   expect(within(nav).getByRole("link", { name: "Abonnement" })).toBeInTheDocument();
 });

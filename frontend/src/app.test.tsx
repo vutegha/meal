@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -72,6 +72,7 @@ const routes: [RegExp, unknown][] = [
     },
   ],
   [/\/indicators$/, []],
+  [/\/my-day$/, { today: "2026-12-05", items: [], snoozed: 0 }],
 ];
 
 function respond(url: string): Response {
@@ -106,8 +107,15 @@ it("connecte l'utilisateur ouvre le tableau de bord d'un projet puis son cadre l
   await user.type(screen.getByLabelText("Mot de passe"), "motdepasse1");
   await user.click(screen.getByRole("button", { name: "Se connecter" }));
 
+  // Un espace qui a des projets s'ouvre sur « Ma journée » ; le menu mène à la liste.
+  expect(await screen.findByRole("heading", { name: "Bonjour Awa" })).toBeInTheDocument();
+  expect(router.state.location.pathname).toBe("/orgs/org-1/ma-journee");
+  await user.click(
+    within(screen.getByRole("navigation", { name: "Menu principal" })).getByRole("link", {
+      name: "Projets",
+    }),
+  );
   expect(await screen.findByRole("heading", { name: "Projets" })).toBeInTheDocument();
-  expect(router.state.location.pathname).toBe("/orgs/org-1");
 
   await user.click(await screen.findByText("Résilience des ménages"));
   expect(router.state.location.pathname).toBe("/orgs/org-1/projects/p1");

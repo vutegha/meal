@@ -282,6 +282,7 @@ export const en: Messages = {
     noAudit: "No activity recorded.",
   },
   nav: {
+    bottom: "Quick access",
     commitments: "Commitments",
     myDay: "My day",
     fieldHome: "My entries",
@@ -331,10 +332,11 @@ export const en: Messages = {
     export: "Export to Excel",
     back: "All projects",
     tabGroups: {
-      planning: "Planning",
-      implementation: "Implementation",
-      learning: "Accountability and learning",
-      sources: "Sources",
+      overview: "Overview",
+      plan: "Plan",
+      follow: "Monitor",
+      account: "Report and learn",
+      sources: "Documents",
     },
     setup: {
       documents: "Project documents",
@@ -727,6 +729,11 @@ export const en: Messages = {
     view: "View",
   },
   dashboard: {
+    upcoming: {
+      title: "Upcoming and overdue activities",
+      late: "Overdue",
+      seeSchedule: "See the schedule and who is in charge",
+    },
     accountability: "Accountability",
     feedbackSummary:
       "{{total}} feedback item(s) received, {{open}} to handle, response rate {{rate}}.",

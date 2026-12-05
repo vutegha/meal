@@ -288,6 +288,7 @@ export const fr = {
     noAudit: "Aucune activité enregistrée.",
   },
   nav: {
+    bottom: "Accès rapide",
     commitments: "Engagements",
     myDay: "Ma journée",
     fieldHome: "Mes saisies",
@@ -337,10 +338,11 @@ export const fr = {
     export: "Exporter en Excel",
     back: "Tous les projets",
     tabGroups: {
-      planning: "Planification",
-      implementation: "Mise en œuvre",
-      learning: "Redevabilité et apprentissage",
-      sources: "Sources",
+      overview: "Vue d'ensemble",
+      plan: "Planifier",
+      follow: "Suivre",
+      account: "Rendre compte",
+      sources: "Documents",
     },
     setup: {
       documents: "Documents du projet",
@@ -741,6 +743,11 @@ export const fr = {
     view: "Voir",
   },
   dashboard: {
+    upcoming: {
+      title: "Activités à venir et en retard",
+      late: "En retard",
+      seeSchedule: "Voir le chronogramme et les responsables",
+    },
     accountability: "Redevabilité",
     feedbackSummary: "{{total}} retour(s) reçu(s), {{open}} à traiter, taux de réponse {{rate}}.",
     feedbackOverdue_one: "{{count}} hors délai",

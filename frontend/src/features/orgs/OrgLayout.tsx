@@ -134,8 +134,8 @@ export function OrgLayout() {
                     key={page}
                     to={link.to}
                     params={{ orgId }}
-                    // L'agent de terrain arrive sur ses saisies : « Projets » ouvre la liste.
-                    search={page === "projects" && role === "field_agent" ? { projets: true } : {}}
+                    // L'accueil est « Ma journée » ou « Mes saisies » : « Projets » ouvre la liste.
+                    search={page === "projects" ? { projets: true } : {}}
                     aria-current={active === page ? "page" : undefined}
                     className={cn(
                       "flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm",
@@ -245,7 +245,7 @@ export function OrgLayout() {
       <div className="min-w-0 flex-1">
         <SecurityBanner orgId={orgId} width={width} />
         <SubscriptionBanner org={org} width={width} />
-        <main className={`mx-auto ${width} space-y-6 px-4 py-6`}>
+        <main className={`mx-auto ${width} space-y-6 px-4 pt-6 pb-24 md:pb-6`}>
           {org?.suspended ? (
             <div
               role="alert"
@@ -259,7 +259,77 @@ export function OrgLayout() {
           )}
         </main>
       </div>
+      <BottomNav orgId={orgId} active={active} path={path} visible={visible} />
     </div>
+  );
+}
+
+/** Téléphone : les quatre destinations du quotidien, toujours à portée de pouce. */
+function BottomNav({
+  orgId,
+  active,
+  path,
+  visible,
+}: {
+  orgId: string;
+  active: OrgPage | null;
+  path: string;
+  visible: (page: OrgPage) => boolean;
+}) {
+  const { t } = useTranslation();
+  const third: OrgPage | null = visible("fieldHome")
+    ? "fieldHome"
+    : visible("dashboard")
+      ? "dashboard"
+      : null;
+  const pages = (["myDay", "projects", third] as (OrgPage | null)[]).filter(
+    (page): page is OrgPage => !!page && visible(page),
+  );
+  const item = (current: boolean) =>
+    cn(
+      "flex flex-1 flex-col items-center justify-center gap-0.5 px-1 py-2 text-[11px] font-medium",
+      current ? "text-brand-800" : "text-slate-600",
+    );
+  return (
+    <nav
+      aria-label={t("nav.bottom")}
+      className="fixed inset-x-0 bottom-0 z-30 flex border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+    >
+      {pages.map((page) => (
+        <Link
+          key={page}
+          to={PAGE_LINKS[page].to}
+          params={{ orgId }}
+          search={page === "projects" ? { projets: true } : {}}
+          aria-current={active === page ? "page" : undefined}
+          className={item(active === page)}
+        >
+          <span
+            aria-hidden="true"
+            className={cn(
+              "h-1 w-6 rounded-full",
+              active === page ? "bg-brand-700" : "bg-transparent",
+            )}
+          />
+          {t(PAGE_LINKS[page].label)}
+        </Link>
+      ))}
+      <Link
+        to="/orgs/$orgId/notifications"
+        params={{ orgId }}
+        aria-current={path.endsWith("/notifications") ? "page" : undefined}
+        className={item(path.endsWith("/notifications"))}
+      >
+        <span
+          aria-hidden="true"
+          className={cn(
+            "h-1 w-6 rounded-full",
+            path.endsWith("/notifications") ? "bg-brand-700" : "bg-transparent",
+          )}
+        />
+        {t("notifications.bell")}
+      </Link>
+    </nav>
   );
 }
 

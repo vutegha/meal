@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Card } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
 import { permissions } from "@/lib/permissions";
-import type { Participants, Project } from "@/lib/api";
+import type { LogframeNode, Participants, Project } from "@/lib/api";
 import { flattenTree, formatMoney, formatNumber, formatRate } from "@/lib/format";
 import {
   budgetSummaryQuery,
@@ -14,6 +14,7 @@ import {
   feedbackStatsQuery,
   indicatorsQuery,
   logframeQuery,
+  teamQuery,
   torsQuery,
 } from "@/lib/queries";
 
@@ -142,6 +143,8 @@ export function DashboardTab({ orgId, project }: { orgId: string; project: Proje
           <p>{t("dashboard.indicatorsOnTrack", { count: onTrack })}</p>
         </Kpi>
       </div>
+
+      <UpcomingCard orgId={orgId} project={project} activities={activities} />
 
       {!!feedback.data?.total && (
         <Card title={t("dashboard.accountability")}>
@@ -292,5 +295,82 @@ export function DashboardTab({ orgId, project }: { orgId: string; project: Proje
         )}
       </Card>
     </>
+  );
+}
+
+/** Activités des 30 prochains jours et activités en retard, avec leur responsable. */
+function UpcomingCard({
+  orgId,
+  project,
+  activities,
+}: {
+  orgId: string;
+  project: Project;
+  activities: LogframeNode[];
+}) {
+  const { t, i18n } = useTranslation();
+  const team = useQuery(teamQuery(orgId, project.id));
+  const names = new Map((team.data?.members ?? []).map((m) => [m.user_id, m.full_name]));
+  // Bornes figées au premier affichage : aujourd'hui et dans 30 jours.
+  const [[today, horizon]] = useState(() => {
+    const now = new Date();
+    const later = new Date(now);
+    later.setDate(later.getDate() + 30);
+    return [now.toISOString().slice(0, 10), later.toISOString().slice(0, 10)];
+  });
+  const rows = activities
+    .filter((a) => a.status !== "done" && a.planned_start && a.planned_end)
+    // En retard (fin passée) ou qui se déroule dans les 30 prochains jours.
+    .filter((a) => a.planned_start! <= horizon)
+    .sort((a, b) => (a.planned_end! < b.planned_end! ? -1 : 1))
+    .slice(0, 8);
+  if (rows.length === 0) return null;
+  const date = (iso: string) =>
+    new Date(`${iso}T12:00:00`).toLocaleDateString(i18n.language, {
+      day: "numeric",
+      month: "short",
+    });
+  return (
+    <Card title={t("dashboard.upcoming.title")}>
+      <ul className="divide-y divide-slate-100 text-sm">
+        {rows.map((a) => {
+          const late = a.planned_end! < today;
+          return (
+            <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+              <span className="min-w-0 flex-1">
+                <span className="mr-1.5 font-mono text-xs text-slate-500">{a.code}</span>
+                {a.title}
+              </span>
+              <span className="text-xs text-slate-600">
+                {date(a.planned_start!)} – {date(a.planned_end!)}
+              </span>
+              <span className="w-40 truncate text-xs text-slate-600">
+                {a.responsible_id && names.has(a.responsible_id)
+                  ? names.get(a.responsible_id)
+                  : t("schedule.noResponsible")}
+              </span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                  late
+                    ? "bg-red-50 text-red-700"
+                    : a.status === "in_progress"
+                      ? "bg-mango-50 text-mango-700"
+                      : "bg-slate-100 text-slate-700"
+                }`}
+              >
+                {late ? t("dashboard.upcoming.late") : t(`schedule.status.${a.status ?? "todo"}`)}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <Link
+        to="."
+        search={{ tab: "schedule" }}
+        className="mt-2 inline-block text-sm font-medium text-brand-700 hover:underline"
+      >
+        {t("dashboard.upcoming.seeSchedule")}
+      </Link>
+    </Card>
   );
 }
