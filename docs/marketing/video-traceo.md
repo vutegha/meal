@@ -90,3 +90,16 @@ Les scripts sont dans `docs/marketing/video/` :
 Pour une voix enregistrée par une personne : enregistrer chaque phrase du tableau dans
 `vo_s1.wav` … `vo_s10.wav`, mettre leurs durées en secondes dans `vo.json`, puis lancer
 `renderall.sh` : la durée des plans suit celle des phrases.
+
+## Renommage en Trasséo (5 décembre 2026)
+
+Les quatre vidéos ont été remontées avec le nom « Trasséo » : seuls les textes à l'écran changent
+(logo, « Trasséo IA / AI », écran de fin). La voix off et la musique sont celles des versions
+précédentes (« Trasséo » se prononce comme « Tracéo »), et les captures de l'application sont les
+mêmes. Les captures d'origine (`shots/`, `shots-en/`) n'étant plus disponibles, les images ont été
+recomposées à partir des vidéos précédentes : `render.py` a été lancé deux fois (ancien et nouveau
+texte, captures remplacées par des aplats), et seuls les pixels qui diffèrent ont été remplacés,
+avec un démélange par transparence là où un texte passe sur une capture. Les polices utilisées sont
+Bricolage Grotesque (github.com/ateliertriay/bricolage, `fonts/ttf/`) et Inter. Dans les captures
+elles-mêmes, le petit logo de la barre latérale de l'application (quelques pixels) peut encore
+montrer l'ancien nom.
