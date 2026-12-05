@@ -1606,6 +1606,8 @@ export const en: Messages = {
       videoTitle: "Tracéo in 90 seconds",
       videoIntro: "From project document to report, without leaving the same app.",
       videoLabel: "Tracéo presentation video",
+      videoSrc: "/site/videos/traceo-presentation-16x9-en.mp4",
+      videoPoster: "/site/videos/traceo-presentation-poster-en.jpg",
       business: {
         title: "And for businesses",
         text: "Track your CSR projects and social impact with the same tools. Our consultants also carry out your impact studies.",

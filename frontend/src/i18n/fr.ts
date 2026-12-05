@@ -1580,6 +1580,8 @@ export const fr = {
       videoTitle: "Tracéo en 90 secondes",
       videoIntro: "Du document de projet au rapport, sans quitter la même application.",
       videoLabel: "Vidéo de présentation de Tracéo",
+      videoSrc: "/site/videos/traceo-presentation-16x9.mp4",
+      videoPoster: "/site/videos/traceo-presentation-poster.jpg",
       business: {
         title: "Et pour les entreprises",
         text: "Suivez vos projets RSE et votre impact social avec les mêmes outils. Nos consultants réalisent aussi vos études d'impact.",

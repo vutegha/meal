@@ -71,13 +71,14 @@ export function HomePage() {
             <div className="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-ink shadow-xl shadow-brand-900/10">
               <video
                 controls
+                key={t("site.home.videoSrc")}
                 preload="none"
                 playsInline
-                poster="/site/videos/traceo-presentation-poster.jpg"
+                poster={t("site.home.videoPoster")}
                 aria-label={t("site.home.videoLabel")}
                 className="aspect-video w-full"
               >
-                <source src="/site/videos/traceo-presentation-16x9.mp4" type="video/mp4" />
+                <source src={t("site.home.videoSrc")} type="video/mp4" />
               </video>
             </div>
           </div>
