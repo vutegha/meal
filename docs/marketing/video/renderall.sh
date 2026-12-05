@@ -1,8 +1,8 @@
 set -e
 cd "$(dirname "$0")"
 # VLANG=fr (par défaut) ou en. Les deux formats en parallèle, puis le son et l'assemblage.
-L=${VLANG:-fr}; SUF=""; SLANG=fre; TITLE="Tracéo – suivi-évaluation des projets"
-if [ "$L" = en ]; then SUF="-en"; SLANG=eng; TITLE="Tracéo – project monitoring and evaluation"; fi
+L=${VLANG:-fr}; SUF=""; SLANG=fre; TITLE="Trasséo – suivi-évaluation des projets"
+if [ "$L" = en ]; then SUF="-en"; SLANG=eng; TITLE="Trasséo – project monitoring and evaluation"; fi
 export VLANG=$L
 for F in 16x9 9x16; do python3 render.py $F video-$F$SUF.mp4 > log-$F$SUF.txt & done
 wait

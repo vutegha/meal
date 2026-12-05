@@ -143,7 +143,7 @@ function NewPeriodic({
 
 /** Rapport mensuel du mois écoulé : préparé automatiquement en début de mois, ou à la
  * demande ici (tableaux, contribution aux indicateurs, pièces justificatives, puis texte
- * proposé par Tracéo). */
+ * proposé par Trasséo). */
 function MonthlyCard({ project, tracker }: { project: Project; tracker: Tracker }) {
   const { t, i18n } = useTranslation();
   const { orgId, role } = useCurrentOrg();

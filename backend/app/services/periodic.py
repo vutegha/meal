@@ -526,7 +526,7 @@ async def evidence_markdown(
     lines.append("")
     lines.append(
         tr(
-            "{count} fichier(s) justificatif(s) enregistré(s) dans Tracéo pour ce mois ; ils "
+            "{count} fichier(s) justificatif(s) enregistré(s) dans Trasséo pour ce mois ; ils "
             "sont téléchargeables ensemble depuis le rapport (archive des pièces "
             "justificatives). Les photos sans consentement ne sont pas diffusées.",
             lang,
@@ -553,7 +553,7 @@ async def evidence_for(
 
 
 def _shareable(evidence: Evidence) -> bool:
-    """Une photo ne sort de Tracéo qu'avec le consentement des personnes photographiées."""
+    """Une photo ne sort de Trasséo qu'avec le consentement des personnes photographiées."""
     return evidence.kind != EvidenceKind.PHOTO or evidence.consent_given
 
 
@@ -865,7 +865,7 @@ async def run_periodic_generation(session: AsyncSession, job: Job) -> dict[str, 
     if draft.title.strip():
         report.title = draft.title.strip()[:300]
     report.version += 1
-    snapshot(session, report, job.created_by, "Rédigé par Tracéo")
+    snapshot(session, report, job.created_by, "Rédigé par Trasséo")
     audit.record(
         session,
         organization_id=project.organization_id,
@@ -920,7 +920,7 @@ async def create_report(
     template_id: UUID | None = None,
     note: str = "Création",
 ) -> PeriodicReport:
-    """Rapport en brouillon avec ses tableaux calculés ; la rédaction par Tracéo est à part."""
+    """Rapport en brouillon avec ses tableaux calculés ; la rédaction par Trasséo est à part."""
     computed = await computed_sections(session, project, start, end, kind)
     plan = await plan_for(session, project, kind, template_id)
     report = PeriodicReport(

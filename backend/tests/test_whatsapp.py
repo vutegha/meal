@@ -49,7 +49,7 @@ class FakeMeta:
             return {"messages": [{"id": f"wamid.out{self.count}"}]}
         if path.endswith("/message_templates"):
             return {"data": [{"name": "suivi_retour", "language": "fr", "status": "APPROVED"}]}
-        return {"display_phone_number": "+243 81 000 0000", "verified_name": "Tracéo"}
+        return {"display_phone_number": "+243 81 000 0000", "verified_name": "Trasséo"}
 
     @property
     def sent(self) -> list[dict[str, Any]]:
@@ -389,7 +389,7 @@ async def test_back_office_messaging(
     )
 
     check = (await client.post(f"{url}/check", headers=h)).json()
-    assert check["ok"] is True and check["phone"]["verified_name"] == "Tracéo"
+    assert check["ok"] is True and check["phone"]["verified_name"] == "Trasséo"
     assert check["templates"][0]["name"] == "suivi_retour"
 
     r = await client.post(

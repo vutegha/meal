@@ -2,11 +2,11 @@
 
 Un navigateur ne laisse aucun site lire le compte de messagerie ouvert sur l'ordinateur : c'est
 le fournisseur (Google, Microsoft) qui, sur sa propre page, reconnaît la personne déjà connectée
-et renvoie à Tracéo une preuve signée de son adresse. Si cette adresse est celle d'un compte
-Tracéo actif, la personne entre sans mot de passe (un clic, ou aucun si elle a déjà accepté).
+et renvoie à Trasséo une preuve signée de son adresse. Si cette adresse est celle d'un compte
+Trasséo actif, la personne entre sans mot de passe (un clic, ou aucun si elle a déjà accepté).
 
 Règles :
-- seul un compte Tracéo existant peut entrer ainsi (aucune création de compte) ;
+- seul un compte Trasséo existant peut entrer ainsi (aucune création de compte) ;
 - l'adresse doit être confirmée par le fournisseur (Google : `email_verified` ; Microsoft :
   adresse de l'annuaire lue par Microsoft Graph, `mail` ou `userPrincipalName`, dont le domaine
   est vérifié par l'organisation ; jamais la revendication `email` libre du jeton) ;
@@ -15,7 +15,7 @@ Règles :
   émetteur, audience, expiration et `nonce` sont contrôlés.
 
 Le navigateur garde l'état de la demande (state, nonce, vérificateur PKCE) dans un cookie
-chiffré, limité aux adresses /api/v1/auth/oauth et valable 10 minutes. Au retour, Tracéo remet
+chiffré, limité aux adresses /api/v1/auth/oauth et valable 10 minutes. Au retour, Trasséo remet
 à l'interface un ticket chiffré, valable 60 secondes et utilisable une fois, qu'elle échange
 contre une session (POST /auth/oauth/exchange).
 """

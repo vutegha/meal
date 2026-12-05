@@ -1,4 +1,4 @@
-# Tracéo
+# Trasséo
 
 Application web pour faciliter les activités MEAL (suivi, évaluation, redevabilité et apprentissage) des organisations : déduction du cadre logique, du budget et des indicateurs à partir des documents de projet, génération des Termes de Référence de chaque activité, puis du rapport narratif à partir des éléments collectés sur le terrain.
 
@@ -50,7 +50,7 @@ docker compose --profile demo up -d --build
   (`DEMO_URL` pour une autre adresse).
 - La base et les fichiers de la démo sont remis à zéro chaque nuit à `DEMO_RESET_HOUR` (UTC,
   3 h par défaut), ou à la demande : `docker compose --profile demo run --rm demo-reset python -m app.scripts.demo_db reset`.
-- Aucun envoi réel (SMS, WhatsApp, e-mails) ; les fonctions Tracéo (IA) fonctionnent avec
+- Aucun envoi réel (SMS, WhatsApp, e-mails) ; les fonctions Trasséo (IA) fonctionnent avec
   `ANTHROPIC_API_KEY`, dans la limite de `DEMO_AI_MONTHLY_BUDGET_USD` (10 USD par mois par
   défaut). Mot de passe, double authentification, suppression du compte ou de l'espace, droits
   des membres et paiements sont bloqués pour le compte partagé.

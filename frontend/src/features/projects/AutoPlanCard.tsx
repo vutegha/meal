@@ -8,7 +8,7 @@ import { type AutoPlanItem, projectsApi } from "@/lib/api";
 import { projectKey } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
-/** « Planifier et attribuer avec Tracéo » : propositions de dates et de responsables pour tout le
+/** « Planifier et attribuer avec Trasséo » : propositions de dates et de responsables pour tout le
  * chronogramme, que le planificateur retient ligne à ligne puis applique d'un clic. */
 export function AutoPlanCard({ orgId, projectId }: { orgId: string; projectId: string }) {
   const { t, i18n } = useTranslation();

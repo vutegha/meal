@@ -29,7 +29,7 @@ export function LogoMark({ className, mono = false }: { className?: string; mono
   );
 }
 
-/** Logo complet : icône et nom « Tracéo » (le é, accent mangue, rappelle le tracé).
+/** Logo complet : icône et nom « Trasséo » (le é en accent mangue).
  * `tone="light"` pour un fond sombre. */
 export function Logo({
   className,
@@ -50,7 +50,7 @@ export function Logo({
     >
       <LogoMark mono={mono} className={mono ? "text-mango-500" : undefined} />
       <span className={tone === "light" ? "text-white" : "text-brand-700"}>
-        Trac<span className={tone === "light" ? "text-mango-300" : "text-mango-600"}>é</span>o
+        Trass<span className={tone === "light" ? "text-mango-300" : "text-mango-600"}>é</span>o
       </span>
     </span>
   );

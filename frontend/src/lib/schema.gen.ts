@@ -2468,7 +2468,7 @@ export interface paths {
     };
     /**
      * Preview Auto Plan
-     * @description Ce que Tracéo propose : dates des activités qui n'en ont pas, responsable de celles qui
+     * @description Ce que Trasséo propose : dates des activités qui n'en ont pas, responsable de celles qui
      *     n'en ont pas. Rien n'est enregistré.
      */
     get: operations["preview_auto_plan_api_v1_orgs__org_id__projects__project_id__auto_plan_get"];
@@ -8390,7 +8390,7 @@ export interface components {
     };
     /**
      * PlanItemOut
-     * @description Proposition de Tracéo pour une activité : dates et/ou responsable, avec les chiffres qui
+     * @description Proposition de Trasséo pour une activité : dates et/ou responsable, avec les chiffres qui
      *     justifient le choix du responsable.
      */
     PlanItemOut: {

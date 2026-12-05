@@ -2,23 +2,23 @@
 
 Les boutons « Continuer avec Google » et « Continuer avec Microsoft » de la page de connexion
 permettent à un agent dont la boîte mail est déjà ouverte sur son ordinateur d'entrer dans
-Tracéo en un clic, sans retaper son mot de passe.
+Trasséo en un clic, sans retaper son mot de passe.
 
 ## Ce que cela fait, et ce que cela ne fait pas
 
 Un navigateur ne laisse **aucun** site lire le compte de messagerie ouvert sur l'ordinateur
 (c'est une protection de la vie privée : sinon n'importe quel site saurait qui vous êtes).
-Le seul moyen sûr est que Tracéo demande à Google ou à Microsoft, sur leur propre page :
+Le seul moyen sûr est que Trasséo demande à Google ou à Microsoft, sur leur propre page :
 « qui est connecté ici ? ». Le fournisseur reconnaît le compte déjà ouvert, demande au besoin
-un clic de confirmation, puis renvoie à Tracéo une preuve signée de l'adresse e-mail.
+un clic de confirmation, puis renvoie à Trasséo une preuve signée de l'adresse e-mail.
 
-- Si cette adresse est celle d'un compte Tracéo actif, l'agent entre directement.
-- Aucune création de compte : une adresse inconnue de Tracéo est refusée (l'agent doit d'abord
+- Si cette adresse est celle d'un compte Trasséo actif, l'agent entre directement.
+- Aucune création de compte : une adresse inconnue de Trasséo est refusée (l'agent doit d'abord
   être invité par l'administrateur de l'espace).
 - Un compte protégé par la double authentification passe toujours par son mot de passe et son
   code (ou sa clé d'accès).
 - Google : l'adresse doit être confirmée par Google (`email_verified`).
-  Microsoft : Tracéo lit l'adresse de l'annuaire (`mail` ou `userPrincipalName`) par Microsoft
+  Microsoft : Trasséo lit l'adresse de l'annuaire (`mail` ou `userPrincipalName`) par Microsoft
   Graph, jamais l'adresse libre du jeton.
 
 Tant que les identifiants ci-dessous ne sont pas dans `.env`, les boutons n'apparaissent pas.
@@ -34,10 +34,10 @@ En local sur le PC (port 8282) : `http://localhost:8282/api/v1/auth/oauth/google
 ## Google (environ 10 minutes)
 
 1. Ouvrir https://console.cloud.google.com/ avec le compte Google de LED Initiatives.
-2. En haut, « Sélectionner un projet » → « Nouveau projet » → nom `Traceo` → « Créer ».
+2. En haut, « Sélectionner un projet » → « Nouveau projet » → nom `Trasseo` → « Créer ».
 3. Menu ☰ → « API et services » → « Écran de consentement OAuth » (ou « Google Auth Platform »)
    → « Commencer » :
-   - Nom de l'application : `Tracéo` ; adresse d'assistance : `info@ledinitiatives.com` ;
+   - Nom de l'application : `Trasséo` ; adresse d'assistance : `info@ledinitiatives.com` ;
    - Audience : **Externe** ;
    - Coordonnées du développeur : `info@ledinitiatives.com` → « Créer ».
    - Dans « Accès aux données », ajouter les champs d'application `openid`, `email`,
@@ -45,7 +45,7 @@ En local sur le PC (port 8282) : `http://localhost:8282/api/v1/auth/oauth/google
    - Dans « Audience », cliquer « Publier l'application » (sinon seuls les testeurs ajoutés à
      la main peuvent se connecter).
 4. « Clients » (ou « Identifiants » → « Créer des identifiants ») → « ID client OAuth » :
-   - Type d'application : **Application Web** ; nom : `Tracéo web` ;
+   - Type d'application : **Application Web** ; nom : `Trasséo web` ;
    - Origines JavaScript autorisées : `https://www.traceo.ledinitiatives.com`
      (et `http://localhost:8282` pour les essais) ;
    - URI de redirection autorisés : les adresses de retour Google ci-dessus ;
@@ -63,13 +63,13 @@ En local sur le PC (port 8282) : `http://localhost:8282/api/v1/auth/oauth/google
    avec un compte Microsoft de LED Initiatives. Un compte Outlook.com personnel suffit pour
    créer l'application.
 2. « Applications » → « Inscriptions d'applications » → « Nouvelle inscription » :
-   - Nom : `Tracéo` ;
+   - Nom : `Trasséo` ;
    - Types de comptes pris en charge : **Comptes dans un annuaire d'organisation (tout
      annuaire Microsoft Entra ID - multilocataire) et comptes Microsoft personnels** ;
    - URI de redirection : plateforme **Web**, adresse de retour Microsoft ci-dessus ;
    - « Inscrire ».
 3. Sur la page de l'application, copier l'**ID d'application (client)**.
-4. « Certificats et secrets » → « Nouveau secret client » → description `Tracéo`, expiration
+4. « Certificats et secrets » → « Nouveau secret client » → description `Trasséo`, expiration
    24 mois → « Ajouter » → copier tout de suite la **Valeur** (elle ne s'affiche qu'une fois).
    Noter dans l'agenda de la renouveler avant l'expiration.
 5. « Authentification » → ajouter la seconde adresse de retour (locale) si besoin.
@@ -94,7 +94,7 @@ docker compose up -d --build
 
 (`docker compose restart` ne relit pas `.env`.) Les boutons apparaissent alors sous le
 formulaire de connexion. Essai : se connecter avec un compte Google ou Microsoft dont l'adresse
-est celle d'un compte Tracéo existant.
+est celle d'un compte Trasséo existant.
 
 ## Envoi des e-mails d'une organisation par son compte (formule Institution)
 
@@ -105,10 +105,10 @@ d'Exchange Online fin décembre 2026 : c'est la seule façon durable d'envoyer d
 Microsoft 365.
 
 L'administrateur de l'espace clique « Se connecter avec Microsoft » (ou Google), choisit le
-compte d'envoi (par exemple `alertes@organisation.org`) et accepte. Tracéo garde un jeton de
+compte d'envoi (par exemple `alertes@organisation.org`) et accepte. Trasséo garde un jeton de
 rafraîchissement chiffré, jamais le mot de passe ; à chaque envoi, il obtient un jeton d'une
 heure et s'authentifie en XOAUTH2 sur `smtp.office365.com:587` ou `smtp.gmail.com:587`. Si
-l'accès est retiré chez le fournisseur, les e-mails repartent par le serveur de Tracéo.
+l'accès est retiré chez le fournisseur, les e-mails repartent par le serveur de Trasséo.
 
 ### Adresses de retour à ajouter
 
@@ -132,7 +132,7 @@ En plus de celles de la connexion, déclarer dans chaque inscription :
   C'est un champ **restreint** : tant que Google n'a pas validé l'application (vérification de
   la marque et évaluation de sécurité, plusieurs semaines), seuls les comptes ajoutés comme
   testeurs peuvent se connecter, et l'accès expire au bout de 7 jours. Pour un client Google
-  Workspace, son administrateur peut aussi déclarer Tracéo comme application approuvée dans la
+  Workspace, son administrateur peut aussi déclarer Trasséo comme application approuvée dans la
   console d'administration (Sécurité → Contrôle des API) ; le mot de passe d'application ou un
   relais SMTP restent possibles en attendant, avec le mode « Mot de passe SMTP ».
 

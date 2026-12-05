@@ -1,4 +1,4 @@
-# Référencement Google du site Tracéo
+# Référencement Google du site Trasséo
 
 Adresse de référence : **https://traceo.ledinitiatives.com** (sans www ; la version www renvoie
 vers elle par une redirection 301).
@@ -38,12 +38,12 @@ curl -sI https://www.traceo.ledinitiatives.com/              # 301 vers l'adress
    /fonctionnalites, /tarifs, /services).
 3. **Bing Webmaster Tools** (https://www.bing.com/webmasters) : importer la propriété depuis
    la Search Console (Bing alimente aussi DuckDuckGo et Ecosia).
-4. **Lien depuis www.ledinitiatives.com** : un lien « Tracéo, notre plateforme MEAL » vers
+4. **Lien depuis www.ledinitiatives.com** : un lien « Trasséo, notre plateforme MEAL » vers
    `https://traceo.ledinitiatives.com/` dans le menu ou le pied de page, et une page qui présente
-   Tracéo. C'est aujourd'hui le lien le plus utile : le site de l'éditeur ne cite pas Tracéo.
+   Trasséo. C'est aujourd'hui le lien le plus utile : le site de l'éditeur ne cite pas Trasséo.
 5. **Fiche d'établissement Google** (Google Business Profile) de LED Initiatives, avec le site
-   Tracéo dans la description ou comme produit.
-6. **Liens entrants** : pages LinkedIn de LED Initiatives et de Tracéo, chaîne YouTube avec la
+   Trasséo dans la description ou comme produit.
+6. **Liens entrants** : pages LinkedIn de LED Initiatives et de Trasséo, chaîne YouTube avec la
    vidéo de présentation (lien dans la description), annuaires et réseaux du secteur (ReliefWeb,
    MEAL DPro, réseaux d'ONG en RDC), partenaires comme UCBC.
 7. Patience : un nouveau site met souvent de quelques jours à quelques semaines pour apparaître,

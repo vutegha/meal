@@ -102,7 +102,7 @@ async def test_monthly_report_links_results_indicators_and_evidence(
     assert any(n.endswith(".pdf") and "/" not in n for n in names)
     assert any(n.endswith("/presence.txt") for n in names)
     assert any(n.endswith("/seance.jpg") for n in names)
-    # La photo sans consentement ne sort pas de Tracéo.
+    # La photo sans consentement ne sort pas de Trasséo.
     assert not any(n.endswith("visage.jpg") for n in names)
     readme = zipfile.ZipFile(BytesIO(archive.content)).read("LISEZ-MOI.txt").decode()
     assert "sans consentement" in readme and "visage.jpg" in readme
@@ -140,7 +140,7 @@ async def test_monthly_report_is_prepared_at_month_start(client: AsyncClient) ->
     page = (await client.get(f"/api/v1/orgs/{ctx['org_id']}/notifications", headers=h)).json()
     ready = [n for n in page["items"] if n["kind"] == "monthly_report_ready"]
     assert len(ready) == 1
-    assert "01/03/2026" in ready[0]["text"] and "Tracéo vous propose" in ready[0]["text"]
+    assert "01/03/2026" in ready[0]["text"] and "Trasséo vous propose" in ready[0]["text"]
     assert ready[0]["tab"] == "reports"
 
     # Le lendemain : pas de second rapport ni de seconde notification.

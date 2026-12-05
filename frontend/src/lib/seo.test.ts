@@ -11,10 +11,10 @@ describe("référencement du site public", () => {
     expect(page.description.length).toBeLessThanOrEqual(160);
   });
 
-  it("titres tous différents, marque écrite « Tracéo »", () => {
+  it("titres tous différents, marque écrite « Trasséo »", () => {
     const titles = entries.map((page) => page.title);
     expect(new Set(titles).size).toBe(titles.length);
-    for (const page of entries) expect(`${page.title} ${page.description}`).toContain("Tracéo");
+    for (const page of entries) expect(`${page.title} ${page.description}`).toContain("Trasséo");
   });
 
   it("respecte les règles de rédaction", () => {

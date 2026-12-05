@@ -7,16 +7,16 @@ from kokoro_onnx import Kokoro
 k = Kokoro("/tmp/kok/kokoro-v1.0.onnx", "/tmp/kok/voices-v1.0.bin")
 L = [
  ("s1", "Late reports. Data scattered across Excel files. Complaints left unanswered."),
- ("s2", "Meet Tracéo: monitoring and evaluation for your projects, from the project document to the final report."),
- ("s3", "Import your project document. Tracéo builds the logframe, the indicators and the budget."),
- ("s4", "For every activity, Tracéo A.I. proposes terms of reference. Your team reviews, then approves."),
+ ("s2", "Meet Trasséo: monitoring and evaluation for your projects, from the project document to the final report."),
+ ("s3", "Import your project document. Trasséo builds the logframe, the indicators and the budget."),
+ ("s4", "For every activity, Trasséo A.I. proposes terms of reference. Your team reviews, then approves."),
  ("s5", "In the field, your agents enter data on their phones, even without a connection."),
- ("s6", "Communities reach you by WhatsApp or SMS. Tracéo sorts the complaints, and flags sensitive cases right away."),
+ ("s6", "Communities reach you by WhatsApp or SMS. Trasséo sorts the complaints, and flags sensitive cases right away."),
  ("s7", "The dashboard tracks your indicators and budget in real time, with a clear summary for your donors."),
  ("s8", "Have a question? Ask your project: every answer cites its sources."),
- ("s11", "Every lesson learned is tagged by area. Tracéo A.I. turns them into concept notes that meet the real needs of communities."),
+ ("s11", "Every lesson learned is tagged by area. Trasséo A.I. turns them into concept notes that meet the real needs of communities."),
  ("s9", "French and English. Works offline. G.D.P.R. compliant. Word, PDF and Excel exports."),
- ("s10", "Tracéo. Less paperwork, more impact. Try it free, at traceo dot led initiatives dot com."),
+ ("s10", "Trasséo. Less paperwork, more impact. Try it free, at traceo dot led initiatives dot com."),
 ]
 d = {}
 for key, t in L:

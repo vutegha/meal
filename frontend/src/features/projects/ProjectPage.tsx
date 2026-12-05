@@ -49,7 +49,7 @@ export function ProjectPage() {
   const project = useQuery(projectQuery(orgId, projectId));
   const projectCode = project.data?.code;
   useEffect(() => {
-    if (projectCode) document.title = `${projectCode} · Tracéo`;
+    if (projectCode) document.title = `${projectCode} · Trasséo`;
   }, [projectCode]);
   const { org, role } = useCurrentOrg();
   const queryClient = useQueryClient();

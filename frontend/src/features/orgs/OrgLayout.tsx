@@ -105,7 +105,7 @@ export function OrgLayout() {
   // Titre de l'onglet du navigateur : la page, puis l'espace (la page d'un projet pose le sien).
   useEffect(() => {
     if (/\/projects\/[^/]+/.test(path)) return;
-    document.title = [pageLabel, org?.name, "Tracéo"].filter(Boolean).join(" · ");
+    document.title = [pageLabel, org?.name, "Trasséo"].filter(Boolean).join(" · ");
   }, [path, pageLabel, org?.name]);
   const role = org?.role;
   // Le menu du téléphone s'ouvre pour la page affichée et se referme quand on en change.

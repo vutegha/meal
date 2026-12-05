@@ -54,7 +54,7 @@ export const invoicingFr = {
     legal_representative: "Gérant(e) et directeur(trice) de la publication",
     privacy_contact: "Contact pour les données personnelles",
     host: "Hébergeur (nom, adresse, pays)",
-    platform_url: "Adresse du site Tracéo",
+    platform_url: "Adresse du site Trasséo",
   },
   customer: {
     name: "Nom du client (raison sociale)",

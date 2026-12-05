@@ -1,14 +1,14 @@
-# Licence d'utilisation du logiciel Tracéo
+# Licence d'utilisation du logiciel Trasséo
 
 Version du [JJ mois AAAA]
 
 ## 1. Objet
 
-La présente licence fixe les conditions dans lesquelles {{societe}} (« l'Éditeur ») permet à une organisation ou à une personne titulaire d'un espace (« le Client ») et aux utilisateurs qu'il désigne d'utiliser le logiciel Tracéo, fourni en ligne sous forme de service (SaaS). Elle fait partie des [conditions générales d'utilisation](/conditions-generales) et, le cas échéant, du contrat signé entre l'Éditeur et le Client.
+La présente licence fixe les conditions dans lesquelles {{societe}} (« l'Éditeur ») permet à une organisation ou à une personne titulaire d'un espace (« le Client ») et aux utilisateurs qu'il désigne d'utiliser le logiciel Trasséo, fourni en ligne sous forme de service (SaaS). Elle fait partie des [conditions générales d'utilisation](/conditions-generales) et, le cas échéant, du contrat signé entre l'Éditeur et le Client.
 
 ## 2. Propriété
 
-Le logiciel Tracéo, son code source et objet, ses interfaces, ses bases de données, ses modèles de documents, sa documentation, son logo et la marque « Tracéo » sont et restent la propriété exclusive de {{societe}}. La licence ne transfère aucun droit de propriété : elle autorise seulement un usage.
+Le logiciel Trasséo, son code source et objet, ses interfaces, ses bases de données, ses modèles de documents, sa documentation, son logo et la marque « Trasséo » sont et restent la propriété exclusive de {{societe}}. La licence ne transfère aucun droit de propriété : elle autorise seulement un usage.
 
 ## 3. Droits concédés
 

@@ -234,7 +234,7 @@ function MemberRow({
   const { t } = useTranslation();
   const suspended = !!member.suspended_at;
   const proposed = suggestRole(member.job_title);
-  // Le rôle d'administrateur est un choix délibéré : Tracéo ne propose pas de le retirer.
+  // Le rôle d'administrateur est un choix délibéré : Trasséo ne propose pas de le retirer.
   const showProposal =
     isAdmin && !suspended && member.role !== "admin" && proposed && proposed !== member.role;
 

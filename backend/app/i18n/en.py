@@ -45,8 +45,8 @@ ERRORS: dict[str, str] = {
     ),
     "Adresse déjà confirmée : connectez-vous": ("Address already confirmed: sign in"),
     "Notification introuvable": "Notification not found",
-    "Cet espace est suspendu : contactez l'équipe de Tracéo": (
-        "This workspace is suspended: contact the Tracéo team"
+    "Cet espace est suspendu : contactez l'équipe de Trasséo": (
+        "This workspace is suspended: contact the Trasséo team"
     ),
     "Compte introuvable": "Account not found",
     "Vous ne pouvez pas désactiver votre propre compte": "You cannot deactivate your own account",
@@ -241,11 +241,11 @@ ERRORS: dict[str, str] = {
         "Rate limit reached. Try again in a few minutes."
     ),
     "Requête refusée par l'API : {message}": "Request refused by the API: {message}",
-    "Erreur de l'assistant Tracéo ({code}). Réessayez plus tard.": (
-        "Tracéo assistant error ({code}). Try again later."
+    "Erreur de l'assistant Trasséo ({code}). Réessayez plus tard.": (
+        "Trasséo assistant error ({code}). Try again later."
     ),
-    "Assistant Tracéo injoignable. Vérifiez la connexion réseau.": (
-        "Tracéo assistant unreachable. Check the network connection."
+    "Assistant Trasséo injoignable. Vérifiez la connexion réseau.": (
+        "Trasséo assistant unreachable. Check the network connection."
     ),
     "Le modèle a refusé de traiter ce document.": "The model refused to process this document.",
     "La réponse du modèle a été tronquée : le document est trop volumineux.": (
@@ -255,9 +255,9 @@ ERRORS: dict[str, str] = {
         "The model did not return a usable structured answer."
     ),
     "Service d'embeddings indisponible : {error}": "Embeddings service unavailable: {error}",
-    "Le plafond mensuel de dépenses de l'assistant Tracéo de l'organisation ({cap} USD) est "
+    "Le plafond mensuel de dépenses de l'assistant Trasséo de l'organisation ({cap} USD) est "
     "atteint.": (
-        "The organisation's monthly Tracéo assistant spending cap ({cap} USD) has been reached."
+        "The organisation's monthly Trasséo assistant spending cap ({cap} USD) has been reached."
     ),
     "Tâche interrompue (délai dépassé ou arrêt du serveur). Relancez-la.": (
         "Task interrupted (timeout or server shutdown). Start it again."
@@ -451,15 +451,15 @@ ERRORS: dict[str, str] = {
     "davantage.": ("Your plan allows {limit} projects. Upgrade to a higher plan to create more."),
     "Votre formule permet {limit} membres. Passez à une formule supérieure pour en ajouter "
     "davantage.": ("Your plan allows {limit} members. Upgrade to a higher plan to add more."),
-    "L'assistant Tracéo est désactivé pour cet espace (page Données personnelles) : aucun texte "
+    "L'assistant Trasséo est désactivé pour cet espace (page Données personnelles) : aucun texte "
     "n'est envoyé aux fournisseurs d'IA.": (
-        "The Tracéo assistant is turned off for this workspace (Personal data page): no text is "
+        "The Trasséo assistant is turned off for this workspace (Personal data page): no text is "
         "sent to AI providers."
     ),
     "L'abonnement de cet espace a expiré : renouvelez-le depuis la page Abonnement pour utiliser "
-    "l'assistant Tracéo.": (
+    "l'assistant Trasséo.": (
         "This workspace's subscription has expired: renew it from the Subscription page to use "
-        "the Tracéo assistant."
+        "the Trasséo assistant."
     ),
     "L'option « {name} » n'est pas active pour cet espace : ajoutez-la depuis la page Abonnement.": (
         "The “{name}” add-on is not active for this workspace: add it from the Subscription page."
@@ -472,15 +472,15 @@ ERRORS: dict[str, str] = {
     "Plus de crédits disponibles : achetez un pack depuis la page Abonnement.": (
         "No credits left: buy a pack from the Subscription page."
     ),
-    "Les {quota} crédits Tracéo du mois sont utilisés : ils se renouvellent le 1er du mois, ou passez "
+    "Les {quota} crédits Trasséo du mois sont utilisés : ils se renouvellent le 1er du mois, ou passez "
     "à une formule supérieure depuis la page Abonnement.": (
-        "This month's {quota} Tracéo credits are used up: they renew on the 1st of the month, or "
+        "This month's {quota} Trasséo credits are used up: they renew on the 1st of the month, or "
         "upgrade from the Subscription page."
     ),
-    "Les {allowed} appels à l'assistant Tracéo compris ce mois dans votre formule sont "
+    "Les {allowed} appels à l'assistant Trasséo compris ce mois dans votre formule sont "
     "utilisés : ils se renouvellent le 1er du mois, ou passez à une formule supérieure depuis la "
     "page Abonnement.": (
-        "The {allowed} Tracéo assistant requests included this month in your plan are used up: "
+        "The {allowed} Trasséo assistant requests included this month in your plan are used up: "
         "they renew on the 1st of the month, or upgrade from the Subscription page."
     ),
     "Cette formule est limitée à {limit} membre(s) : retirez d'abord des membres de l'espace.": (
@@ -627,7 +627,7 @@ TEXTS: dict[str, str] = {
     "Création": "Created",
     "Modification": "Edited",
     "Rédigé par l'IA": "Drafted by AI",
-    "Rédigé par Tracéo": "Drafted by Tracéo",
+    "Rédigé par Trasséo": "Drafted by Trasséo",
     "Tableaux recalculés": "Tables recalculated",
     # Termes de référence
     "Termes de référence": "Terms of reference",
@@ -773,7 +773,7 @@ TEXTS: dict[str, str] = {
     "{app} · reçu {number}": "{app} · receipt {number}",
     "Formule {plan}, facturation {cycle}": "{plan} plan, {cycle} billing",
     "Option {addon}, facturation {cycle}": "{addon} add-on, {cycle} billing",
-    " : {count} crédits Tracéo": ": {count} Tracéo credits",
+    " : {count} crédits Trasséo": ": {count} Trasséo credits",
     "| Désignation | Montant |": "| Description | Amount |",
     "Total payé": "Total paid",
     "Détail": "Details",
@@ -918,7 +918,7 @@ TEXTS: dict[str, str] = {
     "**Données collectées sur le terrain :**": "**Data collected in the field:**",
     "{form} : {count} réponse(s)": "{form}: {count} response(s)",
     "[À compléter : aucune exécution ni aucune donnée collectée n'a été saisie ce mois-ci, donc aucune pièce justificative.]": "[To complete: no execution or collected data was recorded this month, so there is no supporting evidence.]",
-    "{count} fichier(s) justificatif(s) enregistré(s) dans Tracéo pour ce mois ; ils sont téléchargeables ensemble depuis le rapport (archive des pièces justificatives). Les photos sans consentement ne sont pas diffusées.": "{count} supporting file(s) stored in Tracéo for this month; they can be downloaded together from the report (evidence archive). Photos without consent are not shared.",
+    "{count} fichier(s) justificatif(s) enregistré(s) dans Trasséo pour ce mois ; ils sont téléchargeables ensemble depuis le rapport (archive des pièces justificatives). Les photos sans consentement ne sont pas diffusées.": "{count} supporting file(s) stored in Trasséo for this month; they can be downloaded together from the report (evidence archive). Photos without consent are not shared.",
     "Non incluse (photo sans consentement) : {name}": "Not included (photo without consent): {name}",
     "Non incluse (archive trop lourde) : {name}": "Not included (archive too large): {name}",
     "Incluse : {name}": "Included: {name}",
@@ -928,7 +928,7 @@ TEXTS: dict[str, str] = {
     ),
     "LISEZ-MOI.txt": "README.txt",
     "Photos du mois": "Photos of the month",
-    "{project} : le rapport mensuel du {start} au {end} est prêt en brouillon, avec ses tableaux et ses pièces justificatives. Tracéo vous propose d'en rédiger le texte.": "{project}: the monthly report from {start} to {end} is ready as a draft, with its tables and supporting evidence. Tracéo offers to draft its text.",
+    "{project} : le rapport mensuel du {start} au {end} est prêt en brouillon, avec ses tableaux et ses pièces justificatives. Trasséo vous propose d'en rédiger le texte.": "{project}: the monthly report from {start} to {end} is ready as a draft, with its tables and supporting evidence. Trasséo offers to draft its text.",
     "Indiquez le serveur SMTP": "Enter the SMTP server",
     "Indiquez l'adresse d'expédition": "Enter the sender address",
     "Vous ne pouvez pas suspendre votre accès": "You cannot suspend your own access",

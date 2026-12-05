@@ -1,4 +1,4 @@
-"""« Ma journée » : ce que Tracéo propose à une personne de faire, calculé par des règles à partir
+"""« Ma journée » : ce que Trasséo propose à une personne de faire, calculé par des règles à partir
 des données des projets (sans appel au modèle, donc sans crédit).
 
 Chaque proposition porte une clé stable (type:élément:échéance) : la personne peut la reporter

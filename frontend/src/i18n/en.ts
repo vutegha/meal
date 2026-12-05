@@ -2,7 +2,7 @@ import type { Messages } from "./fr";
 import { invoicingEn } from "./invoicing.en";
 
 export const en: Messages = {
-  app: { name: "Tracéo", tagline: "Monitoring, evaluation, accountability and learning" },
+  app: { name: "Trasséo", tagline: "Monitoring, evaluation, accountability and learning" },
   errors: {
     invalid: "Some information is not valid: please check the form.",
     invalidField: "Please check the “{{field}}” field.",
@@ -23,20 +23,20 @@ export const en: Messages = {
     toLogin: "Go to sign-in",
     title: "Confirming your address",
     pending: "Confirming…",
-    done: "Address confirmed: welcome to Tracéo!",
+    done: "Address confirmed: welcome to Trasséo!",
     already: "This address is already confirmed. Sign in with your password.",
     missing: "Incomplete link: open the whole link received by e-mail.",
-    expiredHint: "Sign in with your address: Tracéo will offer to send a new link.",
+    expiredHint: "Sign in with your address: Trasséo will offer to send a new link.",
     loginBlocked:
       "Your address is not confirmed yet. Open the link received when you signed up, or send it again:",
   },
   sso: {
     google: "Continue with Google",
     microsoft: "Continue with Microsoft",
-    hint: "Uses the account already open on this computer, if it has the same address as your Tracéo username.",
+    hint: "Uses the account already open on this computer, if it has the same address as your Trasséo username.",
     errors: {
       unknown:
-        "No Tracéo account has this address. Use the address of your Tracéo username, or ask your administrator to invite you.",
+        "No Trasséo account has this address. Use the address of your Trasséo username, or ask your administrator to invite you.",
       mfa: "Your account is protected by two-factor authentication: sign in with your password and code, or your passkey.",
       unverified: "The provider did not confirm this e-mail address: sign in with your password.",
       failed: "Signing in with this provider did not work. Try again, or use your password.",
@@ -46,7 +46,7 @@ export const en: Messages = {
   },
   notFound: {
     title: "Page not found",
-    text: "This address does not match any Tracéo page. The link may be old or mistyped.",
+    text: "This address does not match any Trasséo page. The link may be old or mistyped.",
     home: "Back to home",
   },
   common: {
@@ -125,7 +125,7 @@ export const en: Messages = {
     cycle: "Billing",
     trialNote:
       "{{days}}-day free trial, no payment. You will choose later from the Subscription page.",
-    usageNote: "{{count}} free Tracéo credits to get started.",
+    usageNote: "{{count}} free Trasséo credits to get started.",
     logoutPending_one:
       "{{count}} entry has not been sent yet. It will be deleted from this phone if you sign out. Sign out anyway?",
     logoutPending_other:
@@ -135,7 +135,7 @@ export const en: Messages = {
     title: "Personal data",
     adminOnly: "This page is for the organisation's administrators.",
     settings: "Workspace settings",
-    aiEnabled: "Use the Tracéo assistant (extraction, drafting, feedback classification, search)",
+    aiEnabled: "Use the Trasséo assistant (extraction, drafting, feedback classification, search)",
     aiHint:
       "When off, no text from this workspace is sent to Anthropic or Voyage AI. Attendance lists are never sent to them.",
     smsAck: "Acknowledgement by SMS or WhatsApp",
@@ -200,7 +200,7 @@ export const en: Messages = {
     run: "Translate into {{language}}",
     running: "Translating into {{language}}…",
     ready: "{{language}} translation ready:",
-    hint: "Tracéo suggests a translation of the document for a donor (1 credit). The original is not changed.",
+    hint: "Trasséo suggests a translation of the document for a donor (1 credit). The original is not changed.",
     saveFirst: "Save your changes first.",
     languages: { fr: "French", en: "English" },
   },
@@ -209,7 +209,7 @@ export const en: Messages = {
     placeholder: "E.g. How many women were reached this quarter? Which activities are late?",
     run: "Ask",
     running: "Searching…",
-    hint: "Tracéo answers from the figures computed by the app (activities, indicators, budget, feedback counts) and the project documents, citing its sources. Contacts and complaint texts are never sent.",
+    hint: "Trasséo answers from the figures computed by the app (activities, indicators, budget, feedback counts) and the project documents, citing its sources. Contacts and complaint texts are never sent.",
     unknown: "The data entered is not enough for a complete answer.",
     sources: "Sources:",
   },
@@ -239,7 +239,7 @@ export const en: Messages = {
     emailAlerts: "Immediate alerts: sensitive feedback received, response deadline missed",
     emailDigest: "Weekly summary, on Monday morning",
     emailPlanning:
-      "My plan by e-mail: activities of the week (Monday) and of the month (the 1st), and as soon as a plan suggested by Tracéo is kept",
+      "My plan by e-mail: activities of the week (Monday) and of the month (the 1st), and as soon as a plan suggested by Trasséo is kept",
     phoneTitle: "WhatsApp alerts",
     phoneIntro:
       "Receive urgent alerts (sensitive feedback, overdue response) on WhatsApp, with SMS then email as fallback. Your number is encrypted and used only for these alerts; untick the box to stop them at any time.",
@@ -320,7 +320,7 @@ export const en: Messages = {
   orgs: {
     suspendedTitle: "Workspace suspended",
     suspendedText:
-      "The Tracéo team has suspended this workspace. Your data is kept: write to info@ledinitiatives.com to reopen it.",
+      "The Trasséo team has suspended this workspace. Your data is kept: write to info@ledinitiatives.com to reopen it.",
     auditIntro:
       "Who did what, and when, in this organisation: sign-ins, rights, exports and sensitive data.",
     resetLink: "Reset link",
@@ -359,7 +359,7 @@ export const en: Messages = {
       project: "Projects",
       tor: "ToR",
       report: "Reports",
-      ai: "Tracéo proposals",
+      ai: "Trasséo proposals",
     },
     audit: "Audit log",
     noAudit: "No activity recorded.",
@@ -379,9 +379,9 @@ export const en: Messages = {
   },
   team: {
     counts: "{{active}} active, {{suspended}} suspended",
-    proposals_one: "{{count}} role proposed by Tracéo",
-    proposals_other: "{{count}} roles proposed by Tracéo",
-    proposal: "Tracéo proposes: {{role}}",
+    proposals_one: "{{count}} role proposed by Trasséo",
+    proposals_other: "{{count}} roles proposed by Trasséo",
+    proposal: "Trasséo proposes: {{role}}",
     proposalWhy: "Based on their job title “{{title}}”. Click to apply this role.",
     roleOf: "Role of {{name}}",
     suspend: "Suspend",
@@ -394,7 +394,7 @@ export const en: Messages = {
       "Remove {{name}} from the organisation? Their history stays in the projects, but they will need a new invitation.",
     import: {
       title: "Add several members",
-      hint: "CSV or Excel list with a header row: E-mail, Full name, Role, Job title (default role is Field agent). Tracéo first shows what it will do.",
+      hint: "CSV or Excel list with a header row: E-mail, Full name, Role, Job title (default role is Field agent). Trasséo first shows what it will do.",
       template: "Download the template",
       choose: "Choose a file",
       confirm_one: "Add {{count}} person",
@@ -416,8 +416,8 @@ export const en: Messages = {
       "How the space's e-mails are sent: invitations, alerts and the Monday digest sent to members.",
     route: {
       organization: "The space's e-mails are sent through your organisation's server.",
-      platform: "The space's e-mails are sent through Tracéo's server, with your sender name.",
-      none: "No mail server is configured: no e-mail is sent. Alerts remain visible in Tracéo.",
+      platform: "The space's e-mails are sent through Trasséo's server, with your sender name.",
+      none: "No mail server is configured: no e-mail is sent. Alerts remain visible in Trasséo.",
     },
     identity: "Sender",
     senderName: "Sender name",
@@ -430,7 +430,7 @@ export const en: Messages = {
       "Send e-mails from your own institutional address (Microsoft 365, Google Workspace, your host's server).",
     institutionOnly: "Institution plan",
     useOwn: "Send through the organisation's server",
-    useOwnHint: "When off, e-mails go through Tracéo's server again.",
+    useOwnHint: "When off, e-mails go through Trasséo's server again.",
     host: "Server",
     port: "Port",
     security: "Encryption",
@@ -463,14 +463,14 @@ export const en: Messages = {
     methodHint:
       "Microsoft turns off SMTP passwords by default at the end of December 2026: for a Microsoft 365 account, choose account sign-in.",
     oauthIntro:
-      "Connect the account that will send the e-mails (for example alerts@organisation.org) once, on the {{provider}} page. Tracéo never sees its password.",
+      "Connect the account that will send the e-mails (for example alerts@organisation.org) once, on the {{provider}} page. Trasséo never sees its password.",
     oauthConnect: "Sign in with {{provider}}",
     oauthConnected: "Connected account: {{email}}",
     oauthConnectedSince: "since {{date}}",
     oauthDisconnect: "Disconnect",
     oauthReconnect: "Use another account",
     oauthUnavailable:
-      "{{provider}} sign-in is not set up on this Tracéo server. The platform administrator must turn it on (see the messaging documentation).",
+      "{{provider}} sign-in is not set up on this Trasséo server. The platform administrator must turn it on (see the messaging documentation).",
     oauthFromHint:
       "Leave empty to send from the connected account. Another address (shared mailbox) must be allowed for this account at {{provider}}.",
     oauthResult: {
@@ -553,7 +553,7 @@ export const en: Messages = {
       reports: "Reports",
       feedback: "Feedback",
       lessons: "Lessons learned",
-      documents: "Documents and Tracéo",
+      documents: "Documents and Trasséo",
     },
     export: "Export to Excel",
     back: "All projects",
@@ -576,7 +576,7 @@ export const en: Messages = {
     setup: {
       documents: "Project documents",
       documentsHint:
-        "Proposal, logframe, budget, work plan… Tracéo suggests the project details, logframe, indicators, activities, budget and schedule, which you review before they are saved.",
+        "Proposal, logframe, budget, work plan… Trasséo suggests the project details, logframe, indicators, activities, budget and schedule, which you review before they are saved.",
       choose: "Choose files",
       drop: "or drop them here",
       optional: "Donor, currency and dates can stay empty: they will be filled from the documents.",
@@ -708,10 +708,10 @@ export const en: Messages = {
   documents: {
     title: "Project documents",
     intro:
-      "Upload the project proposal, logframe or donor budget. Tracéo suggests a logframe that you review before it is saved.",
+      "Upload the project proposal, logframe or donor budget. Trasséo suggests a logframe that you review before it is saved.",
     upload: "Upload documents",
     uploading: "Uploading…",
-    formats: "PDF, Word, Excel, text or page photo, 25 MB max. Scanned pages are read by Tracéo.",
+    formats: "PDF, Word, Excel, text or page photo, 25 MB max. Scanned pages are read by Trasséo.",
     empty: "No documents uploaded.",
     pages: "{{count}} page(s)",
     page: "p. {{page}}",
@@ -729,7 +729,7 @@ export const en: Messages = {
     noResult: "No passage found.",
   },
   proposal: {
-    title: "Tracéo proposal",
+    title: "Trasséo proposal",
     extract: "Extract the logframe",
     running: "Analysing the documents, this can take a few minutes…",
     needDocument: "Upload a readable document first.",
@@ -768,7 +768,7 @@ export const en: Messages = {
       remove: "Remove the logo",
     },
     eyebrow: "Organization profile",
-    since: "On Tracéo since {{year}}",
+    since: "On Trasséo since {{year}}",
     edit: "Edit profile",
     members: "Members",
     projectsActive: "Ongoing projects",
@@ -838,17 +838,17 @@ export const en: Messages = {
       edit: "Choose the team",
       autoAssign: "Automatic assignment",
       autoAssignHint:
-        "Tracéo assigns an owner on its own, 14 days before the start, to activities that have none, spreading the workload across the team. The person is notified (WhatsApp, SMS or email).",
+        "Trasséo assigns an owner on its own, 14 days before the start, to activities that have none, spreading the workload across the team. The person is notified (WhatsApp, SMS or email).",
     },
     autoPlan: {
-      title: "Plan and assign with Tracéo",
+      title: "Plan and assign with Trasséo",
       intro:
-        "Tracéo proposes dates for activities that have none and an owner for those that have none. Nothing is saved until you confirm.",
+        "Trasséo proposes dates for activities that have none and an owner for those that have none. Nothing is saved until you confirm.",
       open: "See the proposals",
       rules:
         "Dates: the project's remaining period is shared between the activities of each output, in logframe order. Owner: the team member with the lightest workload on those dates, then the lightest overall, then whoever already works on that output or project. Viewers and finance staff are never proposed.",
       none: "Every activity has dates and an owner: nothing to propose.",
-      noEndDate: "Add the project's end date so Tracéo can propose dates.",
+      noEndDate: "Add the project's end date so Trasséo can propose dates.",
       activity: "Activity",
       dates: "Dates",
       responsible: "Owner",
@@ -900,7 +900,7 @@ export const en: Messages = {
     torTitle: "Terms of reference",
     torNone: "No ToR for this activity yet.",
     torGenerate: "Generate the ToR",
-    torRunning: "Tracéo is preparing the ToR…",
+    torRunning: "Trasséo is preparing the ToR…",
     torOpen: "Open the ToR",
     torBlank: "Blank ToR",
     indicatorsTitle: "Related indicators",
@@ -917,12 +917,12 @@ export const en: Messages = {
   tor: {
     title: "Activity terms of reference",
     intro:
-      "Each planned activity can have its ToR: suggested by Tracéo from the logframe, budget and documents, then reviewed, submitted and approved.",
+      "Each planned activity can have its ToR: suggested by Trasséo from the logframe, budget and documents, then reviewed, submitted and approved.",
     none: "No ToR",
     noActivity: "No activity in the logframe.",
     open: "Open",
     generate: "Start drafting",
-    generateShort: "Draft with Tracéo",
+    generateShort: "Draft with Trasséo",
     createBlank: "Start from a blank template",
     instructions: "Guidance for the draft (optional)",
     instructionsPlaceholder: "E.g. 3-day training in Rutshuru, 40 participants, in March",
@@ -1033,9 +1033,9 @@ export const en: Messages = {
   report: {
     title: "Narrative report",
     intro:
-      "Tracéo suggests this execution's report from the notes, minutes, ToR and consented photo captions. Every fact points to its source.",
+      "Trasséo suggests this execution's report from the notes, minutes, ToR and consented photo captions. Every fact points to its source.",
     none: "No report for this execution yet.",
-    generate: "Draft the report with Tracéo",
+    generate: "Draft the report with Trasséo",
     regenerate: "Draft again",
     confirmRegenerate: "Draft again? Your edits will be replaced (history keeps them).",
     running: "Drafting the report, this can take a minute…",
@@ -1085,18 +1085,18 @@ export const en: Messages = {
     noActivity: "Add activities to the logframe to track the project.",
     disaggregation: "Participants breakdown",
     empty:
-      "Nothing to show yet: start with the logframe, or import the proposal in the Documents and Tracéo tab.",
+      "Nothing to show yet: start with the logframe, or import the proposal in the Documents and Trasséo tab.",
   },
   orgDashboard: {
     summary: {
       title: "Summary",
       intro:
-        "Tracéo suggests a short summary of what the figures shown say: what changed and what needs attention. Only the figures are sent.",
-      run: "Summarise with Tracéo",
+        "Trasséo suggests a short summary of what the figures shown say: what changed and what needs attention. Only the figures are sent.",
+      run: "Summarise with Trasséo",
       again: "Summarise again",
       running: "Summarising…",
       concerns: "Points of attention",
-      hint: "Suggested by Tracéo from the figures shown: check before reusing it.",
+      hint: "Suggested by Trasséo from the figures shown: check before reusing it.",
     },
     title: "Organization dashboard",
     year: "Year",
@@ -1125,7 +1125,7 @@ export const en: Messages = {
   periodic: {
     title: "Periodic and donor reports",
     intro:
-      "A period report brings together activity reports, indicator tracking, budget execution, feedback and lessons learned. Tables are computed, the text is suggested by Tracéo with its sources.",
+      "A period report brings together activity reports, indicator tracking, budget execution, feedback and lessons learned. Tables are computed, the text is suggested by Trasséo with its sources.",
     new: "New report",
     empty: "No periodic report yet.",
     kind: "Report type",
@@ -1133,7 +1133,7 @@ export const en: Messages = {
     start: "Period start",
     end: "Period end",
     instructionsPlaceholder: "E.g. donor format, points to highlight",
-    withAi: "Draft the text with Tracéo",
+    withAi: "Draft the text with Trasséo",
     create: "Create the report",
     back: "All reports",
     running: "Drafting the report, this can take a minute…",
@@ -1141,7 +1141,7 @@ export const en: Messages = {
     monthly: {
       title: "Monthly report",
       intro:
-        "At the start of each month, Tracéo prepares a draft report for the past month for every project and alerts the monitoring team. Tracéo then offers to draft its text, which you review before submitting it.",
+        "At the start of each month, Trasséo prepares a draft report for the past month for every project and alerts the monitoring team. Trasséo then offers to draft its text, which you review before submitting it.",
       contents: {
         done: "What was done during the month",
         results: "Results achieved",
@@ -1157,7 +1157,7 @@ export const en: Messages = {
     trends: {
       title: "Feedback trends",
       intro:
-        "Tracéo groups the last 90 days of feedback by theme, spots weak signals (the same problem in several places) and suggests lessons learned. Sensitive feedback is not sent: it is only counted.",
+        "Trasséo groups the last 90 days of feedback by theme, spots weak signals (the same problem in several places) and suggests lessons learned. Sensitive feedback is not sent: it is only counted.",
       run: "Analyse trends",
       again: "Run the analysis again",
       running: "Analysing feedback…",
@@ -1177,7 +1177,7 @@ export const en: Messages = {
       lessonTag: "feedback",
       more: "Show all themes and suggested lessons",
       less: "Show less",
-      hint: "Suggested by Tracéo from the feedback: check in the field before drawing conclusions.",
+      hint: "Suggested by Trasséo from the feedback: check in the field before drawing conclusions.",
     },
     showContact: "Show contact",
     title: "Complaints and community feedback",
@@ -1189,14 +1189,14 @@ export const en: Messages = {
     queued: "Feedback kept on this device: it will be sent as soon as the network is back.",
     waiting_one: "{{count}} feedback entry waiting to be sent.",
     waiting_other: "{{count}} feedback entries waiting to be sent.",
-    classify: "Suggest the type with Tracéo",
+    classify: "Suggest the type with Trasséo",
     classifying: "Analysing feedback…",
     suggestionHint: "Type and confidentiality updated: check before saving.",
     refused:
       "The model refused to read this feedback: it may describe violence or abuse. Treat it as sensitive and categorise it by hand.",
     triage: {
       title: "Automatic triage",
-      hint: "Tracéo suggestion based on the message received: the feedback stays confidential and to be categorised until you decide.",
+      hint: "Trasséo suggestion based on the message received: the feedback stays confidential and to be categorised until you decide.",
       apply: "Apply this type",
     },
     sensitive: "Sensitive",
@@ -1329,7 +1329,7 @@ export const en: Messages = {
     count_other: "{{count}} lessons",
   },
   aiUsage: {
-    title: "Tracéo assistant usage",
+    title: "Trasséo assistant usage",
     intro:
       "Every model call is logged with its cost. Beyond the monthly cap, new requests are refused until next month.",
     thisMonth: "This month",
@@ -1383,15 +1383,15 @@ export const en: Messages = {
   },
   forms: {
     ai: {
-      open: "Suggest with Tracéo",
+      open: "Suggest with Trasséo",
       request: "What do you want to collect?",
       placeholder:
         "E.g. post-distribution monitoring of NFI kits one month after distribution: receipt, use, satisfaction.",
       activity: "Related activity (its ToR guide the proposal)",
-      hint: "Sent to the Tracéo assistant: your request, the project title, its indicators and the ToR of the chosen activity. Nothing is saved until you review it.",
+      hint: "Sent to the Trasséo assistant: your request, the project title, its indicators and the ToR of the chosen activity. Nothing is saved until you review it.",
       run: "Suggest a form",
       running: "Preparing the form, a few seconds…",
-      review: "Form suggested by Tracéo: review each question, adjust, then save.",
+      review: "Form suggested by Trasséo: review each question, adjust, then save.",
     },
     title_plural: "Collection forms",
     intro:
@@ -1453,7 +1453,7 @@ export const en: Messages = {
   templates: {
     title: "Document templates",
     intro:
-      "Sections, Tracéo drafting guidance and layout for ToR and reports. A template linked to a donor applies to that donor's projects; otherwise the organization's default template, then the built-in sections.",
+      "Sections, Trasséo drafting guidance and layout for ToR and reports. A template linked to a donor applies to that donor's projects; otherwise the organization's default template, then the built-in sections.",
     kinds: {
       tor: "Terms of reference",
       report: "Activity reports",
@@ -1473,10 +1473,10 @@ export const en: Messages = {
     sectionCount_other: "{{count}} sections",
     sections: "Sections",
     sectionsHint:
-      "In document order. Computed sections (budget, participants, tables) are computed from your data, never written by the Tracéo assistant.",
+      "In document order. Computed sections (budget, participants, tables) are computed from your data, never written by the Trasséo assistant.",
     sectionTitle: "Section title",
-    guidance: "Guidance for Tracéo",
-    guidancePlaceholder: "Guidance for Tracéo (optional): length, expected content, tone…",
+    guidance: "Guidance for Trasséo",
+    guidancePlaceholder: "Guidance for Trasséo (optional): length, expected content, tone…",
     computed: "Computed",
     up: "Move up",
     down: "Move down",
@@ -1497,7 +1497,7 @@ export const en: Messages = {
     soon: "Soon",
     option: "Add-on",
     intro:
-      "Prepare your concept notes and proposals section by section. Tracéo suggests a text; you accept it, edit it, have it rewritten or reject it: nothing is kept without validation.",
+      "Prepare your concept notes and proposals section by section. Trasséo suggests a text; you accept it, edit it, have it rewritten or reject it: nothing is kept without validation.",
     new: "New draft",
     create: "Create the draft",
     empty: "No drafts yet.",
@@ -1505,8 +1505,8 @@ export const en: Messages = {
     progress: "{{validated}} of {{total}} sections validated",
     emptySection: "Section to write.",
     noVersions: "No version kept yet.",
-    writing: "Tracéo is preparing a suggestion…",
-    instructions: "Instructions for Tracéo (optional)",
+    writing: "Trasséo is preparing a suggestion…",
+    instructions: "Instructions for Trasséo (optional)",
     instructionsPlaceholder: "Example: stress the dry season, cite the 2025 evaluation",
     oneCredit: "Each section written or rewritten uses 1 add-on credit.",
     readOnly:
@@ -1514,16 +1514,16 @@ export const en: Messages = {
     confirmDelete: "Permanently delete this draft and the history of its sections?",
     kinds: { proposal: "Project proposal", concept_note: "Concept note" },
     states: { to_write: "To write", proposed: "Proposed", validated: "Validated" },
-    origins: { ai: "Tracéo", ai_edited: "Tracéo, edited", human: "Written by hand" },
+    origins: { ai: "Trasséo", ai_edited: "Trasséo, edited", human: "Written by hand" },
     proposal: {
-      ai: "Tracéo suggestion, to review",
+      ai: "Trasséo suggestion, to review",
       human: "Text suggested by a team member, to validate",
       toVerify: "To check or provide",
       questions: "Questions for the team",
       waiting: "Waiting for an administrator or project manager to validate it.",
     },
     actions: {
-      write: "Write with Tracéo",
+      write: "Write with Trasséo",
       rewrite: "Have it rewritten",
       send: "Start writing",
       edit: "Write it myself",
@@ -1590,20 +1590,20 @@ export const en: Messages = {
     "indicator.value_deleted": "Indicator value deleted",
     "document.uploaded": "Document uploaded",
     "document.deleted": "Document deleted",
-    "ai.extraction_started": "Tracéo extraction started",
-    "ai.proposal_applied": "Tracéo proposal applied",
-    "ai.proposal_rejected": "Tracéo proposal rejected",
-    "ai.tor_generation_started": "Tracéo ToR proposal started",
+    "ai.extraction_started": "Trasséo extraction started",
+    "ai.proposal_applied": "Trasséo proposal applied",
+    "ai.proposal_rejected": "Trasséo proposal rejected",
+    "ai.tor_generation_started": "Trasséo ToR proposal started",
     "tor.created": "ToR created",
-    "tor.generated": "ToR drafted by Tracéo",
+    "tor.generated": "ToR drafted by Trasséo",
     "tor.updated": "ToR updated",
     "tor.submitted": "ToR submitted",
     "tor.approved": "ToR approved",
     "tor.returned": "ToR sent back",
     "tor.reopened": "ToR reopened",
     "tor.deleted": "ToR deleted",
-    "ai.report_generation_started": "Tracéo report proposal started",
-    "report.generated": "Report drafted by Tracéo",
+    "ai.report_generation_started": "Trasséo report proposal started",
+    "report.generated": "Report drafted by Trasséo",
     "report.updated": "Report edited",
     "report.submitted": "Report submitted",
     "report.approved": "Report approved",
@@ -1632,10 +1632,10 @@ export const en: Messages = {
     "lesson.created": "Lesson added",
     "lesson.updated": "Lesson edited",
     "lesson.deleted": "Lesson deleted",
-    "ai.periodic_generation_started": "Tracéo periodic report proposal started",
-    "ai.feedback_trends_started": "Tracéo feedback trend analysis started",
+    "ai.periodic_generation_started": "Trasséo periodic report proposal started",
+    "ai.feedback_trends_started": "Trasséo feedback trend analysis started",
     "periodic.created": "Periodic report created",
-    "periodic.generated": "Periodic report drafted by Tracéo",
+    "periodic.generated": "Periodic report drafted by Trasséo",
     "periodic.updated": "Periodic report edited",
     "periodic.submitted": "Periodic report submitted",
     "periodic.approved": "Periodic report approved",
@@ -1655,7 +1655,7 @@ export const en: Messages = {
     tryHint: "Or explore the demo: the LEDINX workspace and its ten sample projects",
     loginTitle: "Demo version",
     loginIntro:
-      "Explore Tracéo with the fictional organisation LEDINX: ten projects in preparation, ongoing and closed, fully filled in.",
+      "Explore Trasséo with the fictional organisation LEDINX: ten projects in preparation, ongoing and closed, fully filled in.",
     enter: "Enter the demo",
     bannerTitle: "Demo version",
     bannerText:
@@ -1669,7 +1669,7 @@ export const en: Messages = {
       eyebrow: "Consulting services",
       title: "MEAL specialists at your side, beyond the platform",
       intro:
-        "LED Initiatives, the publisher of Tracéo, supports NGOs, UN agencies, donors and public institutions with project design, monitoring and evaluation, studies and change management, in the field or remotely.",
+        "LED Initiatives, the publisher of Trasséo, supports NGOs, UN agencies, donors and public institutions with project design, monitoring and evaluation, studies and change management, in the field or remotely.",
       ctaQuote: "Request a quote",
       ctaAll: "See all services",
       otherTitle: "Need something not listed here?",
@@ -1686,7 +1686,7 @@ export const en: Messages = {
           points: [
             "Theory of change and logical framework",
             "Indicators, MEAL plan and data collection tools",
-            "Setting up and configuring Tracéo",
+            "Setting up and configuring Trasséo",
           ],
         },
         proposal_writing: {
@@ -1731,7 +1731,7 @@ export const en: Messages = {
           points: [
             "Monitoring, evaluation and results-based management",
             "Accountability and complaints handling",
-            "Digital data collection and getting started with Tracéo",
+            "Digital data collection and getting started with Trasséo",
           ],
         },
         consulting: {
@@ -1765,7 +1765,7 @@ export const en: Messages = {
         },
         transfer: {
           title: "Debriefing and handover",
-          text: "Clear deliverables, a debriefing and, if you wish, follow-up in Tracéo.",
+          text: "Clear deliverables, a debriefing and, if you wish, follow-up in Trasséo.",
         },
       },
       form: {
@@ -1790,7 +1790,7 @@ export const en: Messages = {
       },
     },
     audience: {
-      title: "Who is Tracéo for?",
+      title: "Who is Trasséo for?",
       intro:
         "For every team that has to show what its projects change: at headquarters, in the field and to donors.",
       items: {
@@ -1842,7 +1842,7 @@ export const en: Messages = {
     privacy: {
       title: "Privacy",
       intro:
-        "Tracéo is used to monitor projects that affect people, sometimes vulnerable ones. Here is how the platform protects their data and yours.",
+        "Trasséo is used to monitor projects that affect people, sometimes vulnerable ones. Here is how the platform protects their data and yours.",
       sections: {
         data: {
           title: "Data we keep",
@@ -1885,7 +1885,7 @@ export const en: Messages = {
       tagline: "The MEAL platform for NGOs and field teams: plan, collect, report and learn.",
       product: "Product",
       account: "Account",
-      rights: "© {{year}} Tracéo",
+      rights: "© {{year}} Trasséo",
       poweredBy: "Powered by",
       legal: "Legal",
     },
@@ -1898,24 +1898,24 @@ export const en: Messages = {
     },
     home: {
       title:
-        "Everything in one tool, from project to decision: you lead, Tracéo does the heavy lifting.",
+        "Everything in one tool, from project to decision: you lead, Trasséo does the heavy lifting.",
       subtitle:
-        "Tracéo reads your project document and proposes the logframe, activities, terms of reference and a localised implementation approach. Track indicators and budget in real time, collect data in the field, report back to communities, and turn your lessons learned into technical notes adapted to the context. For NGOs and companies.",
+        "Trasséo reads your project document and proposes the logframe, activities, terms of reference and a localised implementation approach. Track indicators and budget in real time, collect data in the field, report back to communities, and turn your lessons learned into technical notes adapted to the context. For NGOs and companies.",
       ctaPrimary: "Start for free",
       ctaSecondary: "See pricing",
       trialNote: "{{days}}-day free trial.",
-      previewAlt: "A project dashboard in Tracéo",
+      previewAlt: "A project dashboard in Trasséo",
       cycleTitle: "The whole project cycle, in one place",
       cycleIntro:
         "Each step builds on what the previous one produced: nothing is typed twice, nothing gets lost between the office and the field.",
       steps: {
         plan: {
           title: "Plan",
-          text: "Upload the proposal and budget: Tracéo proposes the logframe, indicators, budget and timeline. You review and approve.",
+          text: "Upload the proposal and budget: Trasséo proposes the logframe, indicators, budget and timeline. You review and approve.",
         },
         prepare: {
           title: "Prepare",
-          text: "Tracéo proposes terms of reference for each activity from the logframe and documents; the project manager reviews and approves them.",
+          text: "Trasséo proposes terms of reference for each activity from the logframe and documents; the project manager reviews and approves them.",
         },
         collect: {
           title: "Collect",
@@ -1926,7 +1926,7 @@ export const en: Messages = {
           text: "Sourced narrative reports, dashboard, periodic reports, complaints and lessons learned for the next project.",
         },
       },
-      trustTitle: "Tracéo suggests, your team decides",
+      trustTitle: "Trasséo suggests, your team decides",
       trust: {
         validation: {
           title: "Human validation",
@@ -1955,9 +1955,9 @@ export const en: Messages = {
       offer: {
         seePricing: "See pricing",
       },
-      videoTitle: "Tracéo in 90 seconds",
+      videoTitle: "Trasséo in 90 seconds",
       videoIntro: "From project document to report, without leaving the same app.",
-      videoLabel: "Tracéo presentation video",
+      videoLabel: "Trasséo presentation video",
       videoSrc: "/site/videos/traceo-presentation-16x9-en.mp4",
       videoPoster: "/site/videos/traceo-presentation-poster-en.jpg",
       business: {
@@ -1981,27 +1981,27 @@ export const en: Messages = {
         },
         donor: {
           q: "Can the donor pay for the subscription?",
-          a: "Yes. Download a pro forma invoice from the Subscription page to include Tracéo in the project budget.",
+          a: "Yes. Download a pro forma invoice from the Subscription page to include Trasséo in the project budget.",
         },
       },
       trustedBy: "They trust us",
       expertsTitle: "What experts say",
       expertsIntro:
-        "Monitoring, evaluation and project management practitioners share their view of Tracéo.",
+        "Monitoring, evaluation and project management practitioners share their view of Trasséo.",
       finalTitle: "Ready to try it on your next project?",
       finalText:
-        "Create your workspace in a minute, upload a project document and see what Tracéo proposes.",
+        "Create your workspace in a minute, upload a project document and see what Trasséo proposes.",
     },
     features: {
       title: "Features",
       intro:
-        "Tracéo covers monitoring, evaluation, accountability and learning for a project, from proposal to final report.",
+        "Trasséo covers monitoring, evaluation, accountability and learning for a project, from proposal to final report.",
       groups: {
         plan: {
           title: "Planning",
           items: {
             extraction:
-              "Tracéo extraction of the project sheet, logframe, indicators, budget and timeline from your documents (PDF, Word, Excel, scans).",
+              "Trasséo extraction of the project sheet, logframe, indicators, budget and timeline from your documents (PDF, Word, Excel, scans).",
             citations:
               'Every suggested item quotes its passage; quotes that cannot be found are flagged "to check".',
             logframe:
@@ -2015,7 +2015,7 @@ export const en: Messages = {
         execute: {
           title: "Implementation",
           items: {
-            tor: "Terms of reference drafted by Tracéo, rich editor, submission and approval workflow.",
+            tor: "Terms of reference drafted by Trasséo, rich editor, submission and approval workflow.",
             offline: "Installable app, offline reading and data entry, automatic upload queue.",
             forms: "Custom data collection forms and submissions from the field.",
             evidence:
@@ -2055,7 +2055,7 @@ export const en: Messages = {
     pricing: {
       title: "Simple pricing that fits your projects",
       subtitle:
-        "Pay monthly, yearly, or only when you use the Tracéo assistant. Every plan starts with a free trial.",
+        "Pay monthly, yearly, or only when you use the Trasséo assistant. Every plan starts with a free trial.",
       accountTypes: { individual: "Individual", organization: "Organisation" },
       cycles: { monthly: "Monthly", annual: "Yearly", usage: "Pay as you go" },
       annualSaving: "2 months free",
@@ -2063,7 +2063,7 @@ export const en: Messages = {
       perYear: "/ year",
       perCredit: "/ credit",
       annualEquivalent: "i.e. {{price}} per month",
-      usageNote: "Packs of {{packs}} credits. One credit = one Tracéo proposal.",
+      usageNote: "Packs of {{packs}} credits. One credit = one Trasséo proposal.",
       welcomeCredits: "{{count}} free credits when you sign up",
       trial: "{{days}}-day free trial",
       choose: "Choose {{plan}}",
@@ -2072,8 +2072,8 @@ export const en: Messages = {
       members: "Up to {{count}} members",
       membersOne: "1 user",
       membersUnlimited: "Unlimited members",
-      monthlyCredits: "{{count}} Tracéo credits per month",
-      creditsOnDemand: "Tracéo credits as you need them",
+      monthlyCredits: "{{count}} Trasséo credits per month",
+      creditsOnDemand: "Trasséo credits as you need them",
       allOf: "Everything in {{plan}}, plus:",
       sameAs: "Every feature in {{plan}}, with higher limits.",
       included: "Included",
@@ -2083,7 +2083,7 @@ export const en: Messages = {
       limits: {
         projects: "Projects",
         members: "Members",
-        ai: "Tracéo credits per month",
+        ai: "Trasséo credits per month",
       },
       addonsTitle: "Add-ons",
       addonsIntro: "An add-on can be added to any plan and is paid for separately.",
@@ -2091,11 +2091,11 @@ export const en: Messages = {
       faq: {
         credit: {
           q: "What is a credit?",
-          a: "A credit covers one Tracéo proposal: analysing a project's documents, drafting a ToR, an activity report or a periodic report. Reading scans, classifying feedback and search are included.",
+          a: "A credit covers one Trasséo proposal: analysing a project's documents, drafting a ToR, an activity report or a periodic report. Reading scans, classifying feedback and search are included.",
         },
         trial: {
           q: "What happens when the trial ends?",
-          a: "Your data stays available to read. To create new projects and use the Tracéo assistant, choose a plan from your workspace's Subscription page.",
+          a: "Your data stays available to read. To create new projects and use the Trasséo assistant, choose a plan from your workspace's Subscription page.",
         },
         switch: {
           q: "Can I move from an individual to an organisation account?",
@@ -2126,8 +2126,8 @@ export const en: Messages = {
     accountType: { individual: "Individual account", organization: "Organisation account" },
     features: {
       projects: "Projects, logframe, indicators, budget and timeline",
-      ai_extraction: "Tracéo extraction from your project documents",
-      tor: "Terms of reference drafted by Tracéo",
+      ai_extraction: "Trasséo extraction from your project documents",
+      tor: "Terms of reference drafted by Trasséo",
       offline_collection: "Offline field collection",
       reports: "Sourced narrative reports",
       dashboard: "Project dashboard",
@@ -2141,7 +2141,7 @@ export const en: Messages = {
       audit: "Audit log",
       messaging: "SMS and WhatsApp with communities",
       own_smtp: "E-mails sent from your organisation's own mail server",
-      project_drafting: "Project drafting with the Tracéo assistant (add-on)",
+      project_drafting: "Project drafting with the Trasséo assistant (add-on)",
     },
     status: {
       label: "Status",
@@ -2161,7 +2161,7 @@ export const en: Messages = {
     usage: "Usage",
     usageProjects: "Projects",
     usageMembers: "Members",
-    usageAi: "Tracéo credits this month",
+    usageAi: "Trasséo credits this month",
     change: "Change plan",
     renew: "Renew",
     buyCredits: "Buy credits",
@@ -2215,7 +2215,7 @@ export const en: Messages = {
       names: { project_drafting: "Project drafting" },
       descriptions: {
         project_drafting:
-          "The Tracéo assistant suggests concept note ideas from your lessons learned and your results, then drafts your project proposals with you.",
+          "The Trasséo assistant suggests concept note ideas from your lessons learned and your results, then drafts your project proposals with you.",
       },
       status: {
         active: "Active",
@@ -2239,7 +2239,7 @@ export const en: Messages = {
         "This space's subscription has expired. Tell your organisation's administrator so you can keep recording.",
       trial: "Free trial: {{count}} day(s) left.",
       expired: "This workspace's subscription has expired.",
-      noCredits: "No Tracéo credits left.",
+      noCredits: "No Trasséo credits left.",
       action: "See subscription",
     },
     locked: {
@@ -2251,7 +2251,7 @@ export const en: Messages = {
       why: {
         forms: "Design your own questionnaires and receive field submissions, even offline.",
         periodic_reports:
-          "Aggregate a whole period's data into quarterly or annual reports drafted by Tracéo.",
+          "Aggregate a whole period's data into quarterly or annual reports drafted by Trasséo.",
         team: "Invite your team and give everyone a suitable role.",
         templates: "Share your organisation's and donors' document templates.",
         org_lessons: "Find lessons learned from all your projects.",
@@ -2304,9 +2304,9 @@ export const en: Messages = {
   },
   myDay: {
     title: "Hello {{name}}",
-    intro_one: "Tracéo suggests one action to move forward today.",
-    intro_other: "Tracéo suggests {{count}} actions to move forward today.",
-    introEmpty: "Every day, Tracéo suggests here what needs your attention.",
+    intro_one: "Trasséo suggests one action to move forward today.",
+    intro_other: "Trasséo suggests {{count}} actions to move forward today.",
+    introEmpty: "Every day, Trasséo suggests here what needs your attention.",
     empty:
       "Nothing pressing: no activity, value or feedback is waiting for you. Suggestions appear when an activity assigned to you is coming up or running late.",
     toFieldHome: "Enter data",
@@ -2470,7 +2470,7 @@ export const en: Messages = {
     },
     site: {
       intro:
-        "What the public website home page shows: organisations that trust Tracéo and expert reviews. Only published items appear, in the order given.",
+        "What the public website home page shows: organisations that trust Trasséo and expert reviews. Only published items appear, in the order given.",
       referencesTitle: "They trust us",
       referencesHint:
         "PNG or JPEG logo, ideally on a transparent or white background, 2 MB at most.",
@@ -2720,7 +2720,7 @@ export const en: Messages = {
     },
     since: "since {{date}}",
     usageLine:
-      "Projects: {{projects}} · Members: {{members}} · Tracéo credits this month: {{credits}}",
+      "Projects: {{projects}} · Members: {{members}} · Trasséo credits this month: {{credits}}",
     manage: "Manage",
     manageOf: "Manage {{name}}'s subscription",
     empty: "No workspace matches these filters.",

@@ -1,6 +1,6 @@
 # Protection des données personnelles
 
-Ces documents aident chaque organisation qui utilise Tracéo à tenir ses obligations (RGPD et
+Ces documents aident chaque organisation qui utilise Trasséo à tenir ses obligations (RGPD et
 lois nationales équivalentes). Ils décrivent ce que fait l'application ; les passages
 `[entre crochets]` sont à compléter par l'organisation, responsable des traitements.
 

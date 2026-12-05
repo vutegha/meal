@@ -16,8 +16,8 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg"],
       manifest: {
-        name: "Tracéo",
-        short_name: "Tracéo",
+        name: "Trasséo",
+        short_name: "Trasséo",
         description: "Suivi, évaluation, redevabilité et apprentissage des projets",
         lang: "fr",
         theme_color: "#0f5f58",

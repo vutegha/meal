@@ -1,6 +1,6 @@
 # E-mails : réglages SMTP
 
-Tracéo envoie des e-mails par un serveur SMTP pour :
+Trasséo envoie des e-mails par un serveur SMTP pour :
 
 - le lien **« Mot de passe oublié »** ;
 - les **alertes urgentes** (retour sensible, délai dépassé) des personnes qui n'ont pas choisi
@@ -19,7 +19,7 @@ Les reçus et factures ne partent pas par e-mail : ils se téléchargent en PDF.
 | `SMTP_SECURITY` | `auto` (SSL sur 465, STARTTLS sinon), `starttls`, `ssl` ou `none` | `auto` |
 | `SMTP_USER` | Identifiant (souvent l'adresse complète). Vide : pas d'authentification | `no-reply@traceo.com` |
 | `SMTP_PASSWORD` | Mot de passe (ou « mot de passe d'application ») | |
-| `SMTP_FROM` | Expéditeur affiché. Vide : `SMTP_USER` | `Tracéo <no-reply@traceo.com>` |
+| `SMTP_FROM` | Expéditeur affiché. Vide : `SMTP_USER` | `Trasséo <no-reply@traceo.com>` |
 | `PUBLIC_URL` | Adresse du site, reprise dans les liens des e-mails | `https://www.traceo.com` |
 
 Ces noms sont exactement ceux lus par le serveur (`backend/app/core/config.py`) et transmis à
@@ -29,10 +29,10 @@ l'API et au worker par `docker-compose.yml`. Une variable mal orthographiée (ex
 Un `.env` déjà rempli au format Laravel fonctionne aussi : quand une variable `SMTP_*` est vide,
 `docker-compose.yml` reprend `MAIL_HOST`, `MAIL_PORT`, `MAIL_ENCRYPTION`, `MAIL_USERNAME`,
 `MAIL_PASSWORD` et `MAIL_FROM_ADDRESS`. `MAIL_FROM_NAME` n'est pas repris : pour afficher un nom,
-écrivez `SMTP_FROM="Tracéo <info@domaine>"`.
+écrivez `SMTP_FROM="Trasséo <info@domaine>"`.
 
 `PUBLIC_URL` doit contenir un nom d'hôte. Sans lui (par exemple avec `SITE_ADDRESS=:80`),
-Tracéo retombe sur `http://localhost` : renseignez l'adresse réelle du site pour que les liens
+Trasséo retombe sur `http://localhost` : renseignez l'adresse réelle du site pour que les liens
 des e-mails fonctionnent.
 
 Exemples courants :
@@ -66,13 +66,13 @@ l'erreur exacte du serveur en cas d'échec :
 Le même essai se fait depuis **Back-office › Messagerie › Envoi d'essai** (canal E-mail), qui
 montre aussi le serveur, le port et l'expéditeur pris en compte.
 
-## E-mails envoyés par Tracéo
+## E-mails envoyés par Trasséo
 
 | Quand | À qui | Réglage |
 | --- | --- | --- |
 | Inscription | La personne qui crée son compte : lien de validation (48 h). Pas de connexion avant. | `EMAIL_VERIFICATION` (`auto` : exigé dès que SMTP marche) |
 | Ajout d'un membre | Nouvelle personne : invitation pour choisir son mot de passe. Compte existant ou mot de passe provisoire : avis d'ajout (rôle, lien). Le mot de passe n'est jamais envoyé. | — |
-| « Planifier et attribuer avec Tracéo » retenu | Chaque personne désignée : ses activités du projet et leurs dates | Mon compte › « Mon planning par e-mail » |
+| « Planifier et attribuer avec Trasséo » retenu | Chaque personne désignée : ses activités du projet et leurs dates | Mon compte › « Mon planning par e-mail » |
 | Lundi 5 h 15 UTC | Chaque responsable d'activités : planning de la semaine (et retards) | idem |
 | 1er du mois 5 h 20 UTC | Chaque responsable d'activités : planning du mois | idem |
 | Mot de passe oublié, code de double authentification, alertes, résumé du lundi | La personne concernée | Mon compte |

@@ -9,7 +9,7 @@ export function NotFoundPage() {
   const { t } = useTranslation();
   useEffect(() => {
     const previous = document.title;
-    document.title = `${t("notFound.title")} · Tracéo`;
+    document.title = `${t("notFound.title")} · Trasséo`;
     return () => {
       document.title = previous;
     };

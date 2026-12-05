@@ -395,7 +395,7 @@ class Builder:
         )
         doc.add_heading("6. Suivi, évaluation, redevabilité et apprentissage", 1)
         doc.add_paragraph(
-            "Les indicateurs sont suivis dans Tracéo : comptages à chaque activité, enquêtes "
+            "Les indicateurs sont suivis dans Trasséo : comptages à chaque activité, enquêtes "
             "semestrielles et évaluation finale. Un mécanisme de plaintes et retours (ligne "
             "verte, SMS, boîtes à suggestions, réunions communautaires) est ouvert dès le "
             "démarrage. Les leçons apprises sont revues chaque trimestre avec l'équipe."
@@ -479,7 +479,7 @@ class Builder:
             "roles": "Le responsable de l'activité organise et rend compte ; la chargée MEAL "
             "vérifie les données ; le service financier contrôle les dépenses.",
             "suivi": "Listes de présence, fiches de suivi et photos versées comme preuves dans "
-            "Tracéo ; indicateur du résultat mis à jour après chaque séance.",
+            "Trasséo ; indicateur du résultat mis à jour après chaque séance.",
             "redevabilite": "Présentation du mécanisme de plaintes à chaque séance ; code de "
             "conduite signé par l'équipe ; consentement avant toute photo.",
             "risques": "Retards liés aux pluies ou à l'insécurité : calendrier ajusté avec les "
@@ -1025,7 +1025,7 @@ def _photo(title: str, place: str, day: date, rng: random.Random) -> bytes:
 
 
 def _minutes(spec: Spec, title: str, place: str, day: date, people: dict[str, int]) -> bytes:
-    """Compte rendu d'une séance, en PDF avec du texte (lu par Tracéo pour les rapports)."""
+    """Compte rendu d'une séance, en PDF avec du texte (lu par Trasséo pour les rapports)."""
     import pymupdf
 
     doc = pymupdf.open()  # type: ignore[no-untyped-call]

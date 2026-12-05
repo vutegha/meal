@@ -195,8 +195,8 @@ LABELS = {
         "signature": "Nom et signature :",
         "plan": "Formule {plan}, facturation {cycle}",
         "addon": "Option {addon}, facturation {cycle}",
-        "credits": " : {count} crédits Tracéo",
-        "subscription": "abonnement à la plateforme Tracéo",
+        "credits": " : {count} crédits Trasséo",
+        "subscription": "abonnement à la plateforme Trasséo",
     },
     "en": {
         "pro_forma": "PRO FORMA",
@@ -236,8 +236,8 @@ LABELS = {
         "signature": "Name and signature:",
         "plan": "{plan} plan, {cycle} billing",
         "addon": "{addon} add-on, {cycle} billing",
-        "credits": ": {count} Tracéo credits",
-        "subscription": "Tracéo platform subscription",
+        "credits": ": {count} Trasséo credits",
+        "subscription": "Trasséo platform subscription",
     },
 }
 EN_NAMES = {
@@ -588,7 +588,7 @@ def render(content: Content, logo: bytes, color: str) -> bytes:
             f"<p>{_e(content.footnote)}</p>",
             "* { text-align: center; font-size: 7.5pt; color: #5b6b70; }",
         )
-    out.pdf.set_metadata({"title": content.title, "producer": "Tracéo"})
+    out.pdf.set_metadata({"title": content.title, "producer": "Trasséo"})
     return bytes(out.pdf.tobytes(garbage=3, deflate=True))
 
 

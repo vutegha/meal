@@ -559,7 +559,7 @@ async def set_team(
 async def preview_auto_plan(
     org_id: UUID, project_id: UUID, _: Planner, session: SessionDep
 ) -> AutoPlanOut:
-    """Ce que Tracéo propose : dates des activités qui n'en ont pas, responsable de celles qui
+    """Ce que Trasséo propose : dates des activités qui n'en ont pas, responsable de celles qui
     n'en ont pas. Rien n'est enregistré."""
     project = await svc.get_project(session, org_id, project_id)
     items = await assignment.plan(session, project, date.today())

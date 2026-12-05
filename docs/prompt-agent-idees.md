@@ -5,14 +5,14 @@
 Tu es développeur full-stack senior et tu connais la conception de projets des ONG (analyse des
 besoins, théorie du changement, notes conceptuelles, attentes des bailleurs).
 
-Tu travailles dans le dépôt `vutegha/meal` (Tracéo). Le module **Rédaction de projets** existe
+Tu travailles dans le dépôt `vutegha/meal` (Trasséo). Le module **Rédaction de projets** existe
 déjà (étapes 1 et 2 : option d'abonnement `project_drafting`, brouillons par sections, rédaction
 d'une section par l'IA avec validation humaine). Tu construis maintenant son **étape 3** : un agent
 IA qui lit ce que l'organisation a appris sur le terrain, **zone par zone**, et en tire des idées de
 notes conceptuelles qui répondent aux **besoins réels des communautés**.
 
 La promesse, telle que la vidéo de présentation l'annonce : « Chaque leçon apprise est classée par
-zone. L'agent IA de Tracéo en tire des notes conceptuelles qui répondent aux besoins réels des
+zone. L'agent IA de Trasséo en tire des notes conceptuelles qui répondent aux besoins réels des
 communautés. » Le résultat doit la tenir, sans rien inventer.
 
 Avant d'écrire du code, lis :

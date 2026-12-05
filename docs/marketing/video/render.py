@@ -1,4 +1,4 @@
-# Montage de la vidéo marketing Tracéo : images générées avec Pillow, envoyées à ffmpeg.
+# Montage de la vidéo marketing Trasséo : images générées avec Pillow, envoyées à ffmpeg.
 # Usage : python render.py [16x9|9x16] sortie.mp4
 import json
 import os
@@ -64,7 +64,7 @@ VO = json.load(open(D + ("vo-en.json" if EN else "vo.json")))
 
 
 def logo_mark(size, progress=1.0, bg=True):
-    """Le logo Tracéo : quatre arcs (boucle MEAL) autour d'un point, sur un carré arrondi."""
+    """Le logo Trasséo : quatre arcs (boucle MEAL) autour d'un point, sur un carré arrondi."""
     S = 4
     s = size * S
     im = Image.new("RGBA", (s, s), (0, 0, 0, 0))
@@ -311,7 +311,7 @@ def scene_logo(t, dur):
     d = ImageDraw.Draw(layer)
     p2 = ease((t - 1.0) / 0.7)
     if p2 > 0:
-        d.text((W / 2, cy + size / 2 + 80 + 20 * (1 - p2)), "Tracéo", font=font("title", 130), fill=WHITE + (int(255 * p2),), anchor="mm")
+        d.text((W / 2, cy + size / 2 + 80 + 20 * (1 - p2)), "Trasséo", font=font("title", 130), fill=WHITE + (int(255 * p2),), anchor="mm")
     p3 = ease((t - 1.6) / 0.7)
     if p3 > 0:
         d.text((W / 2, cy + size / 2 + 170 + 15 * (1 - p3)), "MEAL TRACKING SYSTEM", font=font("semi", 26), fill=(127, 211, 200, int(255 * p3)), anchor="mm")
@@ -360,7 +360,7 @@ def scene_features(t, dur):
         (T("RGPD", "GDPR"), T("Données protégées", "Protected data")),
         ("Word · PDF · Excel", T("Exports prêts à envoyer", "Ready-to-send exports")),
         ("WhatsApp · SMS", T("Redevabilité", "Accountability")),
-        (T("Tracéo IA", "Tracéo AI"), T("Sources citées", "Sources cited")),
+        (T("Trasséo IA", "Trasséo AI"), T("Sources citées", "Sources cited")),
     ]
     cols = 3 if V else 2
     cw, ch = (500, 200) if V else (440, 220)
@@ -403,7 +403,7 @@ def scene_cta(t, dur):
     im.alpha_composite(m, (int(W / 2 - size / 2), int(cy - size / 2 + 20 * (1 - p))))
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    d.text((W / 2, cy + 140), "Tracéo", font=font("title", 104), fill=WHITE + (int(255 * p),), anchor="mm")
+    d.text((W / 2, cy + 140), "Trasséo", font=font("title", 104), fill=WHITE + (int(255 * p),), anchor="mm")
     im.alpha_composite(layer)
     if V:
         y = text_block(None, W / 2, cy + 230, [T("Moins d'administratif,", "Less paperwork,")], font("title", 72), WHITE, t, delay=0.6, anchor="ma", canvas=im)
@@ -456,7 +456,7 @@ def build():
     scenes.append(("s3", dur("s3"), make_feature(T("01  Planifier", "01  Plan"), T(["Du document", "au cadre logique"], ["From document", "to logframe"]), T(["Cadre logique, indicateurs et budget", "tirés de votre document de projet."], ["Logframe, indicators and budget", "drawn from your project document."]), [(b3, bx, by, 0.3)])))
 
     b4 = Browser(SH + "tdr.png", BW, BH, start=(0, 0, 1), end=(0.22, 0.1, 0.72))
-    scenes.append(("s4", dur("s4"), make_feature(T("02  Préparer", "02  Prepare"), T(["Des TdR pour", "chaque activité"], ["Terms of reference", "for every activity"]), T(["Tracéo IA vous les propose ;", "votre équipe relit et approuve."], ["Tracéo AI proposes them;", "your team reviews and approves."]), [(b4, bx, by, 0.3)])))
+    scenes.append(("s4", dur("s4"), make_feature(T("02  Préparer", "02  Prepare"), T(["Des TdR pour", "chaque activité"], ["Terms of reference", "for every activity"]), T(["Trasséo IA vous les propose ;", "votre équipe relit et approuve."], ["Trasséo AI proposes them;", "your team reviews and approves."]), [(b4, bx, by, 0.3)])))
 
     if V:
         p5 = Phone(SH + "saisie-mobile.png", 400, start=0.0, end=0.42)
@@ -524,7 +524,7 @@ def build():
         if p <= 0:
             return
         x, y = tag_xy
-        label = T("Tracéo IA · idées de projets", "Tracéo AI · project ideas")
+        label = T("Trasséo IA · idées de projets", "Trasséo AI · project ideas")
         f = font("bold", 26)
         w = f.getlength(label) + 60
         layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
@@ -534,7 +534,7 @@ def build():
         d.text((x + 30, yy + 27), label, font=f, fill=ENCRE + (int(255 * p),), anchor="lm")
         im.alpha_composite(layer)
 
-    scenes.append(("s11", dur("s11", 0.6), make_feature(T("Apprendre", "Learn"), T(["Des leçons", "aux notes", "conceptuelles"], ["From lessons", "to concept", "notes"]), T(["Leçons apprises par zone ; Tracéo IA", "en tire des idées de projets."], ["Lessons learned by area; Tracéo AI", "turns them into project ideas."]), dev11, soon_tag)))
+    scenes.append(("s11", dur("s11", 0.6), make_feature(T("Apprendre", "Learn"), T(["Des leçons", "aux notes", "conceptuelles"], ["From lessons", "to concept", "notes"]), T(["Leçons apprises par zone ; Trasséo IA", "en tire des idées de projets."], ["Lessons learned by area; Trasséo AI", "turns them into project ideas."]), dev11, soon_tag)))
     scenes.append(("s9", dur("s9", 0.8), scene_features))
     scenes.append(("s10", dur("s10", 2.8), scene_cta))
     return scenes

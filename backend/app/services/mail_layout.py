@@ -1,13 +1,13 @@
-"""Mise en page HTML commune des e-mails de Tracéo.
+"""Mise en page HTML commune des e-mails de Trasséo.
 
 Chaque e-mail reste écrit en texte simple (lisible partout, et c'est ce que vérifient les
-tests) ; `render` en tire une version HTML aux couleurs de Tracéo, jointe en alternative :
-- l'en-tête porte le nom de Tracéo et son monogramme (sans image à télécharger) ;
+tests) ; `render` en tire une version HTML aux couleurs de Trasséo, jointe en alternative :
+- l'en-tête porte le nom de Trasséo et son monogramme (sans image à télécharger) ;
 - « Bonjour … » ouvre le message, « L'équipe … » le signe en pied de carte ;
 - un lien seul sur sa ligne, ou « Libellé : lien », devient un bouton ; les autres liens
   restent cliquables ;
 - les lignes « 1. … » ou « - … » deviennent une liste ;
-- le pied rappelle Tracéo et LED Initiatives.
+- le pied rappelle Trasséo et LED Initiatives.
 Styles en ligne et tableaux : c'est ce que les messageries (Outlook, Gmail) affichent bien.
 """
 

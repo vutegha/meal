@@ -568,11 +568,11 @@ export interface TeamMember {
 export interface Team {
   defined: boolean;
   members: TeamMember[];
-  /** Tracéo désigne seul un responsable 14 jours avant le début des activités qui n'en ont pas. */
+  /** Trasséo désigne seul un responsable 14 jours avant le début des activités qui n'en ont pas. */
   auto_assign: boolean;
 }
 
-/** Proposition de Tracéo pour une activité : dates et/ou responsable, avec les chiffres qui
+/** Proposition de Trasséo pour une activité : dates et/ou responsable, avec les chiffres qui
  * justifient le choix du responsable (aucun score). */
 export interface AutoPlanItem {
   node_id: string;

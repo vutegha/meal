@@ -366,7 +366,7 @@ async def run_report_generation(session: AsyncSession, job: Job) -> dict[str, An
     report.missing_information = draft.missing_information
     report.indicator_suggestions = suggestions
     await session.flush()
-    snapshot(session, report, job.created_by, "Rédigé par Tracéo")
+    snapshot(session, report, job.created_by, "Rédigé par Trasséo")
     audit.record(
         session,
         organization_id=project.organization_id,

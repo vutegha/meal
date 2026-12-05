@@ -1,6 +1,6 @@
-# Vidéo de présentation Tracéo
+# Vidéo de présentation Trasséo
 
-Vidéo promotionnelle d'environ 84 secondes, en français et en anglais, pour présenter Tracéo aux ONG et aux projets de
+Vidéo promotionnelle d'environ 84 secondes, en français et en anglais, pour présenter Trasséo aux ONG et aux projets de
 développement.
 
 | Fichier | Format | Usage conseillé |
@@ -26,16 +26,16 @@ qui les demandent à part.
 | Temps | Image | Texte à l'écran | Voix off |
 |---|---|---|---|
 | 0:00 – 0:06 | Fond sombre, trois lignes qui apparaissent | Rapports en retard. Données éparpillées. **Plaintes sans réponse.** | Rapports en retard. Données éparpillées dans des fichiers Excel. Plaintes restées sans réponse. |
-| 0:06 – 0:14 | Le logo se dessine, nom et sous-titre | Tracéo · MEAL TRACKING SYSTEM · Le suivi-évaluation de vos projets, du document de projet au rapport final. | Voici Tracéo : le suivi et l'évaluation de vos projets, du document de projet jusqu'au rapport final. |
-| 0:14 – 0:21 | Fenêtre de l'application, zoom lent sur le cadre logique | 01 Planifier · Du document au cadre logique | Importez votre document de projet. Tracéo en tire le cadre logique, les indicateurs et le budget. |
-| 0:21 – 0:28 | Page des TdR, génération en cours | 02 Préparer · Des TdR pour chaque activité · Tracéo IA vous les propose ; votre équipe relit et approuve. | Pour chaque activité, Tracéo IA vous propose des termes de référence. Votre équipe relit, puis approuve. |
+| 0:06 – 0:14 | Le logo se dessine, nom et sous-titre | Trasséo · MEAL TRACKING SYSTEM · Le suivi-évaluation de vos projets, du document de projet au rapport final. | Voici Trasséo : le suivi et l'évaluation de vos projets, du document de projet jusqu'au rapport final. |
+| 0:14 – 0:21 | Fenêtre de l'application, zoom lent sur le cadre logique | 01 Planifier · Du document au cadre logique | Importez votre document de projet. Trasséo en tire le cadre logique, les indicateurs et le budget. |
+| 0:21 – 0:28 | Page des TdR, génération en cours | 02 Préparer · Des TdR pour chaque activité · Trasséo IA vous les propose ; votre équipe relit et approuve. | Pour chaque activité, Trasséo IA vous propose des termes de référence. Votre équipe relit, puis approuve. |
 | 0:28 – 0:34 | Téléphone, formulaire de saisie qui défile ; pastille « Hors ligne » puis « Réseau retrouvé » | 03 Collecter · Sur le terrain, même sans réseau | Sur le terrain, vos agents saisissent les données sur leur téléphone, même sans connexion. |
-| 0:34 – 0:42 | Registre des plaintes (tri automatique, cas sensible) et téléphone | Redevabilité · Chaque voix est entendue | Les communautés vous écrivent par WhatsApp ou par SMS. Tracéo trie les plaintes et signale tout de suite les cas sensibles. |
+| 0:34 – 0:42 | Registre des plaintes (tri automatique, cas sensible) et téléphone | Redevabilité · Chaque voix est entendue | Les communautés vous écrivent par WhatsApp ou par SMS. Trasséo trie les plaintes et signale tout de suite les cas sensibles. |
 | 0:42 – 0:49 | Tableau de bord du projet | 04 Rapporter · Vos indicateurs en temps réel | Le tableau de bord suit vos indicateurs et votre budget en temps réel, avec une synthèse claire pour vos bailleurs. |
 | 0:49 – 0:54 | « Demander au projet », réponse avec sources | Interroger · Demandez à votre projet | Une question ? Demandez à votre projet : la réponse cite ses sources. |
-| 0:54 – 1:03 | Leçons apprises classées par zone (#Rutshuru, #Masisi, #Goma), puis note conceptuelle dont l'approche s'appuie sur ces leçons ; pastille « Tracéo IA · idées de projets » | Apprendre · Des leçons aux notes conceptuelles | Chaque leçon apprise est classée par zone. Tracéo IA en tire des notes conceptuelles qui répondent aux besoins réels des communautés. |
-| 1:03 – 1:12 | Six cartes qui apparaissent | Pensé pour le terrain : FR · EN, Hors ligne, RGPD, Word · PDF · Excel, WhatsApp · SMS, Tracéo IA | Bilingue français et anglais. Utilisable hors ligne. Conforme au RGPD. Exports Word, PDF et Excel. |
-| 1:12 – 1:24 | Logo, accroche, bouton, adresse | Moins d'administratif, **plus d'impact.** · Essai gratuit de 14 jours · **www.traceo.ledinitiatives.com** · Une solution LED Initiatives | Tracéo. Moins d'administratif, plus d'impact. Essayez-le gratuitement sur traceo.ledinitiatives.com. |
+| 0:54 – 1:03 | Leçons apprises classées par zone (#Rutshuru, #Masisi, #Goma), puis note conceptuelle dont l'approche s'appuie sur ces leçons ; pastille « Trasséo IA · idées de projets » | Apprendre · Des leçons aux notes conceptuelles | Chaque leçon apprise est classée par zone. Trasséo IA en tire des notes conceptuelles qui répondent aux besoins réels des communautés. |
+| 1:03 – 1:12 | Six cartes qui apparaissent | Pensé pour le terrain : FR · EN, Hors ligne, RGPD, Word · PDF · Excel, WhatsApp · SMS, Trasséo IA | Bilingue français et anglais. Utilisable hors ligne. Conforme au RGPD. Exports Word, PDF et Excel. |
+| 1:12 – 1:24 | Logo, accroche, bouton, adresse | Moins d'administratif, **plus d'impact.** · Essai gratuit de 14 jours · **www.traceo.ledinitiatives.com** · Une solution LED Initiatives | Trasséo. Moins d'administratif, plus d'impact. Essayez-le gratuitement sur traceo.ledinitiatives.com. |
 
 Charte : Kivu `#0F5F58`, Lagon `#1A9C91`, Mangue `#E59A2F`, Encre `#17242A`, Brume `#EEF3F2` ;
 titres en Bricolage Grotesque, textes en Inter.
@@ -43,21 +43,21 @@ titres en Bricolage Grotesque, textes en Inter.
 ## Version anglaise
 
 Mêmes plans, captures de l'application en anglais (dossier `shots-en/`), voix de synthèse
-anglaise (Kokoro, voix « af_heart »), « Tracéo AI » à la place de « Tracéo IA ». Voix off :
+anglaise (Kokoro, voix « af_heart »), « Trasséo AI » à la place de « Trasséo IA ». Voix off :
 
 | Plan | Voix off |
 |---|---|
 | Accroche | Late reports. Data scattered across Excel files. Complaints left unanswered. |
-| Logo | Meet Tracéo: monitoring and evaluation for your projects, from the project document to the final report. |
-| 01 Plan | Import your project document. Tracéo builds the logframe, the indicators and the budget. |
-| 02 Prepare | For every activity, Tracéo AI proposes terms of reference. Your team reviews, then approves. |
+| Logo | Meet Trasséo: monitoring and evaluation for your projects, from the project document to the final report. |
+| 01 Plan | Import your project document. Trasséo builds the logframe, the indicators and the budget. |
+| 02 Prepare | For every activity, Trasséo AI proposes terms of reference. Your team reviews, then approves. |
 | 03 Collect | In the field, your agents enter data on their phones, even without a connection. |
-| Accountability | Communities reach you by WhatsApp or SMS. Tracéo sorts the complaints and flags sensitive cases right away. |
+| Accountability | Communities reach you by WhatsApp or SMS. Trasséo sorts the complaints and flags sensitive cases right away. |
 | 04 Report | The dashboard tracks your indicators and budget in real time, with a clear summary for your donors. |
 | Ask | Have a question? Ask your project: every answer cites its sources. |
-| Learn | Every lesson learned is tagged by area. Tracéo AI turns them into concept notes that meet the real needs of communities. |
+| Learn | Every lesson learned is tagged by area. Trasséo AI turns them into concept notes that meet the real needs of communities. |
 | Built for the field | French and English. Works offline. GDPR compliant. Word, PDF and Excel exports. |
-| Fin | Tracéo. Less paperwork, more impact. Try it free at traceo.ledinitiatives.com. |
+| Fin | Trasséo. Less paperwork, more impact. Try it free at traceo.ledinitiatives.com. |
 
 ## Comment elle est faite
 
