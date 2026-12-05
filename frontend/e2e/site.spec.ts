@@ -35,7 +35,7 @@ test("du site public à l'abonnement d'un compte individuel", async ({ page }) =
   await expect(page.getByRole("heading", { level: 1, name: "Solo" })).toBeVisible();
   await page.getByRole("radio", { name: "À l'usage" }).click();
   await page.getByRole("button", { name: "Payer 20 $US" }).click();
-  await expect(page.getByText(/Paiement reçu \(reçu WM-\d{4}-\d{6}\)/)).toBeVisible();
+  await expect(page.getByText(/Paiement reçu \(reçu TR-\d{4}-\d{6}\)/)).toBeVisible();
   await expect(page.getByText("Crédits restants")).toBeVisible();
   await expect(page.getByRole("cell", { name: /Solo · À l'usage · 10 crédits/ })).toBeVisible();
   const download = page.waitForEvent("download");
