@@ -44,7 +44,7 @@ from app.models.execution import (
 )
 from app.models.form import FIELD_TYPES, FORM_STATUSES, CollectionForm, FormSubmission
 from app.models.invoicing import InvoiceSettings
-from app.models.notification import Notification
+from app.models.notification import DaySnooze, Notification
 from app.models.organization import (
     AuditLog,
     Membership,
@@ -78,6 +78,7 @@ from app.models.tor import TermsOfReference, TorStatus, TorVersion
 __all__ = [
     "PlatformAuditLog",
     "PlatformSetting",
+    "DaySnooze",
     "Notification",
     "REQUEST_STATUSES",
     "SERVICES",

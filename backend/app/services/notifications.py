@@ -359,16 +359,13 @@ async def _name(session: AsyncSession, user_id: UUID) -> str:
     return (await session.scalar(select(User.full_name).where(User.id == user_id))) or ""
 
 
-async def _indicator_reminders(
-    session: AsyncSession, org: Organization, projects: dict[UUID, Project], today: date
-) -> int:
-    if not projects:
-        return 0
-    indicators = list(
-        await session.scalars(select(Indicator).where(Indicator.project_id.in_(projects)))
-    )
+async def due_indicator_periods(
+    session: AsyncSession, indicators: Sequence[Indicator], today: date
+) -> list[tuple[Indicator, date, date]]:
+    """Périodes cibles terminées depuis moins de INDICATOR_LOOKBACK_DAYS jours et sans valeur
+    globale saisie : (indicateur, début, fin)."""
     if not indicators:
-        return 0
+        return []
     values: dict[UUID, list[date]] = {}
     rows = await session.execute(
         select(IndicatorValue.indicator_id, IndicatorValue.period_end).where(
@@ -378,9 +375,7 @@ async def _indicator_reminders(
     )
     for indicator_id, period_end in rows.all():
         values.setdefault(indicator_id, []).append(period_end)
-    members = await _members(session, org.id)
-    planners = await members_with_roles(session, org.id, PLANNERS)
-    created = 0
+    due: list[tuple[Indicator, date, date]] = []
     for indicator in indicators:
         for target in indicator.period_targets or []:
             try:
@@ -392,24 +387,43 @@ async def _indicator_reminders(
                 continue
             if any(start <= v <= end for v in values.get(indicator.id, [])):
                 continue
-            owner = indicator.owner_id if indicator.owner_id in members else None
-            project = projects[indicator.project_id]
-            created += await notify(
-                session,
-                organization_id=org.id,
-                user_ids={owner} if owner else planners,
-                kind="indicator_value_due",
-                data={
-                    "project_code": project.code,
-                    "code": indicator.code,
-                    "title": indicator.name[:200],
-                    "period_start": start.isoformat(),
-                    "period_end": end.isoformat(),
-                },
-                dedup_key=f"indicator_value_due:{indicator.id}:{end.isoformat()}",
-                project_id=project.id,
-                entity_id=indicator.id,
-            )
+            due.append((indicator, start, end))
+    return due
+
+
+async def _indicator_reminders(
+    session: AsyncSession, org: Organization, projects: dict[UUID, Project], today: date
+) -> int:
+    if not projects:
+        return 0
+    indicators = list(
+        await session.scalars(select(Indicator).where(Indicator.project_id.in_(projects)))
+    )
+    due = await due_indicator_periods(session, indicators, today)
+    if not due:
+        return 0
+    members = await _members(session, org.id)
+    planners = await members_with_roles(session, org.id, PLANNERS)
+    created = 0
+    for indicator, start, end in due:
+        owner = indicator.owner_id if indicator.owner_id in members else None
+        project = projects[indicator.project_id]
+        created += await notify(
+            session,
+            organization_id=org.id,
+            user_ids={owner} if owner else planners,
+            kind="indicator_value_due",
+            data={
+                "project_code": project.code,
+                "code": indicator.code,
+                "title": indicator.name[:200],
+                "period_start": start.isoformat(),
+                "period_end": end.isoformat(),
+            },
+            dedup_key=f"indicator_value_due:{indicator.id}:{end.isoformat()}",
+            project_id=project.id,
+            entity_id=indicator.id,
+        )
     return created
 
 

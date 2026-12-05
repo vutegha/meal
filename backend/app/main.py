@@ -26,6 +26,7 @@ from app.api import (
     forms,
     invoicing,
     messaging_admin,
+    my_day,
     notifications,
     organizations,
     periodic,
@@ -117,6 +118,7 @@ api.include_router(billing.router)
 api.include_router(organizations.router)
 api.include_router(dashboard.router)
 api.include_router(notifications.router)
+api.include_router(my_day.router)
 api.include_router(projects.router)
 api.include_router(ai.router)
 api.include_router(tor.router)

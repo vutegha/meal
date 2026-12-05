@@ -285,10 +285,12 @@ export const fr = {
     noAudit: "Aucune activité enregistrée.",
   },
   nav: {
+    myDay: "Ma journée",
     fieldHome: "Mes saisies",
     audit: "Journal d'audit",
     main: "Menu principal",
     groups: {
+      work: "Mon travail",
       steering: "Pilotage",
       learning: "Apprentissage",
       tools: "Outils",
@@ -1929,6 +1931,46 @@ export const fr = {
       billing: "L'abonnement est géré par l'administrateur de l'organisation.",
       privacy: "Les réglages de confidentialité sont gérés par l'administrateur.",
       audit: "Le journal d'audit est réservé à l'administrateur.",
+    },
+  },
+  myDay: {
+    title: "Bonjour {{name}}",
+    intro_one: "Tracéo vous propose une action pour avancer aujourd'hui.",
+    intro_other: "Tracéo vous propose {{count}} actions pour avancer aujourd'hui.",
+    introEmpty: "Tracéo vous propose ici, chaque jour, ce qui demande votre attention.",
+    empty:
+      "Rien ne presse : aucune activité, valeur ou retour ne vous attend. Les propositions apparaissent quand une activité qui vous est confiée approche ou prend du retard.",
+    toFieldHome: "Faire une saisie",
+    open: "Ouvrir",
+    snooze: "Reporter d'une semaine",
+    snoozedCount_one: "Une proposition reportée reviendra dans la semaine.",
+    snoozedCount_other: "{{count}} propositions reportées reviendront dans la semaine.",
+    groups: {
+      overdue_one: "En retard ({{count}})",
+      overdue_other: "En retard ({{count}})",
+      today_one: "Aujourd'hui ({{count}})",
+      today_other: "Aujourd'hui ({{count}})",
+      soon_one: "Bientôt ({{count}})",
+      soon_other: "Bientôt ({{count}})",
+    },
+    kinds: {
+      activity_start: "Démarrer l'activité {{label}}, prévue le {{date}}.",
+      activity_finish: "Terminer l'activité {{label}} avant le {{date}}.",
+      activity_overdue:
+        "L'activité {{label}} devait se terminer le {{date}} : marquez-la terminée ou saisissez son exécution.",
+      assign_responsible: "Confier l'activité {{label}} à un membre : elle commence le {{date}}.",
+      indicator_value:
+        "Saisir la valeur de l'indicateur {{label}} pour la période close le {{date}}.",
+      feedback_answer: "Répondre au retour {{label}} avant le {{date}}.",
+      review_tor: "Relire et valider le TdR « {{label}} », soumis le {{date}}.",
+      review_report: "Relire et valider le rapport d'activité « {{label}} », soumis le {{date}}.",
+      review_periodic: "Relire et valider le rapport périodique « {{label}} », soumis le {{date}}.",
+      periodic_report: "Rédiger le rapport du trimestre {{label}}.",
+    },
+    quick: {
+      activity_start: "Démarrer",
+      activity_finish: "Marquer terminée",
+      activity_overdue: "Marquer terminée",
     },
   },
   fieldHome: {

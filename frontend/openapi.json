@@ -2738,6 +2738,82 @@
         "title": "DashboardSummary",
         "type": "object"
       },
+      "DayItemOut": {
+        "description": "Proposition de « Ma journée ». `kind` : activity_start, activity_finish, activity_overdue,\nassign_responsible, indicator_value, feedback_answer, review_tor, review_report,\nreview_periodic, periodic_report.",
+        "properties": {
+          "due": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due"
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Id"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "project_code": {
+            "title": "Project Code",
+            "type": "string"
+          },
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "project_title": {
+            "title": "Project Title",
+            "type": "string"
+          },
+          "tab": {
+            "title": "Tab",
+            "type": "string"
+          },
+          "urgency": {
+            "title": "Urgency",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "urgency",
+          "project_id",
+          "project_code",
+          "project_title",
+          "tab",
+          "label",
+          "due",
+          "entity_id"
+        ],
+        "title": "DayItemOut",
+        "type": "object"
+      },
       "DocumentOut": {
         "properties": {
           "created_at": {
@@ -8242,6 +8318,33 @@
         "title": "MessagingTestOut",
         "type": "object"
       },
+      "MyDayOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DayItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "snoozed": {
+            "title": "Snoozed",
+            "type": "integer"
+          },
+          "today": {
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "today",
+          "items",
+          "snoozed"
+        ],
+        "title": "MyDayOut",
+        "type": "object"
+      },
       "MyOrganizationOut": {
         "properties": {
           "account_type": {
@@ -11917,6 +12020,21 @@
           "simulated"
         ],
         "title": "SmsStatus",
+        "type": "object"
+      },
+      "SnoozeIn": {
+        "properties": {
+          "key": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "title": "SnoozeIn",
         "type": "object"
       },
       "Spending": {
@@ -18917,6 +19035,106 @@
         "summary": "Member Reset Link",
         "tags": [
           "organisations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/my-day": {
+      "get": {
+        "operationId": "my_day_api_v1_orgs__org_id__my_day_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDayOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Day",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/my-day/snooze": {
+      "post": {
+        "description": "Reporte une proposition d'une semaine.",
+        "operationId": "snooze_api_v1_orgs__org_id__my_day_snooze_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SnoozeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Snooze",
+        "tags": [
+          "notifications"
         ]
       }
     },
