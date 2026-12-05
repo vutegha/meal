@@ -19977,6 +19977,7 @@
         ]
       },
       "post": {
+        "description": "Crée un espace pour une personne qui n'en a aucun (son espace a été fermé, par exemple).\nDepuis l'espace d'une organisation, on ne crée pas une autre organisation : un nouvel espace\ns'ouvre par l'inscription, avec son propre compte administrateur.",
         "operationId": "create_api_v1_orgs_post",
         "requestBody": {
           "content": {

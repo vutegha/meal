@@ -31,9 +31,17 @@ async def login(client: AsyncClient, email: str) -> dict[str, str]:
 
 async def test_create_and_list_organizations(client: AsyncClient) -> None:
     ctx = await register(client, "a@example.org", org="Zeta")
+    # Depuis l'espace d'une organisation, pas de seconde organisation.
     r = await client.post("/api/v1/orgs", headers=ctx["headers"], json={"name": "Alpha"})
-    assert r.status_code == 201
-    assert r.json()["role"] == "admin"
+    assert r.status_code == 403
+    # Membre d'un autre espace (invitation) : les deux apparaissent.
+    other = await register(client, "b@example.org", org="Alpha")
+    r = await client.post(
+        f"/api/v1/orgs/{other['org_id']}/members",
+        headers=other["headers"],
+        json={"email": "a@example.org", "role": "viewer"},
+    )
+    assert r.status_code == 201, r.text
     orgs = (await client.get("/api/v1/orgs", headers=ctx["headers"])).json()
     assert [o["name"] for o in orgs] == ["Alpha", "Zeta"]
 

@@ -62,7 +62,13 @@ async def test_closing_an_organization_erases_data_and_files(client: AsyncClient
     assert r.status_code == 422
     r = await client.post(url, headers=h, json={"name": "Org", "password": "mauvais"})
     assert r.status_code == 422
-    other = (await client.post("/api/v1/orgs", headers=h, json={"name": "Seconde"})).json()
+    # Membre d'un second espace : il lui reste après la fermeture du premier.
+    second = await register(client, "seconde@example.org", org="Seconde")
+    await client.post(
+        f"/api/v1/orgs/{second['org_id']}/members",
+        headers=second["headers"],
+        json={"email": "pm@example.org", "role": "admin"},
+    )
     r = await client.post(url, headers=h, json={"name": "Org", "password": "motdepasse1"})
     assert r.status_code == 204, r.text
     assert not folder.exists()
@@ -72,7 +78,7 @@ async def test_closing_an_organization_erases_data_and_files(client: AsyncClient
 
     # Dernier espace fermé, compte supprimé avec.
     r = await client.post(
-        f"/api/v1/orgs/{other['id']}/close",
+        f"/api/v1/orgs/{second['org_id']}/close",
         headers=h,
         json={"name": "Seconde", "password": "motdepasse1", "delete_account": True},
     )
