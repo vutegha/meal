@@ -1475,7 +1475,7 @@ export const fr = {
         "La plateforme MEAL des ONG et des équipes de terrain : planifier, collecter, rapporter et apprendre.",
       product: "Produit",
       account: "Compte",
-      rights: "© {{year}} Tracéo, édité par {{company}}",
+      rights: "© {{year}} Tracéo",
       poweredBy: "Powered by",
       legal: "Informations légales",
     },
@@ -1495,9 +1495,6 @@ export const fr = {
       trialNote: "{{days}} jours d'essai gratuit, sans carte bancaire.",
       ctaDemo: "Demander une démo",
       offer: {
-        price: "Dès {{price}} par mois",
-        payment: "Mobile money, virement ou espèces",
-        proforma: "Facture pro forma pour votre bailleur",
         seePricing: "Voir les tarifs",
       },
       videoTitle: "Tracéo en 90 secondes",
