@@ -66,9 +66,7 @@ def upgrade() -> None:
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_platform_audit_logs")),
     )
-    op.create_index(
-        op.f("ix_platform_audit_logs_actor_id"), "platform_audit_logs", ["actor_id"]
-    )
+    op.create_index(op.f("ix_platform_audit_logs_actor_id"), "platform_audit_logs", ["actor_id"])
     op.create_index(
         op.f("ix_platform_audit_logs_organization_id"),
         "platform_audit_logs",
