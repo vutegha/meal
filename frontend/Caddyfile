@@ -125,4 +125,6 @@
 # En ligne : DEMO_SITE_ADDRESS=demo.votre-domaine, avec l'enregistrement DNS correspondant.
 {$DEMO_SITE_ADDRESS:http://demo.localhost} {
 	import traceo api-demo:8000
+	# La démonstration ne doit pas concurrencer le site dans Google.
+	header X-Robots-Tag "noindex, nofollow"
 }
