@@ -844,6 +844,15 @@ export const fr = {
     contact: "Coordonnées",
     notSet: "Non renseigné",
     seeTeam: "Voir l'équipe",
+    fixed: {
+      title: "Informations fixes",
+      intro:
+        "Elles ne se modifient pas depuis le profil : l'identifiant et la date d'ouverture de l'espace ne changent jamais, la formule se gère dans l'onglet Abonnement.",
+      id: "Identifiant de l'espace",
+      created: "Ouvert le",
+      plan: "Formule",
+      planLink: "Gérer l'abonnement",
+    },
     fields: {
       name: "Nom",
       acronym: "Sigle",
@@ -1670,7 +1679,7 @@ export const fr = {
   },
   drafting: {
     title: "Rédaction de projets",
-    nav: "Rédaction",
+    nav: "Rédaction ProDoc",
     soon: "Bientôt",
     option: "Option",
     intro:
