@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { type ChangeEvent, type FormEvent, type ReactNode, useEffect, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Button, ErrorText, Field } from "@/components/ui";
+import { Button, ErrorText, Field, FileButton } from "@/components/ui";
 import { Textarea } from "@/components/ui/input";
 import { fetchBlob } from "@/lib/api";
 import {
@@ -456,11 +456,6 @@ function ImageBox({
   }, [path, version]);
   const upload = useMutation({ mutationFn: onUpload, onSuccess: onDone });
   const remove = useMutation({ mutationFn: onRemove, onSuccess: onDone });
-  const choose = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) upload.mutate(file);
-    event.target.value = "";
-  };
   const shown = path ? src : null;
 
   return (
@@ -483,16 +478,12 @@ function ImageBox({
           <span className="px-2 text-center text-xs text-slate-500">{emptyLabel}</span>
         )}
       </div>
-      <label className="block">
-        <span className="sr-only">{t("backoffice.site.upload")}</span>
-        <input
-          type="file"
-          accept="image/png,image/jpeg"
-          disabled={upload.isPending}
-          onChange={choose}
-          className="w-full text-xs"
-        />
-      </label>
+      <FileButton
+        label={t("backoffice.site.upload")}
+        accept="image/png,image/jpeg"
+        disabled={upload.isPending}
+        onFile={(file) => upload.mutate(file)}
+      />
       {path && (
         <Button variant="ghost" disabled={remove.isPending} onClick={() => remove.mutate()}>
           {t("backoffice.site.removeImage")}

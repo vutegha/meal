@@ -9,10 +9,12 @@ import {
   type AdminRow,
   type AdminUpdate,
   adminApi,
+  adminExportPath,
   CYCLES,
   type Cycle,
   formatPrice,
 } from "@/lib/billing";
+import { download } from "@/lib/api";
 import { adminSubscriptionsQuery, catalogQuery } from "@/lib/queries";
 
 import { RecordPayment } from "./AdminPayments";
@@ -27,6 +29,13 @@ export function SubscriptionsPage() {
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const list = useQuery({ ...adminSubscriptionsQuery(filters), placeholderData: keepPreviousData });
+  const exportCsv = useMutation({
+    mutationFn: () =>
+      download(
+        adminExportPath("subscriptions", filters),
+        `abonnements-${new Date().toISOString().slice(0, 10)}.csv`,
+      ),
+  });
   const data = list.data;
   const row = data?.items.find((r) => r.organization_id === selected);
   const currency = data?.summary.currency ?? "USD";
@@ -46,6 +55,7 @@ export function SubscriptionsPage() {
         [t("admin.summary.organizations"), String(data.summary.organizations)],
         ...STATUSES.map((s) => [t(`billing.status.${s}`), String(data.summary.by_status[s] ?? 0)]),
         [t("admin.summary.recurring"), money(data.summary.monthly_recurring)],
+        [t("admin.summary.complimentary"), String(data.summary.complimentary)],
         [t("admin.summary.revenue"), money(data.summary.revenue_last_30_days)],
       ]
     : [];
@@ -53,7 +63,7 @@ export function SubscriptionsPage() {
   return (
     <>
       <BackOfficeTitle title={t("backoffice.nav.subscriptions")} subtitle={t("admin.subtitle")} />
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
         {tiles.map(([label, value]) => (
           <li key={label} className="rounded-xl border border-slate-200 bg-white p-3">
             <p className="text-xs text-slate-500">{label}</p>
@@ -98,10 +108,63 @@ export function SubscriptionsPage() {
             </option>
           ))}
         </Select>
+        <Button
+          variant="ghost"
+          className="ml-auto border border-slate-300 bg-white"
+          disabled={exportCsv.isPending}
+          onClick={() => exportCsv.mutate()}
+        >
+          {t("backoffice.exportCsv")}
+        </Button>
       </div>
 
-      <ErrorText error={list.error} />
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <ErrorText error={list.error ?? exportCsv.error} />
+      {/* Téléphone : une carte par espace, sans défilement horizontal. */}
+      <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white md:hidden">
+        {data?.items.map((r) => (
+          <li key={r.organization_id} className="space-y-1.5 p-3 text-sm">
+            <div className="flex items-start justify-between gap-3">
+              <Link
+                to="/back-office/clients/$orgId"
+                params={{ orgId: r.organization_id }}
+                className="min-w-0 font-medium text-slate-900 underline-offset-2 hover:underline"
+              >
+                {r.organization_name}
+              </Link>
+              <span className="shrink-0 tabular-nums">{money(r.total_paid)}</span>
+            </div>
+            <p className="text-xs break-all text-slate-500">{r.contact_email ?? "—"}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone={STATUS_TONE[r.status]}>{t(`billing.status.${r.status}`)}</Badge>
+              {r.suspended_at && <Badge tone="danger">{t("backoffice.client.suspended")}</Badge>}
+              <span className="text-xs text-slate-600">
+                {t(`billing.plans.${r.plan}`)} · {t(`site.pricing.cycles.${r.cycle}`)} ·{" "}
+                {r.cycle === "usage" && r.status !== "trialing"
+                  ? t("billing.creditsCount", { count: r.credits })
+                  : date(r.status === "trialing" ? r.trial_ends_at : r.current_period_end)}
+              </span>
+            </div>
+            <p className="text-xs text-slate-500">
+              {t("admin.usageLine", {
+                projects: r.projects,
+                members: r.members,
+                credits: r.credits_used_this_month,
+              })}
+            </p>
+            <Button
+              variant="ghost"
+              className="-ml-3"
+              onClick={() => setSelected(r.organization_id)}
+            >
+              {t("admin.manage")}
+            </Button>
+          </li>
+        ))}
+        {data && data.items.length === 0 && (
+          <li className="p-6 text-center text-slate-500">{t("admin.empty")}</li>
+        )}
+      </ul>
+      <div className="hidden overflow-x-auto rounded-xl border border-slate-200 bg-white md:block">
         <table className="w-full min-w-[60rem] text-sm">
           <thead>
             <tr className="border-b border-slate-200 text-left text-slate-500">

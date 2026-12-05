@@ -9,6 +9,7 @@ import {
   type AdminPaymentRecord,
   type AdminRow,
   adminApi,
+  adminExportPath,
   type Catalog,
   CYCLES,
   type Cycle,
@@ -18,6 +19,9 @@ import {
 import { adminPaymentsQuery, meQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
+import { Pager } from "./JournalPage";
+
+const PAGE = 50;
 const STATUSES = ["pending", "paid", "refunded", "canceled", "failed"] as const;
 const OFFLINE_METHODS = ["mobile_money", "bank_transfer", "cash", "other"] as const;
 
@@ -30,8 +34,19 @@ export function PaymentsView() {
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
   const [q, setQ] = useState("");
+  const [offset, setOffset] = useState(0);
   const filters = { ...(status ? { status } : {}), ...(q ? { q } : {}) };
-  const list = useQuery({ ...adminPaymentsQuery(filters), placeholderData: keepPreviousData });
+  const list = useQuery({
+    ...adminPaymentsQuery({ ...filters, limit: PAGE, offset }),
+    placeholderData: keepPreviousData,
+  });
+  const exportCsv = useMutation({
+    mutationFn: () =>
+      download(
+        adminExportPath("payments", filters),
+        `paiements-${new Date().toISOString().slice(0, 10)}.csv`,
+      ),
+  });
   const data = list.data;
   const money = (value: string) =>
     formatPrice(value, data?.summary.currency ?? "USD", i18n.language);
@@ -79,6 +94,7 @@ export function PaymentsView() {
           onSubmit={(e) => {
             e.preventDefault();
             setQ(search.trim());
+            setOffset(0);
           }}
         >
           <Field
@@ -94,7 +110,10 @@ export function PaymentsView() {
         <Select
           label={t("admin.status")}
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
+          onChange={(e) => {
+            setStatus(e.target.value);
+            setOffset(0);
+          }}
         >
           <option value="">{t("admin.all")}</option>
           {STATUSES.map((s) => (
@@ -103,6 +122,14 @@ export function PaymentsView() {
             </option>
           ))}
         </Select>
+        <Button
+          variant="ghost"
+          className="ml-auto border border-slate-300 bg-white"
+          disabled={exportCsv.isPending}
+          onClick={() => exportCsv.mutate()}
+        >
+          {t("backoffice.exportCsv")}
+        </Button>
       </div>
 
       {action && (
@@ -113,8 +140,55 @@ export function PaymentsView() {
           onClose={() => setAction(null)}
         />
       )}
-      <ErrorText error={list.error ?? receipt.error} />
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+      <ErrorText error={list.error ?? receipt.error ?? exportCsv.error} />
+      {/* Téléphone : une carte par paiement, sans défilement horizontal. */}
+      <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white md:hidden">
+        {data?.items.map((p) => (
+          <li key={p.id} className="space-y-1.5 p-3 text-sm">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-medium text-slate-900">{p.organization_name}</p>
+                <p className="text-xs text-slate-500">
+                  {date(p.paid_at ?? p.created_at)} · {t(`billing.plans.${p.plan}`)} ·{" "}
+                  {t(`site.pricing.cycles.${p.cycle}`)} · {t(`billing.methods.${p.method}`)}
+                </p>
+              </div>
+              <p className="shrink-0 font-semibold tabular-nums">
+                {formatPrice(p.amount, p.currency, i18n.language)}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone={PAYMENT_STATUS_TONE[p.status]}>
+                {t(`billing.paymentStatus.${p.status}`)}
+              </Badge>
+              <span className="font-mono text-xs text-slate-500">
+                {p.receipt_number ?? p.reference}
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1">
+              {p.status === "pending" && (
+                <Button onClick={() => setAction({ kind: "confirm", payment: p })}>
+                  {t("admin.payments.confirm")}
+                </Button>
+              )}
+              {(p.receipt_number || p.status === "pending") && (
+                <Button variant="ghost" onClick={() => receipt.mutate(p)}>
+                  {t(p.receipt_number ? "billing.receipt" : "invoicing.proForma")}
+                </Button>
+              )}
+              {p.status === "paid" && (
+                <Button variant="ghost" onClick={() => setAction({ kind: "refund", payment: p })}>
+                  {t("admin.payments.refund")}
+                </Button>
+              )}
+            </div>
+          </li>
+        ))}
+        {data && data.items.length === 0 && (
+          <li className="p-6 text-center text-slate-500">{t("admin.payments.empty")}</li>
+        )}
+      </ul>
+      <div className="hidden overflow-x-auto rounded-xl border border-slate-200 bg-white md:block">
         <table className="w-full min-w-[60rem] text-sm">
           <thead>
             <tr className="border-b border-slate-200 text-left text-slate-500">
@@ -194,6 +268,7 @@ export function PaymentsView() {
           </tbody>
         </table>
       </div>
+      <Pager offset={offset} total={data?.total ?? 0} page={PAGE} onChange={setOffset} />
     </>
   );
 }

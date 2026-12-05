@@ -4,6 +4,8 @@ Réservé aux comptes `is_platform_admin` (accordé avec `python -m app.scripts.
 Les autres reçoivent 404, comme pour une route qui n'existe pas.
 """
 
+import csv
+import io
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from typing import Annotated, Any
@@ -189,6 +191,14 @@ async def list_subscriptions(
         )
     )
     summary = _summary(rows, Decimal(revenue or 0))
+    rows = _filter_rows(rows, q, status_, plan)
+    await session.commit()
+    return AdminSubscriptions(summary=summary, items=rows)
+
+
+def _filter_rows(
+    rows: list[AdminSubscriptionRow], q: str | None, status_: str | None, plan: str | None
+) -> list[AdminSubscriptionRow]:
     if q:
         needle = q.strip().lower()
         rows = [
@@ -202,8 +212,7 @@ async def list_subscriptions(
         rows = [r for r in rows if r.status == status_]
     if plan:
         rows = [r for r in rows if r.plan == plan]
-    await session.commit()
-    return AdminSubscriptions(summary=summary, items=rows)
+    return rows
 
 
 @router.patch("/subscriptions/{org_id}", response_model=AdminSubscriptionRow)
@@ -318,15 +327,12 @@ async def _sum(session: AsyncSession, *where: Any) -> Decimal:
     return Decimal(total or 0).quantize(Decimal("0.01"))
 
 
-@router.get("/payments", response_model=AdminPayments)
-async def list_payments(
-    _: PlatformAdmin,
-    session: SessionDep,
-    q: Annotated[str | None, Query(max_length=200)] = None,
-    status_: Annotated[str | None, Query(alias="status")] = None,
-) -> AdminPayments:
-    """Tous les paiements, les plus récents d'abord ; ceux en attente sont à confirmer."""
-    query = select(Payment).order_by(Payment.created_at.desc(), Payment.id).limit(500)
+def _payments_query(q: str | None, status_: str | None) -> Any:
+    query = (
+        select(Payment)
+        .join(Organization, Organization.id == Payment.organization_id)
+        .outerjoin(User, User.id == Payment.paid_by)
+    )
     if status_:
         query = query.where(Payment.status == status_)
     if q:
@@ -337,7 +343,30 @@ async def list_payments(
             | Payment.receipt_number.ilike(needle)
             | User.email.ilike(needle)
         )
-    items = await payment_rows(session, query)
+    return query
+
+
+@router.get("/payments", response_model=AdminPayments)
+async def list_payments(
+    _: PlatformAdmin,
+    session: SessionDep,
+    q: Annotated[str | None, Query(max_length=200)] = None,
+    status_: Annotated[str | None, Query(alias="status")] = None,
+    limit: Annotated[int, Query(ge=1, le=500)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> AdminPayments:
+    """Paiements, les plus récents d'abord, par pages ; ceux en attente sont à confirmer."""
+    filtered = _payments_query(q, status_)
+    total = await session.scalar(select(func.count()).select_from(filtered.subquery()))
+    ids = select(filtered.with_only_columns(Payment.id).subquery().c.id)
+    items = await payment_rows(
+        session,
+        select(Payment)
+        .where(Payment.id.in_(ids))
+        .order_by(Payment.created_at.desc(), Payment.id)
+        .limit(limit)
+        .offset(offset),
+    )
     since = datetime.now(UTC) - timedelta(days=30)
     pending = await session.scalar(
         select(func.count()).select_from(Payment).where(Payment.status == PaymentStatus.PENDING)
@@ -354,7 +383,7 @@ async def list_payments(
         currency=svc.CURRENCY,
     )
     await session.commit()
-    return AdminPayments(summary=summary, items=items)
+    return AdminPayments(summary=summary, items=items, total=total or 0)
 
 
 async def _get_payment(
@@ -481,3 +510,150 @@ async def admin_receipt(payment_id: UUID, _: PlatformAdmin, session: SessionDep)
     assert organization is not None
     content = await invoicing.pdf(session, payment, organization)
     return Response(content, media_type="application/pdf", headers=invoicing.headers(payment))
+
+
+# --- Exports CSV -----------------------------------------------------------------------------
+
+
+def _csv(name: str, header: list[str], lines: list[list[object]]) -> Response:
+    """CSV pour Excel en français : séparateur « ; » et BOM UTF-8 (accents lisibles)."""
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, delimiter=";")
+    writer.writerow(header)
+    for line in lines:
+        writer.writerow(["" if value is None else _cell(value) for value in line])
+    return Response(
+        "\ufeff" + buffer.getvalue(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
+    )
+
+
+def _cell(value: object) -> str:
+    text = value.isoformat() if isinstance(value, datetime) else str(value)
+    # Une cellule qui commence par = + - @ serait lue comme une formule par le tableur.
+    return "'" + text if text[:1] in ("=", "+", "-", "@") else text
+
+
+@router.get("/subscriptions.csv")
+async def export_subscriptions(
+    admin: PlatformAdmin,
+    session: SessionDep,
+    q: Annotated[str | None, Query(max_length=200)] = None,
+    status_: Annotated[str | None, Query(alias="status")] = None,
+    plan: str | None = None,
+) -> Response:
+    rows = _filter_rows(await _rows(session), q, status_, plan)
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        action="export.subscriptions",
+        entity_type="export",
+        data={"rows": len(rows)},
+    )
+    await session.commit()
+    return _csv(
+        f"abonnements-{datetime.now(UTC):%Y-%m-%d}.csv",
+        [
+            "espace",
+            "contact",
+            "e-mail",
+            "formule",
+            "cycle",
+            "statut",
+            "essai jusqu'au",
+            "période jusqu'au",
+            "crédits",
+            "membres",
+            "projets",
+            "total payé",
+            "dernier paiement",
+            "suspendu le",
+            "créé le",
+        ],
+        [
+            [
+                r.organization_name,
+                r.contact_name,
+                r.contact_email,
+                r.plan,
+                r.cycle,
+                r.status,
+                r.trial_ends_at,
+                r.current_period_end,
+                r.credits,
+                r.members,
+                r.projects,
+                r.total_paid,
+                r.last_payment_at,
+                r.suspended_at,
+                r.organization_created_at,
+            ]
+            for r in rows
+        ],
+    )
+
+
+@router.get("/payments.csv")
+async def export_payments(
+    admin: PlatformAdmin,
+    session: SessionDep,
+    q: Annotated[str | None, Query(max_length=200)] = None,
+    status_: Annotated[str | None, Query(alias="status")] = None,
+) -> Response:
+    ids = select(_payments_query(q, status_).with_only_columns(Payment.id).subquery().c.id)
+    rows = await payment_rows(
+        session,
+        select(Payment)
+        .where(Payment.id.in_(ids))
+        .order_by(Payment.created_at.desc(), Payment.id)
+        .limit(10_000),
+    )
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        action="export.payments",
+        entity_type="export",
+        data={"rows": len(rows)},
+    )
+    await session.commit()
+    return _csv(
+        f"paiements-{datetime.now(UTC):%Y-%m-%d}.csv",
+        [
+            "date",
+            "espace",
+            "payé par",
+            "formule",
+            "cycle",
+            "crédits",
+            "moyen",
+            "statut",
+            "montant",
+            "devise",
+            "référence",
+            "n° de facture",
+            "encaissé le",
+            "remboursé le",
+            "note",
+        ],
+        [
+            [
+                p.created_at,
+                p.organization_name,
+                p.paid_by_email,
+                p.plan,
+                p.cycle,
+                p.credits,
+                p.method,
+                p.status,
+                p.amount,
+                p.currency,
+                p.reference,
+                p.receipt_number,
+                p.paid_at,
+                p.refunded_at,
+                p.note,
+            ]
+            for p in rows
+        ],
+    )

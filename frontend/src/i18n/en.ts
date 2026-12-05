@@ -1970,6 +1970,7 @@ export const en: Messages = {
     nothingPending: "No pending payment.",
     nothingToWatch: "No trial ends this week, no expired space.",
     newRequests: "New quote requests",
+    exportCsv: "Export (CSV)",
     actions: {
       subscription_admin_updated: "Subscription changed",
       payment_confirmed: "Payment confirmed",

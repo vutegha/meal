@@ -20,6 +20,7 @@ import {
   type AdminAuditFilters,
   type AdminFilters,
   adminApi,
+  type AdminPaymentFilters,
   type AdminUserFilters,
   billingApi,
 } from "./billing";
@@ -292,7 +293,7 @@ export const adminAuditQuery = (filters: AdminAuditFilters) =>
     queryFn: () => adminApi.audit(filters),
   });
 
-export const adminPaymentsQuery = (filters: { q?: string; status?: string }) =>
+export const adminPaymentsQuery = (filters: AdminPaymentFilters) =>
   queryOptions({
     queryKey: ["admin", "payments", filters],
     queryFn: () => adminApi.payments(filters),

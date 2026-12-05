@@ -219,6 +219,12 @@ function setup(admin: boolean, path = "/back-office/abonnements") {
   return { router };
 }
 
+/** Ligne du tableau (ordinateur) ; la liste du téléphone répète le même texte. */
+async function tableRow(text: string) {
+  const matches = await screen.findAllByText(text);
+  return matches.map((el) => el.closest("tr")).find((row) => row !== null)!;
+}
+
 afterEach(() => {
   vi.unstubAllGlobals();
   tokenStore.set(null);
@@ -229,7 +235,7 @@ it("liste les abonnements et modifie celui d'un espace", async () => {
   expect(await screen.findByRole("heading", { level: 1, name: "Abonnements" })).toBeInTheDocument();
   // Le back-office porte un bandeau permanent qui le distingue d'un espace client.
   expect(screen.getAllByText("Back-office plateforme")[0]).toBeInTheDocument();
-  const line = (await screen.findByText("ONG Kivu")).closest("tr")!;
+  const line = await tableRow("ONG Kivu");
   expect(within(line).getByText("Expirée")).toBeInTheDocument();
 
   const user = userEvent.setup();
@@ -253,7 +259,7 @@ it("renvoie les autres comptes vers leur espace", async () => {
 it("confirme un virement reçu depuis la page Paiements", async () => {
   setup(true, "/back-office/paiements");
   const user = userEvent.setup();
-  const line = (await screen.findByText("WM-1A2B3C4D")).closest("tr")!;
+  const line = await tableRow("WM-1A2B3C4D");
   expect(within(line).getByText("En attente")).toBeInTheDocument();
   await user.click(
     within(line).getByRole("button", { name: "Confirmer la réception du paiement WM-1A2B3C4D" }),

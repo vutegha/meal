@@ -109,6 +109,20 @@ export type AdminFilters = { q?: string; status?: string; plan?: string };
 export type AdminPayments = S["AdminPayments"];
 export type AdminPayment = S["AdminPaymentRow"];
 export type AdminPaymentRecord = S["AdminPaymentRecord"];
+export type AdminPaymentFilters = { q?: string; status?: string; limit?: number; offset?: number };
+
+/** Chemin d'un export CSV du back-office (relatif à /api/v1), avec les filtres affichés. */
+export function adminExportPath(
+  kind: "subscriptions" | "payments",
+  filters: Record<string, unknown>,
+) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value && key !== "limit" && key !== "offset") query.set(key, String(value));
+  }
+  const suffix = query.toString();
+  return `/admin/${kind}.csv${suffix ? `?${suffix}` : ""}`;
+}
 
 export type AdminOrganization = S["AdminOrganization"];
 export type AdminUser = S["AdminUser"];
@@ -173,7 +187,7 @@ export const adminApi = {
         body,
       }),
     ),
-  payments: (filters: { q?: string; status?: string }) =>
+  payments: (filters: AdminPaymentFilters) =>
     unwrap(client.GET("/api/v1/admin/payments", { params: { query: filters } })),
   confirm: (paymentId: string, note: string) =>
     unwrap(

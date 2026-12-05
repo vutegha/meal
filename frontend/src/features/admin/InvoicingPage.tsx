@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type ChangeEvent, type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Button, Card, ErrorText, Field, Select } from "@/components/ui";
+import { Button, Card, ErrorText, Field, Select, FileButton } from "@/components/ui";
 import { Textarea } from "@/components/ui/input";
 import { download, fetchBlob } from "@/lib/api";
 import {
@@ -317,11 +317,6 @@ function LogoCard({
   }, [imagePath, version]);
   const upload = useMutation({ mutationFn: onUpload, onSuccess: onDone });
   const remove = useMutation({ mutationFn: onRemove, onSuccess: onDone });
-  const choose = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) upload.mutate(file);
-    event.target.value = "";
-  };
 
   return (
     <Card title={t("invoicing.groups.logo")}>
@@ -333,15 +328,12 @@ function LogoCard({
         </div>
         <div className="space-y-2 text-sm">
           <p className="text-slate-600">{hasOwn ? ownLabel : fallbackLabel}</p>
-          <label className="block">
-            <span className="mb-1 block text-slate-700">{t("invoicing.logo.upload")}</span>
-            <input
-              type="file"
-              accept="image/png,image/jpeg"
-              disabled={upload.isPending}
-              onChange={choose}
-            />
-          </label>
+          <FileButton
+            label={t("invoicing.logo.upload")}
+            accept="image/png,image/jpeg"
+            disabled={upload.isPending}
+            onFile={(file) => upload.mutate(file)}
+          />
           {hasOwn && (
             <Button variant="ghost" disabled={remove.isPending} onClick={() => remove.mutate()}>
               {removeLabel}
