@@ -30,6 +30,14 @@ const AccountPage = lazyRouteComponent(
   () => import("@/features/account/AccountPage"),
   "AccountPage",
 );
+const OrgProfilePage = lazyRouteComponent(
+  () => import("@/features/profiles/OrgProfilePage"),
+  "OrgProfilePage",
+);
+const PersonProfilePage = lazyRouteComponent(
+  () => import("@/features/profiles/PersonProfilePage"),
+  "PersonProfilePage",
+);
 const BackOfficeLayout = lazyRouteComponent(
   () => import("@/features/admin/BackOfficeLayout"),
   "BackOfficeLayout",
@@ -399,6 +407,18 @@ const myDayRoute = createRoute({
   component: MyDayPage,
 });
 
+const orgProfileRoute = createRoute({
+  getParentRoute: () => orgRoute,
+  path: "/organisation",
+  component: OrgProfilePage,
+});
+
+const personRoute = createRoute({
+  getParentRoute: () => orgRoute,
+  path: "/people/$userId",
+  component: PersonProfilePage,
+});
+
 const commitmentsRoute = createRoute({
   getParentRoute: () => orgRoute,
   path: "/engagements",
@@ -579,6 +599,8 @@ const routeTree = rootRoute.addChildren([
     orgIndexRoute,
     myDayRoute,
     commitmentsRoute,
+    orgProfileRoute,
+    personRoute,
     fieldHomeRoute,
     orgDashboardRoute,
     auditRoute,

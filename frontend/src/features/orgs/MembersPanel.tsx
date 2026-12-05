@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button, Card, ErrorText, Field, Select } from "@/components/ui";
 import { api, ROLES, type Role } from "@/lib/api";
 import { membersQuery } from "@/lib/queries";
+import { initials } from "@/lib/schedule";
 
 const emptyForm = { email: "", role: "field_agent" as Role, full_name: "" };
 
@@ -75,12 +77,28 @@ export function MembersPanel({
         <ul className="divide-y divide-slate-100">
           {members.data?.map((member) => (
             <li key={member.id} className="flex flex-wrap items-center gap-3 py-2.5">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{member.user.full_name}</p>
-                {member.user.email && (
-                  <p className="truncate text-xs text-slate-500">{member.user.email}</p>
-                )}
-              </div>
+              <Link
+                to="/orgs/$orgId/people/$userId"
+                params={{ orgId, userId: member.user.id }}
+                className="group flex min-w-0 flex-1 items-center gap-3"
+              >
+                <span
+                  aria-hidden="true"
+                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-800"
+                >
+                  {initials(member.user.full_name)}
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-medium text-slate-900 group-hover:text-brand-700 group-hover:underline">
+                    {member.user.full_name}
+                  </span>
+                  {member.user.email && (
+                    <span className="block truncate text-xs text-slate-500">
+                      {member.user.email}
+                    </span>
+                  )}
+                </span>
+              </Link>
               {isAdmin ? (
                 <>
                   <select

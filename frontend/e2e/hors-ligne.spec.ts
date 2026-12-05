@@ -41,7 +41,8 @@ test("l'application se rouvre sans réseau puis vide la file à la déconnexion"
   await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(page.getByText("1 retour en attente d'envoi.")).toBeVisible();
 
-  await page.getByRole("button", { name: "Se déconnecter" }).click();
+  await page.getByRole("button", { name: "Menu du compte" }).click();
+  await page.getByRole("menuitem", { name: "Se déconnecter" }).click();
   await expect(page).toHaveURL(/\/login/);
   expect(dialogs.join(" ")).toContain("1 saisie n'a pas encore été envoyée");
   // Lecture directe d'IndexedDB (chaîne évaluée dans la page : pas de types DOM ici).

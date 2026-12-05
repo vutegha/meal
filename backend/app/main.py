@@ -31,6 +31,7 @@ from app.api import (
     organizations,
     periodic,
     personal_data,
+    profiles,
     projects,
     reports,
     services,
@@ -120,6 +121,7 @@ api.include_router(dashboard.router)
 api.include_router(notifications.router)
 api.include_router(my_day.router)
 api.include_router(my_day.commitments_router)
+api.include_router(profiles.router)
 api.include_router(projects.router)
 api.include_router(ai.router)
 api.include_router(tor.router)

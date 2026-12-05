@@ -46,6 +46,7 @@ const PAGE_LINKS: Record<
     icon: "layers",
     feature: "templates",
   },
+  orgProfile: { to: "/orgs/$orgId/organisation", label: "nav.orgProfile", icon: "building" },
   members: { to: "/orgs/$orgId/members", label: "nav.members", icon: "users", feature: "team" },
   billing: { to: "/orgs/$orgId/billing", label: "nav.billing", icon: "card" },
   privacy: { to: "/orgs/$orgId/privacy", label: "nav.privacy", icon: "shield" },
@@ -53,7 +54,8 @@ const PAGE_LINKS: Record<
 };
 
 /** Pages qu'au moins un rôle peut modifier : « lecture » y signale un accès restreint. */
-const editable = (page: OrgPage) => Object.values(ORG_PAGES[page]).includes("edit");
+const editable = (page: OrgPage) =>
+  page !== "orgProfile" && Object.values(ORG_PAGES[page]).includes("edit");
 
 /** La page du menu où se trouve l'adresse affichée (les projets englobent chaque projet). */
 function currentPage(path: string): OrgPage | null {
@@ -81,18 +83,20 @@ export function OrgLayout() {
   useOutboxSync();
   const { data: me } = useSuspenseQuery(meQuery);
   const org = me.organizations.find((o) => o.id === orgId);
-  // Titre de l'onglet du navigateur : la page, puis l'espace (la page d'un projet pose le sien).
-  useEffect(() => {
-    if (/\/projects\/[^/]+/.test(path)) return;
-    const label = path.endsWith("/notifications")
-      ? t("notifications.bell")
-      : path.endsWith("/account")
-        ? t("account.title")
+  const pageLabel = path.endsWith("/notifications")
+    ? t("notifications.bell")
+    : path.endsWith("/account")
+      ? t("account.title")
+      : /\/people\/[^/]+$/.test(path)
+        ? t("person.eyebrow")
         : active
           ? t(PAGE_LINKS[active].label)
           : "";
-    document.title = [label, org?.name, "Tracéo"].filter(Boolean).join(" · ");
-  }, [path, active, org?.name, t]);
+  // Titre de l'onglet du navigateur : la page, puis l'espace (la page d'un projet pose le sien).
+  useEffect(() => {
+    if (/\/projects\/[^/]+/.test(path)) return;
+    document.title = [pageLabel, org?.name, "Tracéo"].filter(Boolean).join(" · ");
+  }, [path, pageLabel, org?.name]);
   const role = org?.role;
   // Le menu du téléphone s'ouvre pour la page affichée et se referme quand on en change.
   const [menuPath, setMenuPath] = useState<string | null>(null);
@@ -124,12 +128,11 @@ export function OrgLayout() {
 
   const sidebar = (
     <div className="flex h-full flex-col gap-5 overflow-y-auto px-3 py-5">
-      {/* Sur téléphone, le logo et la cloche sont déjà dans la barre du haut. */}
-      <div className="hidden items-center justify-between gap-2 px-2 md:flex">
+      {/* Le logo est déjà dans la barre du haut sur téléphone ; la cloche y est sur tout écran. */}
+      <div className="hidden items-center gap-2 px-2 md:flex">
         <Link to="/orgs/$orgId" params={{ orgId }} aria-label={t("app.name")}>
           <Logo className="text-base" />
         </Link>
-        <NotificationBell orgId={orgId} />
       </div>
       <OrgSwitcher orgs={me.organizations} current={org} />
       <nav aria-label={t("nav.main")} className="flex flex-col gap-4">
@@ -202,9 +205,9 @@ export function OrgLayout() {
           )}
         </div>
         <Link
-          to="/orgs/$orgId/account"
-          params={{ orgId }}
-          className="flex items-center gap-2.5 rounded-lg p-2 hover:bg-slate-100 [&.active]:bg-brand-50"
+          to="/orgs/$orgId/people/$userId"
+          params={{ orgId, userId: me.id }}
+          className="flex items-center gap-2.5 rounded-lg p-2 hover:bg-slate-100 md:hidden [&.active]:bg-brand-50"
         >
           <span
             aria-hidden="true"
@@ -215,14 +218,14 @@ export function OrgLayout() {
           <span className="min-w-0">
             <span className="block truncate font-medium text-slate-900">{me.full_name}</span>
             <span className="block truncate text-xs text-slate-500">
-              {role ? t(`roles.${role}`) : ""} · {t("account.nav")}
+              {role ? t(`roles.${role}`) : ""} · {t("topbar.myProfile")}
             </span>
           </span>
         </Link>
         {me.is_platform_admin && (
           <Link
             to="/back-office"
-            className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 md:hidden"
           >
             <Icon name="settings" className="size-[18px] text-slate-400" />
             {t("backoffice.open")}
@@ -231,7 +234,7 @@ export function OrgLayout() {
         <button
           type="button"
           onClick={logout}
-          className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+          className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-slate-600 hover:bg-slate-100 hover:text-slate-900 md:hidden"
         >
           <Icon name="logout" className="size-[18px] text-slate-400" />
           {t("common.logout")}
@@ -282,6 +285,14 @@ export function OrgLayout() {
         {sidebar}
       </aside>
       <div className="min-w-0 flex-1">
+        <TopBar
+          orgId={orgId}
+          orgName={org?.name ?? ""}
+          pageLabel={pageLabel}
+          me={{ id: me.id, name: me.full_name, platformAdmin: me.is_platform_admin }}
+          roleLabel={role ? t(`roles.${role}`) : ""}
+          onLogout={logout}
+        />
         <main className={`mx-auto ${width} space-y-6 px-4 pt-6 pb-24 sm:px-6 md:pt-8 md:pb-10`}>
           <SecurityBanner orgId={orgId} />
           <SubscriptionBanner org={org} />
@@ -569,5 +580,149 @@ function Notice({
       <Icon name={icon} className="hidden size-5 sm:block" />
       {children}
     </div>
+  );
+}
+
+/** Écran large : barre horizontale en haut de page, avec l'espace et la page en cours, la cloche
+ * et le menu du compte (mon profil, mon compte, profil de l'organisation, déconnexion). */
+function TopBar({
+  orgId,
+  orgName,
+  pageLabel,
+  me,
+  roleLabel,
+  onLogout,
+}: {
+  orgId: string;
+  orgName: string;
+  pageLabel: string;
+  me: { id: string; name: string; platformAdmin: boolean };
+  roleLabel: string;
+  onLogout: () => void;
+}) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+  const item =
+    "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm text-slate-700 hover:bg-slate-100 hover:text-slate-900";
+  return (
+    <header className="sticky top-0 z-30 hidden h-16 items-center gap-4 border-b border-slate-200/80 bg-white/85 px-6 backdrop-blur md:flex">
+      <nav aria-label={t("topbar.orgProfile")} className="flex min-w-0 items-center gap-2 text-sm">
+        <Link
+          to="/orgs/$orgId/organisation"
+          params={{ orgId }}
+          className="inline-flex min-w-0 items-center gap-2 rounded-md px-1.5 py-1 font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+        >
+          <Icon name="building" className="text-slate-400" />
+          <span className="truncate">{orgName}</span>
+        </Link>
+        {pageLabel && (
+          <>
+            <Icon name="chevronRight" className="size-3.5 text-slate-300" />
+            <span className="truncate font-semibold text-slate-900">{pageLabel}</span>
+          </>
+        )}
+      </nav>
+      <div className="ml-auto flex items-center gap-2">
+        <NotificationBell orgId={orgId} />
+        <div className="relative">
+          <button
+            type="button"
+            aria-label={t("topbar.userMenu")}
+            aria-expanded={open}
+            aria-haspopup="menu"
+            onClick={() => setOpen((v) => !v)}
+            className="flex items-center gap-2.5 rounded-full py-1 pr-2 pl-1 hover:bg-slate-100"
+          >
+            <span
+              aria-hidden="true"
+              className="inline-flex size-8 items-center justify-center rounded-full bg-brand-700 text-xs font-semibold text-white"
+            >
+              {initials(me.name)}
+            </span>
+            <span className="hidden text-left lg:block">
+              <span className="block max-w-40 truncate text-sm leading-tight font-medium text-slate-900">
+                {me.name}
+              </span>
+              <span className="block text-xs leading-tight text-slate-500">{roleLabel}</span>
+            </span>
+            <Icon
+              name="chevronDown"
+              className={cn("text-slate-400 transition-transform", open && "rotate-180")}
+            />
+          </button>
+          {open && (
+            <>
+              <div
+                className="fixed inset-0 z-10"
+                aria-hidden="true"
+                onClick={() => setOpen(false)}
+              />
+              <div
+                role="menu"
+                className="absolute right-0 z-20 mt-2 w-60 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg"
+              >
+                <Link
+                  role="menuitem"
+                  to="/orgs/$orgId/people/$userId"
+                  params={{ orgId, userId: me.id }}
+                  onClick={() => setOpen(false)}
+                  className={item}
+                >
+                  <Icon name="user" className="text-slate-400" />
+                  {t("topbar.myProfile")}
+                </Link>
+                <Link
+                  role="menuitem"
+                  to="/orgs/$orgId/account"
+                  params={{ orgId }}
+                  onClick={() => setOpen(false)}
+                  className={item}
+                >
+                  <Icon name="settings" className="text-slate-400" />
+                  {t("topbar.account")}
+                </Link>
+                <Link
+                  role="menuitem"
+                  to="/orgs/$orgId/organisation"
+                  params={{ orgId }}
+                  onClick={() => setOpen(false)}
+                  className={item}
+                >
+                  <Icon name="building" className="text-slate-400" />
+                  {t("topbar.orgProfile")}
+                </Link>
+                {me.platformAdmin && (
+                  <Link role="menuitem" to="/back-office" className={item}>
+                    <Icon name="shield" className="text-slate-400" />
+                    {t("backoffice.open")}
+                  </Link>
+                )}
+                <div className="my-1 border-t border-slate-100" />
+                <button
+                  role="menuitem"
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    onLogout();
+                  }}
+                  className={item}
+                >
+                  <Icon name="logout" className="text-slate-400" />
+                  {t("common.logout")}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
   );
 }

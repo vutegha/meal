@@ -12,6 +12,7 @@ import {
   myDayApi,
   notificationsApi,
   periodicApi,
+  profilesApi,
   projectsApi,
   reportsApi,
   templatesApi,
@@ -323,6 +324,18 @@ export const commitmentsQuery = (orgId: string, days: number) =>
   queryOptions({
     queryKey: ["orgs", orgId, "commitments", days],
     queryFn: () => myDayApi.commitments(orgId, days),
+  });
+
+export const orgProfileQuery = (orgId: string) =>
+  queryOptions({
+    queryKey: ["orgs", orgId, "profile"],
+    queryFn: () => profilesApi.organization(orgId),
+  });
+
+export const personQuery = (orgId: string, userId: string) =>
+  queryOptions({
+    queryKey: ["orgs", orgId, "people", userId],
+    queryFn: () => profilesApi.person(orgId, userId),
   });
 
 export const notificationsQuery = (orgId: string, unread: boolean, offset: number) =>
