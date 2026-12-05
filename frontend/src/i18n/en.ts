@@ -1586,7 +1586,7 @@ export const en: Messages = {
     importing: "Reading the document…",
     importFile: "Template document: {{kind}}",
     proposal:
-      "Tracéo suggests this template based on “{{name}}”: {{count}} sections taken from its headings, with its typical content as guidance. Review, adjust, then save.",
+      "Trasséo suggests this template based on “{{name}}”: {{count}} sections taken from its headings, with its typical content as guidance. Review, adjust, then save.",
     importHint:
       "Word (.docx), text PDF or .txt whose parts have headings. Only the text is read; the file is not kept.",
     intro:
