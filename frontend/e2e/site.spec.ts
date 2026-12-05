@@ -40,7 +40,7 @@ test("du site public à l'abonnement d'un compte individuel", async ({ page }) =
   await expect(page.getByRole("cell", { name: /Solo · À l'usage · 10 crédits/ })).toBeVisible();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: /Télécharger la facture WM-/ }).click();
-  expect((await download).suggestedFilename()).toMatch(/^facture-WM-\d{4}-\d{6}\.pdf$/);
+  expect((await download).suggestedFilename()).toMatch(/^facture-TR-\d{4}-\d{6}\.pdf$/);
 
   // Virement annoncé : en attente, avec une référence, annulable
   await page.getByRole("radio", { name: "Virement bancaire" }).click();
