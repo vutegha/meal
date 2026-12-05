@@ -1,4 +1,5 @@
 import secrets
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -180,38 +181,122 @@ async def add_member(
     await session.commit()
     await session.refresh(membership, ["user", "organization"])
     out = MemberAddedOut.model_validate(membership)
+    inviter = await session.get(User, admin.user_id)
+    message = MemberMail(
+        user=user,
+        org=membership.organization,
+        role=body.role,
+        inviter=inviter.full_name if inviter else "",
+        profile=await mailer.org_profile(session, org_id),
+    )
     if invite:
         token, expires = invite
         out.invite_path, out.invite_expires_at = passwords.reset_path(token), expires
-        out.invite_emailed = await _send_invitation(
-            user,
-            membership.organization.name,
-            passwords.reset_path(token),
-            await mailer.org_profile(session, org_id),
-        )
+        out.invite_emailed = await _send_invitation(message, passwords.reset_path(token))
+    else:
+        # Compte existant, ou mot de passe initial fixé par l'administrateur (jamais envoyé
+        # par e-mail) : la personne est prévenue de son ajout.
+        out.invite_emailed = await _send_added(message, initial=body.initial_password is not None)
     return out
 
 
-async def _send_invitation(
-    user: User, org_name: str, path: str, profile: mailer.Profile | None
-) -> bool:
+ROLE_LABELS = {
+    Role.ADMIN: "Administrateur",
+    Role.PROJECT_MANAGER: "Chef de projet",
+    Role.MEAL_OFFICER: "Chargé MEAL",
+    Role.FIELD_AGENT: "Agent terrain",
+    Role.FINANCE: "Finance",
+    Role.VIEWER: "Lecteur",
+}
+
+
+@dataclass(frozen=True)
+class MemberMail:
+    user: User
+    org: Organization
+    role: Role
+    inviter: str
+    profile: mailer.Profile | None
+
+    @property
+    def language(self) -> str:
+        return i18n.resolve(self.user.language or self.org.default_language)
+
+    def by(self) -> str:
+        return tr(" par {inviter}", self.language, inviter=self.inviter) if self.inviter else ""
+
+
+async def _send_invitation(m: MemberMail, path: str) -> bool:
     settings = get_settings()
-    language = i18n.resolve(user.language)
+    language = m.language
     return await mailer.send(
-        user.email,
-        tr("{app} : invitation à rejoindre {org}", language, app=settings.app_name, org=org_name),
+        m.user.email,
+        tr("{app} : invitation à rejoindre {org}", language, app=settings.app_name, org=m.org.name),
         tr(
-            "Bonjour {name},\n\nVous êtes invité(e) à rejoindre l'espace {org} sur {app}. Pour "
-            "choisir votre mot de passe, ouvrez ce lien (valable {days} jours, une seule fois) :"
-            "\n{link}\n\nSi vous ne vous attendiez pas à ce message, ignorez-le.",
+            "Bonjour {name},\n\nVous êtes invité(e){by} à rejoindre l'espace {org} sur {app}, "
+            "avec le rôle « {role} ». {app} sert à suivre les projets de l'équipe : activités "
+            "à réaliser, indicateurs, retours des communautés et rapports.\n\nPour activer "
+            "votre compte, choisissez votre mot de passe avec ce lien (valable {days} jours, "
+            "une seule fois) :\n{link}\n\nVotre identifiant de connexion est cette adresse : "
+            "{email}\n\nSi vous ne vous attendiez pas à ce message, ignorez-le.\n\nL'équipe "
+            "{app}",
             language,
-            name=user.full_name,
-            org=org_name,
+            name=m.user.full_name,
+            by=m.by(),
+            org=m.org.name,
             app=settings.app_name,
+            role=tr(ROLE_LABELS[m.role], language),
             days=passwords.INVITATION_DAYS,
             link=settings.public_url.rstrip("/") + path,
+            email=m.user.email,
         ),
-        profile=profile,
+        profile=m.profile,
+    )
+
+
+async def _send_added(m: MemberMail, initial: bool) -> bool:
+    settings = get_settings()
+    language = m.language
+    base = settings.public_url.rstrip("/")
+    access = (
+        tr(
+            "Votre compte vient d'être créé. Connectez-vous avec cette adresse ({email}) et le "
+            "mot de passe provisoire que votre administrateur vous a communiqué : il vous sera "
+            "demandé d'en choisir un nouveau.",
+            language,
+            email=m.user.email,
+        )
+        if initial
+        else tr(
+            "Connectez-vous avec votre compte habituel ({email}) : le nouvel espace apparaît "
+            "dans la liste de vos espaces.",
+            language,
+            email=m.user.email,
+        )
+    )
+    return await mailer.send(
+        m.user.email,
+        tr(
+            "{app} : vous avez été ajouté(e) à {org}",
+            language,
+            app=settings.app_name,
+            org=m.org.name,
+        ),
+        tr(
+            "Bonjour {name},\n\nVous avez été ajouté(e){by} à l'espace {org} sur {app}, avec "
+            "le rôle « {role} ».\n\n{access}\n\n{link}\n\nSi vous pensez qu'il s'agit d'une "
+            "erreur, répondez à ce message ou écrivez à l'administrateur de l'espace.\n\n"
+            "L'équipe {app}",
+            language,
+            name=m.user.full_name,
+            by=m.by(),
+            org=m.org.name,
+            app=settings.app_name,
+            role=tr(ROLE_LABELS[m.role], language),
+            access=access,
+            link=f"{base}/login" if initial else f"{base}/orgs/{m.org.id}",
+        ),
+        profile=m.profile,
     )
 
 

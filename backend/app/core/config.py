@@ -59,6 +59,20 @@ class Settings(BaseSettings):
     smtp_security: str = "auto"
     # Demandes de services de conseil (site public) : adresse de l'équipe qui y répond, et
     # nombre de demandes acceptées par adresse IP et par heure.
+    # Validation de l'adresse e-mail à l'inscription : "auto" (exigée dès qu'un serveur SMTP est
+    # configuré, sinon le compte est actif tout de suite), "required" ou "off". Lien valable
+    # EMAIL_VERIFICATION_HOURS heures.
+    email_verification: str = "auto"
+    email_verification_hours: int = 48
+    # Connexion avec Google ou Microsoft (OpenID Connect) : identifiants du client créé dans la
+    # console du fournisseur (docs/messagerie/connexion-google-microsoft.md). Vide : bouton masqué.
+    # Seul un compte Tracéo existant, de même adresse e-mail, peut entrer ainsi.
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    microsoft_client_id: str = ""
+    microsoft_client_secret: str = ""
+    # "common" : comptes Microsoft professionnels et personnels ; ou l'identifiant d'un annuaire.
+    microsoft_tenant: str = "common"
     services_contact_email: str = "info@ledinitiatives.com"
     services_requests_per_hour: int = 5
 

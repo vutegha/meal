@@ -11,6 +11,7 @@ import { startSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 import { AuthLayout } from "./AuthLayout";
+import { CheckMailbox } from "./VerifyEmailPage";
 import { currentLanguage } from "@/i18n";
 
 const DEFAULT_PLAN: Record<AccountType, string> = { individual: "solo", organization: "team" };
@@ -52,16 +53,27 @@ export function RegisterPage() {
         cycle,
         language: currentLanguage(),
       }),
-    onSuccess: async (tokens) => {
-      await startSession(queryClient, tokens);
+    onSuccess: async (result) => {
+      if (result.verification_required || !result.access_token || !result.refresh_token) {
+        // Compte créé : il s'active avec le lien reçu par e-mail.
+        setSentTo(result.email ?? form.email);
+        return;
+      }
+      await startSession(queryClient, {
+        access_token: result.access_token,
+        refresh_token: result.refresh_token,
+      });
       await navigate({ to: "/" });
     },
   });
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     register.mutate();
   };
+
+  if (sentTo) return <CheckMailbox email={sentTo} />;
 
   return (
     <AuthLayout title={t("auth.registerTitle")} wide>

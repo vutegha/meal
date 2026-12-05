@@ -7,6 +7,8 @@ os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://meal:meal@localhost:
 os.environ.setdefault("SECRET_KEY", "test-secret-key-with-enough-length-0123456789")
 os.environ["JOBS_INLINE"] = "true"
 os.environ["LOGIN_RATE_LIMIT_STORAGE"] = "memory"
+# Inscription active tout de suite ; tests/test_email_verification.py exige la validation.
+os.environ["EMAIL_VERIFICATION"] = "off"
 os.environ["STORAGE_LOCAL_PATH"] = tempfile.mkdtemp(prefix="wemeal-test-files-")
 os.environ["ERASURE_LOG_PATH"] = os.path.join(
     tempfile.mkdtemp(prefix="wemeal-test-erasures-"), "erasures.jsonl"

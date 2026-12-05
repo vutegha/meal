@@ -31,7 +31,11 @@ export function AccountPage() {
           <LanguageSwitcher />
         </div>
       </Card>
-      <NotificationsCard alerts={me.email_alerts} digest={me.email_digest} />
+      <NotificationsCard
+        alerts={me.email_alerts}
+        digest={me.email_digest}
+        planning={me.email_planning}
+      />
       <PhoneAlertsCard phone={me.phone ?? ""} enabled={me.phone_alerts ?? false} />
       <PasswordCard />
       <TwoFactorSection me={me} />
@@ -185,16 +189,29 @@ function SessionsCard() {
 }
 
 /** E-mails de notification : alertes immédiates et résumé du lundi. */
-function NotificationsCard({ alerts, digest }: { alerts: boolean; digest: boolean }) {
+function NotificationsCard({
+  alerts,
+  digest,
+  planning,
+}: {
+  alerts: boolean;
+  digest: boolean;
+  planning: boolean;
+}) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const save = useMutation({
-    mutationFn: (body: { email_alerts?: boolean; email_digest?: boolean }) => api.updateMe(body),
+    mutationFn: (body: {
+      email_alerts?: boolean;
+      email_digest?: boolean;
+      email_planning?: boolean;
+    }) => api.updateMe(body),
     onSuccess: (me) => queryClient.setQueryData(meQuery.queryKey, me),
   });
   const options = [
     { key: "email_alerts", checked: alerts, label: t("notifications.emailAlerts") },
     { key: "email_digest", checked: digest, label: t("notifications.emailDigest") },
+    { key: "email_planning", checked: planning, label: t("notifications.emailPlanning") },
   ] as const;
   return (
     <Card title={t("notifications.emailTitle")}>

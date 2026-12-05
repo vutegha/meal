@@ -34,6 +34,7 @@ class MeUpdate(BaseModel):
     # E-mails de notification : alertes immédiates et résumé du lundi.
     email_alerts: bool | None = None
     email_digest: bool | None = None
+    email_planning: bool | None = None
     # Téléphone des alertes (WhatsApp, repli SMS) et accord pour les y recevoir. "" l'efface.
     phone: str | None = Field(default=None, max_length=40)
     phone_alerts: bool | None = None
@@ -48,6 +49,35 @@ class LoginIn(BaseModel):
     otp: str | None = Field(default=None, max_length=16)
     # Demande un (nouveau) code par e-mail, quand cette méthode est active.
     send_email_code: bool = False
+
+
+class RegisterOut(BaseModel):
+    """Inscription : soit le lien de validation est parti (pas encore de session), soit le compte
+    est actif tout de suite (aucun serveur d'envoi configuré) et la session est ouverte."""
+
+    verification_required: bool = False
+    # Adresse où le lien est parti ; emailed faux : l'envoi a échoué (renvoyer le lien).
+    email: str | None = None
+    emailed: bool = False
+    access_token: str | None = None
+    refresh_token: str | None = None
+    token_type: str = "bearer"
+
+
+class VerifyEmailIn(BaseModel):
+    token: str = Field(max_length=2048)
+
+
+class VerifyEmailResendIn(BaseModel):
+    email: EmailStr
+
+
+class OAuthProvidersOut(BaseModel):
+    providers: list[str]
+
+
+class OAuthTicketIn(BaseModel):
+    ticket: str = Field(max_length=4096)
 
 
 class RefreshIn(BaseModel):

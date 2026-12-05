@@ -2,8 +2,10 @@ import base64
 from datetime import UTC, datetime
 from uuid import UUID
 
+import httpx
 import segno
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Cookie, HTTPException, Request, status
+from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
@@ -19,6 +21,8 @@ from app.schemas.auth import (
     EmailCodeSent,
     LoginIn,
     MeUpdate,
+    OAuthProvidersOut,
+    OAuthTicketIn,
     PasskeyCredentialIn,
     PasskeyLoginOptionsIn,
     PasskeyOptionsOut,
@@ -31,10 +35,13 @@ from app.schemas.auth import (
     RecoveryCodesOut,
     RefreshIn,
     RegisterIn,
+    RegisterOut,
     SessionOut,
     TokenPair,
     TotpCodeIn,
     TotpSetupOut,
+    VerifyEmailIn,
+    VerifyEmailResendIn,
 )
 from app.schemas.organization import MeOut, my_organization
 from app.services import (
@@ -43,11 +50,13 @@ from app.services import (
     billing,
     mailer,
     mfa,
+    oauth,
     passkeys,
     passwords,
     ratelimit,
     sessions,
     sms,
+    verification,
 )
 from app.services.organizations import create_organization
 
@@ -63,8 +72,10 @@ def _agent(request: Request) -> str:
     return request.headers.get("user-agent", "")
 
 
-@router.post("/register", response_model=TokenPair, status_code=status.HTTP_201_CREATED)
-async def register(body: RegisterIn, request: Request, session: SessionDep) -> TokenPair:
+@router.post("/register", response_model=RegisterOut, status_code=status.HTTP_201_CREATED)
+async def register(body: RegisterIn, request: Request, session: SessionDep) -> RegisterOut:
+    """Crée le compte et son espace. Avec un serveur d'envoi, le compte s'active par le lien
+    reçu à l'adresse donnée : pas de session avant."""
     email = body.email.lower()
     plan = body.plan or billing.DEFAULT_PLAN[body.account_type]
     if billing.get_plan(plan).account_type != body.account_type:
@@ -81,15 +92,69 @@ async def register(body: RegisterIn, request: Request, session: SessionDep) -> T
         password_hash=hash_password(body.password),
         language=language,
     )
+    must_verify = verification.required()
     session.add(user)
     await session.flush()
+    if must_verify:
+        # Après l'insertion : la valeur par défaut (compte confirmé) ne doit pas s'appliquer.
+        user.email_verified_at = None
     name = body.organization_name or tr("Espace de {name}", language, name=body.full_name)[:200]
     await create_organization(
         session, name=name, owner=user, plan=plan, cycle=body.cycle, default_language=language
     )
+    if must_verify:
+        await session.commit()
+        emailed = await verification.send(user)
+        return RegisterOut(verification_required=True, email=user.email, emailed=emailed)
     pair = await sessions.open_session(session, user, _agent(request))
     await session.commit()
+    return RegisterOut(access_token=pair.access_token, refresh_token=pair.refresh_token)
+
+
+# Connexion refusée tant que l'adresse n'est pas confirmée : l'interface propose de renvoyer
+# le lien.
+UNVERIFIED_HEADER = "X-Email-Unverified"
+UNVERIFIED = "Confirmez d'abord votre adresse e-mail : ouvrez le lien reçu à l'inscription"
+
+
+@router.post("/verify-email", response_model=TokenPair)
+async def verify_email(body: VerifyEmailIn, request: Request, session: SessionDep) -> TokenPair:
+    """Confirme l'adresse avec le lien reçu et ouvre la session (premier clic seulement)."""
+    data = verification.read_token(body.token)
+    user = await session.get(User, data[0]) if data else None
+    if data is None or user is None or not user.is_active or user.email != data[1]:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "Lien invalide ou expiré : demandez-en un nouveau",
+        )
+    if verification.is_verified(user):
+        # Lien déjà utilisé : il n'ouvre pas une seconde session.
+        raise HTTPException(status.HTTP_409_CONFLICT, "Adresse déjà confirmée : connectez-vous")
+    user.email_verified_at = datetime.now(UTC)
+    pair = await sessions.open_session(session, user, _agent(request))
+    await audit.login(session, user.id, _agent(request), "email_link")
+    await session.commit()
     return pair
+
+
+@router.post("/verify-email/resend", status_code=status.HTTP_204_NO_CONTENT)
+async def resend_verification(
+    body: VerifyEmailResendIn, request: Request, session: SessionDep
+) -> None:
+    """Renvoie le lien de validation ; la réponse ne dit jamais si le compte existe."""
+    settings = get_settings()
+    key = f"verify:{request.client.host if request.client else 'inconnue'}"
+    if await ratelimit.failures(key) >= settings.login_max_failures_per_ip:
+        return
+    await ratelimit.add_failure(key)
+    email_key = f"verify-email:{body.email.lower()}"
+    if await ratelimit.failures(email_key) >= 3:
+        return
+    user = await session.scalar(select(User).where(User.email == body.email.lower()))
+    if user is None or not user.is_active or verification.is_verified(user):
+        return
+    await ratelimit.add_failure(email_key)
+    await verification.send(user)
 
 
 @router.post(
@@ -123,6 +188,8 @@ async def login(body: LoginIn, request: Request, session: SessionDep) -> TokenPa
         for key in keys:
             await ratelimit.add_failure(key)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Identifiants invalides")
+    if not verification.is_verified(user):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, UNVERIFIED, headers={UNVERIFIED_HEADER: "1"})
     method = "password"
     if mfa.enabled(user):
         method = await _second_factor(body, user, keys, session)
@@ -272,6 +339,9 @@ async def reset_password(body: PasswordResetIn, request: Request, session: Sessi
             "Lien invalide ou expiré : demandez-en un nouveau",
         )
     await passwords.set_password(session, user, body.new_password)
+    if user.email_verified_at is None:
+        # Le lien est arrivé dans la boîte : l'adresse est prouvée.
+        user.email_verified_at = datetime.now(UTC)
     pair = await sessions.open_session(session, user, _agent(request))
     await session.commit()
     return pair
@@ -487,8 +557,105 @@ async def passkey_login(
     except passkeys.PasskeyError as error:
         await ratelimit.add_failure(key)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, str(error)) from error
+    if not verification.is_verified(user):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, UNVERIFIED, headers={UNVERIFIED_HEADER: "1"})
     pair = await sessions.open_session(session, user, _agent(request))
     await audit.login(session, user.id, _agent(request), "passkey")
+    await session.commit()
+    return pair
+
+
+# --- Connexion avec Google ou Microsoft ----------------------------------------------------
+
+
+@router.get("/oauth/providers", response_model=OAuthProvidersOut)
+async def oauth_providers() -> OAuthProvidersOut:
+    """Fournisseurs configurés : la page de connexion n'affiche que leurs boutons."""
+    return OAuthProvidersOut(providers=oauth.enabled())
+
+
+def _back_to_login(reason: str) -> RedirectResponse:
+    response = RedirectResponse(
+        f"{get_settings().public_url.rstrip('/')}/login?sso_error={reason}", status_code=302
+    )
+    response.delete_cookie(oauth.COOKIE, path=oauth.COOKIE_PATH)
+    return response
+
+
+@router.get("/oauth/{name}/start", include_in_schema=False)
+async def oauth_start(name: str, login_hint: str = "") -> RedirectResponse:
+    """Envoie le navigateur chez le fournisseur, qui reconnaît le compte déjà ouvert."""
+    p = oauth.provider(name) if name in oauth.enabled() else None
+    if p is None:
+        return _back_to_login("disabled")
+    url, cookie = oauth.start(p, login_hint[:320])
+    response = RedirectResponse(url, status_code=302)
+    response.set_cookie(
+        oauth.COOKIE,
+        cookie,
+        max_age=oauth.STATE_SECONDS,
+        path=oauth.COOKIE_PATH,
+        httponly=True,
+        secure=get_settings().public_url.startswith("https://"),
+        samesite="lax",
+    )
+    return response
+
+
+@router.get("/oauth/{name}/callback", include_in_schema=False)
+async def oauth_callback(
+    name: str,
+    session: SessionDep,
+    code: str = "",
+    state: str = "",
+    error: str = "",
+    traceo_oauth: str | None = Cookie(default=None),
+) -> RedirectResponse:
+    """Retour du fournisseur : l'adresse prouvée doit être celle d'un compte Tracéo actif."""
+    p = oauth.provider(name) if name in oauth.enabled() else None
+    if p is None:
+        return _back_to_login("disabled")
+    if error or not code:
+        return _back_to_login("cancelled")
+    try:
+        data = oauth.read_cookie(traceo_oauth, name, state)
+        emails = await oauth.verified_emails(p, code, data)
+    except oauth.OAuthError as exc:
+        return _back_to_login(str(exc))
+    except (httpx.HTTPError, ValueError):
+        return _back_to_login("failed")
+    user = await session.scalar(select(User).where(User.email.in_(emails)))
+    if user is None or not user.is_active:
+        return _back_to_login("unknown")
+    if mfa.enabled(user):
+        # Le compte demande un second facteur : mot de passe et code, ou clé d'accès.
+        return _back_to_login("mfa")
+    if user.email_verified_at is None:
+        user.email_verified_at = datetime.now(UTC)
+        await session.commit()
+    ticket = oauth.make_ticket(user.id, name)
+    response = RedirectResponse(
+        f"{get_settings().public_url.rstrip('/')}/login#sso={ticket}", status_code=302
+    )
+    response.delete_cookie(oauth.COOKIE, path=oauth.COOKIE_PATH)
+    return response
+
+
+@router.post("/oauth/exchange", response_model=TokenPair)
+async def oauth_exchange(body: OAuthTicketIn, request: Request, session: SessionDep) -> TokenPair:
+    """Échange le ticket remis au retour du fournisseur (60 s, une fois) contre une session."""
+    data = oauth.read_ticket(body.ticket)
+    used = f"sso-ticket:{data[2]}" if data else ""
+    if data is None or await ratelimit.failures(used) > 0:
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED, "Lien invalide ou expiré : demandez-en un nouveau"
+        )
+    await ratelimit.add_failure(used, oauth.TICKET_SECONDS * 2)
+    user = await session.get(User, data[0])
+    if user is None or not user.is_active or mfa.enabled(user):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Identifiants invalides")
+    pair = await sessions.open_session(session, user, _agent(request))
+    await audit.login(session, user.id, _agent(request), data[1])
     await session.commit()
     return pair
 
@@ -519,6 +686,8 @@ async def update_me(body: MeUpdate, user: CurrentUser, session: SessionDep) -> M
         user.email_alerts = body.email_alerts
     if body.email_digest is not None:
         user.email_digest = body.email_digest
+    if body.email_planning is not None:
+        user.email_planning = body.email_planning
     if body.phone is not None:
         phone = sms.normalize_phone(body.phone) if body.phone.strip() else ""
         if phone is None:
@@ -563,6 +732,7 @@ async def me(user: CurrentUser, session: SessionDep) -> MeOut:
         language=user.language,
         email_alerts=user.email_alerts,
         email_digest=user.email_digest,
+        email_planning=user.email_planning,
         phone=user.phone or "",
         phone_alerts=user.phone_alerts,
         is_platform_admin=user.is_platform_admin,

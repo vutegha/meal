@@ -55,7 +55,7 @@ from app.schemas.project import (
     TeamMemberOut,
     TeamOut,
 )
-from app.services import assignment, audit, billing
+from app.services import assignment, audit, billing, planning_mail
 from app.services import projects as svc
 from app.services.export import logframe_document, logframe_workbook
 
@@ -527,6 +527,7 @@ async def apply_auto_plan(
     """Enregistre les propositions retenues ; chaque responsable désigné est prévenu."""
     project = await svc.get_project(session, org_id, project_id)
     updated = 0
+    assigned: set[UUID] = set()
     for choice in body.items:
         node = await svc.get_node(session, project, choice.node_id)
         _activity_only(node.level)
@@ -547,10 +548,16 @@ async def apply_auto_plan(
             await _check_owner(session, org_id, owner)
             node.responsible_id = owner
             await assignment.notify_assigned(session, project, node, owner, actor_id=member.user_id)
+            if owner != member.user_id:
+                assigned.add(owner)
             changed = True
         updated += changed
     _log(session, member, "logframe.auto_planned", "project", project.id, {"updated": updated})
     await session.commit()
+    if assigned:
+        # Chaque personne désignée reçoit tout de suite son planning du projet par e-mail.
+        await planning_mail.send_assignments(session, project, assigned)
+        await session.commit()
     return AutoPlanResult(updated=updated)
 
 

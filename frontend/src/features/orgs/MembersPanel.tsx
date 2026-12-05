@@ -32,6 +32,8 @@ export function MembersPanel({
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["orgs", orgId] });
 
+  // Compte existant ou mot de passe provisoire : la personne est prévenue de son ajout.
+  const [notice, setNotice] = useState<{ name: string; emailed: boolean } | null>(null);
   const add = useMutation({
     mutationFn: () =>
       api.addMember(orgId, {
@@ -41,6 +43,9 @@ export function MembersPanel({
       }),
     onSuccess: async (added) => {
       setForm(emptyForm);
+      setNotice(
+        added.invite_path ? null : { name: added.user.full_name, emailed: added.invite_emailed },
+      );
       setInvite(
         added.invite_path
           ? {
@@ -170,6 +175,13 @@ export function MembersPanel({
           </div>
           <p className="text-xs text-slate-500">{t("orgs.newUserHint")}</p>
           <ErrorText error={add.error} />
+          {notice && (
+            <p role="status" className="rounded-md bg-brand-50 p-3 text-sm text-brand-900">
+              {t(notice.emailed ? "orgs.addedEmailed" : "orgs.addedNotEmailed", {
+                name: notice.name,
+              })}
+            </p>
+          )}
           {invite && (
             <div role="status" className="rounded-md bg-brand-50 p-3 text-sm text-brand-900">
               <p>
