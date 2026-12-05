@@ -648,11 +648,8 @@ async def checkout_addon(
             status.HTTP_409_CONFLICT,
             "Cette option n'est pas encore en vente : son prix reste à fixer",
         )
-    if sub.status == "trialing":
-        raise HTTPException(
-            status.HTTP_409_CONFLICT,
-            "Une option s'ajoute à une formule payée : choisissez d'abord votre formule.",
-        )
+    # Pendant l'essai aussi : l'option s'ajoute à la formule en cours sans la changer, et se paie
+    # à part (sa période court depuis son paiement).
     if effective_status(sub) == "expired":
         raise payment_required(
             "L'abonnement de cet espace a expiré : renouvelez-le avant d'ajouter une option."

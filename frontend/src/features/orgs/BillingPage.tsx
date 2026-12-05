@@ -132,7 +132,7 @@ const ADDON_STATUS_TONE = {
 } as const;
 
 /** Une option vendue à part de la formule : son état pour l'espace, et son achat. */
-function AddonCard({
+export function AddonCard({
   orgId,
   addon,
   catalog,
@@ -212,10 +212,7 @@ function AddonCard({
           })}
         </p>
       )}
-      {isAdmin && addon.available && sub.status === "trialing" && (
-        <p className="mt-3 text-sm text-slate-500">{t("billing.addons.afterTrial")}</p>
-      )}
-      {isAdmin && addon.available && sub.status !== "trialing" && (
+      {isAdmin && addon.available && (
         <div className="mt-3 flex flex-wrap items-end gap-3">
           <div className="w-40">
             <Select
@@ -605,26 +602,28 @@ export function BillingPage() {
       )}
 
       {catalog.addons.length > 0 && (
-        <Card>
-          <h2 className="text-base font-semibold">{t("billing.addons.title")}</h2>
-          <p className="mt-1 mb-4 text-sm text-slate-600">{t("billing.addons.intro")}</p>
-          <div className="grid gap-4">
-            {catalog.addons.map((addon) => (
-              <AddonCard
-                key={addon.id}
-                orgId={orgId}
-                addon={addon}
-                catalog={catalog}
-                sub={sub}
-                isAdmin={isAdmin}
-                onDone={async (text) => {
-                  setMessage(text);
-                  await refresh();
-                }}
-              />
-            ))}
-          </div>
-        </Card>
+        <div id="options" className="scroll-mt-24">
+          <Card>
+            <h2 className="text-base font-semibold">{t("billing.addons.title")}</h2>
+            <p className="mt-1 mb-4 text-sm text-slate-600">{t("billing.addons.intro")}</p>
+            <div className="grid gap-4">
+              {catalog.addons.map((addon) => (
+                <AddonCard
+                  key={addon.id}
+                  orgId={orgId}
+                  addon={addon}
+                  catalog={catalog}
+                  sub={sub}
+                  isAdmin={isAdmin}
+                  onDone={async (text) => {
+                    setMessage(text);
+                    await refresh();
+                  }}
+                />
+              ))}
+            </div>
+          </Card>
+        </div>
       )}
 
       {isAdmin && (

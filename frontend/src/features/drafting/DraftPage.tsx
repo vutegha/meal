@@ -335,7 +335,12 @@ export function DraftPage() {
       {!data.editable && (
         <p role="status" className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
           {t("drafting.readOnly")}{" "}
-          <Link to="/orgs/$orgId/billing" params={{ orgId }} className="font-medium underline">
+          <Link
+            to="/orgs/$orgId/billing"
+            params={{ orgId }}
+            hash="options"
+            className="font-medium underline"
+          >
             {t("drafting.locked.action")}
           </Link>
         </p>

@@ -111,11 +111,17 @@ async def test_addon_opens_its_feature_on_every_plan(
     assert receipt.status_code == 200
 
 
+async def test_addon_can_be_added_during_the_trial(client: AsyncClient) -> None:
+    ctx = await register(client, "essai@x.org")
+    r = await buy(client, ctx)
+    assert r.status_code == 200, r.text
+    subscription = r.json()["subscription"]
+    assert subscription["status"] == "trialing"
+    assert ADDON in subscription["features"]
+
+
 async def test_addon_renews_cancels_and_follows_the_plan(client: AsyncClient) -> None:
     ctx = await register(client, "suivi@x.org")
-    # Pas d'option pendant l'essai gratuit.
-    r = await buy(client, ctx)
-    assert r.status_code == 409 and "formule payée" in r.json()["detail"]
     await pay_plan(client, ctx, "team")
     assert (await buy(client, ctx, cycle="usage")).status_code == 422
     assert (
