@@ -30,6 +30,7 @@ from app.api import (
     my_day,
     notifications,
     org_mail,
+    org_settings,
     organizations,
     periodic,
     personal_data,
@@ -127,6 +128,7 @@ api.include_router(my_day.router)
 api.include_router(my_day.commitments_router)
 api.include_router(profiles.router)
 api.include_router(org_mail.router)
+api.include_router(org_settings.router)
 api.include_router(projects.router)
 api.include_router(ai.router)
 api.include_router(tor.router)

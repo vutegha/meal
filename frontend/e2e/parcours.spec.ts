@@ -22,6 +22,10 @@ test("du document de projet au rapport narratif validé", async ({ page }) => {
   await page.getByRole("button", { name: "Créer mon compte" }).click();
 
   // Modèle de TdR de l'organisation : une section de plus et un en-tête sur les exports
+  await page
+    .getByRole("navigation", { name: "Menu principal" })
+    .getByRole("link", { name: "Organisation" })
+    .click();
   await page.getByRole("link", { name: "Modèles" }).click();
   await page.getByRole("button", { name: "+ Nouveau modèle" }).first().click();
   await page.getByLabel("Nom du modèle").fill("TdR maison");

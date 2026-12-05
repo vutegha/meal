@@ -7,10 +7,10 @@ import { Icon, type IconName } from "@/components/icons";
 import { Button, Card, ErrorText, Field } from "@/components/ui";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/input";
+import { OrgLogo } from "@/features/orgs/OrgLogo";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
-import { type OrgProfile, type OrgProfileInput, profilesApi } from "@/lib/api";
+import { type OrgProfile, type OrgProfileInput, orgSettingsApi, profilesApi } from "@/lib/api";
 import { orgProfileQuery } from "@/lib/queries";
-import { initials } from "@/lib/schedule";
 
 const FIELDS = ["acronym", "country", "city", "address", "phone", "email", "website"] as const;
 
@@ -32,9 +32,13 @@ export function OrgProfilePage() {
         <div className="h-24 bg-gradient-to-r from-brand-800 via-brand-700 to-brand-500" />
         <div className="flex flex-col gap-4 px-5 pb-5 sm:flex-row sm:items-end sm:justify-between sm:px-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
-            <span className="-mt-10 inline-flex size-20 shrink-0 items-center justify-center rounded-2xl bg-white font-display text-2xl font-bold text-brand-800 shadow-md ring-4 ring-white">
-              {p.acronym ? p.acronym.slice(0, 4) : initials(p.name)}
-            </span>
+            <OrgLogo
+              orgId={orgId}
+              name={p.name}
+              acronym={p.acronym}
+              version={p.logo_version}
+              className="-mt-10 size-20 shrink-0 rounded-2xl bg-white font-display text-2xl font-bold text-brand-800 shadow-md ring-4 ring-white"
+            />
             <div className="min-w-0 sm:pt-3">
               <p className="text-xs font-semibold tracking-wider text-brand-700 uppercase">
                 {t("orgProfile.eyebrow")}
@@ -77,7 +81,10 @@ export function OrgProfilePage() {
       </ul>
 
       {editing ? (
-        <EditForm orgId={orgId} profile={p} onDone={() => setEditing(false)} />
+        <>
+          <LogoCard orgId={orgId} profile={p} />
+          <EditForm orgId={orgId} profile={p} onDone={() => setEditing(false)} />
+        </>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
           <Card title={t("orgProfile.about")}>
@@ -183,6 +190,62 @@ function Contact({
         </dd>
       </div>
     </div>
+  );
+}
+
+function LogoCard({ orgId, profile }: { orgId: string; profile: OrgProfile }) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: orgProfileQuery(orgId).queryKey });
+    await queryClient.invalidateQueries({ queryKey: ["me"] });
+  };
+  const upload = useMutation({
+    mutationFn: (file: File) => orgSettingsApi.uploadLogo(orgId, file),
+    onSuccess: refresh,
+  });
+  const remove = useMutation({
+    mutationFn: () => orgSettingsApi.deleteLogo(orgId),
+    onSuccess: refresh,
+  });
+  return (
+    <Card title={t("orgProfile.logo.title")}>
+      <div className="flex flex-wrap items-center gap-5">
+        <OrgLogo
+          orgId={orgId}
+          name={profile.name}
+          acronym={profile.acronym}
+          version={profile.logo_version}
+          className="size-20 rounded-2xl bg-white font-display text-2xl font-bold text-brand-800 ring-1 ring-slate-200"
+        />
+        <div className="space-y-2 text-sm">
+          <p className="text-slate-600">{t("orgProfile.logo.hint")}</p>
+          <div className="flex flex-wrap gap-2">
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 focus-within:ring-2 focus-within:ring-brand-600">
+              <Icon name="download" className="size-4 rotate-180" />
+              {t(profile.logo_version ? "orgProfile.logo.replace" : "orgProfile.logo.upload")}
+              <input
+                type="file"
+                accept="image/png,image/jpeg"
+                className="sr-only"
+                disabled={upload.isPending}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) upload.mutate(file);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            {profile.logo_version && (
+              <Button variant="ghost" disabled={remove.isPending} onClick={() => remove.mutate()}>
+                {t("orgProfile.logo.remove")}
+              </Button>
+            )}
+          </div>
+          <ErrorText error={upload.error ?? remove.error} />
+        </div>
+      </div>
+    </Card>
   );
 }
 

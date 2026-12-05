@@ -51,6 +51,9 @@ async def _org_profile(session: SessionDep, org: Organization) -> OrgProfileOut:
     out.projects_total = len(projects)
     out.projects_active = sum(p.status == ProjectStatus.ACTIVE for p in projects)
     out.zones = zones
+    out.logo_version = (
+        str(int(org.logo_updated_at.timestamp())) if org.logo_updated_at is not None else None
+    )
     return out
 
 

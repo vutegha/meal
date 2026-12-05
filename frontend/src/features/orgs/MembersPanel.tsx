@@ -11,6 +11,8 @@ import { suggestRole } from "@/lib/roleSuggestion";
 import { initials } from "@/lib/schedule";
 import { cn } from "@/lib/utils";
 
+import { ImportMembers } from "./ImportMembers";
+
 const emptyForm = { email: "", role: "field_agent" as Role, full_name: "" };
 
 export function MembersPanel({
@@ -191,6 +193,7 @@ export function MembersPanel({
           </Button>
         </form>
       )}
+      {isAdmin && <ImportMembers orgId={orgId} />}
     </Card>
   );
 }

@@ -21,6 +21,7 @@ import { useOutboxSync } from "@/lib/useOutboxSync";
 import { initials } from "@/lib/schedule";
 import { cn } from "@/lib/utils";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { OrgLogo } from "./OrgLogo";
 import { NotificationBell } from "@/features/notifications/NotificationBell";
 
 /** Adresse et libellé de chaque page du menu. */
@@ -52,6 +53,7 @@ const PAGE_LINKS: Record<
   privacy: { to: "/orgs/$orgId/privacy", label: "nav.privacy", icon: "shield" },
   audit: { to: "/orgs/$orgId/audit", label: "nav.audit", icon: "list", feature: "team" },
   mail: { to: "/orgs/$orgId/messagerie", label: "nav.mail", icon: "inbox" },
+  settings: { to: "/orgs/$orgId/reglages", label: "nav.settings", icon: "settings" },
 };
 
 /** Pages qu'au moins un rôle peut modifier : « lecture » y signale un accès restreint. */
@@ -503,12 +505,12 @@ function OrgSwitcher({
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center gap-2.5 rounded-xl p-2 text-left hover:bg-slate-100/70"
       >
-        <span
-          aria-hidden="true"
-          className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-white text-xs font-bold text-brand-800 shadow-sm ring-1 ring-slate-200"
-        >
-          {initials(current?.name ?? "")}
-        </span>
+        <OrgLogo
+          orgId={current?.id ?? ""}
+          name={current?.name ?? ""}
+          version={current?.logo_version}
+          className="size-9 shrink-0 rounded-lg bg-white text-xs font-bold text-brand-800 shadow-sm ring-1 ring-slate-200"
+        />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold text-slate-900">
             {current?.name ?? "—"}

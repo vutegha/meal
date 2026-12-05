@@ -77,6 +77,7 @@ export const ORG_PAGES = {
   },
   members: { admin: "edit", project_manager: "read" },
   mail: { admin: "edit" },
+  settings: { admin: "edit" },
   billing: { admin: "edit" },
   privacy: { admin: "edit" },
   audit: { admin: "read" },
@@ -89,9 +90,9 @@ export const NAV_GROUPS: { key: string; pages: OrgPage[] }[] = [
   { key: "work", pages: ["myDay", "fieldHome", "commitments"] },
   { key: "steering", pages: ["projects", "dashboard"] },
   { key: "learning", pages: ["lessons"] },
-  { key: "tools", pages: ["drafting", "templates"] },
-  // Une seule entrée : profil, équipe, messagerie, abonnement, données et journal y sont des
-  // onglets (ORG_SECTION).
+  { key: "tools", pages: ["drafting"] },
+  // Une seule entrée : profil, équipe, modèles, messagerie, réglages, abonnement, données et
+  // journal y sont des onglets (ORG_SECTION).
   { key: "organization", pages: ["orgProfile"] },
 ];
 
@@ -99,7 +100,9 @@ export const NAV_GROUPS: { key: string; pages: OrgPage[] }[] = [
 export const ORG_SECTION: OrgPage[] = [
   "orgProfile",
   "members",
+  "templates",
   "mail",
+  "settings",
   "billing",
   "privacy",
   "audit",

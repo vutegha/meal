@@ -132,29 +132,55 @@ async def add_member(
 ) -> MemberAddedOut:
     """Ajoute une personne. Sans compte, elle reçoit un lien d'invitation (7 jours) pour choisir
     elle-même son mot de passe : l'administrateur ne le connaît jamais."""
+    membership, invite = await invite_member(
+        session,
+        org_id,
+        admin.user_id,
+        email=body.email,
+        role=body.role,
+        full_name=body.full_name,
+        initial_password=body.initial_password,
+    )
+    await session.commit()
+    return await added_out(session, org_id, membership, invite)
+
+
+async def invite_member(
+    session: SessionDep,
+    org_id: UUID,
+    actor_id: UUID,
+    *,
+    email: str,
+    role: Role,
+    full_name: str | None,
+    initial_password: str | None = None,
+    job_title: str = "",
+    source: str = "form",
+) -> tuple[Membership, tuple[str, datetime] | None]:
+    """Crée l'adhésion (et le compte s'il n'existe pas), sans valider la transaction."""
     await billing.ensure_can_add_member(session, org_id)
-    email = body.email.lower()
+    email = email.lower()
     user = await session.scalar(select(User).where(User.email == email))
     invite: tuple[str, datetime] | None = None
     if user is None:
-        if not body.full_name:
+        if not full_name:
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_CONTENT,
                 "Nom complet requis pour une personne qui n'a pas encore de compte",
             )
         user = User(
             email=email,
-            full_name=body.full_name,
+            full_name=full_name,
             # Sans mot de passe initial : un secret que personne ne connaît, remplacé par celui
             # que la personne choisit avec le lien d'invitation.
-            password_hash=hash_password(body.initial_password or secrets.token_urlsafe(32)),
-            must_change_password=body.initial_password is not None,
+            password_hash=hash_password(initial_password or secrets.token_urlsafe(32)),
+            must_change_password=initial_password is not None,
         )
         session.add(user)
         await session.flush()
-        if body.initial_password is None:
+        if initial_password is None:
             invite = await passwords.create_reset(
-                session, user, admin.user_id, hours=passwords.INVITATION_DAYS * 24
+                session, user, actor_id, hours=passwords.INVITATION_DAYS * 24
             )
     elif user.is_platform_admin:
         raise HTTPException(status.HTTP_409_CONFLICT, PLATFORM_ADMIN_NOT_MEMBER)
@@ -165,26 +191,40 @@ async def add_member(
     ):
         raise HTTPException(status.HTTP_409_CONFLICT, "Cette personne est déjà membre")
 
-    membership = Membership(organization_id=org_id, user_id=user.id, role=body.role)
+    membership = Membership(
+        organization_id=org_id, user_id=user.id, role=role, job_title=job_title[:120]
+    )
     session.add(membership)
     await session.flush()
+    data: dict[str, object] = {"email": email, "role": role.value, "invited": invite is not None}
+    if source != "form":
+        data["source"] = source
     audit.record(
         session,
         organization_id=org_id,
-        actor_id=admin.user_id,
+        actor_id=actor_id,
         action="member.added",
         entity_type="membership",
         entity_id=membership.id,
-        data={"email": email, "role": body.role.value, "invited": invite is not None},
+        data=data,
     )
-    await session.commit()
+    return membership, invite
+
+
+async def added_out(
+    session: SessionDep,
+    org_id: UUID,
+    membership: Membership,
+    invite: tuple[str, datetime] | None,
+) -> MemberAddedOut:
+    """Réponse d'un ajout validé ; envoie l'invitation par e-mail quand il y en a une."""
     await session.refresh(membership, ["user", "organization"])
     out = MemberAddedOut.model_validate(membership)
     if invite:
         token, expires = invite
         out.invite_path, out.invite_expires_at = passwords.reset_path(token), expires
         out.invite_emailed = await _send_invitation(
-            user,
+            membership.user,
             membership.organization.name,
             passwords.reset_path(token),
             await mailer.org_profile(session, org_id),

@@ -850,6 +850,14 @@ TEXTS: dict[str, str] = {
     "Aucun serveur d'envoi n'est configuré": "No mail server is configured",
     "{app} : essai d'envoi ({org})": "{app}: test e-mail ({org})",
     "Bonjour {name},\n\nCet e-mail d'essai confirme que l'espace {org} peut envoyer ses invitations et ses alertes.": "Hello {name},\n\nThis test e-mail confirms that the {org} space can send its invitations and alerts.",
+    "Colonne « E-mail » introuvable : la première ligne doit nommer les colonnes (E-mail, Nom, Rôle, Fonction)": "“E-mail” column not found: the first row must name the columns (E-mail, Name, Role, Job title)",
+    "Fichier trop lourd (1 Mo au plus)": "File too large (1 MB at most)",
+    "Le fichier est vide": "The file is empty",
+    "200 personnes au plus par fichier": "200 people at most per file",
+    "Fichier Excel illisible": "Unreadable Excel file",
+    "Adresse e-mail invalide": "Invalid e-mail address",
+    "Rôle inconnu": "Unknown role",
+    "Adresse en double dans le fichier": "Address listed twice in the file",
 }
 
 EN: dict[str, str] = {**ERRORS, **TEXTS}

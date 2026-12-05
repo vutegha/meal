@@ -95,7 +95,6 @@ it("montre tout le menu à l'administrateur, regroupé par usage", async () => {
     "Tableau de bord",
     "Leçons apprises",
     "RédactionOption",
-    "Modèles",
     "Organisation",
   ]);
 });
@@ -107,7 +106,16 @@ it("réunit sous « Organisation » le profil, l'équipe et les réglages de l'e
     within(tabs)
       .getAllByRole("link")
       .map((link) => link.textContent),
-  ).toEqual(["Profil", "Équipe", "Messagerie", "Abonnement", "Données personnelles", "Journal"]);
+  ).toEqual([
+    "Profil",
+    "Équipe",
+    "Modèles",
+    "Messagerie",
+    "Réglages",
+    "Abonnement",
+    "Données personnelles",
+    "Journal",
+  ]);
   expect(within(tabs).getByRole("link", { name: "Équipe" })).toHaveAttribute(
     "aria-current",
     "page",

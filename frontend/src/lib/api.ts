@@ -33,6 +33,8 @@ export interface Organization {
   suspended: boolean;
   /** Accès de cette personne suspendu par un administrateur de l'espace. */
   access_suspended: boolean;
+  /** Version du logo de l'organisation ; null : pas de logo. */
+  logo_version: string | null;
 }
 
 export interface User {
@@ -2044,6 +2046,7 @@ export interface OrgProfile {
   email: string;
   website: string;
   created_at: string;
+  logo_version: string | null;
   members: number;
   projects_active: number;
   projects_total: number;
@@ -2126,6 +2129,53 @@ export interface MailTest {
   route: MailSettings["route"];
   detail: string;
 }
+
+/** Réglages de l'espace : langue par défaut et délais des rappels (en jours). */
+export interface OrgSettings {
+  default_language: "fr" | "en";
+  reminder_upcoming_days: number;
+  reminder_escalation_days: number;
+  auto_assign_days: number;
+}
+
+export interface ImportRow {
+  line: number;
+  email: string;
+  full_name: string;
+  role: string;
+  job_title: string;
+  status: "ok" | "added" | "error";
+  detail: string;
+  invite_emailed: boolean;
+}
+
+export interface ImportResult {
+  dry_run: boolean;
+  rows: ImportRow[];
+  added: number;
+  errors: number;
+}
+
+export const orgSettingsApi = {
+  get: (orgId: string) => request<OrgSettings>(`/orgs/${orgId}/settings`),
+  update: (orgId: string, body: Partial<OrgSettings>) =>
+    request<OrgSettings>(`/orgs/${orgId}/settings`, json("PATCH", body)),
+  logoPath: (orgId: string, version: string) => `/orgs/${orgId}/logo?v=${version}`,
+  uploadLogo: (orgId: string, file: File) => {
+    const body = new FormData();
+    body.append("file", file);
+    return request<void>(`/orgs/${orgId}/logo`, { method: "PUT", body });
+  },
+  deleteLogo: (orgId: string) => request<void>(`/orgs/${orgId}/logo`, { method: "DELETE" }),
+  importMembers: (orgId: string, file: File, dryRun: boolean) => {
+    const body = new FormData();
+    body.append("file", file);
+    return request<ImportResult>(`/orgs/${orgId}/members/import?dry_run=${dryRun}`, {
+      method: "POST",
+      body,
+    });
+  },
+};
 
 export const mailApi = {
   get: (orgId: string) => request<MailSettings>(`/orgs/${orgId}/mail-settings`),

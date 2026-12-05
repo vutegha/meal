@@ -325,7 +325,9 @@ export const en: Messages = {
     tabs: {
       orgProfile: "Profile",
       members: "Team",
+      templates: "Templates",
       mail: "Mail",
+      settings: "Settings",
       billing: "Subscription",
       privacy: "Personal data",
       audit: "Log",
@@ -346,6 +348,20 @@ export const en: Messages = {
     reactivateConfirm: "Restore {{name}}'s access?",
     removeConfirm:
       "Remove {{name}} from the organisation? Their history stays in the projects, but they will need a new invitation.",
+    import: {
+      title: "Add several members",
+      hint: "CSV or Excel list with a header row: E-mail, Full name, Role, Job title (default role is Field agent). Tracéo first shows what it will do.",
+      template: "Download the template",
+      choose: "Choose a file",
+      confirm_one: "Add {{count}} person",
+      confirm_other: "Add {{count}} people",
+      preview: "Preview: {{ok}} to add, {{errors}} row(s) to fix.",
+      done: "{{count}} person(s) added, {{errors}} row(s) skipped. New people receive their invitation by e-mail.",
+      line: "Row",
+      status: "Result",
+      ok: "Ready",
+      added: "Added",
+    },
     memberSuspendedTitle: "Access suspended",
     memberSuspendedText:
       "An administrator of this space has suspended your access. Your contributions are kept: contact them to restore it.",
@@ -395,8 +411,32 @@ export const en: Messages = {
     testOk: "Test e-mail sent to {{to}}.",
     testFailed: "Sending failed: {{detail}}",
   },
+  orgSettings: {
+    title: "Settings",
+    intro: "Language of the space and timing of the reminders sent to the team.",
+    language: "Language",
+    defaultLanguage: "Default language of the space",
+    languageHint:
+      "Used for e-mails and alerts to members who have not chosen their language in My account.",
+    reminders: "Reminders and automatic assignment",
+    days: {
+      reminder_upcoming_days: "Reminder before the start (days)",
+      reminder_escalation_days: "Delay reported to project managers after (days)",
+      auto_assign_days: "Automatic assignment before the start (days)",
+    },
+    hints: {
+      reminder_upcoming_days:
+        "The responsible person is notified when their activity starts within this period.",
+      reminder_escalation_days:
+        "An activity late by this number of days is reported to project managers.",
+      auto_assign_days:
+        "For projects with automatic assignment, a responsible person is designated this many days before the start.",
+    },
+    saved: "Settings saved.",
+  },
   nav: {
     orgProfile: "Organisation",
+    settings: "Settings",
     mail: "Mail",
     bottom: "Quick access",
     commitments: "Commitments",
@@ -641,6 +681,13 @@ export const en: Messages = {
     targetGroups: "Target groups",
   },
   orgProfile: {
+    logo: {
+      title: "Logo",
+      hint: "PNG or JPEG, 2 MB at most. It appears in the menu and on the organisation profile.",
+      upload: "Add a logo",
+      replace: "Replace the logo",
+      remove: "Remove the logo",
+    },
     eyebrow: "Organization profile",
     since: "On Tracéo since {{year}}",
     edit: "Edit profile",

@@ -24,6 +24,8 @@ class OrgProfileOut(ORMModel):
     email: str
     website: str
     created_at: datetime
+    # Version du logo pour l'adresse de l'image (absent : pas de logo).
+    logo_version: str | None = None
     members: int = 0
     projects_active: int = 0
     projects_total: int = 0
@@ -123,3 +125,36 @@ class MailTestOut(BaseModel):
     to: str
     route: Literal["organization", "platform", "none"]
     detail: str = ""
+
+
+class OrgSettingsOut(BaseModel):
+    default_language: Literal["fr", "en"] = "fr"
+    reminder_upcoming_days: int = 3
+    reminder_escalation_days: int = 7
+    auto_assign_days: int = 14
+
+
+class OrgSettingsUpdate(BaseModel):
+    default_language: Literal["fr", "en"] | None = None
+    reminder_upcoming_days: int | None = Field(default=None, ge=1, le=30)
+    reminder_escalation_days: int | None = Field(default=None, ge=1, le=60)
+    auto_assign_days: int | None = Field(default=None, ge=1, le=60)
+
+
+class ImportRow(BaseModel):
+    line: int
+    email: str
+    full_name: str
+    role: str
+    job_title: str = ""
+    # ok : sera ajouté (ou l'a été) ; sinon le motif du refus.
+    status: Literal["ok", "added", "error"]
+    detail: str = ""
+    invite_emailed: bool = False
+
+
+class ImportOut(BaseModel):
+    dry_run: bool
+    rows: list[ImportRow]
+    added: int = 0
+    errors: int = 0
