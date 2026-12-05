@@ -13,3 +13,4 @@ test-results/
 playwright-report/
 backups/
 backend/data/
+dist-ssr/

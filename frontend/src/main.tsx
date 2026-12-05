@@ -14,8 +14,17 @@ const queryClient = new QueryClient({
 const router = createAppRouter(queryClient);
 
 // La langue retenue sur l'appareil est chargée avant le premier affichage (pas de clignotement).
-void initLanguage().finally(() =>
-  createRoot(document.getElementById("root")!).render(
+const container = document.getElementById("root")!;
+
+// Pages publiques préconstruites (scripts/prerender.mjs) : leur contenu reste affiché jusqu'à
+// ce que la page demandée soit chargée, sans écran blanc entre les deux.
+async function ready() {
+  await initLanguage();
+  if (container.hasChildNodes()) await router.load().catch(() => undefined);
+}
+
+void ready().finally(() =>
+  createRoot(container).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />

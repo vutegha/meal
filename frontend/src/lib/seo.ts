@@ -1,0 +1,133 @@
+/**
+ * Référencement du site public : titre et description de chaque page, en français et en
+ * anglais. Repris à la construction (scripts/prerender.mjs écrit une page HTML complète par
+ * adresse, lue par Google sans JavaScript) et dans le navigateur (titre de l'onglet quand on
+ * passe d'une page à l'autre).
+ *
+ * Règles de rédaction : titre de 60 signes au plus, description de 155 signes au plus ; la
+ * marque s'écrit « Tracéo » ; les fonctions d'IA sont présentées comme une proposition faite
+ * à l'utilisateur.
+ */
+
+/** Adresse publique de référence du site (balises canonical, sitemap, données structurées). */
+export const SITE_URL = "https://traceo.ledinitiatives.com";
+
+export type SeoLanguage = "fr" | "en";
+
+export interface PageSeo {
+  title: string;
+  description: string;
+}
+
+/** Pages publiques à indexer, dans l'ordre du sitemap. */
+export const SEO_PAGES: Record<string, Record<SeoLanguage, PageSeo>> = {
+  "/": {
+    fr: {
+      title: "Tracéo · Logiciel MEAL de suivi-évaluation pour ONG",
+      description:
+        "Cadre logique, indicateurs, budget, collecte hors ligne, plaintes et leçons apprises : le suivi-évaluation (MEAL) de vos projets dans Tracéo.",
+    },
+    en: {
+      title: "Tracéo · MEAL software for NGOs and companies",
+      description:
+        "Logframe, indicators, budget, offline data collection, feedback and lessons learned: Tracéo brings your project monitoring and evaluation (MEAL) into one tool.",
+    },
+  },
+  "/fonctionnalites": {
+    fr: {
+      title: "Fonctionnalités · Tracéo, suivi-évaluation de projets",
+      description:
+        "Cadre logique, indicateurs, TdR, collecte mobile hors ligne, rapports aux bailleurs, plaintes : toutes les fonctionnalités de Tracéo.",
+    },
+    en: {
+      title: "Features · Tracéo, project monitoring and evaluation",
+      description:
+        "Logframe, indicators, terms of reference, offline mobile data collection, donor reports, complaints handling: every Tracéo feature.",
+    },
+  },
+  "/tarifs": {
+    fr: {
+      title: "Tarifs · Tracéo, logiciel MEAL pour ONG",
+      description:
+        "Formules Tracéo pour consultants, ONG et entreprises : au mois, à l'année ou à l'usage, avec 14 jours d'essai gratuit. Prix en dollars US.",
+    },
+    en: {
+      title: "Pricing · Tracéo, MEAL software for NGOs",
+      description:
+        "Tracéo plans for consultants, NGOs and companies: monthly, yearly or pay as you go, with a 14-day free trial. Prices in US dollars.",
+    },
+  },
+  "/pour-qui": {
+    fr: {
+      title: "Pour qui ? · Tracéo pour ONG, bailleurs et entreprises",
+      description:
+        "Chargés MEAL, coordinateurs de projets, ONG locales et internationales, bailleurs, entreprises : comment Tracéo s'adapte à votre façon de suivre vos projets.",
+    },
+    en: {
+      title: "Who is it for? · Tracéo for NGOs, donors and companies",
+      description:
+        "MEAL officers, project coordinators, local and international NGOs, donors and companies: how Tracéo fits the way you monitor your projects.",
+    },
+  },
+  "/services": {
+    fr: {
+      title: "Services de conseil MEAL · LED Initiatives et Tracéo",
+      description:
+        "Dispositif MEAL sur mesure, rédaction de projets, évaluations, études d'impact, formation et conduite du changement, en RDC et à distance. Demandez un devis.",
+    },
+    en: {
+      title: "MEAL consulting services · LED Initiatives and Tracéo",
+      description:
+        "Tailored MEAL systems, proposal writing, evaluations, impact studies, training and change management, in the DRC and remotely. Request a quote.",
+    },
+  },
+  "/confidentialite": {
+    fr: {
+      title: "Politique de confidentialité · Tracéo",
+      description:
+        "Comment Tracéo protège les données personnelles des utilisateurs et des personnes suivies dans les projets.",
+    },
+    en: {
+      title: "Privacy policy · Tracéo",
+      description:
+        "How Tracéo protects the personal data of its users and of the people followed in projects.",
+    },
+  },
+  "/mentions-legales": {
+    fr: {
+      title: "Mentions légales · Tracéo",
+      description: "Éditeur, hébergement et contact du site Tracéo.",
+    },
+    en: {
+      title: "Legal notice · Tracéo",
+      description: "Publisher, hosting and contact details of the Tracéo website.",
+    },
+  },
+  "/conditions-generales": {
+    fr: {
+      title: "Conditions générales · Tracéo",
+      description: "Conditions générales d'utilisation et de vente de la plateforme Tracéo.",
+    },
+    en: {
+      title: "Terms and conditions · Tracéo",
+      description: "Terms of use and sale of the Tracéo platform.",
+    },
+  },
+  "/licence": {
+    fr: {
+      title: "Licence d'utilisation · Tracéo",
+      description: "Licence d'utilisation du logiciel Tracéo.",
+    },
+    en: {
+      title: "Licence · Tracéo",
+      description: "Licence for the use of the Tracéo software.",
+    },
+  },
+};
+
+/** Métadonnées d'une adresse publique, ou rien pour les pages de l'application. */
+export function pageSeo(path: string, language: string): PageSeo | null {
+  const page = SEO_PAGES[path.replace(/(.)\/$/, "$1")];
+  if (!page) return null;
+  return page[language === "en" ? "en" : "fr"];
+}

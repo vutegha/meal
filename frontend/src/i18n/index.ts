@@ -65,6 +65,18 @@ export async function setLanguage(lng: string): Promise<void> {
 
 /** Au démarrage : la langue retenue sur l'appareil, chargée avant le premier affichage. */
 export async function initLanguage(): Promise<void> {
+  // `?lang=en` : adresse de la version anglaise des pages publiques (liens hreflang lus par
+  // Google). Elle prime sur la langue retenue et devient celle de l'appareil.
+  let requested: string | null = null;
+  try {
+    requested = new URLSearchParams(window.location.search).get("lang");
+  } catch {
+    // hors navigateur
+  }
+  if (isLanguage(requested)) {
+    await setLanguage(requested).catch(() => undefined);
+    return;
+  }
   const language = storedLanguage();
   if (language !== DEFAULT_LANGUAGE) await setLanguage(language).catch(() => undefined);
 }

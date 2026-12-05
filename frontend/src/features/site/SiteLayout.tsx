@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { type ReactNode, useState } from "react";
+import { Link, useLocation } from "@tanstack/react-router";
+import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Logo } from "@/components/Logo";
@@ -8,6 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { demoAddress, demoQuery } from "@/lib/demo";
 import { SERVICES } from "@/lib/services";
 import { publisherQuery } from "@/lib/publisher";
+import { pageSeo } from "@/lib/seo";
 import { tokenStore } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
@@ -21,8 +22,14 @@ const navLink =
 
 /** Gabarit des pages publiques : présentation, fonctionnalités, tarifs. */
 export function SiteLayout({ children }: { children: ReactNode }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
+  const pathname = useLocation({ select: (location) => location.pathname });
+  // Titre de l'onglet propre à chaque page publique (le HTML préconstruit l'a déjà au chargement).
+  useEffect(() => {
+    const seo = pageSeo(pathname, i18n.language);
+    if (seo) document.title = seo.title;
+  }, [pathname, i18n.language]);
   const signedIn = !!tokenStore.get();
   // Éditeur réglé au back-office (Factures), avec les valeurs de la facture modèle en attendant.
   const publisher = useQuery(publisherQuery).data;

@@ -38,15 +38,81 @@
 	@og path /og-image.jpg /apple-touch-icon.png
 	header @og Cache-Control "public, max-age=86400"
 
+	# Une seule adresse pour Google : www.traceo.ledinitiatives.com renvoie (301) vers l'adresse
+	# sans www, celle des balises canonical et du sitemap.
+	@www host www.traceo.ledinitiatives.com
+	redir @www https://traceo.ledinitiatives.com{uri} permanent
+
+	# Pages préconstruites et pages de l'application : toujours revérifiées (elles pointent vers
+	# les fichiers JavaScript de la version en ligne).
+	@site path / /fonctionnalites /tarifs /pour-qui /services /confidentialite /mentions-legales /conditions-generales /licence /login /register /forgot-password /reset-password /back-office /back-office/* /admin /admin/* /orgs/* /index.html
+	header @site Cache-Control "no-cache"
+
+	# Adresses du site et de l'application. Les pages publiques ont une version HTML complète
+	# (prerendered/, écrite par scripts/prerender.mjs), en français et en anglais (?lang=en) :
+	# Google la lit sans JavaScript. Les autres adresses reçoivent la coque de l'application.
+	handle @site {
+		root * /srv
+		route {
+			# Connexion, espaces et back-office : rien à montrer dans les résultats de recherche.
+			@private path /login /register /forgot-password /reset-password /back-office /back-office/* /admin /admin/* /orgs/*
+			header @private X-Robots-Tag "noindex, nofollow"
+
+			@home_en {
+				path /
+				query lang=en
+			}
+			rewrite @home_en /prerendered/index.en.html
+			@home path /
+			rewrite @home /prerendered/index.html
+			@page_en {
+				query lang=en
+				file {
+					root /srv
+					try_files /prerendered{path}.en.html
+				}
+			}
+			rewrite @page_en /prerendered{path}.en.html
+			@page file {
+				root /srv
+				try_files /prerendered{path}.html
+			}
+			rewrite @page /prerendered{path}.html
+			@shell not path /prerendered/*
+			rewrite @shell /index.html
+
+			# index.html contient {{.Host}} dans ses balises d'aperçu (og:image, og:url) : Caddy le
+			# remplace par le domaine demandé, pour des adresses complètes lues par WhatsApp.
+			templates @shell {
+				mime text/html
+			}
+			file_server
+		}
+	}
+
+	# Fichiers du site (scripts, images, vidéos, robots.txt, sitemap.xml, service worker).
+	@static file {
+		root /srv
+	}
+	handle @static {
+		root * /srv
+		file_server
+	}
+
+	# Toute autre adresse : la page « introuvable » de l'application, avec un vrai code 404
+	# (sinon Google voit des milliers de pages identiques en 200, les « soft 404 »).
 	handle {
 		root * /srv
-		try_files {path} /index.html
-		# index.html contient {{.Host}} dans ses balises d'aperçu (og:image, og:url) : Caddy le
-		# remplace par le domaine demandé, pour des adresses complètes lues par WhatsApp.
+		rewrite * /index.html
+		header X-Robots-Tag "noindex"
+		# Une adresse introuvable ne doit pas rester en cache (fichiers /assets/ compris).
+		header Cache-Control "no-store"
 		templates {
 			mime text/html
 		}
-		file_server
+		file_server {
+			status 404
+		}
 	}
 }
 
@@ -59,4 +125,6 @@
 # En ligne : DEMO_SITE_ADDRESS=demo.votre-domaine, avec l'enregistrement DNS correspondant.
 {$DEMO_SITE_ADDRESS:http://demo.localhost} {
 	import traceo api-demo:8000
+	# La démonstration ne doit pas concurrencer le site dans Google.
+	header X-Robots-Tag "noindex, nofollow"
 }
