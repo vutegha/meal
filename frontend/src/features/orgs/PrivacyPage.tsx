@@ -71,6 +71,18 @@ function SettingsCard({ orgId }: { orgId: string }) {
             <span className="block text-xs text-slate-500">{t("privacy.smsAckHint")}</span>
           </span>
         </label>
+        <label className="flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1"
+            checked={value.member_tracking ?? true}
+            onChange={(e) => setDraft({ ...draft, member_tracking: e.target.checked })}
+          />
+          <span>
+            {t("privacy.memberTracking")}
+            <span className="block text-xs text-slate-500">{t("privacy.memberTrackingHint")}</span>
+          </span>
+        </label>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field
             label={t("privacy.retention")}

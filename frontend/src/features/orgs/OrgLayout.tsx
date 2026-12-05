@@ -25,6 +25,7 @@ import { NotificationBell } from "@/features/notifications/NotificationBell";
 const PAGE_LINKS: Record<OrgPage, { to: string; label: string; feature?: Feature }> = {
   myDay: { to: "/orgs/$orgId/ma-journee", label: "nav.myDay" },
   fieldHome: { to: "/orgs/$orgId/saisies", label: "nav.fieldHome" },
+  commitments: { to: "/orgs/$orgId/engagements", label: "nav.commitments" },
   projects: { to: "/orgs/$orgId", label: "nav.projects" },
   dashboard: { to: "/orgs/$orgId/dashboard", label: "nav.dashboard" },
   lessons: { to: "/orgs/$orgId/lessons", label: "nav.lessons", feature: "org_lessons" },

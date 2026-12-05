@@ -29,6 +29,7 @@ class PrivacySettings(ORMModel):
     feedback_retention_months: int = Field(ge=0, le=240)
     sms_acknowledgement: bool
     privacy_contact: str = Field(max_length=200)
+    member_tracking: bool = True
 
 
 class OrganizationCloseIn(BaseModel):
@@ -45,6 +46,7 @@ class PrivacyUpdate(BaseModel):
     feedback_retention_months: int | None = Field(default=None, ge=0, le=240)
     sms_acknowledgement: bool | None = None
     privacy_contact: str | None = Field(default=None, max_length=200)
+    member_tracking: bool | None = None
 
 
 class OrganizationOut(ORMModel):

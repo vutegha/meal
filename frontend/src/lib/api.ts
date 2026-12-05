@@ -131,6 +131,8 @@ export interface PrivacySettings {
   feedback_retention_months: number;
   sms_acknowledgement: boolean;
   privacy_contact: string;
+  /** Suivi des engagements des membres (page Engagements). */
+  member_tracking?: boolean;
 }
 
 export interface PersonalData {
@@ -1889,7 +1891,33 @@ export interface MyDay {
   snoozed: number;
 }
 
+/** Engagements tenus par un membre sur la période : ni note ni classement. */
+export interface MemberCommitments {
+  user_id: string;
+  full_name: string;
+  role: Role;
+  activities: {
+    on_time: number;
+    late: number;
+    overdue: number;
+    ongoing: number;
+    average_delay_days: number;
+  };
+  indicators: { due: number; entered: number };
+  feedback: { on_time: number; late: number; overdue: number };
+  produced: { executions: number; tors: number; reports: number };
+}
+
+export interface Commitments {
+  enabled: boolean;
+  period_start: string;
+  period_end: string;
+  members: MemberCommitments[];
+}
+
 export const myDayApi = {
+  commitments: (orgId: string, days = 90) =>
+    request<Commitments>(`/orgs/${orgId}/commitments?days=${days}`),
   get: (orgId: string) => request<MyDay>(`/orgs/${orgId}/my-day`),
   snooze: (orgId: string, key: string) =>
     request<void>(`/orgs/${orgId}/my-day/snooze`, json("POST", { key })),

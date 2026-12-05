@@ -89,6 +89,9 @@ export const en: Messages = {
     aiHint:
       "When off, no text from this workspace is sent to Anthropic or Voyage AI. Attendance lists are never sent to them.",
     smsAck: "Acknowledgement by SMS or WhatsApp",
+    memberTracking: "Member commitment tracking",
+    memberTrackingHint:
+      "Everyone sees the activities, values and feedback they delivered on time; admins and project managers see those of their teams. No score or ranking; every view of someone else's sheet is logged.",
     smsAckHint:
       "The person who writes receives their reference and a sentence on how their data is used.",
     retention: "Keep closed feedback for (months)",
@@ -279,6 +282,7 @@ export const en: Messages = {
     noAudit: "No activity recorded.",
   },
   nav: {
+    commitments: "Commitments",
     myDay: "My day",
     fieldHome: "My entries",
     audit: "Audit log",
@@ -1908,6 +1912,32 @@ export const en: Messages = {
       privacy: "Privacy settings are managed by the administrator.",
       audit: "The audit log is reserved for the administrator.",
     },
+  },
+  commitments: {
+    titleOwn: "My commitments",
+    titleTeam: "Team commitments",
+    intro:
+      "What was assigned and what was delivered over the period, to organise the work and spot who needs support. No score or ranking.",
+    visibility:
+      "Everyone sees their own sheet; admins and project managers see those of their teams. Every view of someone else's sheet is logged.",
+    disabled: "Commitment tracking is turned off for this space (Personal data page).",
+    period: "Period",
+    days: "Last {{count}} days",
+    nothing: "Nothing has been assigned over the period yet.",
+    activities: "Activities",
+    onTime: "on time",
+    late: "finished late",
+    overdue: "overdue",
+    ongoing: "ongoing",
+    delay: "average delay: {{days}} d",
+    indicators: "Indicator values",
+    entered: "{{entered}} entered of {{due}} expected",
+    feedback: "Assigned feedback",
+    produced: "Output",
+    executions: "implementations",
+    tors: "ToR submitted",
+    reports: "reports submitted",
+    member: "Member",
   },
   myDay: {
     title: "Hello {{name}}",

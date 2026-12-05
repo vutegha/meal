@@ -59,3 +59,46 @@ class MyDayOut(BaseModel):
 
 class SnoozeIn(BaseModel):
     key: str = Field(min_length=1, max_length=200)
+
+
+class ActivityCommitments(BaseModel):
+    on_time: int
+    late: int
+    overdue: int
+    ongoing: int
+    average_delay_days: float
+
+
+class IndicatorCommitments(BaseModel):
+    due: int
+    entered: int
+
+
+class FeedbackCommitments(BaseModel):
+    on_time: int
+    late: int
+    overdue: int
+
+
+class Production(BaseModel):
+    executions: int
+    tors: int
+    reports: int
+
+
+class MemberCommitments(BaseModel):
+    user_id: UUID
+    full_name: str
+    role: str
+    activities: ActivityCommitments
+    indicators: IndicatorCommitments
+    feedback: FeedbackCommitments
+    produced: Production
+
+
+class CommitmentsOut(BaseModel):
+    # Faux : l'administrateur a désactivé le suivi pour l'espace.
+    enabled: bool
+    period_start: date
+    period_end: date
+    members: list[MemberCommitments]

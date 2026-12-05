@@ -50,6 +50,9 @@ class Organization(IdMixin, TimestampMixin, Base):
     sms_acknowledgement: Mapped[bool] = mapped_column(default=True, server_default=true())
     # Personne ou service à contacter pour exercer ses droits (repris dans l'accusé).
     privacy_contact: Mapped[str] = mapped_column(String(200), default="", server_default="")
+    # Suivi des engagements des membres (activités, valeurs, retours tenus à temps), sans note
+    # ni classement. Désactivé : la page n'affiche rien.
+    member_tracking: Mapped[bool] = mapped_column(default=True, server_default=true())
     # Espace suspendu par l'équipe de la plateforme (impayé, abus) : ses membres ne peuvent plus
     # l'ouvrir ; rien n'est effacé. Le motif est au journal de la plateforme.
     suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

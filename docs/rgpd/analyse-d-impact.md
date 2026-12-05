@@ -47,6 +47,9 @@ liste des [sous-traitants](sous-traitants.md). En résumé :
   `[Affiches, messages radio ou séances communautaires prévus : à décrire]`.
 - **Droits** : accès, rectification et effacement depuis la page *Données personnelles*,
   réponse sous un mois ; les effacements survivent à la restauration d'une sauvegarde.
+- **Suivi des engagements des membres** : compteurs bruts (à temps, en retard), ni note ni
+  classement ; visible par la personne et ses responsables seulement, consultations tracées,
+  désactivable par l'administrateur. Les membres sont informés avant activation.
 - **Sous-traitants** : contrat (DPA) et clauses contractuelles types pour chaque prestataire
   hors UE (voir [à compléter](a-completer.md)) ; chaque service externe peut être coupé.
 

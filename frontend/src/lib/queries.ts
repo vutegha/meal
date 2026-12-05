@@ -314,6 +314,12 @@ export const adminPaymentsQuery = (filters: AdminPaymentFilters) =>
 export const myDayQuery = (orgId: string) =>
   queryOptions({ queryKey: ["orgs", orgId, "my-day"], queryFn: () => myDayApi.get(orgId) });
 
+export const commitmentsQuery = (orgId: string, days: number) =>
+  queryOptions({
+    queryKey: ["orgs", orgId, "commitments", days],
+    queryFn: () => myDayApi.commitments(orgId, days),
+  });
+
 export const notificationsQuery = (orgId: string, unread: boolean, offset: number) =>
   queryOptions({
     queryKey: ["orgs", orgId, "notifications", { unread, offset }],
