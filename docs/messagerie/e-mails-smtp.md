@@ -24,7 +24,16 @@ Les reçus et factures ne partent pas par e-mail : ils se téléchargent en PDF.
 
 Ces noms sont exactement ceux lus par le serveur (`backend/app/core/config.py`) et transmis à
 l'API et au worker par `docker-compose.yml`. Une variable mal orthographiée (ex. `STMP_HOST`,
-`SMTP_PASS`, `MAIL_HOST`) est ignorée sans message.
+`SMTP_PASS`) est ignorée sans message.
+
+Un `.env` déjà rempli au format Laravel fonctionne aussi : quand une variable `SMTP_*` est vide,
+`docker-compose.yml` reprend `MAIL_HOST`, `MAIL_PORT`, `MAIL_ENCRYPTION`, `MAIL_USERNAME`,
+`MAIL_PASSWORD` et `MAIL_FROM_ADDRESS`. `MAIL_FROM_NAME` n'est pas repris : pour afficher un nom,
+écrivez `SMTP_FROM="Tracéo <info@domaine>"`.
+
+`PUBLIC_URL` doit contenir un nom d'hôte. Sans lui (par exemple avec `SITE_ADDRESS=:80`),
+Tracéo retombe sur `http://localhost` : renseignez l'adresse réelle du site pour que les liens
+des e-mails fonctionnent.
 
 Exemples courants :
 
