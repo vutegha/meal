@@ -1,0 +1,35 @@
+"""Mise en page HTML des e-mails : chaque e-mail part en texte et en HTML aux couleurs de Tracéo."""
+
+from app.services import mailer
+from app.services.mail_layout import render
+
+
+def test_every_email_has_an_html_version() -> None:
+    body = (
+        "Bonjour Amani,\n\nVotre espace est prêt.\n\nPour bien démarrer :\n1. Créez un projet.\n"
+        "2. Invitez l'équipe.\n\nVotre espace : https://exemple.org/orgs/1\n\nL'équipe Tracéo"
+    )
+    message = mailer.build("amani@example.org", "Bienvenue sur Tracéo", body)
+    assert message.is_multipart()
+    text = message.get_body(preferencelist=("plain",))
+    page = message.get_body(preferencelist=("html",))
+    assert text is not None and page is not None
+    assert text.get_content().strip() == body
+    html = page.get_content()
+    assert (
+        "<ol" in html
+        and "Ouvrir mon espace" in html
+        and 'href="https://exemple.org/orgs/1"' in html
+    )
+    assert "L&#x27;équipe Tracéo" in html and "LED Initiatives" in html
+
+
+def test_layout_escapes_and_detects_english() -> None:
+    html = render(
+        "<b>Sujet</b>",
+        "Hello <script>x</script>,\n\nOpen https://exemple.org/reset-password?token=a&b=c\n\n"
+        "The Tracéo team",
+    )
+    assert "<script>" not in html and "&lt;script&gt;" in html
+    assert 'lang="en"' in html and "Powered by LED Initiatives" in html
+    assert "token=a&amp;b=c" in html
