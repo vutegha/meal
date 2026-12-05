@@ -2,8 +2,8 @@
 
 Table task_files sous Row Level Security.
 
-Revision ID: 0054
-Revises: 0053
+Revision ID: 0055
+Revises: 0054
 Create Date: 2026-12-05 16:51:44.390069
 """
 
@@ -14,8 +14,8 @@ from alembic import op
 
 from app.core import rls
 
-revision: str = "0054"
-down_revision: str | None = "0053"
+revision: str = "0055"
+down_revision: str | None = "0054"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
