@@ -168,9 +168,15 @@ def build(
         message["Reply-To"] = str(Address(addr_spec=profile.reply_to))
     message.set_content(body)
     # Version mise en page, aux couleurs de Trasséo ; le texte reste pour les messageries simples.
-    from app.services.mail_layout import render
+    from app.services.mail_layout import LOGO, LOGO_CID, render
 
     message.add_alternative(render(subject, body), subtype="html")
+    page = message.get_body(preferencelist=("html",))
+    if page is not None and LOGO.exists():
+        # Logo joint à la partie HTML (multipart/related), appelé par cid:traceo-logo.
+        page.add_related(
+            LOGO.read_bytes(), "image", "png", cid=f"<{LOGO_CID}>", filename="traceo.png"
+        )
     return message
 
 

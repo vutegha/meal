@@ -75,7 +75,7 @@ from app.models.report import NarrativeReport, ReportStatus, ReportVersion
 from app.models.services import REQUEST_STATUSES, SERVICES, ServiceRequest
 from app.models.showcase import SiteReference, SiteTestimonial
 from app.models.template import TEMPLATE_KINDS, DocumentTemplate
-from app.models.tor import TermsOfReference, TorStatus, TorVersion
+from app.models.tor import TermsOfReference, TorKnowledge, TorStatus, TorVersion
 
 __all__ = [
     "AccountEvent",
@@ -134,6 +134,7 @@ __all__ = [
     "SourceDocument",
     "TermsOfReference",
     "TorStatus",
+    "TorKnowledge",
     "TorVersion",
     "PARENT_LEVEL",
     "Aggregation",

@@ -21,7 +21,11 @@ def test_every_email_has_an_html_version() -> None:
         and "Ouvrir mon espace" in html
         and 'href="https://exemple.org/orgs/1"' in html
     )
-    assert "L&#x27;équipe Trasséo" in html and "LED Initiatives" in html
+    assert "L&#x27;équipe Trasséo" in html and "Propulsé par LED Initiatives SARL" in html
+    assert 'href="https://www.ledinitiatives.com"' in html and "cid:traceo-logo" in html
+    # Logo joint à l'e-mail, appelé par son identifiant.
+    [logo] = [p for p in message.walk() if p.get_content_type() == "image/png"]
+    assert logo["Content-ID"] == "<traceo-logo>" and logo.get_payload(decode=True)
 
 
 def test_layout_escapes_and_detects_english() -> None:
@@ -31,5 +35,5 @@ def test_layout_escapes_and_detects_english() -> None:
         "The Trasséo team",
     )
     assert "<script>" not in html and "&lt;script&gt;" in html
-    assert 'lang="en"' in html and "Powered by LED Initiatives" in html
+    assert 'lang="en"' in html and "Powered by LED Initiatives SARL" in html
     assert "token=a&amp;b=c" in html

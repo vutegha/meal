@@ -2,21 +2,28 @@
 
 Chaque e-mail reste écrit en texte simple (lisible partout, et c'est ce que vérifient les
 tests) ; `render` en tire une version HTML aux couleurs de Trasséo, jointe en alternative :
-- l'en-tête porte le nom de Trasséo et son monogramme (sans image à télécharger) ;
+- l'en-tête porte le logo de Trasséo (icône jointe à l'e-mail) et son nom ;
 - « Bonjour … » ouvre le message, « L'équipe … » le signe en pied de carte ;
 - un lien seul sur sa ligne, ou « Libellé : lien », devient un bouton ; les autres liens
   restent cliquables ;
 - les lignes « 1. … » ou « - … » deviennent une liste ;
-- le pied rappelle Trasséo et LED Initiatives.
+- le pied rappelle le site et « Propulsé par LED Initiatives SARL (www.ledinitiatives.com) ».
 Styles en ligne et tableaux : c'est ce que les messageries (Outlook, Gmail) affichent bien.
 """
 
 import html
 import re
+from pathlib import Path
 
 from app.core.config import get_settings
 
+# Icône « boucle MEAL » de Trasséo, jointe à l'e-mail (image intégrée, appelée par cid:) : elle
+# s'affiche même quand le site n'est pas joignable (serveur local) et sans chargement externe.
+LOGO = Path(__file__).resolve().parent.parent / "documents" / "assets" / "traceo-logo.png"
+LOGO_CID = "traceo-logo"
 BRAND = "#0f5f58"
+MANGO = "#c97f18"
+PUBLISHER_URL = "https://www.ledinitiatives.com"
 BRAND_DARK = "#0a3d39"
 BRAND_LIGHT = "#eef7f5"
 TEXT = "#1e293b"
@@ -34,14 +41,14 @@ TEXTS = {
         "fallback": "Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :",
         "footer": "Cet e-mail vous est envoyé par {app}, l'outil de suivi-évaluation de vos "
         "projets.",
-        "powered": "Propulsé par LED Initiatives",
+        "powered": "Propulsé par",
     },
     "en": {
         "button": "Open",
         "fallback": "If the button does not work, copy this link into your browser:",
         "footer": "This e-mail was sent to you by {app}, the monitoring and evaluation tool "
         "for your projects.",
-        "powered": "Powered by LED Initiatives",
+        "powered": "Powered by",
     },
 }
 
@@ -166,13 +173,6 @@ def render(subject: str, body: str, language: str | None = None) -> str:
         signature = "<br>".join(html.escape(line.strip()) for line in blocks.pop())
     content = "".join(_paragraph(block, language) for block in blocks)
     site = settings.public_url.rstrip("/")
-    # Monogramme en texte : pas d'image à télécharger, rien de cassé si les images sont bloquées.
-    icon = (
-        '<span style="display:inline-block;width:32px;height:32px;margin-right:10px;'
-        f"border-radius:8px;background:#ffffff;color:{BRAND};text-align:center;"
-        'line-height:32px;font-size:18px;font-weight:800;vertical-align:middle">'
-        f"{html.escape(settings.app_name[:1])}</span>"
-    )
     app = html.escape(settings.app_name)
     sign = (
         f'<p style="margin:8px 0 0;padding-top:16px;border-top:1px solid #e2e8f0;'
@@ -182,10 +182,25 @@ def render(subject: str, body: str, language: str | None = None) -> str:
     )
     table = 'role="presentation" width="100%" cellpadding="0" cellspacing="0"'
     home = html.escape(site)
+    name = settings.app_name
+    # « Trasséo » comme sur le site : le é en mangue.
+    accent = name.find("é")
+    wordmark = (
+        html.escape(name[:accent])
+        + f'<span style="color:{MANGO}">é</span>'
+        + html.escape(name[accent + 1 :])
+        if accent > 0
+        else app
+    )
     header = (
-        f'<tr><td style="background:{BRAND};border-radius:12px 12px 0 0;padding:20px 28px;'
-        f'font-family:{FONT}"><a href="{home}" style="text-decoration:none;color:#ffffff;'
-        f'font-size:22px;font-weight:700">{icon}{app}</a></td></tr>'
+        f'<tr><td style="background:#ffffff;border-top:5px solid {BRAND};'
+        f"border-radius:12px 12px 0 0;padding:18px 28px;border-bottom:1px solid #d3ece8;"
+        f'border-left:1px solid #d3ece8;border-right:1px solid #d3ece8;font-family:{FONT}">'
+        f'<a href="{home}" style="text-decoration:none;color:{BRAND};font-size:24px;'
+        'font-weight:800;letter-spacing:-.3px">'
+        f'<img src="cid:{LOGO_CID}" width="36" height="36" alt="" style="vertical-align:middle;'
+        f'border:0;border-radius:9px;margin-right:10px">'
+        f'<span style="vertical-align:middle">{wordmark}</span></a></td></tr>'
     )
     card = (
         f'<tr><td style="background:#ffffff;padding:28px;font-family:{FONT};'
@@ -196,7 +211,8 @@ def render(subject: str, body: str, language: str | None = None) -> str:
         f'font-family:{FONT};font-size:12px;line-height:18px;color:#cbd5e1">'
         f"{html.escape(t['footer'].format(app=settings.app_name))}<br>"
         f'<a href="{home}" style="color:#a9d9d2">{html.escape(site.split("://")[-1])}</a>'
-        f" · {html.escape(t['powered'])}</td></tr>"
+        f' · {html.escape(t["powered"])} LED Initiatives SARL (<a href="{PUBLISHER_URL}" '
+        f'style="color:#a9d9d2">www.ledinitiatives.com</a>)</td></tr>'
     )
     return (
         f'<!DOCTYPE html><html lang="{language}"><head><meta charset="utf-8">'

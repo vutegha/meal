@@ -17,6 +17,7 @@ import {
   reportsApi,
   templatesApi,
   torApi,
+  torKnowledgeApi,
 } from "./api";
 import {
   type AdminAuditFilters,
@@ -111,6 +112,12 @@ export const torsQuery = (orgId: string, projectId: string) =>
   queryOptions({
     queryKey: [...projectKey(orgId, projectId), "tors"],
     queryFn: () => torApi.list(orgId, projectId),
+  });
+
+export const torKnowledgeQuery = (orgId: string) =>
+  queryOptions({
+    queryKey: ["orgs", orgId, "tor-knowledge"],
+    queryFn: () => torKnowledgeApi.list(orgId),
   });
 
 export const torQuery = (orgId: string, projectId: string, torId: string) =>

@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -81,3 +82,73 @@ class GenerateTorIn(BaseModel):
     template_id: UUID | None = Field(
         default=None, description="Modèle à suivre ; sinon celui du bailleur ou de l'organisation"
     )
+
+
+# --- Apprentissage : ce que Trasséo retient pour les prochains TdR -------------------
+
+KnowledgeKind = Literal["edit", "approved", "reference", "note"]
+KnowledgeUse = Literal["context", "model"]
+
+
+class KnowledgeOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    kind: KnowledgeKind
+    use_as: KnowledgeUse
+    title: str
+    section_key: str
+    donor: str
+    active: bool
+    validated: bool
+    preview: str
+    chars: int
+    used_count: int
+    last_used_at: datetime | None
+    source_tor_id: UUID | None
+    source_project_id: UUID | None
+    template_id: UUID | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class KnowledgeDetail(KnowledgeOut):
+    before: str
+    content: str
+
+
+class KnowledgeList(BaseModel):
+    learning: bool = Field(description="Trasséo retient les améliorations et les TdR approuvés")
+    items: list[KnowledgeOut]
+
+
+class NoteIn(BaseModel):
+    content: str = Field(min_length=3, max_length=2000)
+    donor: str = Field(default="", max_length=200)
+
+
+class KnowledgeUpdate(BaseModel):
+    active: bool | None = None
+    title: str | None = Field(default=None, min_length=1, max_length=300)
+    content: str | None = Field(default=None, min_length=3, max_length=50_000)
+    donor: str | None = Field(default=None, max_length=200)
+    use_as: KnowledgeUse | None = None
+
+
+class LearningIn(BaseModel):
+    enabled: bool
+
+
+class ImportedTemplate(BaseModel):
+    id: UUID
+    name: str
+    sections: int
+    is_default: bool
+
+
+class UploadOut(BaseModel):
+    item: KnowledgeOut
+    template: ImportedTemplate | None = None
+    # Pourquoi aucun modèle de sections n'a été créé pour un document importé comme modèle :
+    # « no_sections » (aucune section repérée) ou « plan » (modèles hors de la formule).
+    template_note: Literal["", "no_sections", "plan"] = ""

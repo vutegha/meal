@@ -18,10 +18,17 @@ import {
 } from "@/lib/api";
 import { flattenTree } from "@/lib/format";
 import { permissions } from "@/lib/permissions";
-import { logframeQuery, torQuery, torsQuery, torVersionsQuery } from "@/lib/queries";
+import {
+  logframeQuery,
+  torKnowledgeQuery,
+  torQuery,
+  torsQuery,
+  torVersionsQuery,
+} from "@/lib/queries";
 
 import { useInvalidateProject } from "./useInvalidateProject";
 import { JobProgress } from "./JobProgress";
+import { TorKnowledgePanel } from "./TorKnowledgePanel";
 import { TranslateButton } from "./TranslateButton";
 import { useJob } from "./useJob";
 
@@ -43,16 +50,24 @@ export function TorBadge({ status }: { status: TorStatus }) {
 // --- Liste des activités et de leurs TdR --------------------------------------------
 
 function GenerateForm({
+  orgId,
   onStart,
   disabled,
   onCancel,
 }: {
+  orgId: string;
   onStart: (instructions: string) => void;
   disabled: boolean;
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
   const [instructions, setInstructions] = useState("");
+  const knowledge = useQuery(torKnowledgeQuery(orgId));
+  const learned = (knowledge.data?.items ?? []).filter(
+    (item) =>
+      item.active &&
+      (knowledge.data?.learning || item.kind === "note" || item.kind === "reference"),
+  ).length;
   return (
     <div className="mt-2 w-full space-y-2 rounded-md bg-slate-50 p-3">
       <label className="block text-xs font-medium text-slate-700">
@@ -65,6 +80,9 @@ function GenerateForm({
           onChange={(e) => setInstructions(e.target.value)}
         />
       </label>
+      {learned > 0 && (
+        <p className="text-xs text-slate-600">💡 {t("torKnowledge.willUse", { count: learned })}</p>
+      )}
       <div className="flex gap-2">
         <Button onClick={() => onStart(instructions)} disabled={disabled}>
           ✨ {t("tor.generate")}
@@ -90,6 +108,7 @@ function TorList({ orgId, projectId }: { orgId: string; projectId: string }) {
 
   const job = useJob(orgId, async (result) => {
     await queryClient.invalidateQueries({ queryKey: torsQuery(orgId, projectId).queryKey });
+    await queryClient.invalidateQueries({ queryKey: torKnowledgeQuery(orgId).queryKey });
     await open(String(result.result.tor_id));
   });
   const generate = useMutation({
@@ -162,6 +181,7 @@ function TorList({ orgId, projectId }: { orgId: string; projectId: string }) {
         )}
         {asking === activity.id && (
           <GenerateForm
+            orgId={orgId}
             disabled={busy}
             onCancel={() => setAsking(null)}
             onStart={(instructions) => generate.mutate({ activityId: activity.id, instructions })}
@@ -227,6 +247,7 @@ function TorEditor({ orgId, projectId, tor }: { orgId: string; projectId: string
   const canPlan = permissions.plan(role);
   const canApprove = permissions.manageProjects(role);
   const editable = canPlan && tor.status === "draft";
+  const learning = useQuery(torKnowledgeQuery(orgId)).data?.learning ?? false;
   const [title, setTitle] = useState(tor.title);
   const [sections, setSections] = useState<TorSection[]>(tor.sections);
   const [review, setReview] = useState<"approve" | "return" | null>(null);
@@ -239,9 +260,15 @@ function TorEditor({ orgId, projectId, tor }: { orgId: string; projectId: string
     title !== tor.title || sections.some((s, i) => s.content !== tor.sections[i]?.content);
   const dates = new Intl.DateTimeFormat(i18n.language, { dateStyle: "short", timeStyle: "short" });
 
+  const queryClient = useQueryClient();
+  // Une amélioration enregistrée ou des TdR approuvés enrichissent ce que Trasséo a appris.
+  const refreshAll = async () => {
+    await invalidate();
+    await queryClient.invalidateQueries({ queryKey: torKnowledgeQuery(orgId).queryKey });
+  };
   const save = useMutation({
     mutationFn: () => torApi.update(orgId, projectId, tor.id, { title, sections }),
-    onSuccess: invalidate,
+    onSuccess: refreshAll,
   });
   const transition = useMutation({
     mutationFn: ({
@@ -253,7 +280,7 @@ function TorEditor({ orgId, projectId, tor }: { orgId: string; projectId: string
     }) => torApi.transition(orgId, projectId, tor.id, action, comment),
     onSuccess: async () => {
       setReview(null);
-      await invalidate();
+      await refreshAll();
     },
   });
   const remove = useMutation({
@@ -415,6 +442,9 @@ function TorEditor({ orgId, projectId, tor }: { orgId: string; projectId: string
           ))}
         </ol>
         {editable && <p className="mt-4 text-xs text-slate-500">{t("tor.formatHint")}</p>}
+        {editable && learning && (
+          <p className="mt-1 text-xs text-slate-500">💡 {t("torKnowledge.editHint")}</p>
+        )}
       </Card>
 
       <Card>
@@ -445,7 +475,13 @@ export function TorTab({ orgId, project }: { orgId: string; project: Project }) 
     ...torQuery(orgId, project.id, torId ?? ""),
     enabled: !!torId,
   });
-  if (!torId) return <TorList orgId={orgId} projectId={project.id} />;
+  if (!torId)
+    return (
+      <>
+        <TorList orgId={orgId} projectId={project.id} />
+        <TorKnowledgePanel orgId={orgId} />
+      </>
+    );
   if (tor.isPending) return <p className="text-sm text-slate-500">{t("common.loading")}</p>;
   if (!tor.data) return <ErrorText error={tor.error} />;
   return (
