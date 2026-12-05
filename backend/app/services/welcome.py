@@ -18,17 +18,17 @@ def _trial_line(org: Organization, language: str) -> str:
     if sub is None or sub.status != "trialing" or sub.trial_ends_at is None:
         return ""
     fmt = "%d/%m/%Y" if language == "fr" else "%Y-%m-%d"
-    return (
-        tr(
-            "Votre essai de la formule {plan} est ouvert jusqu'au {date}, avec {credits} "
-            "crédits de génération offerts.",
-            language,
-            plan=tr(PLAN_NAMES.get(sub.plan, sub.plan), language),
-            date=sub.trial_ends_at.strftime(fmt),
-            credits=sub.credits,
-        )
-        + "\n\n"
+    line = tr(
+        "Votre essai de la formule {plan} est ouvert jusqu'au {date}.",
+        language,
+        plan=tr(PLAN_NAMES.get(sub.plan, sub.plan), language),
+        date=sub.trial_ends_at.strftime(fmt),
     )
+    if sub.credits:
+        line += " " + tr(
+            "{credits} crédits de génération vous sont offerts.", language, credits=sub.credits
+        )
+    return line + "\n\n"
 
 
 def compose(user: User, org: Organization | None) -> tuple[str, str]:
