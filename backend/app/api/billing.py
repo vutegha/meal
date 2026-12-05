@@ -35,8 +35,9 @@ def _limits(plan: svc.Plan) -> PlanLimits:
 
 
 @router.get("/billing/plans", response_model=Catalog)
-async def catalog() -> Catalog:
+async def catalog(session: SessionDep) -> Catalog:
     """Formules et tarifs, publics : la page Tarifs du site les affiche sans connexion."""
+    await svc.load_addon_prices(session)
     return Catalog(
         currency=svc.CURRENCY,
         trial_days=svc.TRIAL_DAYS,

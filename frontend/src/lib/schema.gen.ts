@@ -4,6 +4,44 @@
  */
 
 export interface paths {
+  "/api/v1/admin/addons": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Addons */
+    get: operations["list_addons_api_v1_admin_addons_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/addons/{addon_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Update Addon
+     * @description Prix et crédits d'une option ; ils s'appliquent aux prochains achats, pas aux périodes
+     *     déjà payées.
+     */
+    put: operations["update_addon_api_v1_admin_addons__addon_id__put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/admin/audit": {
     parameters: {
       query?: never;
@@ -4026,6 +4064,44 @@ export interface components {
       annual: string | null;
       /** Monthly */
       monthly: string | null;
+    };
+    /**
+     * AddonPricesIO
+     * @description Prix d'une option fixés dans le back-office ; vides = option annoncée mais pas en vente.
+     */
+    "AddonPricesIO-Input": {
+      /** Annual */
+      annual?: number | string | null;
+      /** Monthly */
+      monthly?: number | string | null;
+      /** Monthly Credits */
+      monthly_credits?: number | null;
+    };
+    /**
+     * AddonPricesIO
+     * @description Prix d'une option fixés dans le back-office ; vides = option annoncée mais pas en vente.
+     */
+    "AddonPricesIO-Output": {
+      /** Annual */
+      annual?: string | null;
+      /** Monthly */
+      monthly?: string | null;
+      /** Monthly Credits */
+      monthly_credits?: number | null;
+    };
+    /** AdminAddonOut */
+    AdminAddonOut: {
+      /** Annual */
+      annual?: string | null;
+      /** Available */
+      available: boolean;
+      defaults: components["schemas"]["AddonPricesIO-Output"];
+      /** Id */
+      id: string;
+      /** Monthly */
+      monthly?: string | null;
+      /** Monthly Credits */
+      monthly_credits?: number | null;
     };
     /** AdminAudit */
     AdminAudit: {
@@ -9659,6 +9735,61 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+  list_addons_api_v1_admin_addons_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminAddonOut"][];
+        };
+      };
+    };
+  };
+  update_addon_api_v1_admin_addons__addon_id__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        addon_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AddonPricesIO-Input"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminAddonOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   platform_audit_api_v1_admin_audit_get: {
     parameters: {
       query?: {

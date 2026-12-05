@@ -2500,6 +2500,7 @@ export const en: Messages = {
       invoicing_delete_platform_logo: "Invoice logo removed",
       invoicing_upload_org_logo: "Customer logo changed",
       invoicing_delete_org_logo: "Customer logo removed",
+      addon_update_prices: "Add-on prices changed",
       messaging_update_settings: "Messaging settings changed",
       messaging_send_test: "Test message sent",
       service_request_update_service_request: "Service request updated",
@@ -2606,6 +2607,20 @@ export const en: Messages = {
     },
   },
   admin: {
+    addons: {
+      title: "Add-on prices",
+      intro:
+        "Project drafting add-on: prices and credits included each month. They apply to the next purchases; periods already paid do not change.",
+      monthly: "Monthly price (USD)",
+      annual: "Annual price (USD)",
+      credits: "Drafting credits per month",
+      hint: "Leave a field empty to take the add-on off sale (it stays announced as “Coming soon”).",
+      defaults: "Values from the .env file: {{monthly}} / {{annual}} / {{credits}} credits.",
+      noDefaults: "No value in the .env file.",
+      onSale: "On sale",
+      notOnSale: "Not on sale",
+      saved: "Prices saved.",
+    },
     badge: "Administration",
     tabs: { subscriptions: "Subscriptions", payments: "Payments" },
     payments: {

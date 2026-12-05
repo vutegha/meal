@@ -2537,6 +2537,7 @@ export const fr = {
       invoicing_delete_platform_logo: "Logo des factures retiré",
       invoicing_upload_org_logo: "Logo d'un client changé",
       invoicing_delete_org_logo: "Logo d'un client retiré",
+      addon_update_prices: "Prix d'une option modifiés",
       messaging_update_settings: "Réglages de messagerie modifiés",
       messaging_send_test: "Envoi d'essai",
       service_request_update_service_request: "Demande de services mise à jour",
@@ -2643,6 +2644,20 @@ export const fr = {
     },
   },
   admin: {
+    addons: {
+      title: "Prix des options",
+      intro:
+        "Option Rédaction de projets : prix et crédits compris chaque mois. Ils s'appliquent aux prochains achats ; les périodes déjà payées ne changent pas.",
+      monthly: "Prix mensuel ($US)",
+      annual: "Prix annuel ($US)",
+      credits: "Crédits de rédaction par mois",
+      hint: "Laissez un champ vide pour retirer l'option de la vente (elle reste annoncée « Bientôt »).",
+      defaults: "Valeurs du fichier .env : {{monthly}} / {{annual}} / {{credits}} crédits.",
+      noDefaults: "Aucune valeur dans le fichier .env.",
+      onSale: "En vente",
+      notOnSale: "Pas en vente",
+      saved: "Prix enregistrés.",
+    },
     badge: "Administration",
     tabs: { subscriptions: "Abonnements", payments: "Paiements" },
     payments: {

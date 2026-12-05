@@ -39,7 +39,7 @@ from app.schemas.admin import (
     AdminSubscriptionUpdate,
     AdminSummary,
 )
-from app.schemas.billing import PaymentOut
+from app.schemas.billing import AddonPricesIO, AdminAddonOut, PaymentOut
 from app.services import audit, invoicing, mfa
 from app.services import billing as svc
 from app.services.csv_export import csv_response
@@ -636,3 +636,42 @@ async def export_payments(
             for p in rows
         ],
     )
+
+
+# --- Prix des options (Rédaction de projets…) ----------------------------------------------------
+
+
+def _admin_addon(addon: svc.Addon) -> AdminAddonOut:
+    env = svc.env_addon(addon.id)
+    return AdminAddonOut(
+        id=addon.id,
+        monthly=addon.monthly,
+        annual=addon.annual,
+        monthly_credits=addon.monthly_credits,
+        available=addon.available,
+        defaults=AddonPricesIO(**env),
+    )
+
+
+@router.get("/addons", response_model=list[AdminAddonOut])
+async def list_addons(_: PlatformAdmin, session: SessionDep) -> list[AdminAddonOut]:
+    await svc.load_addon_prices(session)
+    return [_admin_addon(addon) for addon in svc.addons().values()]
+
+
+@router.put("/addons/{addon_id}", response_model=AdminAddonOut)
+async def update_addon(
+    addon_id: str, body: AddonPricesIO, admin: PlatformAdmin, session: SessionDep
+) -> AdminAddonOut:
+    """Prix et crédits d'une option ; ils s'appliquent aux prochains achats, pas aux périodes
+    déjà payées."""
+    addon = await svc.save_addon_prices(session, addon_id, **body.model_dump())
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        action="addon.update_prices",
+        entity_type="addon",
+        data={"addon": addon_id, **body.model_dump(mode="json")},
+    )
+    await session.commit()
+    return _admin_addon(addon)
