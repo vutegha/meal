@@ -1572,7 +1572,7 @@ export const fr = {
         "Tracéo lit votre document de projet et vous propose cadre logique, activités, TdR et approche de mise en œuvre localisée. Suivez indicateurs et budget en temps réel, collectez sur le terrain, rendez compte aux communautés, et transformez vos leçons apprises en notes techniques adaptées au contexte. Pour les ONG et les entreprises.",
       ctaPrimary: "Commencer gratuitement",
       ctaSecondary: "Voir les tarifs",
-      trialNote: "{{days}} jours d'essai gratuit, sans carte bancaire.",
+      trialNote: "{{days}} jours d'essai gratuit.",
       ctaDemo: "Demander une démo",
       offer: {
         seePricing: "Voir les tarifs",

@@ -1551,7 +1551,7 @@ export const en: Messages = {
         "Tracéo reads your project document and proposes the logframe, activities, terms of reference and a localised implementation approach. Track indicators and budget in real time, collect data in the field, report back to communities, and turn your lessons learned into technical notes adapted to the context. For NGOs and companies.",
       ctaPrimary: "Start for free",
       ctaSecondary: "See pricing",
-      trialNote: "{{days}}-day free trial, no credit card.",
+      trialNote: "{{days}}-day free trial.",
       previewAlt: "A project dashboard in Tracéo",
       cycleTitle: "The whole project cycle, in one place",
       cycleIntro:

@@ -428,7 +428,7 @@ def scene_cta(t, dur):
     if r > 0:
         layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(layer)
-        d.text((W / 2, H - (55 if V else 140)), T("Sans carte bancaire  ·  Une solution LED Initiatives", "No credit card  ·  A solution by LED Initiatives"), font=font("med", 26), fill=(220, 232, 230, int(220 * r)), anchor="mm")
+        d.text((W / 2, H - (55 if V else 140)), T("Une solution LED Initiatives", "A solution by LED Initiatives"), font=font("med", 26), fill=(220, 232, 230, int(220 * r)), anchor="mm")
         im.alpha_composite(layer)
     return im
 
