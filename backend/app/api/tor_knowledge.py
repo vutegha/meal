@@ -164,7 +164,15 @@ async def upload_reference(
                 "Modèle importé : {name}", org.default_language, name=filename.rsplit(".", 1)[0]
             )
             created = await knowledge.create_template(
-                session, org_id, name, donor, parts, member.user_id, tor_svc.DEFAULT_SECTIONS
+                session,
+                org_id,
+                name,
+                donor,
+                parts,
+                member.user_id,
+                tor_svc.DEFAULT_SECTIONS,
+                filename,
+                text,
             )
             row.template_id = created.id
             template = ImportedTemplate(

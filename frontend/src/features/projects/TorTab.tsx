@@ -27,6 +27,7 @@ import {
 } from "@/lib/queries";
 
 import { useInvalidateProject } from "./useInvalidateProject";
+import { ElaborateSection } from "./ElaborateSection";
 import { JobProgress } from "./JobProgress";
 import { TorKnowledgePanel } from "./TorKnowledgePanel";
 import { TranslateButton } from "./TranslateButton";
@@ -250,6 +251,10 @@ function TorEditor({ orgId, projectId, tor }: { orgId: string; projectId: string
   const learning = useQuery(torKnowledgeQuery(orgId)).data?.learning ?? false;
   const [title, setTitle] = useState(tor.title);
   const [sections, setSections] = useState<TorSection[]>(tor.sections);
+  // Sections reprises de « Élaborer plus » : Trasséo ne les apprend pas comme améliorations.
+  const [fromTraceo, setFromTraceo] = useState<string[]>([]);
+  // L'éditeur ne relit pas sa valeur : une section remplacée par Trasséo le recrée.
+  const [revisions, setRevisions] = useState<Record<string, number>>({});
   const [review, setReview] = useState<"approve" | "return" | null>(null);
   const [showVersions, setShowVersions] = useState(false);
   const versions = useQuery({
@@ -267,7 +272,8 @@ function TorEditor({ orgId, projectId, tor }: { orgId: string; projectId: string
     await queryClient.invalidateQueries({ queryKey: torKnowledgeQuery(orgId).queryKey });
   };
   const save = useMutation({
-    mutationFn: () => torApi.update(orgId, projectId, tor.id, { title, sections }),
+    mutationFn: () =>
+      torApi.update(orgId, projectId, tor.id, { title, sections, from_traceo: fromTraceo }),
     onSuccess: refreshAll,
   });
   const transition = useMutation({
@@ -421,6 +427,7 @@ function TorEditor({ orgId, projectId, tor }: { orgId: string; projectId: string
               {editable ? (
                 <>
                   <RichEditor
+                    key={`${section.key}-${revisions[section.key] ?? 0}`}
                     label={section.title}
                     value={section.content}
                     onChange={(content) =>
@@ -429,8 +436,33 @@ function TorEditor({ orgId, projectId, tor }: { orgId: string; projectId: string
                       )
                     }
                   />
-                  {section.key === "budget" && (
+                  {section.key === "budget" ? (
                     <p className="text-xs text-slate-500">{t("tor.budgetHint")}</p>
+                  ) : (
+                    <ElaborateSection
+                      orgId={orgId}
+                      projectId={projectId}
+                      torId={tor.id}
+                      sectionKey={section.key}
+                      disabledReason={dirty ? t("tor.saveFirst") : undefined}
+                      onAccept={(content, mode) => {
+                        setSections((current) =>
+                          current.map((s, i) =>
+                            i === index
+                              ? {
+                                  ...s,
+                                  content:
+                                    mode === "append" && s.content.trim()
+                                      ? `${s.content.trim()}\n\n${content}`
+                                      : content,
+                                }
+                              : s,
+                          ),
+                        );
+                        setFromTraceo((keys) => [...new Set([...keys, section.key])]);
+                        setRevisions((r) => ({ ...r, [section.key]: (r[section.key] ?? 0) + 1 }));
+                      }}
+                    />
                   )}
                 </>
               ) : section.content.trim() ? (

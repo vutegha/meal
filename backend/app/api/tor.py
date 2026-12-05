@@ -17,6 +17,7 @@ from app.i18n import tr
 from app.models import Job, Membership, Role, TermsOfReference, TorStatus, TorVersion
 from app.schemas.ai import JobOut
 from app.schemas.tor import (
+    ElaborateIn,
     GenerateTorIn,
     TorOut,
     TorReview,
@@ -142,6 +143,53 @@ async def generate_tor(
     return job
 
 
+@router.post(
+    "/tors/{tor_id}/elaborate", response_model=JobOut, status_code=status.HTTP_202_ACCEPTED
+)
+async def elaborate_section(
+    org_id: UUID,
+    project_id: UUID,
+    tor_id: UUID,
+    body: ElaborateIn,
+    member: Planner,
+    session: SessionDep,
+) -> Job:
+    """« Élaborer plus » : Trasséo propose une version approfondie d'une section des TdR."""
+    project = await svc.get_project(session, org_id, project_id)
+    tor = await tor_svc.get_tor(session, project, tor_id)
+    _require(tor, TorStatus.DRAFT, "Seuls les TdR en brouillon peuvent être modifiés")
+    section = next((s for s in tor.sections if s["key"] == body.section_key), None)
+    if section is None or body.section_key == tor_svc.BUDGET_KEY:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "Cette section ne peut pas être approfondie."
+        )
+    job = Job(
+        organization_id=org_id,
+        project_id=project.id,
+        kind="tor_elaboration",
+        params={
+            "tor_id": str(tor.id),
+            "section_key": body.section_key,
+            "instructions": body.instructions,
+        },
+        created_by=member.user_id,
+    )
+    session.add(job)
+    await session.flush()
+    _log(
+        session,
+        member,
+        "ai.tor_elaboration_started",
+        "job",
+        job.id,
+        {"title": tor.title, "section": section["title"]},
+    )
+    await session.commit()
+    await enqueue(job)
+    await session.refresh(job)
+    return job
+
+
 @router.get("/tors/{tor_id}", response_model=TorOut)
 async def get_tor(
     org_id: UUID, project_id: UUID, tor_id: UUID, _: TorReader, session: SessionDep
@@ -168,9 +216,18 @@ async def update_tor(
     previous = tor.sections
     tor.title, tor.sections = body.title, sections
     tor.version += 1
+<<<<<<< HEAD
     # Avant l'instantané : la proposition de Trasséo à comparer est la dernière enregistrée.
     await tor_knowledge.capture_edits(session, project, tor, previous, member.user_id)
     tor_svc.snapshot(session, tor, member.user_id, "Modification")
+=======
+    # Avant l'instantané : la proposition de Trasséo à comparer est la dernière enregistrée.
+    await tor_knowledge.capture_edits(
+        session, project, tor, previous, member.user_id, set(body.from_traceo)
+    )
+    note = tor_svc.ELABORATED_NOTE if body.from_traceo else "Modification"
+    tor_svc.snapshot(session, tor, member.user_id, note)
+>>>>>>> origin/main
     _log(
         session, member, "tor.updated", "tor", tor.id, {"title": tor.title, "version": tor.version}
     )

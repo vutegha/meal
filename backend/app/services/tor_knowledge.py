@@ -51,12 +51,12 @@ MAX_APPROVED_CHARS = 20_000
 MAX_NOTE_CHARS = 2_000
 
 # Taille de ce qui est joint à une génération.
-MAX_CONTEXT_CHARS = 16_000
+MAX_CONTEXT_CHARS = 24_000
 MAX_EDITS_PER_SECTION = 2
 MAX_EDITS = 12
 MAX_EDIT_CHARS = 1_500
 MAX_BEFORE_CHARS = 500
-MAX_MODEL_CHARS = 8_000
+MAX_MODEL_CHARS = 15_000
 MAX_EXAMPLE_CHARS = 5_000
 MAX_NOTES = 15
 
@@ -142,6 +142,7 @@ async def capture_edits(
     tor: TermsOfReference,
     previous: list[dict[str, Any]],
     user_id: UUID | None,
+    from_traceo: set[str] | None = None,
 ) -> int:
     """Retient les sections que l'équipe vient d'améliorer ou d'écrire. Renvoie leur nombre.
 
@@ -165,6 +166,8 @@ async def capture_edits(
         key, content = section["key"], _clean(str(section.get("content", "")))
         if key == BUDGET_KEY or content == _clean(before_save.get(key, "")):
             continue  # section calculée, ou inchangée par cet enregistrement
+        if from_traceo and key in from_traceo:
+            continue  # texte approfondi par Trasséo, pas une amélioration de l'équipe
         row = existing.get(key)
         initial = _clean(proposed.get(key, ""))
         if is_placeholder(content) or (initial and similar(initial, content) >= SAME_RATIO):
@@ -370,6 +373,8 @@ async def create_template(
     parts: list[tuple[str, str]],
     user_id: UUID,
     builtin: list[tuple[str, str]] | None = None,
+    source_name: str = "",
+    source_text: str = "",
 ) -> DocumentTemplate:
     """Modèle de TdR tiré d'un document importé ; par défaut si l'organisation n'en a pas."""
     has_default = await session.scalar(
@@ -387,6 +392,8 @@ async def create_template(
         donor=donor,
         is_default=has_default is None,
         sections=template_sections(parts, builtin),
+        source_name=source_name[:300],
+        source_text=source_text,
         layout={},
         created_by=user_id,
     )
@@ -424,6 +431,7 @@ async def for_generation(
     project: Project,
     activity: LogframeNode,
     section_keys: list[str],
+    template_with_text: UUID | None = None,
 ) -> Knowledge:
     """Éléments appris les plus utiles pour cette activité, mis en forme pour le modèle."""
     donor = project.donor.strip().casefold()
@@ -464,7 +472,17 @@ async def for_generation(
 
     for row in [r for r in rows if r.kind == "note"][:MAX_NOTES]:
         add(row, f"<consigne>{_safe(row.content, MAX_NOTE_CHARS)}</consigne>")
-    model = next((r for r in ranked if r.kind == "reference" and r.use_as == "model"), None)
+    # Le modèle de sections choisi joint déjà son document : pas de second exemplaire.
+    model = next(
+        (
+            r
+            for r in ranked
+            if r.kind == "reference"
+            and r.use_as == "model"
+            and (template_with_text is None or r.template_id != template_with_text)
+        ),
+        None,
+    )
     if model is not None:
         add(
             model,
@@ -492,7 +510,8 @@ async def for_generation(
         )
         per_section[row.section_key] = per_section.get(row.section_key, 0) + 1
     examples = [r for r in ranked if r.kind == "approved" or r.kind == "reference"]
-    for row in [r for r in examples if r is not model][:2]:
+    skipped = [r for r in examples if r.template_id and r.template_id == template_with_text]
+    for row in [r for r in examples if r is not model and r not in skipped][:2]:
         tag = "tdr_approuve" if row.kind == "approved" else "reference"
         add(
             row,

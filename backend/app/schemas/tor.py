@@ -30,12 +30,29 @@ class TorDraft(BaseModel):
     )
 
 
+class SectionElaboration(BaseModel):
+    content: str = Field(description="Section entière, approfondie, en Markdown simple")
+    missing_information: list[str] = Field(
+        description="Informations nécessaires à la section mais absentes des sources"
+    )
+
+
 # --- API ------------------------------------------------------------------------
 
 
 class TorUpdate(BaseModel):
     title: str = Field(min_length=1, max_length=300)
     sections: list[TorSection]
+    # Sections reprises telles que Trasséo les a approfondies (« Élaborer plus ») : ce ne sont
+    # pas des améliorations de l'équipe, Trasséo ne les apprend pas.
+    from_traceo: list[str] = Field(default_factory=list, max_length=30)
+
+
+class ElaborateIn(BaseModel):
+    section_key: str = Field(min_length=1, max_length=60)
+    instructions: str = Field(
+        default="", max_length=2000, description="Ce que la personne veut voir approfondi"
+    )
 
 
 class TorReview(BaseModel):

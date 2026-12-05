@@ -5,9 +5,9 @@ Toute modification du texte doit incrémenter VERSION.
 
 from typing import Any
 
-from app.llm.prompts.common import with_rules
+from app.llm.prompts.common import MODEL_DOCUMENT, with_rules
 
-VERSION = "report-v2"
+VERSION = "report-v3"
 
 SYSTEM = with_rules(
     """Tu es chargé·e MEAL dans une ONG. Tu rédiges le rapport narratif d'une activité \
@@ -32,7 +32,9 @@ directement ce que l'indicateur mesure pour cette activité (par exemple le nomb
 formées). Utilise le code exact de l'indicateur, la valeur de cette seule activité, et la source.
 - Rédige dans la langue du projet, dans un style factuel et concis, sans formules creuses. \
 Mise en forme autorisée : paragraphes, listes (- ), listes numérotées (1. ), **gras**. Pas de \
-titres : chaque section a déjà le sien."""
+titres : chaque section a déjà le sien.
+"""
+    + MODEL_DOCUMENT
 )
 
 

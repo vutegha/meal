@@ -100,6 +100,21 @@ function TemplateForm({
         </label>
       </div>
 
+      {template.source_name && (
+        <div className="flex flex-wrap items-center gap-2 rounded-md border border-violet-200 bg-violet-50 p-3 text-sm text-violet-900">
+          <span className="min-w-0 flex-1">
+            📄 {t("templates.sourceDocument", { name: template.source_name })}
+          </span>
+          <button
+            type="button"
+            className="text-xs font-medium text-red-700 hover:underline"
+            onClick={() => set({ source_name: "", source_text: "" })}
+          >
+            {t("templates.removeSource")}
+          </button>
+        </div>
+      )}
+
       <div>
         <p className="mb-1 text-sm font-medium text-slate-700">{t("templates.sections")}</p>
         <p className="mb-2 text-xs text-slate-500">{t("templates.sectionsHint")}</p>
@@ -359,6 +374,14 @@ export function TemplatesPage() {
                     <span className="text-xs text-slate-500">
                       {t("templates.sectionCount", { count: tpl.sections.length })}
                     </span>
+                    {tpl.source_name && (
+                      <span
+                        className="rounded bg-violet-50 px-1.5 py-0.5 text-xs text-violet-800"
+                        title={tpl.source_name}
+                      >
+                        📄 {t("templates.withSource")}
+                      </span>
+                    )}
                     {canEdit && (
                       <button
                         className="text-brand-700 hover:underline"

@@ -12,6 +12,7 @@ from app.core.config import get_settings
 from app.documents.render import RenderedDocument, Section
 from app.i18n import tr
 from app.llm.client import LLMError
+from app.llm.prompts import tor_elaboration as elaboration_prompt
 from app.llm.prompts import tor_generation as prompt
 from app.models import (
     BudgetLine,
@@ -25,7 +26,7 @@ from app.models import (
     TorStatus,
     TorVersion,
 )
-from app.schemas.tor import TorDraft
+from app.schemas.tor import SectionElaboration, TorDraft
 from app.services import audit, search, templates, tor_knowledge
 from app.services import projects as svc
 from app.services.ai import call_structured
@@ -258,10 +259,15 @@ async def run_tor_generation(session: AsyncSession, job: Job) -> dict[str, Any]:
         session, project, "tor", DEFAULT_SECTIONS, UUID(str(chosen)) if chosen else None
     )
     learned = await tor_knowledge.for_generation(
-        session, project, activity, [key for key, _, _ in templates.wanted(plan, {BUDGET_KEY})]
+        session,
+        project,
+        activity,
+        [key for key, _, _ in templates.wanted(plan, {BUDGET_KEY})],
+        plan.template_id if plan.source_text else None,
     )
+    knowledge = "\n".join(part for part in (templates.model_block(plan), learned.text) if part)
     context = await build_context(
-        session, project, activity, job.params.get("instructions", ""), learned.text
+        session, project, activity, job.params.get("instructions", ""), knowledge
     )
     result = await call_structured(
         session,
@@ -339,3 +345,47 @@ async def render_document(
         meta=meta,
         sections=[Section(s["title"], s["content"]) for s in tor.sections],
     )
+
+
+ELABORATED_NOTE = "Section approfondie par Trasséo"
+
+
+async def run_tor_elaboration(session: AsyncSession, job: Job) -> dict[str, Any]:
+    """« Élaborer plus » : Trasséo propose une version approfondie d'une section. Rien n'est
+    enregistré : la proposition revient à l'écran, où la personne la garde ou l'écarte."""
+    project = await session.get_one(Project, job.project_id)
+    tor = await get_tor(session, project, UUID(job.params["tor_id"]))
+    if tor.status != TorStatus.DRAFT:
+        raise LLMError("Ces TdR sont soumis ou approuvés : repassez-les en brouillon d'abord.")
+    key = job.params["section_key"]
+    section = next((s for s in tor.sections if s["key"] == key), None)
+    if section is None or key == BUDGET_KEY:
+        raise LLMError("Cette section ne peut pas être approfondie.")
+    activity = await get_activity(session, project, tor.activity_id)
+    plan = await templates.resolve(session, project, "tor", DEFAULT_SECTIONS, tor.template_id)
+    learned = await tor_knowledge.for_generation(
+        session, project, activity, [key], plan.template_id if plan.source_text else None
+    )
+    knowledge = "\n".join(part for part in (templates.model_block(plan), learned.text) if part)
+    context = await build_context(session, project, activity, "", knowledge)
+    result = await call_structured(
+        session,
+        organization_id=project.organization_id,
+        project_id=project.id,
+        purpose="tor_elaboration",
+        prompt_version=elaboration_prompt.VERSION,
+        model=get_settings().llm_model_drafting,
+        system=elaboration_prompt.SYSTEM,
+        content=elaboration_prompt.build_content(
+            context, tor.title, tor.sections, key, job.params.get("instructions", "")
+        ),
+        output_type=SectionElaboration,
+        effort="medium",
+    )
+    return {
+        "tor_id": str(tor.id),
+        "section_key": key,
+        "version": tor.version,
+        "content": result.output.content.strip(),
+        "missing_information": result.output.missing_information,
+    }

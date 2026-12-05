@@ -36,5 +36,6 @@ export function startTemplate(kind: TemplateKind, builtin: BuiltinTemplates): Te
       guidance: "",
     })),
     layout: { header: "", footer: "", color: "#0f5b52" },
+    source_name: "",
   };
 }

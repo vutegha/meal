@@ -83,6 +83,7 @@ ASSISTANT_PURPOSES = frozenset(
         "feedback_classification",
         "feedback_trends",
         "form_generation",
+        "tor_elaboration",
     }
 )
 

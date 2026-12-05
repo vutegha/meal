@@ -18,7 +18,7 @@ from app.schemas.drafting import SectionProposal
 from app.schemas.form import DraftField, FormDraft
 from app.schemas.question import AnswerDraft
 from app.schemas.report import ReportDraft
-from app.schemas.tor import TorDraft
+from app.schemas.tor import SectionElaboration, TorDraft
 from app.services.ocr import OcrPage
 
 T = TypeVar("T", bound=BaseModel)
@@ -183,6 +183,14 @@ EXTRACTION = LogframeExtraction.model_validate(
     }
 )
 
+
+SECTION_ELABORATION = SectionElaboration(
+    content=(
+        "### Démarche\n1. Pré-test des connaissances\n2. Trois jours de formation pratique\n"
+        "3. Post-test et plan d'action par AVEC"
+    ),
+    missing_information=["Nom du formateur principal"],
+)
 
 TOR_DRAFT = TorDraft.model_validate(
     {
@@ -361,6 +369,7 @@ FIXTURES: dict[type[BaseModel], BaseModel] = {
     PeriodicDraft: PERIODIC_DRAFT,
     LogframeExtraction: EXTRACTION,
     TorDraft: TOR_DRAFT,
+    SectionElaboration: SECTION_ELABORATION,
     ReportDraft: REPORT_DRAFT,
 }
 

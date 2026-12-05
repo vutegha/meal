@@ -1046,6 +1046,18 @@ export const en: Messages = {
   },
   tor: {
     title: "Activity terms of reference",
+    elaborate: "Expand further",
+    elaborateInstructions: "What Trasséo should go deeper into (optional)",
+    elaboratePlaceholder:
+      "E.g. detail the training steps and the pre/post-test; specify the selection criteria",
+    elaborateStart: "Suggest an expanded version",
+    elaborating: "Trasséo is expanding the section…",
+    elaborateProposal: "Trasséo suggests this expanded version:",
+    elaborateReplace: "Replace the section",
+    elaborateAppend: "Add after it",
+    elaborateAgain: "Refine and retry",
+    elaborateDiscard: "Discard",
+    elaborateSaveHint: "The section changes in the editor: review it, then save.",
     intro:
       "Each planned activity can have its ToR: suggested by Trasséo from the logframe, budget and documents, then reviewed, submitted and approved.",
     none: "No ToR",
@@ -1484,6 +1496,7 @@ export const en: Messages = {
     purposes: {
       logframe_extraction: "Logframe extraction",
       tor_generation: "ToR drafting",
+      tor_elaboration: "Expanded ToR sections",
       report_generation: "Activity reports",
       periodic_generation: "Periodic reports",
       feedback_classification: "Feedback classification",
@@ -1582,13 +1595,21 @@ export const en: Messages = {
   },
   templates: {
     title: "Document templates",
+    sourceDocument:
+      "Template document “{{name}}”: Trasséo follows its structure and its substance (typical content, approaches, policies, wording), adapted to each document.",
+    removeSource: "Remove the document",
+    withSource: "Template document",
     import: "Upload a template document",
     importing: "Reading the document…",
     importFile: "Template document: {{kind}}",
     proposal:
+<<<<<<< HEAD
       "Trasséo suggests this template based on “{{name}}”: {{count}} sections taken from its headings, with its typical content as guidance. Review, adjust, then save.",
+=======
+      "Trasséo suggests this template based on “{{name}}”: {{count}} sections taken from its headings, with its typical content as guidance; its text is kept so Trasséo also follows its substance. Review, adjust, then save.",
+>>>>>>> origin/main
     importHint:
-      "Word (.docx), text PDF or .txt whose parts have headings. Only the text is read; the file is not kept.",
+      "Word (.docx), text PDF or .txt whose parts have headings. Only the text is kept, not the file.",
     intro:
       "Sections, Trasséo drafting guidance and layout for ToR and reports. A template linked to a donor applies to that donor's projects; otherwise the organization's default template, then the built-in sections.",
     kinds: {
@@ -1727,10 +1748,18 @@ export const en: Messages = {
     "indicator.value_deleted": "Indicator value deleted",
     "document.uploaded": "Document uploaded",
     "document.deleted": "Document deleted",
+<<<<<<< HEAD
     "ai.extraction_started": "Trasséo extraction started",
     "ai.proposal_applied": "Trasséo proposal applied",
     "ai.proposal_rejected": "Trasséo proposal rejected",
     "ai.tor_generation_started": "Trasséo ToR proposal started",
+=======
+    "ai.extraction_started": "Trasséo extraction started",
+    "ai.proposal_applied": "Trasséo proposal applied",
+    "ai.proposal_rejected": "Trasséo proposal rejected",
+    "ai.tor_generation_started": "Trasséo ToR proposal started",
+    "ai.tor_elaboration_started": "ToR section expanded by Trasséo",
+>>>>>>> origin/main
     "tor.created": "ToR created",
     "tor.generated": "ToR drafted by Trasséo",
     "tor.updated": "ToR updated",

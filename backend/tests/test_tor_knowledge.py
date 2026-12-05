@@ -180,11 +180,13 @@ async def test_upload_model_and_context_notes_and_switch(
 
     job = await generate(client, ctx, base, nodes["activity"]["id"])
     context = fake_llm.calls[-1]["content"][0]["text"]
-    assert '<modele fichier="TdR type ECHO.docx">' in context
+    # Le modèle de sections créé garde le texte du document : joint une seule fois.
+    assert '<document_modele fichier="TdR type ECHO.docx">' in context
+    assert "<modele " not in context and "Politique PSEA, consentement" in context
     assert "<consigne>Toujours citer la politique PSEA.</consigne>" in context
     assert "USAID" not in context  # consigne réservée aux projets d'un autre bailleur
     assert '<reference titre="ancien TdR.txt">' in context
-    assert job["result"]["knowledge"] == 3
+    assert job["result"]["knowledge"] == 2
     # Le modèle importé est devenu le modèle par défaut : ses sections sont demandées.
     assert (
         "- mesures_de_sauvegarde : Mesures de sauvegarde"
@@ -330,3 +332,92 @@ async def test_import_template_for_every_kind(client: AsyncClient) -> None:
         url, headers=finance, files={"file": ("Quarterly.txt", text.encode() * 2, "text/plain")}
     )
     assert r.status_code == 403
+
+
+async def test_elaborate_section(client: AsyncClient, fake_llm: FakeLLM) -> None:  # noqa: F811
+    ctx, base, nodes = await setup(client)
+    h, knowledge = ctx["headers"], f"/api/v1/orgs/{ctx['org_id']}/tor-knowledge"
+    job = await generate(client, ctx, base, nodes["activity"]["id"])
+    url = f"{base}/tors/{job['result']['tor_id']}"
+
+    r = await client.post(f"{url}/elaborate", headers=h, json={"section_key": "budget"})
+    assert r.status_code == 422
+    r = await client.post(
+        f"{url}/elaborate",
+        headers=h,
+        json={"section_key": "methodologie", "instructions": "détailler le pré et post-test"},
+    )
+    assert r.status_code == 202, r.text
+    done = (
+        await client.get(f"/api/v1/orgs/{ctx['org_id']}/jobs/{r.json()['id']}", headers=h)
+    ).json()
+    assert done["status"] == "succeeded", done["error"]
+    assert done["result"]["section_key"] == "methodologie"
+    assert done["result"]["content"].startswith("### Démarche")
+    call = fake_llm.calls[-1]
+    assert "Section à approfondir : « Méthodologie et déroulement »" in call["content"][1]["text"]
+    assert "détailler le pré et post-test" in call["content"][1]["text"]
+    assert "A1.1.1 : Former 30 AVEC" in call["content"][0]["text"]
+    # Rien n'est enregistré avant que la personne garde la proposition.
+    tor = (await client.get(url, headers=h)).json()
+    assert tor["version"] == 1
+
+    # Gardée telle quelle : nouvelle version notée, mais pas apprise comme amélioration.
+    for section in tor["sections"]:
+        if section["key"] == "methodologie":
+            section["content"] = done["result"]["content"]
+    r = await client.put(
+        url,
+        headers=h,
+        json={"title": tor["title"], "sections": tor["sections"], "from_traceo": ["methodologie"]},
+    )
+    assert r.status_code == 200 and r.json()["version"] == 2
+    assert (await client.get(knowledge, headers=h)).json()["items"] == []
+    versions = (await client.get(f"{url}/versions", headers=h)).json()
+    assert versions[0]["note"] == "Section approfondie par Trasséo"
+
+    await client.post(f"{url}/submit", headers=h)
+    r = await client.post(f"{url}/elaborate", headers=h, json={"section_key": "methodologie"})
+    assert r.status_code == 409
+
+
+async def test_model_document_content_is_used(client: AsyncClient, fake_llm: FakeLLM) -> None:  # noqa: F811
+    ctx, base, nodes = await setup(client)
+    h = ctx["headers"]
+    text = (
+        "1. Contexte\nNotre paragraphe standard sur la cohésion sociale au Nord-Kivu.\n"
+        "2. Objectifs\nUn objectif général, trois spécifiques.\n"
+        "3. Méthodologie\nApproche Do No Harm et pré/post-test systématique.\n"
+    )
+    r = await client.post(
+        f"/api/v1/orgs/{ctx['org_id']}/templates/import",
+        headers=h,
+        files={"file": ("TdR maison.txt", text.encode(), "text/plain")},
+        data={"kind": "tor"},
+    )
+    assert r.status_code == 200, r.text
+    proposal = r.json()
+    assert proposal["source_name"] == "TdR maison.txt" and "Do No Harm" in proposal["source_text"]
+    proposal["is_default"] = True
+    r = await client.post(f"/api/v1/orgs/{ctx['org_id']}/templates", headers=h, json=proposal)
+    assert r.status_code == 201, r.text
+    saved = r.json()
+    assert saved["source_name"] == "TdR maison.txt" and saved["source_chars"] == len(
+        proposal["source_text"]
+    )
+    assert "source_text" not in saved
+
+    await generate(client, ctx, base, nodes["activity"]["id"])
+    context = fake_llm.calls[-1]["content"][0]["text"]
+    assert '<document_modele fichier="TdR maison.txt">' in context and "Do No Harm" in context
+    assert "son fond" in fake_llm.calls[-1]["system"]
+
+    # Retirer le document : le modèle garde ses sections, Trasséo n'en reprend plus le fond.
+    r = await client.patch(
+        f"/api/v1/orgs/{ctx['org_id']}/templates/{saved['id']}",
+        headers=h,
+        json={"source_name": "", "source_text": ""},
+    )
+    assert r.json()["source_chars"] == 0
+    await generate(client, ctx, base, nodes["activity"]["id"])
+    assert "<document_modele" not in fake_llm.calls[-1]["content"][0]["text"]

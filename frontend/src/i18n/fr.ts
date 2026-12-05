@@ -1068,6 +1068,18 @@ export const fr = {
   },
   tor: {
     title: "Termes de référence des activités",
+    elaborate: "Élaborer plus",
+    elaborateInstructions: "Ce que Trasséo doit approfondir (facultatif)",
+    elaboratePlaceholder:
+      "Ex. : détailler les étapes de la formation et le pré/post-test ; préciser les critères de sélection",
+    elaborateStart: "Proposer une version approfondie",
+    elaborating: "Trasséo approfondit la section…",
+    elaborateProposal: "Trasséo vous propose cette version approfondie :",
+    elaborateReplace: "Remplacer la section",
+    elaborateAppend: "Ajouter à la suite",
+    elaborateAgain: "Préciser et relancer",
+    elaborateDiscard: "Écarter",
+    elaborateSaveHint: "La section change dans l'éditeur : relisez-la puis enregistrez.",
     intro:
       "Chaque activité planifiée peut avoir ses TdR : proposés par Trasséo à partir du cadre logique, du budget et des documents, puis relus, soumis et approuvés.",
     none: "Pas de TdR",
@@ -1516,6 +1528,7 @@ export const fr = {
     purposes: {
       logframe_extraction: "Extraction du cadre logique",
       tor_generation: "Rédaction de TdR",
+      tor_elaboration: "Sections de TdR approfondies",
       report_generation: "Rapports d'activité",
       periodic_generation: "Rapports périodiques",
       feedback_classification: "Classement des retours",
@@ -1614,13 +1627,21 @@ export const fr = {
   },
   templates: {
     title: "Modèles de documents",
+    sourceDocument:
+      "Document modèle « {{name}} » : Trasséo en reprend la structure et le fond (contenus types, approches, politiques, formulations), adaptés à chaque document.",
+    removeSource: "Retirer le document",
+    withSource: "Document modèle",
     import: "Téléverser un document modèle",
     importing: "Lecture du document…",
     importFile: "Document modèle : {{kind}}",
     proposal:
+<<<<<<< HEAD
       "Trasséo vous propose ce modèle à partir de « {{name}} » : {{count}} sections reprises de ses titres, avec son contenu type comme consigne. Relisez, ajustez puis enregistrez.",
+=======
+      "Trasséo vous propose ce modèle à partir de « {{name}} » : {{count}} sections reprises de ses titres, avec son contenu type comme consigne ; son texte est gardé pour que Trasséo en reprenne aussi le fond. Relisez, ajustez puis enregistrez.",
+>>>>>>> origin/main
     importHint:
-      "Word (.docx), PDF texte ou .txt dont les parties ont des titres. Seul le texte est lu ; le fichier n'est pas gardé.",
+      "Word (.docx), PDF texte ou .txt dont les parties ont des titres. Seul le texte est gardé, pas le fichier.",
     intro:
       "Sections, consignes de rédaction pour Trasséo et mise en page des TdR et des rapports. Un modèle rattaché à un bailleur s'applique aux projets de ce bailleur ; sinon, le modèle par défaut de l'organisation, puis les sections intégrées.",
     kinds: {
@@ -1759,10 +1780,18 @@ export const fr = {
     "indicator.value_deleted": "Valeur d'indicateur supprimée",
     "document.uploaded": "Document importé",
     "document.deleted": "Document supprimé",
+<<<<<<< HEAD
     "ai.extraction_started": "Extraction par Trasséo lancée",
     "ai.proposal_applied": "Proposition de Trasséo appliquée",
     "ai.proposal_rejected": "Proposition de Trasséo rejetée",
     "ai.tor_generation_started": "Proposition de TdR par Trasséo lancée",
+=======
+    "ai.extraction_started": "Extraction par Trasséo lancée",
+    "ai.proposal_applied": "Proposition de Trasséo appliquée",
+    "ai.proposal_rejected": "Proposition de Trasséo rejetée",
+    "ai.tor_generation_started": "Proposition de TdR par Trasséo lancée",
+    "ai.tor_elaboration_started": "Section de TdR approfondie par Trasséo",
+>>>>>>> origin/main
     "tor.created": "TdR créés",
     "tor.generated": "TdR rédigés par Trasséo",
     "tor.updated": "TdR modifiés",

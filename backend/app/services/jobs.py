@@ -24,7 +24,7 @@ from app.services import drafting, notifications, ocr, translation, trends
 from app.services.extraction import run_logframe_extraction
 from app.services.periodic import run_periodic_generation
 from app.services.report import run_report_generation
-from app.services.tor import run_tor_generation
+from app.services.tor import run_tor_elaboration, run_tor_generation
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +34,7 @@ Abandon = Callable[[AsyncSession, Job, str], Awaitable[None]]
 HANDLERS: dict[str, Handler] = {
     "logframe_extraction": run_logframe_extraction,
     "tor_generation": run_tor_generation,
+    "tor_elaboration": run_tor_elaboration,
     "report_generation": run_report_generation,
     "periodic_generation": run_periodic_generation,
     "document_ocr": ocr.run_document_ocr,
@@ -60,6 +61,7 @@ QUEUE_DOWN = "Service des tâches indisponible : réessayez dans quelques minute
 DEFAULT_SECONDS: dict[str, int] = {
     "logframe_extraction": 150,
     "tor_generation": 60,
+    "tor_elaboration": 30,
     "report_generation": 60,
     "periodic_generation": 90,
     "document_ocr": 60,
@@ -140,6 +142,7 @@ JOB_TABS = {
     "logframe_extraction": "documents",
     "document_ocr": "documents",
     "tor_generation": "tor",
+    "tor_elaboration": "tor",
     "report_generation": "execution",
     "periodic_generation": "reports",
     "feedback_trends": "feedback",
