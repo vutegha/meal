@@ -25,8 +25,12 @@ from app.services import tor as tor_svc
 
 router = APIRouter(prefix="/orgs/{org_id}/templates", tags=["modèles"])
 
-# Modèles communs à toute l'organisation : seul l'administrateur les crée et les modifie.
-Manager = Annotated[Membership, Depends(require_membership(Role.ADMIN))]
+# Modèles communs à l'organisation : l'administrateur, les chefs de projet et les chargés de
+# suivi-évaluation les créent et les modifient ; les autres rôles les consultent.
+Manager = Annotated[
+    Membership,
+    Depends(require_membership(Role.ADMIN, Role.PROJECT_MANAGER, Role.MEAL_OFFICER)),
+]
 
 
 def _builtin(sections: list[tuple[str, str]], computed: set[str]) -> list[BuiltinSection]:

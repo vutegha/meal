@@ -66,7 +66,7 @@ export const ORG_PAGES = {
     finance: "read",
     viewer: "read",
   },
-  templates: { admin: "edit", project_manager: "read", meal_officer: "read" },
+  templates: { admin: "edit", project_manager: "edit", meal_officer: "edit" },
   orgProfile: {
     admin: "edit",
     project_manager: "read",
