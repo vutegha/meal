@@ -102,6 +102,13 @@ class MailSettingsOut(BaseModel):
     own_smtp_available: bool = False
     # Serveur de la plateforme configuré (sinon, sans serveur propre, aucun e-mail ne part).
     platform_smtp: bool = False
+    # « password » : identifiant et mot de passe ; « oauth » : compte Microsoft 365 / Google.
+    smtp_auth: Literal["password", "oauth"] = "password"
+    oauth_provider: str = ""
+    oauth_email: str = ""
+    oauth_connected_at: datetime | None = None
+    # Fournisseurs OAuth configurés sur ce serveur.
+    oauth_providers: list[str] = []
     # Par où partent les e-mails de l'espace : "organization", "platform" ou "none".
     route: Literal["organization", "platform", "none"] = "none"
     updated_at: datetime | None = None
@@ -111,6 +118,7 @@ class MailSettingsUpdate(BaseModel):
     sender_name: str | None = Field(default=None, max_length=120)
     reply_to: EmailStr | Literal[""] | None = None
     smtp_enabled: bool | None = None
+    smtp_auth: Literal["password", "oauth"] | None = None
     smtp_host: str | None = Field(default=None, max_length=200)
     smtp_port: int | None = Field(default=None, ge=1, le=65535)
     smtp_security: SmtpSecurity | None = None
@@ -158,3 +166,7 @@ class ImportOut(BaseModel):
     rows: list[ImportRow]
     added: int = 0
     errors: int = 0
+
+
+class OAuthStartOut(BaseModel):
+    url: str

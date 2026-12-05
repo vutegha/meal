@@ -2136,12 +2136,27 @@ export interface MailSettings {
   platform_smtp: boolean;
   route: "organization" | "platform" | "none";
   updated_at: string | null;
+  /** « oauth » : envoi par le compte Microsoft 365 ou Google Workspace connecté. */
+  smtp_auth: "password" | "oauth";
+  oauth_provider: string;
+  oauth_email: string;
+  oauth_connected_at: string | null;
+  /** Fournisseurs configurés sur ce serveur (« google », « microsoft »). */
+  oauth_providers: string[];
 }
 
 export type MailSettingsInput = Partial<
   Omit<
     MailSettings,
-    "smtp_password_set" | "own_smtp_available" | "platform_smtp" | "route" | "updated_at"
+    | "smtp_password_set"
+    | "own_smtp_available"
+    | "platform_smtp"
+    | "route"
+    | "updated_at"
+    | "oauth_provider"
+    | "oauth_email"
+    | "oauth_connected_at"
+    | "oauth_providers"
   >
 > & { smtp_password?: string };
 
@@ -2205,6 +2220,14 @@ export const mailApi = {
     request<MailSettings>(`/orgs/${orgId}/mail-settings`, json("PATCH", body)),
   test: (orgId: string) =>
     request<MailTest>(`/orgs/${orgId}/mail-settings/test`, { method: "POST" }),
+  /** Adresse de la page Microsoft ou Google où connecter le compte d'envoi. */
+  oauthStart: (orgId: string, provider: string, loginHint = "") =>
+    request<{ url: string }>(
+      `/orgs/${orgId}/mail-settings/oauth/${provider}/start?login_hint=${encodeURIComponent(loginHint)}`,
+      { method: "POST" },
+    ),
+  oauthDisconnect: (orgId: string) =>
+    request<MailSettings>(`/orgs/${orgId}/mail-settings/oauth`, { method: "DELETE" }),
 };
 
 export const profilesApi = {

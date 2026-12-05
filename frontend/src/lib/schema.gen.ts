@@ -1806,6 +1806,43 @@ export interface paths {
     patch: operations["update_mail_settings_api_v1_orgs__org_id__mail_settings_patch"];
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/mail-settings/oauth": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Oauth Disconnect */
+    delete: operations["oauth_disconnect_api_v1_orgs__org_id__mail_settings_oauth_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/mail-settings/oauth/{name}/start": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Oauth Start
+     * @description Adresse de la page du fournisseur où l'administrateur connecte le compte d'envoi.
+     */
+    post: operations["oauth_start_api_v1_orgs__org_id__mail_settings_oauth__name__start_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/mail-settings/test": {
     parameters: {
       query?: never;
@@ -6778,6 +6815,23 @@ export interface components {
     };
     /** MailSettingsOut */
     MailSettingsOut: {
+      /** Oauth Connected At */
+      oauth_connected_at?: string | null;
+      /**
+       * Oauth Email
+       * @default
+       */
+      oauth_email: string;
+      /**
+       * Oauth Provider
+       * @default
+       */
+      oauth_provider: string;
+      /**
+       * Oauth Providers
+       * @default []
+       */
+      oauth_providers: string[];
       /**
        * Own Smtp Available
        * @default false
@@ -6804,6 +6858,12 @@ export interface components {
        * @default
        */
       sender_name: string;
+      /**
+       * Smtp Auth
+       * @default password
+       * @enum {string}
+       */
+      smtp_auth: "password" | "oauth";
       /**
        * Smtp Enabled
        * @default false
@@ -6849,6 +6909,8 @@ export interface components {
       reply_to?: string | "" | null;
       /** Sender Name */
       sender_name?: string | null;
+      /** Smtp Auth */
+      smtp_auth?: ("password" | "oauth") | null;
       /** Smtp Enabled */
       smtp_enabled?: boolean | null;
       /** Smtp From */
@@ -7409,6 +7471,11 @@ export interface components {
     OAuthProvidersOut: {
       /** Providers */
       providers: string[];
+    };
+    /** OAuthStartOut */
+    OAuthStartOut: {
+      /** Url */
+      url: string;
     };
     /** OAuthTicketIn */
     OAuthTicketIn: {
@@ -13251,6 +13318,71 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MailSettingsOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  oauth_disconnect_api_v1_orgs__org_id__mail_settings_oauth_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MailSettingsOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  oauth_start_api_v1_orgs__org_id__mail_settings_oauth__name__start_post: {
+    parameters: {
+      query?: {
+        login_hint?: string;
+      };
+      header?: never;
+      path: {
+        org_id: string;
+        name: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OAuthStartOut"];
         };
       };
       /** @description Validation Error */

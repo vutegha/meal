@@ -95,3 +95,45 @@ docker compose up -d --build
 (`docker compose restart` ne relit pas `.env`.) Les boutons apparaissent alors sous le
 formulaire de connexion. Essai : se connecter avec un compte Google ou Microsoft dont l'adresse
 est celle d'un compte Tracéo existant.
+
+## Envoi des e-mails d'une organisation par son compte (formule Institution)
+
+Les mêmes inscriptions d'application servent aussi à l'envoi des e-mails d'un espace par le
+compte Microsoft 365 ou Google Workspace de l'organisation (Organisation → Messagerie → Mode de
+connexion). Microsoft désactive par défaut le mot de passe SMTP (« authentification de base »)
+d'Exchange Online fin décembre 2026 : c'est la seule façon durable d'envoyer depuis une adresse
+Microsoft 365.
+
+L'administrateur de l'espace clique « Se connecter avec Microsoft » (ou Google), choisit le
+compte d'envoi (par exemple `alertes@organisation.org`) et accepte. Tracéo garde un jeton de
+rafraîchissement chiffré, jamais le mot de passe ; à chaque envoi, il obtient un jeton d'une
+heure et s'authentifie en XOAUTH2 sur `smtp.office365.com:587` ou `smtp.gmail.com:587`. Si
+l'accès est retiré chez le fournisseur, les e-mails repartent par le serveur de Tracéo.
+
+### Adresses de retour à ajouter
+
+En plus de celles de la connexion, déclarer dans chaque inscription :
+
+- Google : `https://www.traceo.ledinitiatives.com/api/v1/mail-oauth/google/callback`
+- Microsoft : `https://www.traceo.ledinitiatives.com/api/v1/mail-oauth/microsoft/callback`
+
+(et `http://localhost:8282/api/v1/mail-oauth/…/callback` pour les essais).
+
+### Autorisations
+
+- Microsoft : « Autorisations des API » → « Ajouter une autorisation » → **API utilisées par
+  mon organisation** → `Office 365 Exchange Online` → autorisations déléguées → `SMTP.Send` ;
+  ajouter aussi `offline_access` (Microsoft Graph). Côté organisation cliente, l'envoi SMTP
+  authentifié doit être autorisé pour la boîte d'envoi (centre d'administration Microsoft 365 →
+  Utilisateurs → la boîte → Courrier → « Gérer les applications de messagerie » → cocher
+  « SMTP authentifié »). Si l'annuaire du client exige le consentement d'un administrateur, son
+  administrateur Microsoft 365 doit accepter l'application une fois.
+- Google : ajouter le champ d'application `https://mail.google.com/` dans « Accès aux données ».
+  C'est un champ **restreint** : tant que Google n'a pas validé l'application (vérification de
+  la marque et évaluation de sécurité, plusieurs semaines), seuls les comptes ajoutés comme
+  testeurs peuvent se connecter, et l'accès expire au bout de 7 jours. Pour un client Google
+  Workspace, son administrateur peut aussi déclarer Tracéo comme application approuvée dans la
+  console d'administration (Sécurité → Contrôle des API) ; le mot de passe d'application ou un
+  relais SMTP restent possibles en attendant, avec le mode « Mot de passe SMTP ».
+
+Le bouton n'apparaît que pour les fournisseurs dont les identifiants sont dans `.env`.

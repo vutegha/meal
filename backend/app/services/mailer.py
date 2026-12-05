@@ -48,6 +48,8 @@ class Server:
     sender: str
     # Serveur d'une organisation : l'adresse visée est contrôlée à chaque connexion.
     external: bool = False
+    # Jeton d'accès OAuth (Microsoft 365, Google Workspace) : authentification XOAUTH2.
+    oauth_token: str = ""
 
 
 @dataclass(frozen=True)
@@ -133,7 +135,16 @@ def send_now(message: EmailMessage, server: Server | None = None) -> None:
     if server is None:
         raise smtplib.SMTPException("Aucun serveur d'envoi configuré")
     with _connect(server) as smtp:
-        if server.user:
+        if server.oauth_token:
+            from app.services.mail_oauth import xoauth2
+
+            smtp.ehlo()
+            smtp.auth(
+                "XOAUTH2",
+                lambda challenge=None: xoauth2(server.user, server.oauth_token),
+                initial_response_ok=True,
+            )
+        elif server.user:
             smtp.login(server.user, server.password)
         smtp.send_message(message)
 
@@ -184,11 +195,42 @@ async def org_profile(session: AsyncSession, organization_id: UUID) -> Profile |
     if row is None:
         return None
     server = None
-    if row.smtp_enabled and row.smtp_host:
+    oauth_ready = row.smtp_auth == "oauth" and bool(row.oauth_refresh_token)
+    if row.smtp_enabled and (oauth_ready or row.smtp_host):
         org = await session.get(Organization, organization_id)
         if org is not None and "own_smtp" in features_of(org.subscription):
-            server = org_server(row)
+            server = await _oauth_server(session, row) if oauth_ready else org_server(row)
     return Profile(sender_name=row.sender_name, reply_to=row.reply_to, server=server)
+
+
+async def _oauth_server(session: AsyncSession, row: "OrgMailSettings") -> Server | None:
+    """Jeton d'accès d'une heure tiré du jeton de rafraîchissement ; s'il est refusé (accès
+    retiré chez Microsoft ou Google), les e-mails repartent par le serveur de la plateforme."""
+    import httpx
+
+    from app.services import mail_oauth, oauth
+
+    p = mail_oauth.provider(row.oauth_provider)
+    if p is None:
+        return None
+    try:
+        token, rotated = await mail_oauth.access_token(p.name, row.oauth_refresh_token)
+    except (oauth.OAuthError, httpx.HTTPError):
+        logger.warning("Jeton OAuth refusé pour l'envoi de l'organisation %s", row.organization_id)
+        return None
+    if rotated:
+        row.oauth_refresh_token = rotated
+        await session.flush()
+    return Server(
+        host=p.smtp_host,
+        port=p.smtp_port,
+        security="starttls",
+        user=row.oauth_email,
+        password="",
+        sender=row.smtp_from or row.oauth_email,
+        external=True,
+        oauth_token=token,
+    )
 
 
 def org_server(row: "OrgMailSettings") -> Server:

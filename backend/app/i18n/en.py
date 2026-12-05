@@ -911,6 +911,8 @@ TEXTS: dict[str, str] = {
     "Adresse e-mail invalide": "Invalid e-mail address",
     "Rôle inconnu": "Unknown role",
     "Adresse en double dans le fichier": "Address listed twice in the file",
+    "Connectez d'abord le compte d'envoi": "Connect the sending account first",
+    "Fournisseur non configuré": "Provider not configured",
 }
 
 EN: dict[str, str] = {**ERRORS, **TEXTS}
