@@ -10327,7 +10327,7 @@ export interface components {
     };
     /** TorUpdate */
     TorUpdate: {
-      /** From Trasseo */
+      /** From Traceo */
       from_traceo?: string[];
       /** Sections */
       sections: components["schemas"]["TorSection"][];
