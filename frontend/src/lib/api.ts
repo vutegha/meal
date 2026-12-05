@@ -1075,8 +1075,20 @@ export const torApi = {
     orgId: string,
     projectId: string,
     torId: string,
-    body: { title: string; sections: TorSection[] },
+    body: { title: string; sections: TorSection[]; from_traceo?: string[] },
   ) => request<Tor>(`${project(orgId, projectId)}/tors/${torId}`, json("PUT", body)),
+  /** « Élaborer plus » : Tracéo propose une version approfondie d'une section. */
+  elaborate: (
+    orgId: string,
+    projectId: string,
+    torId: string,
+    sectionKey: string,
+    instructions: string,
+  ) =>
+    request<Job>(
+      `${project(orgId, projectId)}/tors/${torId}/elaborate`,
+      json("POST", { section_key: sectionKey, instructions }),
+    ),
   transition: (
     orgId: string,
     projectId: string,
@@ -1894,10 +1906,17 @@ export interface DocumentTemplate {
   is_default: boolean;
   sections: TemplateSection[];
   layout: TemplateLayout;
+  /** Document modèle téléversé : Tracéo en reprend la structure et le fond. */
+  source_name: string;
+  /** Taille de son texte (le texte lui-même n'est pas renvoyé). */
+  source_chars: number;
   created_at: string;
 }
 
-export type TemplateIn = Omit<DocumentTemplate, "id" | "created_at">;
+export type TemplateIn = Omit<DocumentTemplate, "id" | "created_at" | "source_chars"> & {
+  /** Texte du document modèle : envoyé à la création, ou vide pour le retirer. */
+  source_text?: string;
+};
 
 export interface BuiltinSection {
   key: string;

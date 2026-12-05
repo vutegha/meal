@@ -1059,6 +1059,18 @@ export const fr = {
   },
   tor: {
     title: "Termes de référence des activités",
+    elaborate: "Élaborer plus",
+    elaborateInstructions: "Ce que Tracéo doit approfondir (facultatif)",
+    elaboratePlaceholder:
+      "Ex. : détailler les étapes de la formation et le pré/post-test ; préciser les critères de sélection",
+    elaborateStart: "Proposer une version approfondie",
+    elaborating: "Tracéo approfondit la section…",
+    elaborateProposal: "Tracéo vous propose cette version approfondie :",
+    elaborateReplace: "Remplacer la section",
+    elaborateAppend: "Ajouter à la suite",
+    elaborateAgain: "Préciser et relancer",
+    elaborateDiscard: "Écarter",
+    elaborateSaveHint: "La section change dans l'éditeur : relisez-la puis enregistrez.",
     intro:
       "Chaque activité planifiée peut avoir ses TdR : proposés par Tracéo à partir du cadre logique, du budget et des documents, puis relus, soumis et approuvés.",
     none: "Pas de TdR",
@@ -1507,6 +1519,7 @@ export const fr = {
     purposes: {
       logframe_extraction: "Extraction du cadre logique",
       tor_generation: "Rédaction de TdR",
+      tor_elaboration: "Sections de TdR approfondies",
       report_generation: "Rapports d'activité",
       periodic_generation: "Rapports périodiques",
       feedback_classification: "Classement des retours",
@@ -1605,13 +1618,17 @@ export const fr = {
   },
   templates: {
     title: "Modèles de documents",
+    sourceDocument:
+      "Document modèle « {{name}} » : Tracéo en reprend la structure et le fond (contenus types, approches, politiques, formulations), adaptés à chaque document.",
+    removeSource: "Retirer le document",
+    withSource: "Document modèle",
     import: "Téléverser un document modèle",
     importing: "Lecture du document…",
     importFile: "Document modèle : {{kind}}",
     proposal:
-      "Tracéo vous propose ce modèle à partir de « {{name}} » : {{count}} sections reprises de ses titres, avec son contenu type comme consigne. Relisez, ajustez puis enregistrez.",
+      "Tracéo vous propose ce modèle à partir de « {{name}} » : {{count}} sections reprises de ses titres, avec son contenu type comme consigne ; son texte est gardé pour que Tracéo en reprenne aussi le fond. Relisez, ajustez puis enregistrez.",
     importHint:
-      "Word (.docx), PDF texte ou .txt dont les parties ont des titres. Seul le texte est lu ; le fichier n'est pas gardé.",
+      "Word (.docx), PDF texte ou .txt dont les parties ont des titres. Seul le texte est gardé, pas le fichier.",
     intro:
       "Sections, consignes de rédaction pour Tracéo et mise en page des TdR et des rapports. Un modèle rattaché à un bailleur s'applique aux projets de ce bailleur ; sinon, le modèle par défaut de l'organisation, puis les sections intégrées.",
     kinds: {
@@ -1754,6 +1771,7 @@ export const fr = {
     "ai.proposal_applied": "Proposition de Tracéo appliquée",
     "ai.proposal_rejected": "Proposition de Tracéo rejetée",
     "ai.tor_generation_started": "Proposition de TdR par Tracéo lancée",
+    "ai.tor_elaboration_started": "Section de TdR approfondie par Tracéo",
     "tor.created": "TdR créés",
     "tor.generated": "TdR rédigés par Tracéo",
     "tor.updated": "TdR modifiés",
