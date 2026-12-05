@@ -90,6 +90,9 @@ export const fr = {
     aiHint:
       "Désactivée, aucun texte de l'espace n'est envoyé à Anthropic ni à Voyage AI. Les listes de présence ne leur sont jamais envoyées.",
     smsAck: "Accusé de réception par SMS ou WhatsApp",
+    memberTracking: "Suivi des engagements des membres",
+    memberTrackingHint:
+      "Chacun voit ses activités, valeurs et retours tenus à temps ; l'administrateur et le chef de projet voient ceux de leurs équipes. Ni note ni classement ; chaque consultation de la fiche d'autrui est inscrite au journal.",
     smsAckHint:
       "La personne qui écrit reçoit sa référence et une phrase sur l'usage de ses données.",
     retention: "Conservation des retours clôturés (mois)",
@@ -285,6 +288,7 @@ export const fr = {
     noAudit: "Aucune activité enregistrée.",
   },
   nav: {
+    commitments: "Engagements",
     myDay: "Ma journée",
     fieldHome: "Mes saisies",
     audit: "Journal d'audit",
@@ -1932,6 +1936,32 @@ export const fr = {
       privacy: "Les réglages de confidentialité sont gérés par l'administrateur.",
       audit: "Le journal d'audit est réservé à l'administrateur.",
     },
+  },
+  commitments: {
+    titleOwn: "Mes engagements",
+    titleTeam: "Engagements de l'équipe",
+    intro:
+      "Ce qui a été confié et ce qui a été tenu sur la période, pour organiser le travail et repérer qui a besoin d'appui. Ni note ni classement.",
+    visibility:
+      "Chacun voit sa propre fiche ; l'administrateur et le chef de projet voient celles de leurs équipes. Chaque consultation de la fiche d'autrui est inscrite au journal.",
+    disabled: "Le suivi des engagements est désactivé pour cet espace (page Données personnelles).",
+    period: "Période",
+    days: "{{count}} derniers jours",
+    nothing: "Rien n'a encore été confié sur la période.",
+    activities: "Activités",
+    onTime: "à temps",
+    late: "terminées en retard",
+    overdue: "en retard",
+    ongoing: "en cours",
+    delay: "retard moyen : {{days}} j",
+    indicators: "Valeurs d'indicateurs",
+    entered: "{{entered}} saisies sur {{due}} attendues",
+    feedback: "Retours attribués",
+    produced: "Productions",
+    executions: "exécutions",
+    tors: "TdR soumis",
+    reports: "rapports soumis",
+    member: "Membre",
   },
   myDay: {
     title: "Bonjour {{name}}",

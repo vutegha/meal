@@ -108,6 +108,39 @@
         "title": "ActivityBudget",
         "type": "object"
       },
+      "ActivityCommitments": {
+        "properties": {
+          "average_delay_days": {
+            "title": "Average Delay Days",
+            "type": "number"
+          },
+          "late": {
+            "title": "Late",
+            "type": "integer"
+          },
+          "on_time": {
+            "title": "On Time",
+            "type": "integer"
+          },
+          "ongoing": {
+            "title": "Ongoing",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "on_time",
+          "late",
+          "overdue",
+          "ongoing",
+          "average_delay_days"
+        ],
+        "title": "ActivityCommitments",
+        "type": "object"
+      },
       "ActivityRuns": {
         "description": "Bilan des exécutions d'une activité, calculé par la base (tableau de bord, chronogramme).",
         "properties": {
@@ -2649,6 +2682,39 @@
         "title": "CheckoutOut",
         "type": "object"
       },
+      "CommitmentsOut": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/MemberCommitments"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled",
+          "period_start",
+          "period_end",
+          "members"
+        ],
+        "title": "CommitmentsOut",
+        "type": "object"
+      },
       "DashboardOptions": {
         "properties": {
           "locations": {
@@ -4818,6 +4884,29 @@
         "title": "FeedbackClassifyIn",
         "type": "object"
       },
+      "FeedbackCommitments": {
+        "properties": {
+          "late": {
+            "title": "Late",
+            "type": "integer"
+          },
+          "on_time": {
+            "title": "On Time",
+            "type": "integer"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "on_time",
+          "late",
+          "overdue"
+        ],
+        "title": "FeedbackCommitments",
+        "type": "object"
+      },
       "FeedbackIn": {
         "properties": {
           "activity_id": {
@@ -6084,6 +6173,24 @@
           "until"
         ],
         "title": "HeadOfficeChange",
+        "type": "object"
+      },
+      "IndicatorCommitments": {
+        "properties": {
+          "due": {
+            "title": "Due",
+            "type": "integer"
+          },
+          "entered": {
+            "title": "Entered",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "due",
+          "entered"
+        ],
+        "title": "IndicatorCommitments",
         "type": "object"
       },
       "IndicatorIn": {
@@ -8014,6 +8121,46 @@
           "created_at"
         ],
         "title": "MemberAddedOut",
+        "type": "object"
+      },
+      "MemberCommitments": {
+        "properties": {
+          "activities": {
+            "$ref": "#/components/schemas/ActivityCommitments"
+          },
+          "feedback": {
+            "$ref": "#/components/schemas/FeedbackCommitments"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "indicators": {
+            "$ref": "#/components/schemas/IndicatorCommitments"
+          },
+          "produced": {
+            "$ref": "#/components/schemas/Production"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "full_name",
+          "role",
+          "activities",
+          "indicators",
+          "feedback",
+          "produced"
+        ],
+        "title": "MemberCommitments",
         "type": "object"
       },
       "MemberIn": {
@@ -10035,6 +10182,11 @@
             "title": "Feedback Retention Months",
             "type": "integer"
           },
+          "member_tracking": {
+            "default": true,
+            "title": "Member Tracking",
+            "type": "boolean"
+          },
           "privacy_contact": {
             "maxLength": 200,
             "title": "Privacy Contact",
@@ -10080,6 +10232,17 @@
             ],
             "title": "Feedback Retention Months"
           },
+          "member_tracking": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Member Tracking"
+          },
           "privacy_contact": {
             "anyOf": [
               {
@@ -10105,6 +10268,29 @@
           }
         },
         "title": "PrivacyUpdate",
+        "type": "object"
+      },
+      "Production": {
+        "properties": {
+          "executions": {
+            "title": "Executions",
+            "type": "integer"
+          },
+          "reports": {
+            "title": "Reports",
+            "type": "integer"
+          },
+          "tors": {
+            "title": "Tors",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "executions",
+          "tors",
+          "reports"
+        ],
+        "title": "Production",
         "type": "object"
       },
       "ProgressIn": {
@@ -17674,6 +17860,67 @@
         "summary": "Close",
         "tags": [
           "organisations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/commitments": {
+      "get": {
+        "description": "Engagements tenus par les membres visibles : soi-même, et pour l'administrateur ou le\nchef de projet, les membres de ses équipes. Ni note ni classement.",
+        "operationId": "member_commitments_api_v1_orgs__org_id__commitments_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 90,
+              "maximum": 365,
+              "minimum": 30,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommitmentsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Member Commitments",
+        "tags": [
+          "notifications"
         ]
       }
     },

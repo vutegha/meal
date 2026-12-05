@@ -1289,6 +1289,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/commitments": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Member Commitments
+     * @description Engagements tenus par les membres visibles : soi-même, et pour l'administrateur ou le
+     *     chef de projet, les membres de ses équipes. Ni note ni classement.
+     */
+    get: operations["member_commitments_api_v1_orgs__org_id__commitments_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/dashboard": {
     parameters: {
       query?: never;
@@ -3424,6 +3445,19 @@ export interface components {
       /** Title */
       title: string;
     };
+    /** ActivityCommitments */
+    ActivityCommitments: {
+      /** Average Delay Days */
+      average_delay_days: number;
+      /** Late */
+      late: number;
+      /** On Time */
+      on_time: number;
+      /** Ongoing */
+      ongoing: number;
+      /** Overdue */
+      overdue: number;
+    };
     /**
      * ActivityRuns
      * @description Bilan des exécutions d'une activité, calculé par la base (tableau de bord, chronogramme).
@@ -4358,6 +4392,23 @@ export interface components {
       payment: components["schemas"]["PaymentOut"];
       subscription: components["schemas"]["SubscriptionOut"];
     };
+    /** CommitmentsOut */
+    CommitmentsOut: {
+      /** Enabled */
+      enabled: boolean;
+      /** Members */
+      members: components["schemas"]["MemberCommitments"][];
+      /**
+       * Period End
+       * Format: date
+       */
+      period_end: string;
+      /**
+       * Period Start
+       * Format: date
+       */
+      period_start: string;
+    };
     /** DashboardOptions */
     DashboardOptions: {
       /** Locations */
@@ -5183,6 +5234,15 @@ export interface components {
       /** Description */
       description: string;
     };
+    /** FeedbackCommitments */
+    FeedbackCommitments: {
+      /** Late */
+      late: number;
+      /** On Time */
+      on_time: number;
+      /** Overdue */
+      overdue: number;
+    };
     /** FeedbackIn */
     FeedbackIn: {
       /** Activity Id */
@@ -5645,6 +5705,13 @@ export interface components {
        * Format: date
        */
       until: string;
+    };
+    /** IndicatorCommitments */
+    IndicatorCommitments: {
+      /** Due */
+      due: number;
+      /** Entered */
+      entered: number;
     };
     /** IndicatorIn */
     IndicatorIn: {
@@ -6229,6 +6296,22 @@ export interface components {
       invite_path?: string | null;
       role: components["schemas"]["Role"];
       user: components["schemas"]["MemberUserOut"];
+    };
+    /** MemberCommitments */
+    MemberCommitments: {
+      activities: components["schemas"]["ActivityCommitments"];
+      feedback: components["schemas"]["FeedbackCommitments"];
+      /** Full Name */
+      full_name: string;
+      indicators: components["schemas"]["IndicatorCommitments"];
+      produced: components["schemas"]["Production"];
+      /** Role */
+      role: string;
+      /**
+       * User Id
+       * Format: uuid
+       */
+      user_id: string;
     };
     /** MemberIn */
     MemberIn: {
@@ -7022,6 +7105,11 @@ export interface components {
       ai_enabled: boolean;
       /** Feedback Retention Months */
       feedback_retention_months: number;
+      /**
+       * Member Tracking
+       * @default true
+       */
+      member_tracking: boolean;
       /** Privacy Contact */
       privacy_contact: string;
       /** Sms Acknowledgement */
@@ -7033,10 +7121,21 @@ export interface components {
       ai_enabled?: boolean | null;
       /** Feedback Retention Months */
       feedback_retention_months?: number | null;
+      /** Member Tracking */
+      member_tracking?: boolean | null;
       /** Privacy Contact */
       privacy_contact?: string | null;
       /** Sms Acknowledgement */
       sms_acknowledgement?: boolean | null;
+    };
+    /** Production */
+    Production: {
+      /** Executions */
+      executions: number;
+      /** Reports */
+      reports: number;
+      /** Tors */
+      tors: number;
     };
     /**
      * ProgressIn
@@ -11000,6 +11099,39 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  member_commitments_api_v1_orgs__org_id__commitments_get: {
+    parameters: {
+      query?: {
+        days?: number;
+      };
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CommitmentsOut"];
+        };
       };
       /** @description Validation Error */
       422: {

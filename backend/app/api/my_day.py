@@ -1,13 +1,16 @@
 """« Ma journée » de la personne connectée dans une organisation."""
 
 from datetime import date, timedelta
+from typing import Annotated
+from uuid import UUID
 
-from fastapi import APIRouter, Response, status
+from fastapi import APIRouter, Query, Response, status
 from sqlalchemy.dialects.postgresql import insert
 
 from app.api.deps import AnyMember, SessionDep
-from app.models import DaySnooze
-from app.schemas.notification import MyDayOut, SnoozeIn
+from app.models import DaySnooze, Organization
+from app.schemas.notification import CommitmentsOut, MyDayOut, SnoozeIn
+from app.services import audit, commitments
 from app.services import my_day as svc
 
 router = APIRouter(prefix="/orgs/{org_id}/my-day", tags=["notifications"])
@@ -38,3 +41,39 @@ async def snooze(body: SnoozeIn, member: AnyMember, session: SessionDep) -> Resp
     )
     await session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+commitments_router = APIRouter(prefix="/orgs/{org_id}/commitments", tags=["notifications"])
+
+
+@commitments_router.get("", response_model=CommitmentsOut)
+async def member_commitments(
+    org_id: UUID,
+    member: AnyMember,
+    session: SessionDep,
+    days: Annotated[int, Query(ge=30, le=365)] = commitments.DEFAULT_DAYS,
+) -> CommitmentsOut:
+    """Engagements tenus par les membres visibles : soi-même, et pour l'administrateur ou le
+    chef de projet, les membres de ses équipes. Ni note ni classement."""
+    today = date.today()
+    start = today - timedelta(days=days)
+    org = await session.get_one(Organization, org_id)
+    if not org.member_tracking:
+        return CommitmentsOut(enabled=False, period_start=start, period_end=today, members=[])
+    visible = await commitments.visible_members(session, member)
+    rows = await commitments.sheets(session, org_id, visible, today, days)
+    if visible - {member.user_id}:
+        # Consulter la fiche d'autres personnes est tracé.
+        audit.record(
+            session,
+            organization_id=org_id,
+            actor_id=member.user_id,
+            action="commitments.viewed",
+            entity_type="organization",
+            entity_id=org_id,
+            data={"members": len(visible), "days": days},
+        )
+        await session.commit()
+    return CommitmentsOut.model_validate(
+        {"enabled": True, "period_start": start, "period_end": today, "members": rows}
+    )

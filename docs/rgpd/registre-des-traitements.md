@@ -149,6 +149,24 @@ e-mail, ni contenu saisi.
   accepté dans *Mon compte* et si SMTP est configuré.
 - **Durée** : 90 jours après lecture, un an au plus (purge nocturne).
 
+## 9. Suivi des engagements des membres
+
+- **Finalité** : organiser le travail et repérer qui a besoin d'appui (activités confiées
+  terminées à temps ou en retard, valeurs d'indicateur saisies, retours attribués traités dans
+  le délai, productions). Pas de sanction, pas de note globale, pas de classement, aucune
+  décision automatique.
+- **Base légale** : intérêt légitime de l'organisation (pilotage des projets), après
+  information des membres.
+- **Personnes** : membres de l'espace.
+- **Données** : compteurs calculés à la lecture à partir des données des projets, sur 30 à
+  365 jours ; rien n'est stocké en plus.
+- **Destinataires** : la personne elle-même ; l'administrateur et le chef de projet pour les
+  membres de leurs équipes. Chaque consultation de la fiche d'autrui est inscrite au journal
+  (`commitments.viewed`).
+- **Durée** : sans objet (aucune donnée propre) ; l'administrateur peut couper le suivi dans
+  *Données personnelles*.
+- **Information** : `[note d'information aux membres de l'équipe, à diffuser avant activation]`.
+
 ## Exercice des droits
 
 Accès, rectification, effacement : page *Données personnelles*, « Demande d'une personne »
