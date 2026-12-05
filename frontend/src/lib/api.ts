@@ -1356,6 +1356,8 @@ export const periodicApi = {
     request<TorVersion[]>(`${periodicPath(orgId, projectId, reportId)}/versions`),
   exportPath: (orgId: string, projectId: string, reportId: string, format: "docx" | "pdf") =>
     `${periodicPath(orgId, projectId, reportId)}/export.${format}`,
+  evidencePath: (orgId: string, projectId: string, reportId: string) =>
+    `${periodicPath(orgId, projectId, reportId)}/evidence.zip`,
 };
 
 // --- Plaintes et retours, leçons apprises (étape 7) -----------------------------------

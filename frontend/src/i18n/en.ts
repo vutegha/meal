@@ -814,6 +814,20 @@ export const en: Messages = {
     back: "All reports",
     running: "Drafting the report, this can take a minute…",
     refresh: "Recompute tables",
+    monthly: {
+      title: "Monthly report",
+      intro:
+        "At the start of each month, Tracéo prepares a draft report for the past month for every project and alerts the monitoring team. Tracéo then offers to draft its text, which you review before submitting it.",
+      contents: {
+        done: "What was done during the month",
+        results: "Results achieved",
+        indicators: "Contribution to indicators",
+        evidence: "Supporting evidence (reports, photos, attendance lists, data)",
+      },
+      prepare: "Prepare the {{month}} report",
+      open: "Open the {{month}} report",
+      evidence: "Supporting evidence (ZIP)",
+    },
   },
   feedback: {
     trends: {

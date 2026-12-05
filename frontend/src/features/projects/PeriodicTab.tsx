@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Button, Card, ErrorText, Field, Select } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
 import { lastPeriod } from "@/lib/accountability";
-import { PERIODIC_KINDS, type PeriodicKind, periodicApi, type Project } from "@/lib/api";
+import { download, PERIODIC_KINDS, type PeriodicKind, periodicApi, type Project } from "@/lib/api";
 import { permissions } from "@/lib/permissions";
 import { periodicListQuery, periodicQuery, templatesQuery } from "@/lib/queries";
 
@@ -17,7 +17,7 @@ import { JobProgress } from "./JobProgress";
 import { TranslateButton } from "./TranslateButton";
 import { useJob } from "./useJob";
 
-const COMPUTED = new Set(["activites", "indicateurs", "budget"]);
+const COMPUTED = new Set(["activites", "indicateurs", "budget", "preuves"]);
 
 type Tracker = ReturnType<typeof useJob>;
 
@@ -34,8 +34,8 @@ function NewPeriodic({
   const { orgId } = useCurrentOrg();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [kind, setKind] = useState<PeriodicKind>("quarterly");
-  const [[start, end], setPeriod] = useState(() => lastPeriod("quarterly", project));
+  const [kind, setKind] = useState<PeriodicKind>("monthly");
+  const [[start, end], setPeriod] = useState(() => lastPeriod("monthly", project));
   const [instructions, setInstructions] = useState("");
   const [withAi, setWithAi] = useState(true);
   const [templateId, setTemplateId] = useState("");
@@ -138,6 +138,72 @@ function NewPeriodic({
         </Button>
       </div>
     </form>
+  );
+}
+
+/** Rapport mensuel du mois écoulé : préparé automatiquement en début de mois, ou à la
+ * demande ici (tableaux, contribution aux indicateurs, pièces justificatives, puis texte
+ * proposé par Tracéo). */
+function MonthlyCard({ project, tracker }: { project: Project; tracker: Tracker }) {
+  const { t, i18n } = useTranslation();
+  const { orgId, role } = useCurrentOrg();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const reports = useQuery(periodicListQuery(orgId, project.id));
+  const [start, end] = lastPeriod("monthly", project);
+  const month = new Intl.DateTimeFormat(i18n.language, {
+    month: "long",
+    year: "numeric",
+  }).format(new Date(`${start}T12:00:00`));
+  const existing = reports.data?.find(
+    (r) => r.kind === "monthly" && r.period_start <= end && r.period_end >= start,
+  );
+  const open = (id: string) => navigate({ to: ".", search: { tab: "reports", periodic: id } });
+  const prepare = useMutation({
+    mutationFn: async () => {
+      const report = await periodicApi.create(orgId, project.id, {
+        kind: "monthly",
+        period_start: start,
+        period_end: end,
+        instructions: "",
+      });
+      tracker.start(await periodicApi.generate(orgId, project.id, report.id));
+      return report;
+    },
+    onSuccess: async (report) => {
+      await queryClient.invalidateQueries({
+        queryKey: periodicListQuery(orgId, project.id).queryKey,
+      });
+      await open(report.id);
+    },
+  });
+  return (
+    <Card title={t("periodic.monthly.title")}>
+      <p className="mb-3 text-sm text-slate-600">{t("periodic.monthly.intro")}</p>
+      <ul className="mb-3 grid gap-1 text-sm text-slate-700 sm:grid-cols-2">
+        {(["done", "results", "indicators", "evidence"] as const).map((key) => (
+          <li key={key} className="flex gap-2">
+            <span aria-hidden className="text-brand-700">
+              ✓
+            </span>
+            {t(`periodic.monthly.contents.${key}`)}
+          </li>
+        ))}
+      </ul>
+      <ErrorText error={prepare.error} />
+      {existing ? (
+        <Button variant="ghost" onClick={() => open(existing.id)}>
+          {t("periodic.monthly.open", { month })}
+        </Button>
+      ) : (
+        permissions.plan(role) &&
+        !reports.isPending && (
+          <Button onClick={() => prepare.mutate()} disabled={prepare.isPending}>
+            {t("periodic.monthly.prepare", { month })}
+          </Button>
+        )
+      )}
+    </Card>
   );
 }
 
@@ -252,6 +318,7 @@ function PeriodicView({
                 <Button variant="ghost" onClick={() => refresh.mutate()} disabled={busy}>
                   ↻ {t("periodic.refresh")}
                 </Button>
+                {doc.kind === "monthly" && <EvidenceButton project={project} reportId={doc.id} />}
                 <TranslateButton
                   orgId={orgId}
                   projectId={project.id}
@@ -267,6 +334,26 @@ function PeriodicView({
   );
 }
 
+function EvidenceButton({ project, reportId }: { project: Project; reportId: string }) {
+  const { t } = useTranslation();
+  const { orgId } = useCurrentOrg();
+  const zip = useMutation({
+    mutationFn: () =>
+      download(
+        periodicApi.evidencePath(orgId, project.id, reportId),
+        `Rapport-mensuel-${project.code}-pieces.zip`,
+      ),
+  });
+  return (
+    <>
+      <Button variant="ghost" onClick={() => zip.mutate()} disabled={zip.isPending}>
+        ⇩ {t("periodic.monthly.evidence")}
+      </Button>
+      <ErrorText error={zip.error} />
+    </>
+  );
+}
+
 export function PeriodicTab({ project }: { project: Project }) {
   const { periodic } = useSearch({ from: "/orgs/$orgId/projects/$projectId" });
   const { orgId } = useCurrentOrg();
@@ -275,6 +362,9 @@ export function PeriodicTab({ project }: { project: Project }) {
   return periodic ? (
     <PeriodicView project={project} reportId={periodic} tracker={tracker} />
   ) : (
-    <PeriodicList project={project} tracker={tracker} />
+    <div className="space-y-4">
+      <MonthlyCard project={project} tracker={tracker} />
+      <PeriodicList project={project} tracker={tracker} />
+    </div>
   );
 }

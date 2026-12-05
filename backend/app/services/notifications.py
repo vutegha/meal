@@ -35,6 +35,7 @@ from app.models import (
     NodeLevel,
     Notification,
     Organization,
+    PeriodicKind,
     PeriodicReport,
     Project,
     ProjectMember,
@@ -46,8 +47,8 @@ from app.models import (
     TorStatus,
     User,
 )
+from app.services import audit, mailer, messaging, sms
 from app.services import feedback as fb
-from app.services import mailer, messaging, sms
 
 # Rappel « à rendre bientôt » d'un retour : la veille et le jour de l'échéance.
 FEEDBACK_DUE_SOON_DAYS = 1
@@ -88,6 +89,7 @@ KINDS: dict[str, str] = {
     "activity_overdue_escalated": "schedule",
     "indicator_value_due": "indicators",
     "periodic_report_due": "reports",
+    "monthly_report_ready": "reports",
     "tor_review_pending": "tor",
     "report_review_pending": "execution",
     "periodic_review_pending": "reports",
@@ -454,6 +456,7 @@ async def _periodic_reminders(
         await session.scalars(
             select(PeriodicReport.project_id).where(
                 PeriodicReport.project_id.in_(concerned),
+                PeriodicReport.kind != PeriodicKind.MONTHLY,
                 PeriodicReport.period_end >= start,
                 PeriodicReport.period_start <= end,
             )
@@ -476,6 +479,87 @@ async def _periodic_reminders(
             },
             dedup_key=f"periodic_report_due:{project.id}:{end.isoformat()}",
             project_id=project.id,
+        )
+    return created
+
+
+MONTHLY_WINDOW_DAYS = 5
+
+
+async def _monthly_reports(
+    session: AsyncSession, org: Organization, projects: dict[UUID, Project], today: date
+) -> int:
+    """Du 1er au 5 du mois : prépare en brouillon le rapport mensuel du mois écoulé de chaque
+    projet actif (tableaux, contribution aux indicateurs, pièces justificatives) et prévient
+    l'équipe de suivi du projet. Tracéo ne rédige le texte qu'à la demande (coût maîtrisé)."""
+    from app.services import billing
+    from app.services import periodic as periodic_svc
+
+    if today.day > MONTHLY_WINDOW_DAYS or not projects:
+        return 0
+    sub = await billing.get_subscription(session, org.id)
+    if (
+        "periodic_reports" not in billing.features_of(sub)
+        or billing.effective_status(sub) == "expired"
+    ):
+        return 0
+    start, end = periodic_svc.previous_month(today)
+    concerned = {
+        pid: p
+        for pid, p in projects.items()
+        if (p.start_date is None or p.start_date <= end)
+        and (p.end_date is None or p.end_date >= start)
+    }
+    if not concerned:
+        return 0
+    covered = set(
+        await session.scalars(
+            select(PeriodicReport.project_id).where(
+                PeriodicReport.project_id.in_(concerned),
+                PeriodicReport.kind == PeriodicKind.MONTHLY,
+                PeriodicReport.period_start <= end,
+                PeriodicReport.period_end >= start,
+            )
+        )
+    )
+    planners = await members_with_roles(session, org.id, PLANNERS)
+    teams = await project_teams(session, concerned)
+    created = 0
+    for project in concerned.values():
+        if project.id in covered:
+            continue
+        report = await periodic_svc.create_report(
+            session,
+            project,
+            kind=PeriodicKind.MONTHLY,
+            start=start,
+            end=end,
+            created_by=None,
+            note="Préparé automatiquement en fin de mois",
+        )
+        audit.record(
+            session,
+            organization_id=org.id,
+            actor_id=None,
+            action="periodic.created",
+            entity_type="periodic_report",
+            entity_id=report.id,
+            data={"title": report.title, "automatic": True},
+        )
+        created += await notify(
+            session,
+            organization_id=org.id,
+            user_ids=in_team(planners, teams.get(project.id, set())),
+            kind="monthly_report_ready",
+            data={
+                "project_code": project.code,
+                "period_start": start.isoformat(),
+                "period_end": end.isoformat(),
+                "title": report.title[:200],
+            },
+            dedup_key=f"monthly_report_ready:{project.id}:{end.isoformat()}",
+            project_id=project.id,
+            entity_id=report.id,
         )
     return created
 
@@ -547,6 +631,7 @@ async def run_reminders(
         created += await _activity_reminders(session, org, projects, today)
         created += await _indicator_reminders(session, org, projects, today)
         created += await _periodic_reminders(session, org, projects, today)
+        created += await _monthly_reports(session, org, projects, today)
         created += await _review_reminders(session, org, projects, now)
     return created
 
@@ -689,6 +774,16 @@ def render(kind: str, data: dict[str, Any], language: str) -> str:
         case "periodic_report_due":
             return tr(
                 "{project} : aucun rapport ne couvre le trimestre du {start} au {end}.",
+                language,
+                project=project,
+                start=d.get("period_start", ""),
+                end=d.get("period_end", ""),
+            )
+        case "monthly_report_ready":
+            return tr(
+                "{project} : le rapport mensuel du {start} au {end} est prêt en brouillon, avec "
+                "ses tableaux et ses pièces justificatives. Tracéo vous propose d'en rédiger le "
+                "texte.",
                 language,
                 project=project,
                 start=d.get("period_start", ""),

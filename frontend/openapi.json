@@ -25472,6 +25472,73 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/periodic-reports/{report_id}/evidence.zip": {
+      "get": {
+        "description": "Le rapport en PDF et toutes ses pièces justificatives (photos avec consentement).",
+        "operationId": "export_evidence_api_v1_orgs__org_id__projects__project_id__periodic_reports__report_id__evidence_zip_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Evidence",
+        "tags": [
+          "rapports périodiques"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/projects/{project_id}/periodic-reports/{report_id}/export.{fmt}": {
       "get": {
         "operationId": "export_periodic_api_v1_orgs__org_id__projects__project_id__periodic_reports__report_id__export__fmt__get",

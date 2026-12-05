@@ -1,9 +1,12 @@
 """Rapports périodiques et bailleur : agrégation des rapports d'activité, des indicateurs, du
 budget, des retours communautaires et des leçons apprises sur une période."""
 
+import asyncio
+import zipfile
 from collections import Counter, defaultdict
-from datetime import date
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
+from io import BytesIO
 from typing import Any
 from uuid import UUID
 
@@ -12,15 +15,20 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.types import Date
 
 from app.core.config import get_settings
-from app.documents.render import RenderedDocument, Section
+from app.documents.render import Figure, RenderedDocument, Section
+from app.documents.storage import get_storage
 from app.i18n import tr
 from app.llm.client import LLMError
 from app.llm.prompts import periodic_report as prompt
 from app.models import (
     ActivityExecution,
     BudgetLine,
+    CollectionForm,
+    Evidence,
+    EvidenceKind,
     Expense,
     FeedbackEntry,
+    FormSubmission,
     Job,
     Lesson,
     LogframeNode,
@@ -39,7 +47,7 @@ from app.services import feedback as fb
 from app.services import projects as svc
 from app.services.ai import call_structured
 from app.services.report import COMPUTED as REPORT_COMPUTED
-from app.services.report import STATUS_LABELS, check_refs
+from app.services.report import MAX_FIGURES, STATUS_LABELS, _to_jpeg, check_refs
 from app.services.tor import fmt, to_complete
 
 PERIODIC_SECTIONS: list[tuple[str, str]] = [
@@ -54,7 +62,41 @@ PERIODIC_SECTIONS: list[tuple[str, str]] = [
     ("lecons", "Leçons apprises"),
     ("perspectives", "Perspectives pour la période suivante"),
 ]
-COMPUTED = {"activites", "indicateurs", "budget"}
+# Rapport mensuel : ce qui a été fait, les résultats atteints, la contribution aux indicateurs
+# et les pièces justificatives du mois.
+MONTHLY_SECTIONS: list[tuple[str, str]] = [
+    ("resume", "Résumé du mois"),
+    ("activites", "Ce qui a été fait : activités du mois"),
+    ("resultats", "Résultats atteints"),
+    ("indicateurs", "Contribution aux indicateurs"),
+    ("budget", "Exécution budgétaire du mois"),
+    ("redevabilite", "Redevabilité : plaintes et retours"),
+    ("difficultes", "Difficultés rencontrées et mesures prises"),
+    ("preuves", "Pièces justificatives"),
+    ("perspectives", "Prévisions pour le mois suivant"),
+]
+COMPUTED = {"activites", "indicateurs", "budget", "preuves"}
+MONTHS = {
+    "fr": [
+        "janvier", "février", "mars", "avril", "mai", "juin",
+        "juillet", "août", "septembre", "octobre", "novembre", "décembre",
+    ],
+    "en": [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December",
+    ],
+}  # fmt: skip
+EVIDENCE_LABELS = {
+    EvidenceKind.REPORT: "Rapport",
+    EvidenceKind.MINUTES: "Procès-verbal",
+    EvidenceKind.ATTENDANCE: "Liste de présence",
+    EvidenceKind.PHOTO: "Photo",
+    EvidenceKind.AUDIO: "Enregistrement audio",
+    EvidenceKind.VIDEO: "Vidéo",
+    EvidenceKind.OTHER: "Autre pièce",
+}
+# Archive des pièces justificatives : au-delà, les fichiers sont seulement listés.
+MAX_ZIP_BYTES = 150 * 1024 * 1024
 KIND_LABELS = {
     PeriodicKind.MONTHLY: "Rapport mensuel",
     PeriodicKind.QUARTERLY: "Rapport trimestriel",
@@ -78,7 +120,39 @@ def day(value: date) -> str:
     return value.strftime("%d/%m/%Y")
 
 
+def month_bounds(day_in_month: date) -> tuple[date, date]:
+    start = day_in_month.replace(day=1)
+    end = (start + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+    return start, end
+
+
+def previous_month(today: date) -> tuple[date, date]:
+    return month_bounds(today.replace(day=1) - timedelta(days=1))
+
+
+def month_name(value: date, language: str = "fr") -> str:
+    names = MONTHS["en" if language == "en" else "fr"]
+    return f"{names[value.month - 1]} {value.year}"
+
+
+def sections_for(kind: PeriodicKind) -> list[tuple[str, str]]:
+    return MONTHLY_SECTIONS if kind == PeriodicKind.MONTHLY else PERIODIC_SECTIONS
+
+
+async def plan_for(
+    session: AsyncSession, project: Project, kind: PeriodicKind, template_id: UUID | None
+) -> templates.Plan:
+    """Sections du rapport ; un rapport mensuel garde toujours ses pièces justificatives, même
+    avec un modèle de l'organisation qui ne les prévoit pas."""
+    plan = await templates.resolve(session, project, "periodic", sections_for(kind), template_id)
+    if kind == PeriodicKind.MONTHLY and all(key != "preuves" for key, _, _ in plan.sections):
+        plan.sections.append(("preuves", tr("Pièces justificatives", project.language), ""))
+    return plan
+
+
 def default_title(kind: PeriodicKind, start: date, end: date, language: str = "fr") -> str:
+    if kind == PeriodicKind.MONTHLY and (start, end) == month_bounds(start):
+        return tr("Rapport mensuel de {month}", language, month=month_name(start, language))
     return tr(
         "{kind} du {start} au {end}",
         language,
@@ -269,16 +343,293 @@ async def budget_markdown(session: AsyncSession, project: Project, start: date, 
 
 
 async def computed_sections(
-    session: AsyncSession, project: Project, start: date, end: date
+    session: AsyncSession,
+    project: Project,
+    start: date,
+    end: date,
+    kind: PeriodicKind = PeriodicKind.QUARTERLY,
 ) -> dict[str, str]:
     executions = await executions_in(session, project, start, end)
     nodes = {n.id: n for n in await svc.list_nodes(session, project.id)}
     reports = await reports_for(session, executions)
-    return {
+    computed = {
         "activites": activities_markdown(executions, nodes, reports, project.language),
-        "indicateurs": await indicators_markdown(session, project, start, end),
         "budget": await budget_markdown(session, project, start, end),
     }
+    if kind == PeriodicKind.MONTHLY:
+        computed["indicateurs"] = await contribution_markdown(
+            session, project, start, end, executions, nodes
+        )
+        computed["preuves"] = await evidence_markdown(
+            session, project, start, end, executions, nodes, reports
+        )
+    else:
+        computed["indicateurs"] = await indicators_markdown(session, project, start, end)
+    return computed
+
+
+def _execution_label(
+    execution: ActivityExecution, nodes: dict[UUID, LogframeNode], with_date: bool = True
+) -> str:
+    activity = nodes.get(execution.activity_id)
+    label = f"{activity.code} {execution.title or activity.title}" if activity else execution.title
+    label = label.strip() or "?"
+    return f"{label} ({day(execution.start_date)})" if with_date else label
+
+
+async def contribution_markdown(
+    session: AsyncSession,
+    project: Project,
+    start: date,
+    end: date,
+    executions: list[ActivityExecution],
+    nodes: dict[UUID, LogframeNode],
+) -> str:
+    """Apport du mois à chaque indicateur, avec la provenance de chaque valeur (exécution
+    d'activité ou source saisie), pour relier les résultats à leurs preuves."""
+    lang = project.language
+    indicators = await svc.list_indicators(session, project.id, with_values=True)
+    if not indicators:
+        return tr("[À compléter : aucun indicateur n'est défini pour ce projet.]", lang)
+    by_id = {e.id: e for e in executions}
+    missing = [e for e in {v.execution_id for i in indicators for v in i.values} if e]
+    missing = [e for e in missing if e not in by_id]
+    if missing:
+        for execution in await session.scalars(
+            select(ActivityExecution).where(ActivityExecution.id.in_(missing))
+        ):
+            by_id[execution.id] = execution
+
+    def show(value: Decimal | None) -> str:
+        return fmt(value, language=lang) if value is not None else "–"
+
+    rows = [
+        tr(
+            "| Code | Indicateur | Apport du mois | Cumul | Cible | Atteinte | Provenance |",
+            lang,
+        ),
+        "|---|---|---|---|---|---|---|",
+    ]
+    silent = 0
+    for indicator in indicators:
+        in_month = [
+            v for v in indicator.values if start <= v.period_end <= end and not v.disaggregation
+        ]
+        to_date = [v for v in indicator.values if v.period_end <= end]
+        month_value, _ = svc.achievement(indicator, in_month)
+        cumul, rate = svc.achievement(indicator, to_date)
+        percent = f"{fmt(Decimal(str(rate)) * 100, 0, lang)} %" if rate is not None else "–"
+        origins: list[str] = []
+        for value in in_month:
+            if value.execution_id and value.execution_id in by_id:
+                origin = _execution_label(by_id[value.execution_id], nodes)
+            else:
+                origin = value.source.strip()[:80] or tr("saisie directe", lang)
+            if origin not in origins:
+                origins.append(origin)
+        if not in_month:
+            silent += 1
+        unit = indicator.unit or tr("unité ?", lang)
+        rows.append(
+            f"| {indicator.code or '–'} | {indicator.name} ({unit}) | {show(month_value)} "
+            f"| {show(cumul)} | {show(indicator.target)} | {percent} "
+            f"| {'; '.join(origins) or '–'} |"
+        )
+    if silent:
+        rows.append("")
+        rows.append(
+            tr(
+                "{count} indicateur(s) sans valeur saisie ce mois-ci : vérifiez s'il manque "
+                "une mesure.",
+                lang,
+                count=silent,
+            )
+        )
+    return "\n".join(rows)
+
+
+async def evidence_markdown(
+    session: AsyncSession,
+    project: Project,
+    start: date,
+    end: date,
+    executions: list[ActivityExecution],
+    nodes: dict[UUID, LogframeNode],
+    reports: dict[UUID, NarrativeReport],
+) -> str:
+    """Inventaire des pièces justificatives du mois : rapports d'activité, photos, listes de
+    présence, procès-verbaux et données collectées."""
+    lang = project.language
+    evidence = await evidence_for(session, executions)
+    lines: list[str] = []
+    if executions:
+        lines.append(
+            tr(
+                "| Activité | Rapport d'activité | Photos | Listes de présence | Autres pièces |",
+                lang,
+            )
+        )
+        lines.append("|---|---|---|---|---|")
+        for execution in executions:
+            files = evidence.get(execution.id, [])
+            photos = [e for e in files if e.kind == EvidenceKind.PHOTO]
+            consented = sum(1 for e in photos if e.consent_given)
+            attendance = [e for e in files if e.kind == EvidenceKind.ATTENDANCE]
+            others = [
+                e for e in files if e.kind not in (EvidenceKind.PHOTO, EvidenceKind.ATTENDANCE)
+            ]
+            report = reports.get(execution.id)
+            report_cell = (
+                f"{tr(STATUS_LABELS[report.status], lang)} (v{report.version})"
+                if report
+                else tr("aucun", lang)
+            )
+            photo_cell = str(len(photos)) if photos else "–"
+            if photos and consented < len(photos):
+                photo_cell += " " + tr("(dont {count} diffusable(s))", lang, count=consented)
+            other_cell = (
+                ", ".join(f"{tr(EVIDENCE_LABELS[e.kind], lang)} : {e.filename}" for e in others)
+                or "–"
+            )
+            attendance_cell = ", ".join(e.filename for e in attendance) or "–"
+            lines.append(
+                f"| {_execution_label(execution, nodes)} | {report_cell} | {photo_cell} "
+                f"| {attendance_cell} | {other_cell} |"
+            )
+    collected = await session.execute(
+        select(CollectionForm.title, func.count(FormSubmission.id))
+        .join(CollectionForm, CollectionForm.id == FormSubmission.form_id)
+        .where(
+            FormSubmission.project_id == project.id,
+            FormSubmission.collected_at >= datetime.combine(start, time.min, UTC),
+            FormSubmission.collected_at < datetime.combine(end + timedelta(days=1), time.min, UTC),
+        )
+        .group_by(CollectionForm.title)
+        .order_by(CollectionForm.title)
+    )
+    data = collected.all()
+    if data:
+        if lines:
+            lines.append("")
+        lines.append(tr("**Données collectées sur le terrain :**", lang))
+        lines += [
+            "- " + tr("{form} : {count} réponse(s)", lang, form=title, count=count)
+            for title, count in data
+        ]
+    if not lines:
+        return tr(
+            "[À compléter : aucune exécution ni aucune donnée collectée n'a été saisie ce mois-ci, "
+            "donc aucune pièce justificative.]",
+            lang,
+        )
+    total = sum(len(files) for files in evidence.values())
+    lines.append("")
+    lines.append(
+        tr(
+            "{count} fichier(s) justificatif(s) enregistré(s) dans Tracéo pour ce mois ; ils "
+            "sont téléchargeables ensemble depuis le rapport (archive des pièces "
+            "justificatives). Les photos sans consentement ne sont pas diffusées.",
+            lang,
+            count=total,
+        )
+    )
+    return "\n".join(lines)
+
+
+async def evidence_for(
+    session: AsyncSession, executions: list[ActivityExecution]
+) -> dict[UUID, list[Evidence]]:
+    if not executions:
+        return {}
+    rows = await session.scalars(
+        select(Evidence)
+        .where(Evidence.execution_id.in_([e.id for e in executions]))
+        .order_by(Evidence.created_at)
+    )
+    out: dict[UUID, list[Evidence]] = defaultdict(list)
+    for row in rows:
+        out[row.execution_id].append(row)
+    return out
+
+
+def _shareable(evidence: Evidence) -> bool:
+    """Une photo ne sort de Tracéo qu'avec le consentement des personnes photographiées."""
+    return evidence.kind != EvidenceKind.PHOTO or evidence.consent_given
+
+
+async def period_figures(
+    session: AsyncSession, project: Project, start: date, end: date
+) -> list[Figure]:
+    """Photos du mois reprises dans le PDF et le Word (consentement acquis seulement)."""
+    executions = await executions_in(session, project, start, end)
+    nodes = {n.id: n for n in await svc.list_nodes(session, project.id)}
+    evidence = await evidence_for(session, executions)
+    storage = get_storage()
+    figures: list[Figure] = []
+    for execution in executions:
+        for photo in evidence.get(execution.id, []):
+            if len(figures) >= MAX_FIGURES:
+                return figures
+            if photo.kind != EvidenceKind.PHOTO or not photo.consent_given:
+                continue
+            if not photo.thumbnail_key:
+                continue
+            data = await asyncio.to_thread(_to_jpeg, await storage.get(photo.thumbnail_key))
+            caption = photo.caption or photo.filename
+            label = _execution_label(execution, nodes)
+            figures.append(Figure(data, f"{label} : {caption}"))
+    return figures
+
+
+def _safe(name: str) -> str:
+    keep = "".join(c if c.isalnum() or c in " ._-()" else "-" for c in name)
+    return keep.strip(" .")[:80] or "fichier"
+
+
+async def evidence_archive(
+    session: AsyncSession, project: Project, report: PeriodicReport, report_pdf: bytes
+) -> bytes:
+    """Archive ZIP du rapport et de ses pièces justificatives, rangées par activité."""
+    lang = project.language
+    executions = await executions_in(session, project, report.period_start, report.period_end)
+    nodes = {n.id: n for n in await svc.list_nodes(session, project.id)}
+    evidence = await evidence_for(session, executions)
+    storage = get_storage()
+    manifest = [
+        report.title,
+        f"{project.title} ({project.code})",
+        "",
+    ]
+    budget = MAX_ZIP_BYTES
+    buffer = BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr(f"{_safe(report.title)}.pdf", report_pdf)
+        for execution in executions:
+            folder = _safe(
+                f"{execution.start_date.isoformat()} {_execution_label(execution, nodes, False)}"
+            )
+            names: set[str] = set()
+            for item in evidence.get(execution.id, []):
+                label = f"{folder}/{_safe(item.filename)}"
+                if not _shareable(item):
+                    manifest.append(
+                        tr("Non incluse (photo sans consentement) : {name}", lang, name=label)
+                    )
+                    continue
+                if item.size_bytes > budget:
+                    manifest.append(
+                        tr("Non incluse (archive trop lourde) : {name}", lang, name=label)
+                    )
+                    continue
+                name = label
+                if name in names:
+                    name = f"{folder}/{item.id.hex[:8]}-{_safe(item.filename)}"
+                names.add(name)
+                archive.writestr(name, await storage.get(item.storage_key))
+                budget -= item.size_bytes
+                manifest.append(tr("Incluse : {name}", lang, name=name))
+        archive.writestr(tr("LISEZ-MOI.txt", lang), "\n".join(manifest) + "\n")
+    return buffer.getvalue()
 
 
 async def reports_for(
@@ -450,12 +801,10 @@ async def run_periodic_generation(session: AsyncSession, job: Job) -> dict[str, 
     if report.status != ReportStatus.DRAFT:
         raise LLMError("Ce rapport est soumis ou approuvé : repassez-le en brouillon d'abord.")
     start, end = report.period_start, report.period_end
-    computed = await computed_sections(session, project, start, end)
+    computed = await computed_sections(session, project, start, end, report.kind)
     sources, blocks = await build_sources(session, project, start, end)
     context = await build_context(session, project, report, computed, blocks)
-    plan = await templates.resolve(
-        session, project, "periodic", PERIODIC_SECTIONS, report.template_id
-    )
+    plan = await plan_for(session, project, report.kind, report.template_id)
     result = await call_structured(
         session,
         organization_id=project.organization_id,
@@ -522,3 +871,36 @@ def render_document(project: Project, report: PeriodicReport) -> RenderedDocumen
         meta=meta,
         sections=sections,
     )
+
+
+async def create_report(
+    session: AsyncSession,
+    project: Project,
+    *,
+    kind: PeriodicKind,
+    start: date,
+    end: date,
+    created_by: UUID | None,
+    instructions: str = "",
+    template_id: UUID | None = None,
+    note: str = "Création",
+) -> PeriodicReport:
+    """Rapport en brouillon avec ses tableaux calculés ; la rédaction par Tracéo est à part."""
+    computed = await computed_sections(session, project, start, end, kind)
+    plan = await plan_for(session, project, kind, template_id)
+    report = PeriodicReport(
+        organization_id=project.organization_id,
+        project_id=project.id,
+        kind=kind,
+        period_start=start,
+        period_end=end,
+        instructions=instructions,
+        title=default_title(kind, start, end, project.language),
+        sections=templates.assemble(plan, computed, to_complete(project.language)),
+        template_id=plan.template_id,
+        created_by=created_by,
+    )
+    session.add(report)
+    await session.flush()
+    snapshot(session, report, created_by, note)
+    return report
