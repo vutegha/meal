@@ -150,6 +150,10 @@ export const en: Messages = {
     contact: "Contact for data requests",
     contactHint: "Included in the acknowledgement. Example: protection@ngo.org or +243…",
     saved: "Settings saved.",
+    access: "Project access",
+    projectScoping: "Limit access to each member's project teams",
+    projectScopingHint:
+      "Field agents, viewers and finance only see the projects whose team they belong to; project managers only edit those. A project without a team stays open to everyone. Admins and MEAL officers keep the whole space.",
     person: "Request from a person",
     personIntro:
       "Find everything about a person (name, phone number, email) to give them a copy or erase it. The log keeps the number of items, never what you searched for.",
@@ -2383,6 +2387,7 @@ export const en: Messages = {
     short: "Back office",
     open: "Back office",
     role: "Platform administrator",
+    supportRole: "Support (read access and account help)",
     leave: "Leave the back office",
     guard: "Access logged · no project data",
     groups: {

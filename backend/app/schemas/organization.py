@@ -81,6 +81,8 @@ class UserOut(ORMModel):
 
 class MeOut(UserOut):
     is_platform_admin: bool
+    # Rôle dans l'équipe de la plateforme : « admin » ou « support » (back-office en lecture).
+    platform_role: str = "admin"
     # Langue de l'interface choisie par la personne ; None : celle de l'appareil.
     language: str | None = None
     email_alerts: bool = True

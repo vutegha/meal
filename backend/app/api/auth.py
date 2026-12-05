@@ -808,6 +808,7 @@ async def me(user: CurrentUser, session: SessionDep) -> MeOut:
         phone=user.phone or "",
         phone_alerts=user.phone_alerts,
         is_platform_admin=user.is_platform_admin,
+        platform_role=user.platform_role,
         must_change_password=user.must_change_password,
         totp_enabled=user.totp_enabled_at is not None,
         recovery_codes_left=len(user.totp_recovery_codes or []),

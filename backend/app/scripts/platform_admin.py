@@ -16,6 +16,13 @@ Le mot de passe initial est demandé (ou lu sur l'entrée standard) et n'appara�
 la commande ni dans l'historique ; il devra être changé à la première connexion :
 
 uv run python -m app.scripts.platform_admin admin@exemple.org --create --name "Administrateur"
+
+Avec --support, le compte reçoit le rôle Support : il consulte le back-office, aide les comptes
+(liens de réinitialisation, fermeture des sessions) et traite les demandes, mais ne confirme ni
+ne rembourse de paiement, ne change ni formule, ni prix, ni réglage, ne suspend aucun compte et
+ne retire la double authentification de personne. Sans --support, le rôle est « admin » :
+
+uv run python -m app.scripts.platform_admin support@exemple.org --create --support
 """
 
 import argparse
@@ -33,7 +40,7 @@ from app.services import mfa
 MIN_PASSWORD = 8
 
 
-async def create(email: str, full_name: str, password: str) -> int:
+async def create(email: str, full_name: str, password: str, role: str = "admin") -> int:
     """Crée un compte administrateur de la plateforme, à mot de passe provisoire."""
     if len(password) < MIN_PASSWORD:
         print(f"Mot de passe trop court ({MIN_PASSWORD} caractères au moins).")
@@ -49,6 +56,7 @@ async def create(email: str, full_name: str, password: str) -> int:
                 full_name=full_name,
                 password_hash=hash_password(password),
                 is_platform_admin=True,
+                platform_role=role,
                 # Mot de passe connu de l'exploitant : la personne en choisit un à la connexion.
                 must_change_password=True,
             )
@@ -59,15 +67,15 @@ async def create(email: str, full_name: str, password: str) -> int:
                 actor_id=None,
                 action="platform_admin.created",
                 entity_type="user",
-                data={"email": email, "by": "script"},
+                data={"email": email, "role": role, "by": "script"},
             )
         )
         await session.commit()
-    print(f"Compte d'administration de la plateforme créé pour {email}.")
+    print(f"Compte d'administration de la plateforme ({role}) créé pour {email}.")
     return 0
 
 
-async def main(email: str, revoke: bool) -> int:
+async def main(email: str, revoke: bool, role: str = "admin") -> int:
     async with system_session() as session:
         user = await session.scalar(select(User).where(func.lower(User.email) == email.lower()))
         if user is None:
@@ -82,6 +90,8 @@ async def main(email: str, revoke: bool) -> int:
             )
             return 1
         user.is_platform_admin = not revoke
+        if not revoke:
+            user.platform_role = role
         if revoke:
             # Plus d'accès au back-office : les sessions ouvertes sont fermées.
             await session.execute(delete(UserSession).where(UserSession.user_id == user.id))
@@ -91,11 +101,11 @@ async def main(email: str, revoke: bool) -> int:
                 action="platform_admin.revoked" if revoke else "platform_admin.granted",
                 entity_type="user",
                 entity_id=user.id,
-                data={"email": user.email, "by": "script"},
+                data={"email": user.email, "role": role, "by": "script"},
             )
         )
         await session.commit()
-    state = "retiré à" if revoke else "accordé à"
+    state = "retiré à" if revoke else f"({role}) accordé à"
     print(f"Accès à l'administration de la plateforme {state} {email}.")
     return 0
 
@@ -140,12 +150,16 @@ if __name__ == "__main__":
     parser.add_argument(
         "--reset-mfa", action="store_true", help="retire la double authentification"
     )
+    parser.add_argument(
+        "--support", action="store_true", help="rôle Support : back-office sans gestes sensibles"
+    )
     parser.add_argument("--name", default="Administration", help="nom affiché (avec --create)")
     args = parser.parse_args()
     if args.create and args.revoke:
         parser.error("--create et --revoke sont incompatibles")
+    role = "support" if args.support else "admin"
     if args.reset_mfa:
         sys.exit(asyncio.run(reset_mfa(args.email)))
     if args.create:
-        sys.exit(asyncio.run(create(args.email, args.name, _read_password())))
-    sys.exit(asyncio.run(main(args.email, args.revoke)))
+        sys.exit(asyncio.run(create(args.email, args.name, _read_password(), role)))
+    sys.exit(asyncio.run(main(args.email, args.revoke, role)))

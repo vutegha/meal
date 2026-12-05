@@ -11,7 +11,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Response, UploadFile, status
 
-from app.api.admin import PlatformAdmin
+from app.api.admin import PlatformAdmin, PlatformOwner
 from app.api.deps import OrgAdmin, SessionDep
 from app.models import InvoiceSettings, Organization, Payment, PaymentStatus
 from app.schemas.invoicing import (
@@ -95,7 +95,7 @@ async def get_platform(_: PlatformAdmin, session: SessionDep) -> PlatformInvoici
 
 @router.put(ADMIN, response_model=PlatformInvoicingOut)
 async def update_platform(
-    body: InvoiceIssuer, admin: PlatformAdmin, session: SessionDep
+    body: InvoiceIssuer, admin: PlatformOwner, session: SessionDep
 ) -> PlatformInvoicingOut:
     """Remplace les valeurs de la plateforme ; un champ vide revient à la valeur par défaut."""
     row = await svc.settings_row(session, None, create=True)
@@ -160,7 +160,7 @@ async def platform_logo(_: PlatformAdmin, session: SessionDep) -> Response:
 
 @router.put(f"{ADMIN}/logo", response_model=PlatformInvoicingOut)
 async def upload_platform_logo(
-    file: UploadFile, admin: PlatformAdmin, session: SessionDep
+    file: UploadFile, admin: PlatformOwner, session: SessionDep
 ) -> PlatformInvoicingOut:
     logo = await _read_logo(file)
     row = await svc.settings_row(session, None, create=True)
@@ -177,7 +177,7 @@ async def upload_platform_logo(
 
 
 @router.delete(f"{ADMIN}/logo", response_model=PlatformInvoicingOut)
-async def delete_platform_logo(admin: PlatformAdmin, session: SessionDep) -> PlatformInvoicingOut:
+async def delete_platform_logo(admin: PlatformOwner, session: SessionDep) -> PlatformInvoicingOut:
     """Revient au logo par défaut."""
     row = await svc.settings_row(session, None)
     if row is not None:
@@ -202,7 +202,7 @@ async def get_org(org_id: UUID, _: PlatformAdmin, session: SessionDep) -> OrgInv
 
 @router.put(f"{ADMIN}/orgs/{{org_id}}", response_model=OrgInvoicingOut)
 async def update_org(
-    org_id: UUID, body: OrgInvoicingIn, admin: PlatformAdmin, session: SessionDep
+    org_id: UUID, body: OrgInvoicingIn, admin: PlatformOwner, session: SessionDep
 ) -> OrgInvoicingOut:
     organization = await _organization(session, org_id)
     row = await svc.settings_row(session, org_id, create=True)
@@ -240,7 +240,7 @@ async def org_logo(org_id: UUID, _: PlatformAdmin, session: SessionDep) -> Respo
 
 @router.put(f"{ADMIN}/orgs/{{org_id}}/logo", response_model=OrgInvoicingOut)
 async def upload_org_logo(
-    org_id: UUID, file: UploadFile, admin: PlatformAdmin, session: SessionDep
+    org_id: UUID, file: UploadFile, admin: PlatformOwner, session: SessionDep
 ) -> OrgInvoicingOut:
     organization = await _organization(session, org_id)
     logo = await _read_logo(file)
@@ -260,7 +260,7 @@ async def upload_org_logo(
 
 @router.delete(f"{ADMIN}/orgs/{{org_id}}/logo", response_model=OrgInvoicingOut)
 async def delete_org_logo(
-    org_id: UUID, admin: PlatformAdmin, session: SessionDep
+    org_id: UUID, admin: PlatformOwner, session: SessionDep
 ) -> OrgInvoicingOut:
     """Revient au logo de la plateforme."""
     organization = await _organization(session, org_id)

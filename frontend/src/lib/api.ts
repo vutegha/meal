@@ -49,6 +49,8 @@ export interface Me extends User {
   language?: Language | null;
   /** Équipe qui exploite la plateforme : accès au back-office. */
   is_platform_admin: boolean;
+  /** Rôle dans l'équipe de la plateforme : « support » consulte sans gestes sensibles. */
+  platform_role?: "admin" | "support" | string;
   organizations: Organization[];
   /** Mot de passe initial fixé par un administrateur : à remplacer. */
   must_change_password: boolean;
@@ -2198,6 +2200,8 @@ export interface OrgSettings {
   reminder_upcoming_days: number;
   reminder_escalation_days: number;
   auto_assign_days: number;
+  /** Agent de terrain, lecteur et finance limités aux projets de leur équipe. */
+  project_scoping: boolean;
 }
 
 export interface ImportRow {

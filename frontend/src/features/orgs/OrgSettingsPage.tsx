@@ -13,7 +13,7 @@ const DAYS = [
   { key: "auto_assign_days", max: 60 },
 ] as const;
 
-/** Réglages de l'espace : langue par défaut et délais des rappels. */
+/** Réglages de l'espace : langue par défaut, délais des rappels, accès par équipe. */
 export function OrgSettingsPage() {
   const { t } = useTranslation();
   const { orgId } = useCurrentOrg();
@@ -76,6 +76,22 @@ export function OrgSettingsPage() {
               </div>
             ))}
           </div>
+        </Card>
+        <Card title={t("orgSettings.access")}>
+          <label className="flex items-start gap-3 text-sm text-slate-700">
+            <input
+              type="checkbox"
+              className="mt-1 h-4 w-4 rounded border-slate-300"
+              checked={value.project_scoping}
+              onChange={(e) => set({ project_scoping: e.target.checked })}
+            />
+            <span>
+              <span className="font-medium text-slate-900">{t("orgSettings.projectScoping")}</span>
+              <span className="mt-1 block text-xs text-slate-500">
+                {t("orgSettings.projectScopingHint")}
+              </span>
+            </span>
+          </label>
         </Card>
         <ErrorText error={save.error} />
         {saved && (

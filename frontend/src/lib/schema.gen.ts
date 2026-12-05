@@ -2315,7 +2315,8 @@ export interface paths {
     };
     /**
      * List Projects
-     * @description Projets en cours ; `archived=true` donne seulement les projets archivés.
+     * @description Projets en cours ; `archived=true` donne seulement les projets archivés. Avec l'accès
+     *     limité aux projets de l'équipe, seulement ceux que la personne voit.
      */
     get: operations["list_projects_api_v1_orgs__org_id__projects_get"];
     put?: never;
@@ -7222,6 +7223,11 @@ export interface components {
        */
       phone_alerts: boolean;
       /**
+       * Platform Role
+       * @default admin
+       */
+      platform_role: string;
+      /**
        * Recovery Codes Left
        * @default 0
        */
@@ -7825,6 +7831,11 @@ export interface components {
        */
       default_language: "fr" | "en";
       /**
+       * Project Scoping
+       * @default false
+       */
+      project_scoping: boolean;
+      /**
        * Reminder Escalation Days
        * @default 7
        */
@@ -7841,6 +7852,8 @@ export interface components {
       auto_assign_days?: number | null;
       /** Default Language */
       default_language?: ("fr" | "en") | null;
+      /** Project Scoping */
+      project_scoping?: boolean | null;
       /** Reminder Escalation Days */
       reminder_escalation_days?: number | null;
       /** Reminder Upcoming Days */

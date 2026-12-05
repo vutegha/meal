@@ -75,6 +75,10 @@ class Organization(IdMixin, TimestampMixin, Base):
     reminder_upcoming_days: Mapped[int] = mapped_column(default=3, server_default="3")
     reminder_escalation_days: Mapped[int] = mapped_column(default=7, server_default="7")
     auto_assign_days: Mapped[int] = mapped_column(default=14, server_default="14")
+    # Accès limité aux projets de l'équipe : l'agent de terrain, le lecteur et la finance ne
+    # voient que les projets dont ils sont membres (ou sans équipe définie), le chef de projet ne
+    # modifie que ceux-là. Désactivé par défaut : tout membre voit tous les projets.
+    project_scoping: Mapped[bool] = mapped_column(default=False, server_default=false())
 
     memberships: Mapped[list["Membership"]] = relationship(
         back_populates="organization", cascade="all, delete-orphan"
@@ -94,6 +98,10 @@ class User(IdMixin, TimestampMixin, Base):
     is_active: Mapped[bool] = mapped_column(default=True)
     # Équipe qui exploite la plateforme : gère les abonnements de tous les espaces (/admin).
     is_platform_admin: Mapped[bool] = mapped_column(default=False, server_default=false())
+    # Rôle dans l'équipe de la plateforme : « admin » (tout le back-office) ou « support »
+    # (consulter, aider les comptes, traiter les demandes ; ni paiements, ni remboursements, ni
+    # réglages, ni suspension, ni retrait de la double authentification d'autrui).
+    platform_role: Mapped[str] = mapped_column(String(20), default="admin", server_default="admin")
     # Mot de passe fixé par un administrateur : à changer à la première connexion.
     must_change_password: Mapped[bool] = mapped_column(default=False, server_default=false())
     password_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
