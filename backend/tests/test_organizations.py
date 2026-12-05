@@ -118,7 +118,7 @@ async def test_new_member_is_invited_by_link(
 
     sent: list[tuple[str, str, str]] = []
 
-    async def fake_send(to: str, subject: str, body: str) -> bool:
+    async def fake_send(to: str, subject: str, body: str, **_: object) -> bool:
         sent.append((to, subject, body))
         return True
 

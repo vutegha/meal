@@ -813,6 +813,16 @@ TEXTS: dict[str, str] = {
     "LISEZ-MOI.txt": "README.txt",
     "Photos du mois": "Photos of the month",
     "{project} : le rapport mensuel du {start} au {end} est prêt en brouillon, avec ses tableaux et ses pièces justificatives. Tracéo vous propose d'en rédiger le texte.": "{project}: the monthly report from {start} to {end} is ready as a draft, with its tables and supporting evidence. Tracéo offers to draft its text.",
+    "Indiquez le serveur SMTP": "Enter the SMTP server",
+    "Indiquez l'adresse d'expédition": "Enter the sender address",
+    "Vous ne pouvez pas suspendre votre accès": "You cannot suspend your own access",
+    "Votre accès à cet espace est suspendu : contactez son administrateur": "Your access to this space is suspended: contact its administrator",
+    "Port SMTP non autorisé (25, 465, 587 ou 2525)": "SMTP port not allowed (25, 465, 587 or 2525)",
+    "Serveur SMTP introuvable": "SMTP server not found",
+    "Ce serveur SMTP pointe vers une adresse privée": "This SMTP server points to a private address",
+    "Aucun serveur d'envoi n'est configuré": "No mail server is configured",
+    "{app} : essai d'envoi ({org})": "{app}: test e-mail ({org})",
+    "Bonjour {name},\n\nCet e-mail d'essai confirme que l'espace {org} peut envoyer ses invitations et ses alertes.": "Hello {name},\n\nThis test e-mail confirms that the {org} space can send its invitations and alerts.",
 }
 
 EN: dict[str, str] = {**ERRORS, **TEXTS}

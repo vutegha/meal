@@ -35,6 +35,7 @@ from app.models import (
     NodeLevel,
     Notification,
     Organization,
+    OrgMailSettings,
     PeriodicKind,
     PeriodicReport,
     Project,
@@ -158,6 +159,7 @@ async def members_with_roles(
         .where(
             Membership.organization_id == organization_id,
             Membership.role.in_(roles),
+            Membership.suspended_at.is_(None),
             User.is_active.is_(True),
         )
     )
@@ -166,7 +168,9 @@ async def members_with_roles(
 
 async def _members(session: AsyncSession, organization_id: UUID) -> set[UUID]:
     rows = await session.scalars(
-        select(Membership.user_id).where(Membership.organization_id == organization_id)
+        select(Membership.user_id).where(
+            Membership.organization_id == organization_id, Membership.suspended_at.is_(None)
+        )
     )
     return set(rows)
 
@@ -849,7 +853,11 @@ def _link(organization_id: UUID) -> str:
 
 
 async def _email(
-    session: AsyncSession, user: User, org: Organization, items: list[Notification], digest: bool
+    user: User,
+    org: Organization,
+    items: list[Notification],
+    digest: bool,
+    profile: mailer.Profile | None,
 ) -> bool:
     language = user.language or org.default_language or "fr"
     app = get_settings().app_name
@@ -876,17 +884,43 @@ async def _email(
         language,
         link=_link(org.id),
     )
-    return await mailer.send(user.email, subject, f"{intro}\n\n{lines}\n\n{footer}")
+    return await mailer.send(
+        user.email, subject, f"{intro}\n\n{lines}\n\n{footer}", profile=profile
+    )
 
 
 def _phone_channels_ready() -> bool:
     return sms.real_gateway("whatsapp") is not None or sms.real_gateway("sms") is not None
 
 
+async def _email_possible(session: AsyncSession) -> bool:
+    """Un serveur d'envoi existe : celui de la plateforme ou celui d'une organisation."""
+    if mailer.enabled():
+        return True
+    return (
+        await session.scalar(
+            select(OrgMailSettings.id).where(OrgMailSettings.smtp_enabled.is_(True)).limit(1)
+        )
+    ) is not None
+
+
+def _active_member() -> Any:
+    """La personne est encore membre, non suspendue, de l'organisation de la notification."""
+    return (
+        select(Membership.id)
+        .where(
+            Membership.user_id == Notification.user_id,
+            Membership.organization_id == Notification.organization_id,
+            Membership.suspended_at.is_(None),
+        )
+        .exists()
+    )
+
+
 async def send_alert_emails(session: AsyncSession) -> int:
     """Alertes pas encore envoyées, groupées par personne et organisation : WhatsApp ou SMS
     pour qui l'a accepté, sinon (ou en cas d'échec) e-mail."""
-    if not mailer.enabled() and not _phone_channels_ready():
+    if not await _email_possible(session) and not _phone_channels_ready():
         return 0
     rows = await session.execute(
         select(Notification, User, Organization)
@@ -898,6 +932,7 @@ async def send_alert_emails(session: AsyncSession) -> int:
             Notification.read_at.is_(None),
             or_(User.email_alerts.is_(True), User.phone_alerts.is_(True)),
             User.is_active.is_(True),
+            _active_member(),
         )
         .order_by(Notification.created_at)
     )
@@ -926,9 +961,13 @@ async def _send_grouped(
     sent = 0
     now = datetime.now(UTC)
     config = await messaging.load_settings(session) if not digest else None
+    profiles: dict[UUID, mailer.Profile | None] = {}
     for group in groups.values():
         items = [n for n, _, _ in group]
         _, user, org = group[0]
+        if org.id not in profiles:
+            profiles[org.id] = await mailer.org_profile(session, org.id)
+        profile = profiles[org.id]
         channel: str | None = None
         if not digest:
             channel = await _alert_by_phone(session, user, org, items)
@@ -939,8 +978,8 @@ async def _send_grouped(
         if (
             channel is None
             and wants_email
-            and mailer.enabled()
-            and await _email(session, user, org, items[:30], digest)
+            and (mailer.enabled() or (profile is not None and profile.server is not None))
+            and await _email(user, org, items[:30], digest, profile)
         ):
             channel = "email"
         if channel is not None:
@@ -954,7 +993,7 @@ async def _send_grouped(
 
 async def send_weekly_digest(session: AsyncSession, now: datetime | None = None) -> int:
     """Lundi : non lues de la semaine écoulée, pour chaque personne qui l'a accepté."""
-    if not mailer.enabled():
+    if not await _email_possible(session):
         return 0
     now = now or datetime.now(UTC)
     rows = await session.execute(
@@ -966,6 +1005,7 @@ async def send_weekly_digest(session: AsyncSession, now: datetime | None = None)
             Notification.created_at >= now - timedelta(days=7),
             User.email_digest.is_(True),
             User.is_active.is_(True),
+            _active_member(),
         )
         .order_by(Notification.urgent.desc(), Notification.created_at)
     )

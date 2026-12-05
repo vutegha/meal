@@ -3,10 +3,13 @@ import { Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Icon } from "@/components/icons";
 import { Button, Card, ErrorText, Field, Select } from "@/components/ui";
-import { api, ROLES, type Role } from "@/lib/api";
+import { api, type Member, ROLES, type Role } from "@/lib/api";
 import { membersQuery } from "@/lib/queries";
+import { suggestRole } from "@/lib/roleSuggestion";
 import { initials } from "@/lib/schedule";
+import { cn } from "@/lib/utils";
 
 const emptyForm = { email: "", role: "field_agent" as Role, full_name: "" };
 
@@ -54,6 +57,11 @@ export function MembersPanel({
     mutationFn: ({ id, role }: { id: string; role: Role }) => api.updateMember(orgId, id, role),
     onSettled: refresh,
   });
+  const suspend = useMutation({
+    mutationFn: ({ id, on }: { id: string; on: boolean }) =>
+      on ? api.suspendMember(orgId, id) : api.reactivateMember(orgId, id),
+    onSettled: refresh,
+  });
   const remove = useMutation({
     mutationFn: (id: string) => api.removeMember(orgId, id),
     onSettled: refresh,
@@ -68,77 +76,54 @@ export function MembersPanel({
     event.preventDefault();
     add.mutate();
   };
+  const list = members.data ?? [];
+  const active = list.filter((m) => !m.suspended_at).length;
+  const proposals = isAdmin
+    ? list.filter((m) => {
+        const role = suggestRole(m.job_title);
+        return role && role !== m.role && m.role !== "admin" && !m.suspended_at;
+      }).length
+    : 0;
 
   return (
-    <Card title={t("orgs.members")}>
+    <Card>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-base font-semibold tracking-tight text-slate-900">
+          {t("orgs.members")}
+        </h2>
+        <p className="text-xs text-slate-500">
+          {t("team.counts", { active, suspended: list.length - active })}
+          {proposals > 0 && ` · ${t("team.proposals", { count: proposals })}`}
+        </p>
+      </div>
       {members.isPending ? (
-        <p className="text-sm text-slate-500">{t("common.loading")}</p>
+        <p className="mt-3 text-sm text-slate-500">{t("common.loading")}</p>
       ) : (
-        <ul className="divide-y divide-slate-100">
-          {members.data?.map((member) => (
-            <li key={member.id} className="flex flex-wrap items-center gap-3 py-2.5">
-              <Link
-                to="/orgs/$orgId/people/$userId"
-                params={{ orgId, userId: member.user.id }}
-                className="group flex min-w-0 flex-1 items-center gap-3"
-              >
-                <span
-                  aria-hidden="true"
-                  className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-800"
-                >
-                  {initials(member.user.full_name)}
-                </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-medium text-slate-900 group-hover:text-brand-700 group-hover:underline">
-                    {member.user.full_name}
-                  </span>
-                  {member.user.email && (
-                    <span className="block truncate text-xs text-slate-500">
-                      {member.user.email}
-                    </span>
-                  )}
-                </span>
-              </Link>
-              {isAdmin ? (
-                <>
-                  <select
-                    aria-label={t("orgs.role")}
-                    className="rounded-md border border-slate-300 px-2 py-1 text-sm"
-                    value={member.role}
-                    onChange={(e) =>
-                      changeRole.mutate({ id: member.id, role: e.target.value as Role })
-                    }
-                  >
-                    {ROLES.map((role) => (
-                      <option key={role} value={role}>
-                        {t(`roles.${role}`)}
-                      </option>
-                    ))}
-                  </select>
-                  {member.user.id !== currentUserId && (
-                    <>
-                      <Button
-                        variant="ghost"
-                        onClick={() =>
-                          resetLink.mutate({ id: member.id, name: member.user.full_name })
-                        }
-                      >
-                        {t("orgs.resetLink")}
-                      </Button>
-                      <Button variant="danger" onClick={() => remove.mutate(member.id)}>
-                        {t("common.remove")}
-                      </Button>
-                    </>
-                  )}
-                </>
-              ) : (
-                <span className="text-sm text-slate-600">{t(`roles.${member.role}`)}</span>
-              )}
-            </li>
+        <ul className="mt-3 divide-y divide-slate-100">
+          {list.map((member) => (
+            <MemberRow
+              key={member.id}
+              orgId={orgId}
+              member={member}
+              isAdmin={isAdmin}
+              isSelf={member.user.id === currentUserId}
+              busy={changeRole.isPending || suspend.isPending || remove.isPending}
+              onRole={(role) => changeRole.mutate({ id: member.id, role })}
+              onSuspend={(on) => {
+                const key = on ? "team.suspendConfirm" : "team.reactivateConfirm";
+                if (window.confirm(t(key, { name: member.user.full_name })))
+                  suspend.mutate({ id: member.id, on });
+              }}
+              onReset={() => resetLink.mutate({ id: member.id, name: member.user.full_name })}
+              onRemove={() => {
+                if (window.confirm(t("team.removeConfirm", { name: member.user.full_name })))
+                  remove.mutate(member.id);
+              }}
+            />
           ))}
         </ul>
       )}
-      <ErrorText error={changeRole.error ?? remove.error ?? resetLink.error} />
+      <ErrorText error={changeRole.error ?? suspend.error ?? remove.error ?? resetLink.error} />
       {resetFor && (
         <div role="status" className="mt-3 rounded-md bg-brand-50 p-3 text-sm text-brand-900">
           <p>{t("orgs.resetLinkReady", { name: resetFor.name })}</p>
@@ -154,14 +139,22 @@ export function MembersPanel({
 
       {isAdmin && (
         <form onSubmit={submit} className="mt-5 space-y-3 border-t border-slate-100 pt-5">
-          <h3 className="text-sm font-semibold">{t("orgs.addMember")}</h3>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <h3 className="flex items-center gap-2 text-sm font-semibold">
+            <Icon name="plus" className="size-4 text-brand-700" />
+            {t("orgs.addMember")}
+          </h3>
+          <div className="grid gap-3 sm:grid-cols-3">
             <Field
               label={t("common.email")}
               type="email"
               required
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
+            />
+            <Field
+              label={t("common.fullName")}
+              value={form.full_name}
+              onChange={(e) => setForm({ ...form, full_name: e.target.value })}
             />
             <Select
               label={t("orgs.role")}
@@ -174,11 +167,6 @@ export function MembersPanel({
                 </option>
               ))}
             </Select>
-            <Field
-              label={t("common.fullName")}
-              value={form.full_name}
-              onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-            />
           </div>
           <p className="text-xs text-slate-500">{t("orgs.newUserHint")}</p>
           <ErrorText error={add.error} />
@@ -204,5 +192,118 @@ export function MembersPanel({
         </form>
       )}
     </Card>
+  );
+}
+
+function MemberRow({
+  orgId,
+  member,
+  isAdmin,
+  isSelf,
+  busy,
+  onRole,
+  onSuspend,
+  onReset,
+  onRemove,
+}: {
+  orgId: string;
+  member: Member;
+  isAdmin: boolean;
+  isSelf: boolean;
+  busy: boolean;
+  onRole: (role: Role) => void;
+  onSuspend: (on: boolean) => void;
+  onReset: () => void;
+  onRemove: () => void;
+}) {
+  const { t } = useTranslation();
+  const suspended = !!member.suspended_at;
+  const proposed = suggestRole(member.job_title);
+  // Le rôle d'administrateur est un choix délibéré : Tracéo ne propose pas de le retirer.
+  const showProposal =
+    isAdmin && !suspended && member.role !== "admin" && proposed && proposed !== member.role;
+
+  return (
+    <li
+      className={cn(
+        "flex flex-col gap-2 py-3 sm:flex-row sm:items-center",
+        suspended && "opacity-70",
+      )}
+    >
+      <Link
+        to="/orgs/$orgId/people/$userId"
+        params={{ orgId, userId: member.user.id }}
+        className="group flex min-w-0 flex-1 items-center gap-3"
+      >
+        <span
+          aria-hidden="true"
+          className={cn(
+            "inline-flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+            suspended ? "bg-slate-100 text-slate-500" : "bg-brand-50 text-brand-800",
+          )}
+        >
+          {initials(member.user.full_name)}
+        </span>
+        <span className="min-w-0">
+          <span className="flex items-center gap-2">
+            <span className="truncate text-sm font-medium text-slate-900 group-hover:text-brand-700 group-hover:underline">
+              {member.user.full_name}
+            </span>
+            {suspended && (
+              <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-red-700 uppercase ring-1 ring-red-100">
+                {t("team.suspended")}
+              </span>
+            )}
+          </span>
+          <span className="block truncate text-xs text-slate-500">
+            {[member.job_title, member.duty_station, member.user.email].filter(Boolean).join(" · ")}
+          </span>
+        </span>
+      </Link>
+      {isAdmin ? (
+        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+          {showProposal && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => onRole(proposed)}
+              title={t("team.proposalWhy", { title: member.job_title })}
+              className="inline-flex items-center gap-1 rounded-full bg-mango-50 px-2.5 py-1 text-xs font-medium text-mango-700 ring-1 ring-mango-100 hover:bg-mango-100"
+            >
+              <Icon name="sparkles" className="size-3.5" />
+              {t("team.proposal", { role: t(`roles.${proposed}`) })}
+            </button>
+          )}
+          <select
+            aria-label={t("team.roleOf", { name: member.user.full_name })}
+            className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm"
+            value={member.role}
+            disabled={busy}
+            onChange={(e) => onRole(e.target.value as Role)}
+          >
+            {ROLES.map((role) => (
+              <option key={role} value={role}>
+                {t(`roles.${role}`)}
+              </option>
+            ))}
+          </select>
+          {!isSelf && (
+            <>
+              <Button variant="ghost" disabled={busy} onClick={() => onSuspend(!suspended)}>
+                {t(suspended ? "team.reactivate" : "team.suspend")}
+              </Button>
+              <Button variant="ghost" onClick={onReset}>
+                {t("orgs.resetLink")}
+              </Button>
+              <Button variant="danger" disabled={busy} onClick={onRemove}>
+                {t("common.remove")}
+              </Button>
+            </>
+          )}
+        </div>
+      ) : (
+        <span className="text-sm text-slate-600">{t(`roles.${member.role}`)}</span>
+      )}
+    </li>
   );
 }

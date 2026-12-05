@@ -31,6 +31,8 @@ export interface Organization {
   subscription_status: "trialing" | "active" | "canceled" | "expired" | null;
   /** Espace suspendu par l'équipe de la plateforme : ses pages sont fermées. */
   suspended: boolean;
+  /** Accès de cette personne suspendu par un administrateur de l'espace. */
+  access_suspended: boolean;
 }
 
 export interface User {
@@ -105,6 +107,10 @@ export interface Member {
   /** L'adresse e-mail n'est transmise qu'aux administrateurs de l'organisation. */
   user: Omit<User, "email"> & { email: string | null };
   created_at: string;
+  job_title: string;
+  duty_station: string;
+  /** Accès suspendu par un administrateur (réversible). */
+  suspended_at: string | null;
 }
 
 /** Réponse à l'ajout d'un membre : lien d'invitation pour une personne qui n'avait pas de compte. */
@@ -349,6 +355,10 @@ export const api = {
   ) => request<MemberAdded>(`/orgs/${orgId}/members`, json("POST", body)),
   updateMember: (orgId: string, memberId: string, role: Role) =>
     request<Member>(`/orgs/${orgId}/members/${memberId}`, json("PATCH", { role })),
+  suspendMember: (orgId: string, memberId: string) =>
+    request<Member>(`/orgs/${orgId}/members/${memberId}/suspend`, { method: "POST" }),
+  reactivateMember: (orgId: string, memberId: string) =>
+    request<Member>(`/orgs/${orgId}/members/${memberId}/reactivate`, { method: "POST" }),
   removeMember: (orgId: string, memberId: string) =>
     request<void>(`/orgs/${orgId}/members/${memberId}`, { method: "DELETE" }),
   audit: (orgId: string, params: { action?: string; offset?: number; limit?: number } = {}) => {
@@ -2024,6 +2034,47 @@ export interface PersonProfile {
 export type PersonProfileInput = Partial<
   Pick<PersonProfile, "job_title" | "duty_station" | "skills">
 >;
+
+export type SmtpSecurity = "auto" | "starttls" | "ssl" | "none";
+
+/** Messagerie de l'organisation ; le mot de passe SMTP n'est jamais renvoyé. */
+export interface MailSettings {
+  sender_name: string;
+  reply_to: string;
+  smtp_enabled: boolean;
+  smtp_host: string;
+  smtp_port: number;
+  smtp_security: SmtpSecurity;
+  smtp_user: string;
+  smtp_from: string;
+  smtp_password_set: boolean;
+  own_smtp_available: boolean;
+  platform_smtp: boolean;
+  route: "organization" | "platform" | "none";
+  updated_at: string | null;
+}
+
+export type MailSettingsInput = Partial<
+  Omit<
+    MailSettings,
+    "smtp_password_set" | "own_smtp_available" | "platform_smtp" | "route" | "updated_at"
+  >
+> & { smtp_password?: string };
+
+export interface MailTest {
+  ok: boolean;
+  to: string;
+  route: MailSettings["route"];
+  detail: string;
+}
+
+export const mailApi = {
+  get: (orgId: string) => request<MailSettings>(`/orgs/${orgId}/mail-settings`),
+  update: (orgId: string, body: MailSettingsInput) =>
+    request<MailSettings>(`/orgs/${orgId}/mail-settings`, json("PATCH", body)),
+  test: (orgId: string) =>
+    request<MailTest>(`/orgs/${orgId}/mail-settings/test`, { method: "POST" }),
+};
 
 export const profilesApi = {
   organization: (orgId: string) => request<OrgProfile>(`/orgs/${orgId}/profile`),

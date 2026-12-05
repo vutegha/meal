@@ -93,8 +93,9 @@ TEAM_FEATURES = (
     "org_lessons",
     "audit",
 )
-# Ajoutées par la formule Institution : SMS et WhatsApp vers les communautés.
-INSTITUTION_FEATURES = ("messaging",)
+# Ajoutées par la formule Institution : SMS et WhatsApp vers les communautés, e-mails envoyés
+# par le serveur de l'organisation.
+INSTITUTION_FEATURES = ("messaging", "own_smtp")
 ALL_FEATURES = CORE_FEATURES + TEAM_FEATURES + INSTITUTION_FEATURES
 
 

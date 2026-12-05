@@ -12,6 +12,10 @@ test("réglages des données personnelles, recherche d'une personne puis fermetu
   await page.getByLabel("Mot de passe").fill("motdepasse-e2e");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
 
+  await page
+    .getByRole("navigation", { name: "Menu principal" })
+    .getByRole("link", { name: "Organisation" })
+    .click();
   await page.getByRole("link", { name: "Données personnelles" }).click();
   await expect(page.getByRole("heading", { name: "Données personnelles" })).toBeVisible();
   await page.getByLabel(/Utiliser l'assistant Tracéo/).uncheck();

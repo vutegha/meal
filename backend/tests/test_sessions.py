@@ -126,7 +126,7 @@ async def test_forgot_password_sends_email(
     await register(client, "a@example.org")
     sent: list[tuple[str, str]] = []
 
-    async def fake_send(to: str, subject: str, body: str) -> bool:
+    async def fake_send(to: str, subject: str, body: str, **_: object) -> bool:
         sent.append((to, body))
         return True
 

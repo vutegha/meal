@@ -1,5 +1,5 @@
 import secrets
-from datetime import datetime
+from datetime import UTC, datetime
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
@@ -184,12 +184,17 @@ async def add_member(
         token, expires = invite
         out.invite_path, out.invite_expires_at = passwords.reset_path(token), expires
         out.invite_emailed = await _send_invitation(
-            user, membership.organization.name, passwords.reset_path(token)
+            user,
+            membership.organization.name,
+            passwords.reset_path(token),
+            await mailer.org_profile(session, org_id),
         )
     return out
 
 
-async def _send_invitation(user: User, org_name: str, path: str) -> bool:
+async def _send_invitation(
+    user: User, org_name: str, path: str, profile: mailer.Profile | None
+) -> bool:
     settings = get_settings()
     language = i18n.resolve(user.language)
     return await mailer.send(
@@ -206,6 +211,7 @@ async def _send_invitation(user: User, org_name: str, path: str) -> bool:
             days=passwords.INVITATION_DAYS,
             link=settings.public_url.rstrip("/") + path,
         ),
+        profile=profile,
     )
 
 
@@ -224,7 +230,11 @@ async def _ensure_other_admin(session: SessionDep, org_id: UUID) -> None:
     admins = await session.scalar(
         select(func.count())
         .select_from(Membership)
-        .where(Membership.organization_id == org_id, Membership.role == Role.ADMIN)
+        .where(
+            Membership.organization_id == org_id,
+            Membership.role == Role.ADMIN,
+            Membership.suspended_at.is_(None),
+        )
     )
     if (admins or 0) <= 1:
         raise HTTPException(
@@ -251,6 +261,52 @@ async def update_member(
         data={"email": membership.user.email, "from": previous.value, "to": body.role.value},
     )
     await session.commit()
+    return membership
+
+
+@router.post("/{org_id}/members/{member_id}/suspend", response_model=MemberOut)
+async def suspend_member(
+    org_id: UUID, member_id: UUID, admin: OrgAdmin, session: SessionDep
+) -> Membership:
+    """Ferme l'accès d'un membre sans rien effacer : il ne peut plus ouvrir l'espace, ne reçoit
+    plus d'alerte et n'est plus proposé comme responsable. Réversible."""
+    membership = await _get_member(session, org_id, member_id)
+    if membership.user_id == admin.user_id:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Vous ne pouvez pas suspendre votre accès")
+    if membership.suspended_at is None:
+        if membership.role == Role.ADMIN:
+            await _ensure_other_admin(session, org_id)
+        membership.suspended_at = datetime.now(UTC)
+        audit.record(
+            session,
+            organization_id=org_id,
+            actor_id=admin.user_id,
+            action="member.suspended",
+            entity_type="membership",
+            entity_id=membership.id,
+            data={"email": membership.user.email, "role": membership.role.value},
+        )
+        await session.commit()
+    return membership
+
+
+@router.post("/{org_id}/members/{member_id}/reactivate", response_model=MemberOut)
+async def reactivate_member(
+    org_id: UUID, member_id: UUID, admin: OrgAdmin, session: SessionDep
+) -> Membership:
+    membership = await _get_member(session, org_id, member_id)
+    if membership.suspended_at is not None:
+        membership.suspended_at = None
+        audit.record(
+            session,
+            organization_id=org_id,
+            actor_id=admin.user_id,
+            action="member.reactivated",
+            entity_type="membership",
+            entity_id=membership.id,
+            data={"email": membership.user.email, "role": membership.role.value},
+        )
+        await session.commit()
     return membership
 
 

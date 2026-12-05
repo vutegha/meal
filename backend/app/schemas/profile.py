@@ -1,10 +1,10 @@
 """Profil de l'organisation et profil professionnel des membres."""
 
 from datetime import date, datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, EmailStr, Field, StringConstraints
 
 from app.models import Role
 from app.schemas.organization import ORMModel
@@ -80,3 +80,46 @@ class PersonProfileUpdate(BaseModel):
     job_title: str | None = Field(default=None, max_length=120)
     duty_station: str | None = Field(default=None, max_length=120)
     skills: list[Skill] | None = Field(default=None, max_length=30)
+
+
+SmtpSecurity = Literal["auto", "starttls", "ssl", "none"]
+
+
+class MailSettingsOut(BaseModel):
+    sender_name: str = ""
+    reply_to: str = ""
+    smtp_enabled: bool = False
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_security: SmtpSecurity = "auto"
+    smtp_user: str = ""
+    smtp_from: str = ""
+    # Le mot de passe n'est jamais renvoyé : on dit seulement s'il est enregistré.
+    smtp_password_set: bool = False
+    # La formule ouvre-t-elle le serveur propre (Institution) ?
+    own_smtp_available: bool = False
+    # Serveur de la plateforme configuré (sinon, sans serveur propre, aucun e-mail ne part).
+    platform_smtp: bool = False
+    # Par où partent les e-mails de l'espace : "organization", "platform" ou "none".
+    route: Literal["organization", "platform", "none"] = "none"
+    updated_at: datetime | None = None
+
+
+class MailSettingsUpdate(BaseModel):
+    sender_name: str | None = Field(default=None, max_length=120)
+    reply_to: EmailStr | Literal[""] | None = None
+    smtp_enabled: bool | None = None
+    smtp_host: str | None = Field(default=None, max_length=200)
+    smtp_port: int | None = Field(default=None, ge=1, le=65535)
+    smtp_security: SmtpSecurity | None = None
+    smtp_user: str | None = Field(default=None, max_length=200)
+    # Absent : inchangé ; chaîne vide : effacé.
+    smtp_password: str | None = Field(default=None, max_length=500)
+    smtp_from: EmailStr | Literal[""] | None = None
+
+
+class MailTestOut(BaseModel):
+    ok: bool
+    to: str
+    route: Literal["organization", "platform", "none"]
+    detail: str = ""

@@ -96,13 +96,27 @@ it("montre tout le menu à l'administrateur, regroupé par usage", async () => {
     "Leçons apprises",
     "RédactionOption",
     "Modèles",
-    "Profil de l'organisation",
-    "Membres",
-    "Abonnement",
-    "Données personnelles",
-    "Journal d'audit",
+    "Organisation",
   ]);
-  expect(screen.getByText("Organisation", { selector: "p" })).toBeInTheDocument();
+});
+
+it("réunit sous « Organisation » le profil, l'équipe et les réglages de l'espace", async () => {
+  setup("admin", "/orgs/org-1/members");
+  const tabs = await screen.findByRole("navigation", { name: "Organisation ONG Démo Kivu" });
+  expect(
+    within(tabs)
+      .getAllByRole("link")
+      .map((link) => link.textContent),
+  ).toEqual(["Profil", "Équipe", "Messagerie", "Abonnement", "Données personnelles", "Journal"]);
+  expect(within(tabs).getByRole("link", { name: "Équipe" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  const nav = await screen.findByRole("navigation", { name: "Menu principal" });
+  expect(within(nav).getByRole("link", { name: "Organisation" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
 });
 
 it("envoie l'agent de terrain sur ses saisies, sans les pages de gestion", async () => {
@@ -114,7 +128,7 @@ it("envoie l'agent de terrain sur ses saisies, sans les pages de gestion", async
     "Mes saisies",
     "Engagements",
     "Projetslecture",
-    "Profil de l'organisation",
+    "Organisation",
   ]);
   expect(await screen.findByRole("link", { name: "Enregistrer une plainte" })).toBeInTheDocument();
 });

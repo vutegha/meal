@@ -202,6 +202,10 @@ test("du document de projet au rapport narratif validé", async ({ page }) => {
   expect((await logframe).suggestedFilename()).toBe("cadre-logique-E2E-01.pdf");
 
   // Consommation IA de l'organisation : extraction, TdR, rapport et classement journalisés
+  await page
+    .getByRole("navigation", { name: "Menu principal" })
+    .getByRole("link", { name: "Organisation" })
+    .click();
   await page.getByRole("link", { name: "Abonnement", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Consommation de l'assistant Tracéo" }),
