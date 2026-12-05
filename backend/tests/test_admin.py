@@ -335,3 +335,38 @@ async def test_recurring_revenue_ignores_complimentary_plans(client: AsyncClient
     summary = (await client.get("/api/v1/admin/subscriptions", headers=admin["headers"])).json()
     assert summary["summary"]["monthly_recurring"] == "0.00"
     assert summary["summary"]["complimentary"] == 1
+
+
+async def test_exports_and_payment_pages(client: AsyncClient) -> None:
+    admin = await platform_admin(client)
+    for i in range(3):
+        org = await register(client, f"page{i}@x.org", f"=Org {i}")
+        await client.post(
+            f"/api/v1/orgs/{org['org_id']}/billing/checkout",
+            headers=org["headers"],
+            json={"plan": "team", "cycle": "monthly", "method": "bank_transfer"},
+        )
+    r = await client.get(
+        "/api/v1/admin/payments", headers=admin["headers"], params={"limit": 2, "offset": 0}
+    )
+    page = r.json()
+    assert page["total"] == 3 and len(page["items"]) == 2
+    r = await client.get(
+        "/api/v1/admin/payments", headers=admin["headers"], params={"limit": 2, "offset": 2}
+    )
+    assert len(r.json()["items"]) == 1
+
+    r = await client.get("/api/v1/admin/subscriptions.csv", headers=admin["headers"])
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/csv")
+    lines = r.text.lstrip("﻿").splitlines()
+    assert lines[0].startswith("espace;contact;e-mail")
+    # Pas d'injection de formule dans le tableur.
+    assert any(line.startswith("'=Org") for line in lines[1:])
+    r = await client.get(
+        "/api/v1/admin/payments.csv", headers=admin["headers"], params={"status": "pending"}
+    )
+    assert len(r.text.splitlines()) == 4
+    # Réservé à l'équipe de la plateforme.
+    org = await register(client, "curieux@x.org")
+    r = await client.get("/api/v1/admin/payments.csv", headers=org["headers"])
+    assert r.status_code == 404

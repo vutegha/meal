@@ -2029,6 +2029,7 @@ export const fr = {
     nothingPending: "Aucun paiement en attente.",
     nothingToWatch: "Aucun essai ne finit cette semaine, aucun espace expiré.",
     newRequests: "Nouvelles demandes de devis",
+    exportCsv: "Exporter (CSV)",
     actions: {
       subscription_admin_updated: "Abonnement modifié",
       payment_confirmed: "Paiement confirmé",

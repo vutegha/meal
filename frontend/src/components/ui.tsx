@@ -9,6 +9,7 @@ import { Button as BaseButton, type ButtonProps } from "./ui/button";
 import { Card as BaseCard, CardTitle } from "./ui/card";
 import { Input, NativeSelect } from "./ui/input";
 import { Label } from "./ui/label";
+import { cn } from "@/lib/utils";
 
 export { Badge } from "./ui/badge";
 
@@ -58,6 +59,42 @@ export function Card({ title, children }: { title?: string; children: ReactNode 
       {title && <CardTitle>{title}</CardTitle>}
       {children}
     </BaseCard>
+  );
+}
+
+/** Choix d'un fichier : un bouton traduit plutôt que le contrôle du navigateur (« Choose File »
+ * en anglais sur certains systèmes). */
+export function FileButton({
+  label,
+  accept,
+  disabled,
+  onFile,
+}: {
+  label: string;
+  accept?: string;
+  disabled?: boolean;
+  onFile: (file: File) => void;
+}) {
+  return (
+    <label
+      className={cn(
+        "inline-flex cursor-pointer items-center rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 shadow-sm hover:bg-slate-50 focus-within:ring-2 focus-within:ring-brand-500/30",
+        disabled && "cursor-not-allowed opacity-50",
+      )}
+    >
+      {label}
+      <input
+        type="file"
+        accept={accept}
+        disabled={disabled}
+        className="sr-only"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file) onFile(file);
+          event.target.value = "";
+        }}
+      />
+    </label>
   );
 }
 

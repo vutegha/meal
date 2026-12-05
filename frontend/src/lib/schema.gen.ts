@@ -269,9 +269,26 @@ export interface paths {
     };
     /**
      * List Payments
-     * @description Tous les paiements, les plus récents d'abord ; ceux en attente sont à confirmer.
+     * @description Paiements, les plus récents d'abord, par pages ; ceux en attente sont à confirmer.
      */
     get: operations["list_payments_api_v1_admin_payments_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/payments.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Export Payments */
+    get: operations["export_payments_api_v1_admin_payments_csv_get"];
     put?: never;
     post?: never;
     delete?: never;
@@ -509,6 +526,23 @@ export interface paths {
      * @description Tous les espaces, leur formule et leur usage. Les filtres ne changent pas le résumé.
      */
     get: operations["list_subscriptions_api_v1_admin_subscriptions_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/subscriptions.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Export Subscriptions */
+    get: operations["export_subscriptions_api_v1_admin_subscriptions_csv_get"];
     put?: never;
     post?: never;
     delete?: never;
@@ -3528,6 +3562,11 @@ export interface components {
       /** Items */
       items: components["schemas"]["AdminPaymentRow"][];
       summary: components["schemas"]["AdminPaymentsSummary"];
+      /**
+       * Total
+       * @default 0
+       */
+      total: number;
     };
     /** AdminPaymentsSummary */
     AdminPaymentsSummary: {
@@ -8672,6 +8711,8 @@ export interface operations {
       query?: {
         q?: string | null;
         status?: string | null;
+        limit?: number;
+        offset?: number;
       };
       header?: never;
       path?: never;
@@ -8686,6 +8727,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AdminPayments"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  export_payments_api_v1_admin_payments_csv_get: {
+    parameters: {
+      query?: {
+        q?: string | null;
+        status?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
         };
       };
       /** @description Validation Error */
@@ -9323,6 +9396,39 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AdminSubscriptions"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  export_subscriptions_api_v1_admin_subscriptions_csv_get: {
+    parameters: {
+      query?: {
+        q?: string | null;
+        status?: string | null;
+        plan?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
         };
       };
       /** @description Validation Error */

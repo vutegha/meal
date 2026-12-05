@@ -85,6 +85,8 @@ class AdminPaymentsSummary(BaseModel):
 class AdminPayments(BaseModel):
     summary: AdminPaymentsSummary
     items: list[AdminPaymentRow]
+    # Nombre de paiements qui répondent aux filtres (pagination).
+    total: int = 0
 
 
 class AdminPaymentConfirm(BaseModel):
