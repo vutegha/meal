@@ -125,10 +125,19 @@ async def test_template_roles_and_isolation(client: AsyncClient) -> None:
     ctx = await register(client, "admin@example.org")
     templates = f"/api/v1/orgs/{ctx['org_id']}/templates"
     created = (await client.post(templates, headers=ctx["headers"], json=TOR_TEMPLATE)).json()
+    # Chefs de projet et chargés de suivi-évaluation les modifient ; les autres les consultent.
     await add_member(client, ctx, "meal@example.org", "meal_officer")
     meal = await login(client, "meal@example.org")
     assert len((await client.get(templates, headers=meal)).json()) == 1
-    assert (await client.post(templates, headers=meal, json=TOR_TEMPLATE)).status_code == 403
+    r = await client.patch(f"{templates}/{created['id']}", headers=meal, json={"name": "TdR"})
+    assert r.status_code == 200
+    await add_member(client, ctx, "chef@example.org", "project_manager")
+    chef = await login(client, "chef@example.org")
+    r = await client.patch(f"{templates}/{created['id']}", headers=chef, json={"name": "TdR"})
+    assert r.status_code == 200
+    await add_member(client, ctx, "finance@example.org", "finance")
+    finance = await login(client, "finance@example.org")
+    assert (await client.post(templates, headers=finance, json=TOR_TEMPLATE)).status_code == 403
 
     other = await register(client, "other@example.org", "Autre ONG")
     r = await client.patch(

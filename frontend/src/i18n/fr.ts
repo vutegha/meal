@@ -809,6 +809,8 @@ export const fr = {
       dutyStation: "Lieu d'affectation",
       skills: "Compétences",
       skillsHint: "Séparées par des virgules, par exemple : Kobo, swahili, protection.",
+      positionByAdmin:
+        "La fonction et le lieu d'affectation sont fixés par l'administrateur de l'espace.",
     },
   },
   topbar: {

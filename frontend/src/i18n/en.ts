@@ -792,6 +792,7 @@ export const en: Messages = {
       dutyStation: "Duty station",
       skills: "Skills",
       skillsHint: "Separated by commas, for example: Kobo, Swahili, protection.",
+      positionByAdmin: "The job title and duty station are set by the space administrator.",
     },
   },
   topbar: {

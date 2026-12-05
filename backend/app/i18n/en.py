@@ -911,6 +911,7 @@ TEXTS: dict[str, str] = {
     "Adresse e-mail invalide": "Invalid e-mail address",
     "Rôle inconnu": "Unknown role",
     "Adresse en double dans le fichier": "Address listed twice in the file",
+    "Seul l'administrateur modifie la fonction et le lieu d'affectation": "Only the administrator can change the job title and duty station",
     "Connectez d'abord le compte d'envoi": "Connect the sending account first",
     "Fournisseur non configuré": "Provider not configured",
 }

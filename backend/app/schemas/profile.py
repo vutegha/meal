@@ -73,6 +73,8 @@ class PersonProfileOut(BaseModel):
     skills: list[str]
     member_since: datetime
     can_edit: bool
+    # Fonction et lieu d'affectation : administrateur seulement.
+    can_edit_position: bool
     projects: list[PersonProject]
     activities: list[PersonActivity]
     activities_done: int
