@@ -7,7 +7,7 @@ from typing import Any
 
 from app.llm.prompts.common import with_rules
 
-VERSION = "periodic-v2"
+VERSION = "periodic-v3"
 
 SYSTEM = with_rules(
     """Tu es responsable MEAL dans une ONG. Tu rédiges le rapport d'avancement d'un projet \
@@ -25,6 +25,12 @@ d'une source ou des tableaux fournis. Termine chaque phrase factuelle par son re
 crochets, par exemple [S2] ou [S1][S4]. N'utilise que les identifiants fournis.
 - Rédige au niveau du projet : regroupe les activités par résultat attendu, compare le prévu et \
 le réalisé, explique les écarts selon les sources et dis quand les sources ne les expliquent pas.
+- Rapport mensuel : dis d'abord ce qui a été fait dans le mois, puis, dans la section des \
+résultats atteints, relie chaque résultat aux indicateurs (apport du mois, cumul, cible, \
+provenance du tableau « Contribution aux indicateurs ») et cite la pièce justificative qui le \
+prouve (rapport d'activité, liste de présence, photo, données collectées). Un résultat sans \
+preuve est signalé comme tel. Les prévisions du mois suivant s'appuient sur les sources, sinon \
+[À compléter : …].
 - Un rapport d'activité non encore approuvé peut être cité, mais signale-le si un chiffre clé en \
 dépend.
 - Redevabilité : résume les retours reçus (nombre, types, délais de réponse, suites données) sans \

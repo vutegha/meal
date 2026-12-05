@@ -11,7 +11,15 @@ from sqlalchemy import select
 from app.api.deps import AnyMember, SessionDep, plan_feature
 from app.api.projects import Planner, ProjectAdmin, _log
 from app.documents.render import to_docx, to_pdf
-from app.models import Job, PeriodicReport, PeriodicReportVersion, ReportStatus
+from app.i18n import tr
+from app.models import (
+    Job,
+    PeriodicKind,
+    PeriodicReport,
+    PeriodicReportVersion,
+    Project,
+    ReportStatus,
+)
 from app.schemas.accountability import PeriodicIn, PeriodicOut, PeriodicSummary
 from app.schemas.ai import JobOut
 from app.schemas.tor import TorReview, TorUpdate, TorVersionOut
@@ -19,7 +27,6 @@ from app.services import periodic as periodic_svc
 from app.services import projects as svc
 from app.services import templates, workflow
 from app.services.jobs import enqueue
-from app.services.tor import to_complete
 
 router = APIRouter(prefix="/orgs/{org_id}/projects/{project_id}", tags=["rapports périodiques"])
 
@@ -53,29 +60,16 @@ async def create_periodic(
 ) -> PeriodicReport:
     """Crée le rapport avec ses tableaux calculés ; la rédaction IA est une étape à part."""
     project = await svc.get_project(session, org_id, project_id)
-    computed = await periodic_svc.computed_sections(
-        session, project, body.period_start, body.period_end
-    )
-    plan = await templates.resolve(
-        session, project, "periodic", periodic_svc.PERIODIC_SECTIONS, body.template_id
-    )
-    report = PeriodicReport(
-        organization_id=org_id,
-        project_id=project.id,
+    report = await periodic_svc.create_report(
+        session,
+        project,
         kind=body.kind,
-        period_start=body.period_start,
-        period_end=body.period_end,
-        instructions=body.instructions,
-        title=periodic_svc.default_title(
-            body.kind, body.period_start, body.period_end, project.language
-        ),
-        sections=templates.assemble(plan, computed, to_complete(project.language)),
-        template_id=plan.template_id,
+        start=body.period_start,
+        end=body.period_end,
         created_by=member.user_id,
+        instructions=body.instructions,
+        template_id=body.template_id,
     )
-    session.add(report)
-    await session.flush()
-    periodic_svc.snapshot(session, report, member.user_id, "Création")
     _log(session, member, "periodic.created", "periodic_report", report.id, {"title": report.title})
     await session.commit()
     await session.refresh(report)
@@ -169,7 +163,7 @@ async def refresh_tables(
             status.HTTP_409_CONFLICT, "Seuls les rapports en brouillon peuvent être modifiés"
         )
     computed = await periodic_svc.computed_sections(
-        session, project, report.period_start, report.period_end
+        session, project, report.period_start, report.period_end, report.kind
     )
     sections = [{**s, "content": computed.get(s["key"], s["content"])} for s in report.sections]
     if sections != report.sections:
@@ -241,6 +235,50 @@ async def list_periodic_versions(
     return list(rows)
 
 
+async def _render(session: SessionDep, project: Project, report: PeriodicReport, fmt: str) -> bytes:
+    document = periodic_svc.render_document(project, report)
+    document.layout = (
+        await templates.layout_for(session, project, "periodic", report.template_id)
+        or document.layout
+    )
+    if report.kind == PeriodicKind.MONTHLY:
+        document.figures = await periodic_svc.period_figures(
+            session, project, report.period_start, report.period_end
+        )
+        document.figures_title = tr("Photos du mois", project.language)
+    return await asyncio.to_thread(to_docx if fmt == "docx" else to_pdf, document)
+
+
+def _slug(title: str) -> str:
+    ascii_title = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode()
+    return re.sub(r"[^A-Za-z0-9]+", "-", ascii_title).strip("-")[:60] or "Rapport"
+
+
+@router.get("/periodic-reports/{report_id}/evidence.zip")
+async def export_evidence(
+    org_id: UUID, project_id: UUID, report_id: UUID, member: AnyMember, session: SessionDep
+) -> Response:
+    """Le rapport en PDF et toutes ses pièces justificatives (photos avec consentement)."""
+    project = await svc.get_project(session, org_id, project_id)
+    report = await periodic_svc.get_periodic(session, project, report_id)
+    pdf = await _render(session, project, report, "pdf")
+    content = await periodic_svc.evidence_archive(session, project, report, pdf)
+    _log(
+        session,
+        member,
+        "export.periodic_evidence",
+        "periodic_report",
+        report.id,
+        {"title": report.title, "format": "zip"},
+    )
+    await session.commit()
+    return Response(
+        content,
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{_slug(report.title)}-pieces.zip"'},
+    )
+
+
 @router.get("/periodic-reports/{report_id}/export.{fmt}")
 async def export_periodic(
     org_id: UUID,
@@ -254,14 +292,8 @@ async def export_periodic(
         raise svc.not_found("Format")
     project = await svc.get_project(session, org_id, project_id)
     report = await periodic_svc.get_periodic(session, project, report_id)
-    document = periodic_svc.render_document(project, report)
-    document.layout = (
-        await templates.layout_for(session, project, "periodic", report.template_id)
-        or document.layout
-    )
-    content = await asyncio.to_thread(to_docx if fmt == "docx" else to_pdf, document)
-    ascii_title = unicodedata.normalize("NFKD", report.title).encode("ascii", "ignore").decode()
-    slug = re.sub(r"[^A-Za-z0-9]+", "-", ascii_title).strip("-")[:60] or "Rapport"
+    content = await _render(session, project, report, fmt)
+    slug = _slug(report.title)
     _log(
         session,
         member,

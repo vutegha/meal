@@ -3,6 +3,7 @@ from typing import Any
 from unittest.mock import AsyncMock, patch
 from uuid import UUID
 
+import pytest
 from httpx import AsyncClient
 from sqlalchemy import select
 
@@ -14,6 +15,13 @@ from tests.test_organizations import add_member, login
 from tests.test_projects import build_logframe, create_project
 
 EN = {"Accept-Language": "en"}
+
+
+@pytest.fixture(autouse=True)
+def _no_monthly_reports(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Ces tests comptent les rappels du jour réel : la préparation des rapports mensuels
+    (du 1er au 5 du mois) est testée à part, dans test_monthly_report.py."""
+    monkeypatch.setattr(notifications, "MONTHLY_WINDOW_DAYS", 0)
 
 
 async def setup(client: AsyncClient) -> tuple[dict[str, Any], str, dict[str, Any]]:

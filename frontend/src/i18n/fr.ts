@@ -863,6 +863,20 @@ export const fr = {
     back: "Tous les rapports",
     running: "Rédaction du rapport en cours, cela peut prendre une minute…",
     refresh: "Recalculer les tableaux",
+    monthly: {
+      title: "Rapport mensuel",
+      intro:
+        "Chaque début de mois, Tracéo prépare en brouillon le rapport du mois écoulé pour chaque projet et prévient l'équipe de suivi. Tracéo vous propose ensuite d'en rédiger le texte, que vous relisez avant de le soumettre.",
+      contents: {
+        done: "Ce qui a été fait dans le mois",
+        results: "Les résultats atteints",
+        indicators: "La contribution aux indicateurs",
+        evidence: "Les pièces justificatives (rapports, photos, listes de présence, données)",
+      },
+      prepare: "Préparer le rapport de {{month}}",
+      open: "Ouvrir le rapport de {{month}}",
+      evidence: "Pièces justificatives (ZIP)",
+    },
   },
   feedback: {
     trends: {
