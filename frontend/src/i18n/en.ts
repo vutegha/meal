@@ -914,6 +914,81 @@ export const en: Messages = {
     open: "Open",
     close: "Close",
   },
+  torKnowledge: {
+    title: "What Tracéo has learned for your ToR",
+    intro:
+      "Tracéo remembers the improvements your team makes to ToR, approved ToR, your guidelines and the ToR you upload. It takes them into account in the next ToR it suggests, for every project of the organisation. They stay specific to your organisation and are never used for another one.",
+    summary_one: "{{count}} item taken into account in the next suggestions.",
+    summary_other: "{{count}} items taken into account in the next suggestions.",
+    learning: "Remember the team's improvements and approved ToR",
+    learningHint:
+      "Unticking deletes nothing: items already learned are kept but no longer used. Guidelines and uploaded ToR are still used.",
+    learningAdminOnly: "Set by the workspace administrator.",
+    upload: "Upload a ToR",
+    note: "Add a guideline",
+    uploadTitle: "Upload an existing ToR",
+    use: {
+      model: "As a model",
+      context: "To enrich the context",
+    },
+    useHint: {
+      model:
+        "Tracéo follows its structure, tone and level of detail; its sections become a ToR template when your plan includes templates.",
+      context:
+        "Tracéo uses it as an example and a source of recurring elements (policies, procedures, donor requirements).",
+    },
+    donor: "Donor (optional)",
+    donorHint: "Filled in: only for this donor's projects. Empty: for every project.",
+    chooseFile: "ToR file",
+    fileHint:
+      "Word (.docx), PDF or text (.txt). Only the text is kept, not the file; a scanned PDF cannot be read.",
+    reading: "Reading the document…",
+    uploaded: "“{{name}}” has been saved.",
+    templateCreated:
+      "Tracéo suggests the ToR template “{{name}}” ({{count}} sections), to pick for a donor or as the default template.",
+    templateDefault:
+      "Tracéo suggests the ToR template “{{name}}” ({{count}} sections): it becomes the default template, since you had none.",
+    templateNote: {
+      no_sections:
+        "No sections found in this document: Tracéo will follow its style without creating a section template.",
+      plan: "Section templates are part of the Team plan: Tracéo will follow this document's structure and style.",
+    },
+    seeTemplate: "See templates",
+    noteTitle: "Guideline for the next ToR",
+    notePlaceholder:
+      "E.g. cite the PSEA policy and the complaints mechanism in every ToR; per diem as per the 2026 scale.",
+    addNote: "Add",
+    filter: {
+      all: "All",
+      note: "Guidelines",
+      reference: "Uploaded ToR",
+      approved: "Approved ToR",
+      edit: "Improvements",
+    },
+    kind: {
+      edit: "Improvement",
+      approved: "Approved ToR",
+      reference_model: "Uploaded model",
+      reference_context: "Uploaded ToR",
+      note: "Guideline",
+    },
+    validated: "approved",
+    paused: "Set aside",
+    used_one: "used once",
+    used_other: "used {{count}} times",
+    show: "Show text",
+    before: "Tracéo's initial suggestion",
+    after: "Version kept by the team",
+    pause: "Stop using",
+    resume: "Use again",
+    forget: "Forget",
+    confirmForget: "Forget this item? Tracéo will no longer take it into account.",
+    empty:
+      "Nothing yet: save your improvements to a ToR suggested by Tracéo, get ToR approved, upload an existing ToR or add a guideline.",
+    willUse_one: "Tracéo will take into account one item learned for your organisation.",
+    willUse_other: "Tracéo will take into account {{count}} items learned for your organisation.",
+    editHint: "Tracéo remembers your improvements when you save, to suggest better ToR next time.",
+  },
   tor: {
     title: "Activity terms of reference",
     intro:

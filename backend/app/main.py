@@ -42,6 +42,7 @@ from app.api import (
     sms,
     templates,
     tor,
+    tor_knowledge,
     translations,
 )
 from app.api.deps import refuse_archived_writes, refuse_outside_team
@@ -136,6 +137,7 @@ api.include_router(org_mail.callback_router)
 api.include_router(org_settings.router)
 api.include_router(projects.router)
 api.include_router(ai.router)
+api.include_router(tor_knowledge.router)
 api.include_router(tor.router)
 api.include_router(executions.router)
 api.include_router(reports.router)

@@ -25,7 +25,7 @@ from app.schemas.tor import (
     TorVersionOut,
 )
 from app.services import projects as svc
-from app.services import templates
+from app.services import templates, tor_knowledge
 from app.services import tor as tor_svc
 from app.services.jobs import enqueue
 
@@ -165,8 +165,11 @@ async def update_tor(
     sections = [section.model_dump() for section in body.sections]
     if body.title == tor.title and sections == tor.sections:
         return tor
+    previous = tor.sections
     tor.title, tor.sections = body.title, sections
     tor.version += 1
+    # Avant l'instantané : la proposition de Tracéo à comparer est la dernière enregistrée.
+    await tor_knowledge.capture_edits(session, project, tor, previous, member.user_id)
     tor_svc.snapshot(session, tor, member.user_id, "Modification")
     _log(
         session, member, "tor.updated", "tor", tor.id, {"title": tor.title, "version": tor.version}
@@ -207,6 +210,7 @@ async def approve_tor(
     tor.status = TorStatus.APPROVED
     tor.approved_by, tor.approved_at = member.user_id, datetime.now(UTC)
     tor.review_comment = body.comment
+    await tor_knowledge.record_approved(session, project, tor, member.user_id)
     _log(session, member, "tor.approved", "tor", tor.id, {"title": tor.title})
     await session.commit()
     await session.refresh(tor)
