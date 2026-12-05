@@ -80,11 +80,12 @@ async def test_email_code_login(client: AsyncClient, mailbox: Mailbox) -> None:
     assert r.status_code == 401 and r.headers["x-otp-required"] == "1"
     assert r.headers["x-mfa-methods"] == "email"
     assert r.headers["x-otp-email"] == "a***@example.org"
-    assert len(mailbox.sent) == 2 and mailbox.sent[-1][0] == "a@example.org"
+    # Bienvenue à l'inscription, code d'activation, puis code de connexion.
+    assert len(mailbox.sent) == 3 and mailbox.sent[-1][0] == "a@example.org"
     code = mailbox.last_code()
     # Nouvelle tentative tout de suite : pas de second e-mail, le premier code reste valable.
     r = await client.post(f"{AUTH}/login", json=creds)
-    assert r.status_code == 401 and len(mailbox.sent) == 2
+    assert r.status_code == 401 and len(mailbox.sent) == 3
     wrong = "123456" if code != "123456" else "654321"
     assert (await client.post(f"{AUTH}/login", json={**creds, "otp": wrong})).status_code == 401
     r = await client.post(f"{AUTH}/login", json={**creds, "otp": code})

@@ -573,9 +573,35 @@ TEXTS: dict[str, str] = {
     "Finance": ("Finance"),
     "Lecteur": ("Viewer"),
     "Espace de {name}": "{name}'s workspace",
+    "Bienvenue sur {app}": "Welcome to {app}",
+    (
+        "Bonjour {name},\n\nBienvenue sur {app} ! Votre espace « {space} » est prêt.\n\n"
+        "{trial}Pour bien démarrer :\n"
+        "1. Créez votre premier projet et son cadre logique.\n"
+        "2. Invitez votre équipe (Organisation > Équipe) et donnez à chacun son rôle.\n"
+        "3. Planifiez les activités : {app} vous propose les dates et les responsables, puis "
+        "rappelle à chacun ce qui l'attend.\n"
+        "4. Activez la double authentification dans Mon compte.\n\n"
+        "Votre espace : {link}\n\n"
+        "Une question ? Écrivez-nous à {contact}.\n\nL'équipe {app}"
+    ): (
+        "Hello {name},\n\nWelcome to {app}! Your workspace “{space}” is ready.\n\n"
+        "{trial}To get started:\n"
+        "1. Create your first project and its logframe.\n"
+        "2. Invite your team (Organisation > Team) and give everyone their role.\n"
+        "3. Plan the activities: {app} suggests dates and owners, then reminds everyone "
+        "what is coming up.\n"
+        "4. Turn on two-factor authentication in My account.\n\n"
+        "Your workspace: {link}\n\n"
+        "Any question? Write to us at {contact}.\n\nThe {app} team"
+    ),
+    (
+        "Votre essai de la formule {plan} est ouvert jusqu'au {date}, avec {credits} "
+        "crédits de génération offerts."
+    ): "Your {plan} plan trial runs until {date}, with {credits} generation credits included.",
     "{app} : réinitialisation du mot de passe": "{app}: password reset",
-    "Bonjour {name},\n\nPour choisir un nouveau mot de passe, ouvrez ce lien (valable {hours} heures, une seule fois) :\n{link}\n\nSi vous n'avez rien demandé, ignorez ce message.": (
-        "Hello {name},\n\nTo choose a new password, open this link (valid for {hours} hours, once only):\n{link}\n\nIf you did not ask for anything, ignore this message."
+    "Bonjour {name},\n\nPour choisir un nouveau mot de passe, ouvrez ce lien (valable {hours} heures, une seule fois) :\n{link}\n\nSi vous n'avez rien demandé, ignorez ce message.\n\nL'équipe {app}": (
+        "Hello {name},\n\nTo choose a new password, open this link (valid for {hours} hours, once only):\n{link}\n\nIf you did not ask for anything, ignore this message.\n\nThe {app} team"
     ),
     # Intitulés communs
     "Projet": "Project",
