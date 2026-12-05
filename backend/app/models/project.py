@@ -4,7 +4,17 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import Enum, ForeignKey, Index, Numeric, String, Text, UniqueConstraint, text
+from sqlalchemy import (
+    Enum,
+    ForeignKey,
+    Index,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+    false,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -74,6 +84,8 @@ class Project(IdMixin, TimestampMixin, Base):
     target_groups: Mapped[list[str]] = mapped_column(JSONB, default=list)
     # Taux de change vers la devise du projet : [{currency, rate, valid_from}].
     exchange_rates: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    # Tracéo désigne seul un responsable aux activités qui n'en ont pas, 14 jours avant leur début.
+    auto_assign: Mapped[bool] = mapped_column(default=False, server_default=false())
 
 
 class LogframeNode(IdMixin, TimestampMixin, Base):

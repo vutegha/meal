@@ -83,6 +83,7 @@ KINDS: dict[str, str] = {
     "feedback_overdue": "feedback",
     "activity_without_tor": "tor",
     "activity_without_execution": "execution",
+    "activity_assigned": "schedule",
     "activity_upcoming": "schedule",
     "activity_overdue": "schedule",
     "activity_overdue_escalated": "schedule",
@@ -97,6 +98,7 @@ KINDS: dict[str, str] = {
 }
 # Envoyées par e-mail sans attendre le résumé du lundi.
 URGENT_KINDS = {
+    "activity_assigned",
     "feedback_sensitive",
     "feedback_overdue",
     "activity_upcoming",
@@ -224,7 +226,7 @@ async def _feedback_reminders(session: AsyncSession, org: Organization, today: d
     return created
 
 
-def _node_data(node: LogframeNode, project: Project) -> dict[str, Any]:
+def node_data(node: LogframeNode, project: Project) -> dict[str, Any]:
     return {
         "project_code": project.code,
         "code": node.code,
@@ -292,7 +294,7 @@ async def _activity_reminders(
         project = projects[node.project_id]
         team = teams.get(project.id, set())
         start, end = node.planned_start, node.planned_end
-        data = _node_data(node, project)
+        data = node_data(node, project)
         if (
             start
             and today <= start <= today + timedelta(days=ACTIVITY_LOOKAHEAD_DAYS)
@@ -543,6 +545,10 @@ async def run_reminders(
                 )
             )
         }
+        # Responsables désignés d'abord : les rappels du jour les visent déjà.
+        from app.services.assignment import run_auto_assign
+
+        created += await run_auto_assign(session, today, org.id)
         created += await _feedback_reminders(session, org, today)
         created += await _activity_reminders(session, org, projects, today)
         created += await _indicator_reminders(session, org, projects, today)
@@ -648,6 +654,17 @@ def render(kind: str, data: dict[str, Any], language: str) -> str:
                 project=project,
                 activity=label,
                 date=d.get("planned_end", ""),
+            )
+        case "activity_assigned":
+            return tr(
+                "{project} : vous êtes responsable de l'activité {activity} ({start} – {end})."
+                if d.get("planned_start")
+                else "{project} : vous êtes responsable de l'activité {activity}.",
+                language,
+                project=project,
+                activity=label,
+                start=d.get("planned_start", ""),
+                end=d.get("planned_end", ""),
             )
         case "activity_upcoming":
             return tr(

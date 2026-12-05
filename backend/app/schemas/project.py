@@ -157,10 +157,54 @@ class TeamOut(BaseModel):
     # Faux tant qu'aucune équipe n'est définie : tous les membres comptent.
     defined: bool
     members: list[TeamMemberOut]
+    # Tracéo désigne seul un responsable 14 jours avant le début des activités qui n'en ont pas.
+    auto_assign: bool = False
 
 
 class TeamIn(BaseModel):
     user_ids: list[UUID] = Field(max_length=500)
+    auto_assign: bool | None = None
+
+
+class PlanItemOut(BaseModel):
+    """Proposition de Tracéo pour une activité : dates et/ou responsable, avec les chiffres qui
+    justifient le choix du responsable."""
+
+    node_id: UUID
+    code: str
+    title: str
+    level: str
+    planned_start: date | None
+    planned_end: date | None
+    dates_proposed: bool
+    responsible_id: UUID | None
+    responsible_name: str
+    responsible_proposed: bool
+    overlapping: int
+    overdue: int
+    same_output: int
+    executions: int
+
+
+class AutoPlanOut(BaseModel):
+    items: list[PlanItemOut]
+    # Sans date de fin du projet, Tracéo ne peut pas proposer de dates.
+    can_plan_dates: bool
+
+
+class PlanChoice(BaseModel):
+    node_id: UUID
+    planned_start: date | None = None
+    planned_end: date | None = None
+    responsible_id: UUID | None = None
+
+
+class AutoPlanIn(BaseModel):
+    items: list[PlanChoice] = Field(min_length=1, max_length=1000)
+
+
+class AutoPlanResult(BaseModel):
+    updated: int
 
 
 # --- Budget -----------------------------------------------------------------
