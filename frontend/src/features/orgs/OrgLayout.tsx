@@ -23,6 +23,7 @@ import { NotificationBell } from "@/features/notifications/NotificationBell";
 
 /** Adresse et libellé de chaque page du menu. */
 const PAGE_LINKS: Record<OrgPage, { to: string; label: string; feature?: Feature }> = {
+  myDay: { to: "/orgs/$orgId/ma-journee", label: "nav.myDay" },
   fieldHome: { to: "/orgs/$orgId/saisies", label: "nav.fieldHome" },
   projects: { to: "/orgs/$orgId", label: "nav.projects" },
   dashboard: { to: "/orgs/$orgId/dashboard", label: "nav.dashboard" },

@@ -9,6 +9,7 @@ import {
   type ExecutionFilters,
   executionsApi,
   type FeedbackFilters,
+  myDayApi,
   notificationsApi,
   periodicApi,
   projectsApi,
@@ -309,6 +310,9 @@ export const adminPaymentsQuery = (filters: AdminPaymentFilters) =>
     queryKey: ["admin", "payments", filters],
     queryFn: () => adminApi.payments(filters),
   });
+
+export const myDayQuery = (orgId: string) =>
+  queryOptions({ queryKey: ["orgs", orgId, "my-day"], queryFn: () => myDayApi.get(orgId) });
 
 export const notificationsQuery = (orgId: string, unread: boolean, offset: number) =>
   queryOptions({

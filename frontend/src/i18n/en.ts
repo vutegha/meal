@@ -279,10 +279,12 @@ export const en: Messages = {
     noAudit: "No activity recorded.",
   },
   nav: {
+    myDay: "My day",
     fieldHome: "My entries",
     audit: "Audit log",
     main: "Main menu",
     groups: {
+      work: "My work",
       steering: "Steering",
       learning: "Learning",
       tools: "Tools",
@@ -1905,6 +1907,45 @@ export const en: Messages = {
       billing: "The subscription is managed by the organisation's administrator.",
       privacy: "Privacy settings are managed by the administrator.",
       audit: "The audit log is reserved for the administrator.",
+    },
+  },
+  myDay: {
+    title: "Hello {{name}}",
+    intro_one: "Tracéo suggests one action to move forward today.",
+    intro_other: "Tracéo suggests {{count}} actions to move forward today.",
+    introEmpty: "Every day, Tracéo suggests here what needs your attention.",
+    empty:
+      "Nothing pressing: no activity, value or feedback is waiting for you. Suggestions appear when an activity assigned to you is coming up or running late.",
+    toFieldHome: "Enter data",
+    open: "Open",
+    snooze: "Postpone one week",
+    snoozedCount_one: "One postponed suggestion will come back within the week.",
+    snoozedCount_other: "{{count}} postponed suggestions will come back within the week.",
+    groups: {
+      overdue_one: "Overdue ({{count}})",
+      overdue_other: "Overdue ({{count}})",
+      today_one: "Today ({{count}})",
+      today_other: "Today ({{count}})",
+      soon_one: "Coming up ({{count}})",
+      soon_other: "Coming up ({{count}})",
+    },
+    kinds: {
+      activity_start: "Start activity {{label}}, planned on {{date}}.",
+      activity_finish: "Finish activity {{label}} before {{date}}.",
+      activity_overdue:
+        "Activity {{label}} was due to end on {{date}}: mark it done or record its implementation.",
+      assign_responsible: "Assign activity {{label}} to a member: it starts on {{date}}.",
+      indicator_value: "Enter the value of indicator {{label}} for the period ended on {{date}}.",
+      feedback_answer: "Answer feedback {{label}} before {{date}}.",
+      review_tor: "Review and approve the ToR “{{label}}”, submitted on {{date}}.",
+      review_report: "Review and approve the activity report “{{label}}”, submitted on {{date}}.",
+      review_periodic: "Review and approve the periodic report “{{label}}”, submitted on {{date}}.",
+      periodic_report: "Write the report for the quarter {{label}}.",
+    },
+    quick: {
+      activity_start: "Start",
+      activity_finish: "Mark done",
+      activity_overdue: "Mark done",
     },
   },
   fieldHome: {

@@ -26,6 +26,14 @@ const ALL: Matrix = {
 
 /** Pages de l'espace d'une organisation. */
 export const ORG_PAGES = {
+  myDay: {
+    admin: "edit",
+    project_manager: "edit",
+    meal_officer: "edit",
+    finance: "edit",
+    field_agent: "edit",
+    viewer: "edit",
+  },
   fieldHome: { field_agent: "edit" },
   projects: {
     admin: "edit",
@@ -61,7 +69,8 @@ export type OrgPage = keyof typeof ORG_PAGES;
 
 /** Groupes du menu latéral, dans l'ordre d'affichage. */
 export const NAV_GROUPS: { key: string; pages: OrgPage[] }[] = [
-  { key: "steering", pages: ["fieldHome", "projects", "dashboard"] },
+  { key: "work", pages: ["myDay", "fieldHome"] },
+  { key: "steering", pages: ["projects", "dashboard"] },
   { key: "learning", pages: ["lessons"] },
   { key: "tools", pages: ["drafting", "templates"] },
   { key: "organization", pages: ["members", "billing", "privacy", "audit"] },

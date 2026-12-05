@@ -1,7 +1,7 @@
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class NotificationOut(BaseModel):
@@ -31,3 +31,31 @@ class UnreadCount(BaseModel):
 
 class RemindersRun(BaseModel):
     created: int
+
+
+class DayItemOut(BaseModel):
+    """Proposition de « Ma journée ». `kind` : activity_start, activity_finish, activity_overdue,
+    assign_responsible, indicator_value, feedback_answer, review_tor, review_report,
+    review_periodic, periodic_report."""
+
+    key: str
+    kind: str
+    # overdue (en retard), today (aujourd'hui ou à valider), soon (bientôt).
+    urgency: str
+    project_id: UUID
+    project_code: str
+    project_title: str
+    tab: str
+    label: str
+    due: date | None
+    entity_id: UUID | None
+
+
+class MyDayOut(BaseModel):
+    today: date
+    items: list[DayItemOut]
+    snoozed: int
+
+
+class SnoozeIn(BaseModel):
+    key: str = Field(min_length=1, max_length=200)

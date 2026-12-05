@@ -6,7 +6,7 @@ elle peut partir par e-mail. Son texte est composé à l'affichage, dans la lang
 (app/services/notifications.py).
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
@@ -47,3 +47,18 @@ class Notification(IdMixin, TimestampMixin, Base):
     emailed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Canal par lequel l'alerte est partie : whatsapp, sms ou email.
     sent_channel: Mapped[str] = mapped_column(String(20), default="", server_default="")
+
+
+class DaySnooze(IdMixin, TimestampMixin, Base):
+    """Proposition de « Ma journée » reportée par une personne jusqu'à une date."""
+
+    __tablename__ = "day_snoozes"
+    __table_args__ = (UniqueConstraint("user_id", "organization_id", "item_key"),)
+
+    organization_id: Mapped[UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), index=True
+    )
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    # Clé de la proposition (type:élément:échéance), stable d'un jour à l'autre.
+    item_key: Mapped[str] = mapped_column(String(200))
+    until: Mapped[date]

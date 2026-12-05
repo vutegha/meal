@@ -1857,6 +1857,44 @@ export const dashboardApi = {
     }),
 };
 
+export type DayItemKind =
+  | "activity_start"
+  | "activity_finish"
+  | "activity_overdue"
+  | "assign_responsible"
+  | "indicator_value"
+  | "feedback_answer"
+  | "review_tor"
+  | "review_report"
+  | "review_periodic"
+  | "periodic_report";
+
+/** Proposition de « Ma journée ». */
+export interface DayItem {
+  key: string;
+  kind: DayItemKind;
+  urgency: "overdue" | "today" | "soon";
+  project_id: string;
+  project_code: string;
+  project_title: string;
+  tab: string;
+  label: string;
+  due: string | null;
+  entity_id: string | null;
+}
+
+export interface MyDay {
+  today: string;
+  items: DayItem[];
+  snoozed: number;
+}
+
+export const myDayApi = {
+  get: (orgId: string) => request<MyDay>(`/orgs/${orgId}/my-day`),
+  snooze: (orgId: string, key: string) =>
+    request<void>(`/orgs/${orgId}/my-day/snooze`, json("POST", { key })),
+};
+
 export const notificationsApi = {
   list: (orgId: string, unread = false, offset = 0) =>
     request<NotificationPage>(

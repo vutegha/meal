@@ -1566,6 +1566,43 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/my-day": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** My Day */
+    get: operations["my_day_api_v1_orgs__org_id__my_day_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/my-day/snooze": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Snooze
+     * @description Reporte une proposition d'une semaine.
+     */
+    post: operations["snooze_api_v1_orgs__org_id__my_day_snooze_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/notifications": {
     parameters: {
       query?: never;
@@ -4354,6 +4391,37 @@ export interface components {
       /** Highlights */
       highlights: string[];
     };
+    /**
+     * DayItemOut
+     * @description Proposition de « Ma journée ». `kind` : activity_start, activity_finish, activity_overdue,
+     *     assign_responsible, indicator_value, feedback_answer, review_tor, review_report,
+     *     review_periodic, periodic_report.
+     */
+    DayItemOut: {
+      /** Due */
+      due: string | null;
+      /** Entity Id */
+      entity_id: string | null;
+      /** Key */
+      key: string;
+      /** Kind */
+      kind: string;
+      /** Label */
+      label: string;
+      /** Project Code */
+      project_code: string;
+      /**
+       * Project Id
+       * Format: uuid
+       */
+      project_id: string;
+      /** Project Title */
+      project_title: string;
+      /** Tab */
+      tab: string;
+      /** Urgency */
+      urgency: string;
+    };
     /** DocumentOut */
     DocumentOut: {
       /**
@@ -6310,6 +6378,18 @@ export interface components {
        */
       provider_message_id: string;
     };
+    /** MyDayOut */
+    MyDayOut: {
+      /** Items */
+      items: components["schemas"]["DayItemOut"][];
+      /** Snoozed */
+      snoozed: number;
+      /**
+       * Today
+       * Format: date
+       */
+      today: string;
+    };
     /** MyOrganizationOut */
     MyOrganizationOut: {
       account_type: components["schemas"]["AccountType"];
@@ -7703,6 +7783,11 @@ export interface components {
       provider: string;
       /** Simulated */
       simulated: boolean;
+    };
+    /** SnoozeIn */
+    SnoozeIn: {
+      /** Key */
+      key: string;
     };
     /** Spending */
     Spending: {
@@ -11562,6 +11647,70 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["ResetLinkOut"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  my_day_api_v1_orgs__org_id__my_day_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyDayOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  snooze_api_v1_orgs__org_id__my_day_snooze_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SnoozeIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {
