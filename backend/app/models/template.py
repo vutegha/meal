@@ -3,7 +3,7 @@
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import ForeignKey, String
+from sqlalchemy import ForeignKey, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -33,6 +33,10 @@ class DocumentTemplate(IdMixin, TimestampMixin, Base):
     sections: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
     # {"header": "…", "footer": "…", "color": "#0f5b52"}
     layout: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    # Document modèle téléversé : son nom et son texte (le fichier n'est pas gardé). Tracéo en
+    # reprend la structure et le fond (contenus types, approches, politiques, formulations).
+    source_name: Mapped[str] = mapped_column(String(300), default="", server_default="")
+    source_text: Mapped[str] = mapped_column(Text, default="", server_default="")
     created_by: Mapped[UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"), index=True
     )

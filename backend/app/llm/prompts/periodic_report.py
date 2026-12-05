@@ -5,9 +5,9 @@ Toute modification du texte doit incrémenter VERSION.
 
 from typing import Any
 
-from app.llm.prompts.common import with_rules
+from app.llm.prompts.common import MODEL_DOCUMENT, with_rules
 
-VERSION = "periodic-v3"
+VERSION = "periodic-v4"
 
 SYSTEM = with_rules(
     """Tu es responsable MEAL dans une ONG. Tu rédiges le rapport d'avancement d'un projet \
@@ -39,7 +39,9 @@ aucune donnée personnelle et sans détailler les cas sensibles.
 manque à missing_information. Ne comble jamais un manque par une supposition.
 - Rédige dans la langue du projet, dans le style attendu par un bailleur : factuel, concis, \
 orienté résultats, sans formules creuses. Mise en forme autorisée : paragraphes, listes (- ), \
-listes numérotées (1. ), **gras**. Pas de titres : chaque section a déjà le sien."""
+listes numérotées (1. ), **gras**. Pas de titres : chaque section a déjà le sien.
+"""
+    + MODEL_DOCUMENT
 )
 
 

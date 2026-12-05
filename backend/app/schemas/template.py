@@ -1,8 +1,8 @@
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 TemplateKind = Literal["tor", "report", "periodic"]
 
@@ -27,6 +27,9 @@ class TemplateIn(BaseModel):
     is_default: bool = False
     sections: list[TemplateSection] = Field(min_length=1, max_length=30)
     layout: TemplateLayout = Field(default_factory=TemplateLayout)
+    # Document modèle téléversé dont Tracéo reprend aussi le fond.
+    source_name: str = Field(default="", max_length=300)
+    source_text: str = Field(default="", max_length=60_000)
 
     @field_validator("sections")
     @classmethod
@@ -48,6 +51,8 @@ class TemplateUpdate(BaseModel):
     is_default: bool | None = None
     sections: list[TemplateSection] | None = Field(default=None, min_length=1, max_length=30)
     layout: TemplateLayout | None = None
+    source_name: str | None = Field(default=None, max_length=300)
+    source_text: str | None = Field(default=None, max_length=60_000)
 
     @field_validator("sections")
     @classmethod
@@ -65,7 +70,20 @@ class TemplateOut(BaseModel):
     is_default: bool
     sections: list[TemplateSection]
     layout: TemplateLayout
+    source_name: str
+    source_chars: int = 0
     created_at: datetime
+
+    @model_validator(mode="before")
+    @classmethod
+    def _source_size(cls, data: Any) -> Any:
+        """Le texte du document modèle n'est pas renvoyé : seulement sa taille."""
+        if hasattr(data, "source_text"):
+            return {
+                **{f: getattr(data, f) for f in cls.model_fields if hasattr(data, f)},
+                "source_chars": len(data.source_text or ""),
+            }
+        return data
 
 
 class BuiltinSection(BaseModel):
