@@ -2,9 +2,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Button, Card, ErrorText } from "@/components/ui";
+import { Icon } from "@/components/icons";
+import { Button, Card, ErrorText, FileButton } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
-import { type Project, type ProjectPerson, type ProjectTask, tasksApi } from "@/lib/api";
+import { download, type Project, type ProjectPerson, type ProjectTask, tasksApi } from "@/lib/api";
 import { flattenTree, formatDate } from "@/lib/format";
 import { canWriteTasks, mentionedIds } from "@/lib/mentions";
 import { logframeQuery, peopleQuery, tasksQuery } from "@/lib/queries";
@@ -222,6 +223,7 @@ function TaskRow({
   busy: boolean;
 }) {
   const { t } = useTranslation();
+  const [closing, setClosing] = useState(false);
   const late = !task.done_at && !!task.due_on && task.due_on < today();
   const actions = (
     <>
@@ -243,7 +245,7 @@ function TaskRow({
           className="mt-1 h-4 w-4 shrink-0 accent-brand-700"
           checked={!!task.done_at}
           disabled={!task.can_edit || busy}
-          onChange={(e) => onDone(e.target.checked)}
+          onChange={(e) => (e.target.checked ? setClosing(true) : onDone(false))}
           aria-label={task.done_at ? t("tasks.markOpen") : t("tasks.markDone")}
         />
         <div className="min-w-0 flex-1">
@@ -294,11 +296,198 @@ function TaskRow({
         <div className="hidden shrink-0 gap-1 sm:flex">{actions}</div>
       </div>
       <div className="mt-2 flex gap-1 pl-7 sm:hidden">{actions}</div>
+      {task.done_at && (task.result || task.files.length > 0) && (
+        <TaskOutcome task={task} orgId={orgId} projectId={projectId} language={language} />
+      )}
+      {closing && !task.done_at && (
+        <CompleteTask
+          task={task}
+          orgId={orgId}
+          projectId={projectId}
+          onClose={() => setClosing(false)}
+        />
+      )}
       {open && (
         <div className="mt-3 rounded-lg sm:ml-7 border border-slate-200 p-3">
           <CommentThread orgId={orgId} projectId={projectId} target={{ task_id: task.id }} />
         </div>
       )}
     </li>
+  );
+}
+
+const formatSize = (bytes: number) =>
+  bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024))} Ko`
+    : `${(bytes / 1048576).toFixed(1)} Mo`;
+
+/** Résultat atteint et pièces d'une tâche terminée. */
+function TaskOutcome({
+  task,
+  orgId,
+  projectId,
+  language,
+}: {
+  task: ProjectTask;
+  orgId: string;
+  projectId: string;
+  language: string;
+}) {
+  const { t } = useTranslation();
+  const [error, setError] = useState<unknown>(null);
+  const open = async (fileId: string, filename: string) => {
+    setError(null);
+    try {
+      await download(tasksApi.filePath(orgId, projectId, task.id, fileId), filename);
+    } catch (e) {
+      setError(e);
+    }
+  };
+  return (
+    <div className="mt-2 ml-7 rounded-md border border-emerald-100 bg-emerald-50/60 px-3 py-2 text-sm">
+      <p className="text-xs font-semibold text-emerald-900">
+        {t("tasks.outcome.title")}
+        {task.done_by_name && task.done_at && (
+          <span className="font-normal text-emerald-800">
+            {" "}
+            ·{" "}
+            {t("tasks.outcome.by", {
+              name: task.done_by_name,
+              date: formatDate(task.done_at.slice(0, 10), language),
+            })}
+          </span>
+        )}
+      </p>
+      {task.result && <p className="mt-1 whitespace-pre-line text-slate-900">{task.result}</p>}
+      {task.files.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-2">
+          {task.files.map((f) => (
+            <li key={f.id}>
+              <button
+                type="button"
+                onClick={() => void open(f.id, f.filename)}
+                className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs text-slate-800 hover:bg-slate-50"
+              >
+                <Icon name="download" className="h-3.5 w-3.5 text-slate-500" />
+                {f.filename}
+                <span className="text-slate-500">({formatSize(f.size_bytes)})</span>
+                {f.is_photo && !f.consent_given && (
+                  <span className="text-amber-700">· {t("tasks.outcome.noConsent")}</span>
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <ErrorText error={error} />
+    </div>
+  );
+}
+
+const IMAGE = /\.(jpe?g|png|webp|heic)$/i;
+
+/** Terminer une tâche : bref résultat atteint, pièces justificatives au besoin. */
+function CompleteTask({
+  task,
+  orgId,
+  projectId,
+  onClose,
+}: {
+  task: ProjectTask;
+  orgId: string;
+  projectId: string;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const [result, setResult] = useState(task.result);
+  const [files, setFiles] = useState<File[]>([]);
+  const [consent, setConsent] = useState(false);
+  const photos = files.some((f) => f.type.startsWith("image/") || IMAGE.test(f.name));
+  const complete = useMutation({
+    mutationFn: () =>
+      tasksApi.complete(orgId, projectId, task.id, result.trim(), files, consent && photos),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: tasksQuery(orgId, projectId).queryKey });
+      onClose();
+    },
+  });
+  const tooShort = result.trim().length < 3;
+  return (
+    <form
+      className="mt-3 space-y-3 rounded-lg border border-brand-200 bg-brand-50/40 p-3 sm:ml-7"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!tooShort) complete.mutate();
+      }}
+    >
+      <h3 className="text-sm font-semibold">{t("tasks.complete.title")}</h3>
+      <label className="block text-sm">
+        <span className="mb-1 block text-xs font-medium text-slate-700">
+          {t("tasks.complete.result")}
+        </span>
+        <textarea
+          rows={3}
+          required
+          autoFocus
+          maxLength={2000}
+          value={result}
+          onChange={(e) => setResult(e.target.value)}
+          placeholder={t("tasks.complete.resultPlaceholder")}
+          className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+        />
+      </label>
+      <div className="space-y-2 text-sm">
+        <p className="text-xs font-medium text-slate-700">{t("tasks.complete.files")}</p>
+        {files.length > 0 && (
+          <ul className="flex flex-wrap gap-2">
+            {files.map((f, index) => (
+              <li
+                key={`${f.name}-${index}`}
+                className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2 py-1 text-xs"
+              >
+                {f.name}
+                <button
+                  type="button"
+                  className="text-slate-500 hover:text-red-700"
+                  aria-label={t("tasks.complete.removeFile", { name: f.name })}
+                  onClick={() => setFiles(files.filter((_, i) => i !== index))}
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {files.length < 5 && (
+          <FileButton
+            label={t("tasks.complete.addFile")}
+            accept="image/*,audio/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"
+            onFile={(file) => setFiles([...files, file])}
+          />
+        )}
+      </div>
+      {photos && (
+        <label className="flex items-start gap-2 text-xs text-slate-700">
+          <input
+            type="checkbox"
+            className="mt-0.5 accent-brand-700"
+            checked={consent}
+            onChange={(e) => setConsent(e.target.checked)}
+          />
+          {t("tasks.complete.consent")}
+        </label>
+      )}
+      <p className="text-xs text-slate-500">{t("tasks.complete.help")}</p>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" size="sm" disabled={tooShort || complete.isPending}>
+          {complete.isPending ? t("tasks.complete.sending") : t("tasks.complete.submit")}
+        </Button>
+        <Button type="button" size="sm" variant="ghost" onClick={onClose}>
+          {t("common.cancel")}
+        </Button>
+      </div>
+      <ErrorText error={complete.error} />
+    </form>
   );
 }

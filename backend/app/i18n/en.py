@@ -1025,6 +1025,27 @@ TEXTS: dict[str, str] = {
         "Only the person who created the task and project managers can delete it"
     ),
     "Seul l'auteur d'un commentaire peut le supprimer": "Only the author of a comment can delete it",
+    "{project} : {person} a terminé la tâche « {task} ». Résultat : « {result} »": (
+        "{project}: {person} completed the task “{task}”. Result: “{result}”"
+    ),
+    "Décrivez brièvement le résultat atteint pour terminer la tâche": (
+        "Briefly describe the result achieved to complete the task"
+    ),
+    "Joignez au plus {count} pièces à une tâche": "Attach at most {count} files to a task",
+    "Fichier introuvable": "File not found",
+    "Photo sans consentement : réservée aux responsables et à son auteur": (
+        "Photo without consent: restricted to managers and its author"
+    ),
+    "**Tâches terminées et résultats atteints :**": "**Completed tasks and results achieved:**",
+    "Tâches terminées et résultats atteints": "Completed tasks and results achieved",
+    "[pièces : {names}]": "[files: {names}]",
+    "Tâches": "Tasks",
+    "Pièces jointes aux tâches terminées : {count} fichier(s) ({names}), incluses dans l'archive des pièces justificatives.": (
+        "Files attached to completed tasks: {count} file(s) ({names}), included in the evidence archive."
+    ),
+    "Seuls la personne qui a joint la pièce et les planificateurs la retirent": (
+        "Only the person who attached the file and planners can remove it"
+    ),
 }
 
 EN: dict[str, str] = {**ERRORS, **TEXTS}

@@ -50,6 +50,7 @@ TENANT_TABLES = (
     "tor_knowledge",
     "project_tasks",
     "comments",
+    "task_files",
 )
 
 POLICY = (

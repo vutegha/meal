@@ -87,6 +87,7 @@ KINDS: dict[str, str] = {
     "activity_without_execution": "execution",
     "activity_assigned": "schedule",
     "task_assigned": "tasks",
+    "task_done": "tasks",
     # Commentaire : onglet donné par sa cible (data["tab"] : schedule ou tasks).
     "comment_added": "",
     "activity_upcoming": "schedule",
@@ -775,6 +776,15 @@ def render(kind: str, data: dict[str, Any], language: str) -> str:
                 person=d.get("person", ""),
                 task=d.get("title", ""),
                 date=d.get("due_on", ""),
+            )
+        case "task_done":
+            return tr(
+                "{project} : {person} a terminé la tâche « {task} ». Résultat : « {result} »",
+                language,
+                project=project,
+                person=d.get("person", ""),
+                task=d.get("title", ""),
+                result=d.get("excerpt", ""),
             )
         case "comment_added":
             target = (

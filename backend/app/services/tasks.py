@@ -106,6 +106,30 @@ async def notify_task_assigned(
     )
 
 
+async def notify_task_done(
+    session: AsyncSession, project: Project, task: ProjectTask, actor_id: UUID
+) -> None:
+    """Prévient la personne qui a créé la tâche qu'elle est terminée, avec le résultat."""
+    if task.created_by_id is None or task.created_by_id == actor_id:
+        return
+    await notes.notify(
+        session,
+        organization_id=project.organization_id,
+        user_ids=[task.created_by_id],
+        kind="task_done",
+        data={
+            "project_code": project.code,
+            "title": excerpt(task.title)[:200],
+            "person": await _name(session, actor_id),
+            "excerpt": excerpt(task.result),
+            "tab": "tasks",
+        },
+        dedup_key=f"task_done:{task.id}:{task.done_at.isoformat() if task.done_at else ''}",
+        project_id=project.id,
+        entity_id=task.id,
+    )
+
+
 async def notify_comment(
     session: AsyncSession,
     project: Project,

@@ -265,6 +265,24 @@ export const fr = {
     markOpen: "Rouvrir la tâche",
     delete: "Supprimer",
     mentionList: "Membres de l'équipe",
+    outcome: {
+      title: "Résultat atteint",
+      by: "par {{name}} le {{date}}",
+      noConsent: "sans consentement, hors rapports",
+    },
+    complete: {
+      title: "Terminer la tâche",
+      result: "Résultat atteint (obligatoire)",
+      resultPlaceholder: "Ex. : 60 listes de présence imprimées et remises au facilitateur.",
+      files: "Pièces justificatives (facultatif, 5 au plus) : photos, PV, listes, rapport…",
+      consent:
+        "Les personnes visibles sur les photos ont accepté qu'elles figurent dans les rapports.",
+      help: "Le résultat et les pièces sont repris dans les rapports du projet (rapport mensuel, archive des pièces justificatives). La personne qui a créé la tâche est prévenue.",
+      addFile: "Joindre une pièce",
+      removeFile: "Retirer {{name}}",
+      submit: "Terminer la tâche",
+      sending: "Envoi…",
+    },
   },
   notifications: {
     comment: "Commenter",

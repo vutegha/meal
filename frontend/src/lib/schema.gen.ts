@@ -3704,6 +3704,45 @@ export interface paths {
     patch: operations["update_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__patch"];
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/tasks/{task_id}/complete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Complete Task
+     * @description Terminer une tâche : bref résultat atteint (obligatoire) et, au besoin, des pièces
+     *     justificatives. Les deux sont repris dans les rapports du projet.
+     */
+    post: operations["complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/tasks/{task_id}/files/{file_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Download Task File */
+    get: operations["download_task_file_api_v1_orgs__org_id__projects__project_id__tasks__task_id__files__file_id__get"];
+    put?: never;
+    post?: never;
+    /** Delete Task File */
+    delete: operations["delete_task_file_api_v1_orgs__org_id__projects__project_id__tasks__task_id__files__file_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/team": {
     parameters: {
       query?: never;
@@ -5098,6 +5137,18 @@ export interface components {
       members: number;
       /** Projects */
       projects: number;
+    };
+    /** Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post */
+    Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post: {
+      /**
+       * Consent Given
+       * @default false
+       */
+      consent_given: boolean;
+      /** Files */
+      files?: string[] | null;
+      /** Result */
+      result: string;
     };
     /** Body_import_members_api_v1_orgs__org_id__members_import_post */
     Body_import_members_api_v1_orgs__org_id__members_import_post: {
@@ -9924,6 +9975,24 @@ export interface components {
       trial_ends_at: string | null;
       usage: components["schemas"]["BillingUsage"];
     };
+    /** TaskFileOut */
+    TaskFileOut: {
+      /** Consent Given */
+      consent_given: boolean;
+      /** Content Type */
+      content_type: string;
+      /** Filename */
+      filename: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Is Photo */
+      is_photo: boolean;
+      /** Size Bytes */
+      size_bytes: number;
+    };
     /** TaskIn */
     TaskIn: {
       /** Activity Id */
@@ -9962,13 +10031,19 @@ export interface components {
       created_by_name: string | null;
       /** Done At */
       done_at: string | null;
+      /** Done By Name */
+      done_by_name: string | null;
       /** Due On */
       due_on: string | null;
+      /** Files */
+      files: components["schemas"]["TaskFileOut"][];
       /**
        * Id
        * Format: uuid
        */
       id: string;
+      /** Result */
+      result: string;
       /** Title */
       title: string;
     };
@@ -9988,6 +10063,8 @@ export interface components {
       done?: boolean | null;
       /** Due On */
       due_on?: string | null;
+      /** Result */
+      result?: string | null;
       /** Title */
       title?: string | null;
     };
@@ -18869,6 +18946,109 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["TaskOut"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        task_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TaskOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  download_task_file_api_v1_orgs__org_id__projects__project_id__tasks__task_id__files__file_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        task_id: string;
+        file_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_task_file_api_v1_orgs__org_id__projects__project_id__tasks__task_id__files__file_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        task_id: string;
+        file_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {
