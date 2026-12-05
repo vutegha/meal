@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
 import { buttonVariants } from "@/components/ui/button";
+import { formatPrice } from "@/lib/billing";
 import { catalogQuery } from "@/lib/queries";
 import { type Service, SERVICES } from "@/lib/services";
 import { cn } from "@/lib/utils";
@@ -17,9 +18,13 @@ const TRUST = ["validation", "offline", "security"] as const;
 const FAQ = ["security", "offline", "payment", "donor"] as const;
 
 export function HomePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data: catalog } = useQuery(catalogQuery);
   const trialDays = catalog?.trial_days ?? 14;
+  // Prix d'entrée : la formule mensuelle la moins chère du catalogue.
+  const lowest = catalog?.plans?.length
+    ? Math.min(...catalog.plans.map((plan) => Number(plan.prices.monthly)))
+    : null;
 
   return (
     <SiteLayout>
@@ -46,6 +51,28 @@ export function HomePage() {
             <p className="mt-3 text-sm text-slate-500">
               {t("site.home.trialNote", { days: trialDays })}
             </p>
+            <ul className="mt-6 flex flex-wrap gap-2 text-sm">
+              {lowest !== null && catalog && (
+                <li>
+                  <Link
+                    to="/tarifs"
+                    className="inline-flex rounded-full bg-white px-3 py-1 font-medium text-brand-800 ring-1 ring-brand-200 hover:ring-brand-600"
+                  >
+                    {t("site.home.offer.price", {
+                      price: formatPrice(lowest, catalog.currency, i18n.language),
+                    })}
+                  </Link>
+                </li>
+              )}
+              {(["payment", "proforma"] as const).map((key) => (
+                <li
+                  key={key}
+                  className="rounded-full bg-white px-3 py-1 text-slate-700 ring-1 ring-slate-200"
+                >
+                  {t(`site.home.offer.${key}`)}
+                </li>
+              ))}
+            </ul>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-2 shadow-xl shadow-brand-900/10">
             <img
