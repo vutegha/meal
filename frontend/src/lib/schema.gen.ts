@@ -708,6 +708,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/admin/users/{user_id}/security-events": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * User Security Events
+     * @description Journal de sécurité d'un compte (connexions, essais refusés, mot de passe, 2FA), pour
+     *     traiter un compte compromis ou une demande d'aide. La consultation est journalisée.
+     */
+    get: operations["user_security_events_api_v1_admin_users__user_id__security_events_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/admin/users/{user_id}/sessions/revoke": {
     parameters: {
       query?: never;
@@ -1113,6 +1134,26 @@ export interface paths {
      *     reçu à l'adresse donnée : pas de session avant.
      */
     post: operations["register_api_v1_auth_register_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/security-events": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * My Security Events
+     * @description Activité de sécurité de son compte (180 derniers jours, 50 plus récentes).
+     */
+    get: operations["my_security_events_api_v1_auth_security_events_get"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -4031,6 +4072,32 @@ export interface components {
       password: string;
     };
     /**
+     * AccountEventOut
+     * @description Une ligne du journal de sécurité d'un compte.
+     */
+    AccountEventOut: {
+      /** Action */
+      action: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Data */
+      data: {
+        [key: string]: unknown;
+      };
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Ip */
+      ip: string;
+      /** User Agent */
+      user_agent: string;
+    };
+    /**
      * AccountType
      * @enum {string}
      */
@@ -4464,6 +4531,16 @@ export interface components {
       complimentary: number;
       /** Currency */
       currency: string;
+      /**
+       * Demo Mode
+       * @default false
+       */
+      demo_mode: boolean;
+      /**
+       * Environment
+       * @default production
+       */
+      environment: string;
       /** Monthly Recurring */
       monthly_recurring: string;
       /** Organizations */
@@ -11382,6 +11459,37 @@ export interface operations {
       };
     };
   };
+  user_security_events_api_v1_admin_users__user_id__security_events_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AccountEventOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   revoke_user_sessions_api_v1_admin_users__user_id__sessions_revoke_post: {
     parameters: {
       query?: never;
@@ -12050,6 +12158,26 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  my_security_events_api_v1_auth_security_events_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AccountEventOut"][];
         };
       };
     };

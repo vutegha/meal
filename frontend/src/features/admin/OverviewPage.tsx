@@ -58,6 +58,16 @@ export function OverviewPage() {
         subtitle={t("backoffice.overviewIntro")}
       />
       <ErrorText error={subs.error ?? payments.error} />
+      {s && (s.environment !== "production" || s.demo_mode) && (
+        <p
+          role="status"
+          className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200"
+        >
+          {s.demo_mode
+            ? t("backoffice.environmentDemo")
+            : t("backoffice.environmentWarning", { environment: s.environment })}
+        </p>
+      )}
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
         {tiles.map(([label, value, to]) => {
           const body = (

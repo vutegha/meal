@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Any, Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, EmailStr, Field, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 from app.models import AccountType
 
@@ -194,3 +194,16 @@ class PasskeyOut(BaseModel):
 
 class PasswordConfirmIn(BaseModel):
     password: str = Field(max_length=128)
+
+
+class AccountEventOut(BaseModel):
+    """Une ligne du journal de sécurité d'un compte."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    action: str
+    ip: str
+    user_agent: str
+    data: dict[str, Any]
+    created_at: datetime

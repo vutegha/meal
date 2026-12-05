@@ -13,6 +13,7 @@ from sqlalchemy import delete, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import (
+    AccountEvent,
     AuditLog,
     FeedbackEntry,
     FeedbackStatus,
@@ -30,6 +31,7 @@ UNMATCHED_SMS_DAYS = 30
 CREDENTIALS_DAYS = 30
 # Traces de consultation (qui a vu quoi) : un an.
 ACCESS_LOG_DAYS = 365
+ACCOUNT_EVENT_DAYS = 180
 ACCESS_ACTIONS = (
     "feedback.viewed",
     "feedback.messages_viewed",
@@ -143,6 +145,14 @@ async def purge(session: AsyncSession, today: date | None = None) -> dict[str, A
         await session.commit()
         if deleted < PURGE_BATCH:
             break
+    # Journal de sécurité des comptes : 180 jours suffisent pour repérer une intrusion.
+    result = await session.execute(
+        delete(AccountEvent).where(
+            AccountEvent.created_at < now - timedelta(days=ACCOUNT_EVENT_DAYS)
+        )
+    )
+    counts["account_events"] = result.rowcount  # type: ignore[attr-defined]
+    await session.commit()
     counts["partial_uploads"] = await asyncio.to_thread(uploads.purge_stale)
     # Notifications anciennes (rappels lus depuis 90 jours, tous au-delà d'un an).
     await notifications.purge_old(session, now)

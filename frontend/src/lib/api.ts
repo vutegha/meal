@@ -353,6 +353,16 @@ const json = (method: string, body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 });
 
+/** Une ligne du journal de sécurité d'un compte (connexion, essai refusé, mot de passe…). */
+export interface AccountEvent {
+  id: string;
+  action: string;
+  ip: string;
+  user_agent: string;
+  data: Record<string, unknown>;
+  created_at: string;
+}
+
 export const api = {
   login: (email: string, password: string, otp?: string, sendEmailCode = false) =>
     request<Tokens>(
@@ -385,6 +395,7 @@ export const api = {
   revokeSession: (sessionId: string) =>
     request<void>(`/auth/sessions/${sessionId}/revoke`, { method: "POST" }),
   sessions: () => request<UserSessionInfo[]>("/auth/sessions"),
+  securityEvents: () => request<AccountEvent[]>("/auth/security-events"),
   changePassword: (current_password: string, new_password: string) =>
     request<void>("/auth/password", json("POST", { current_password, new_password })),
   forgotPassword: (email: string) =>

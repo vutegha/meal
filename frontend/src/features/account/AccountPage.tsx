@@ -10,6 +10,7 @@ import { endSession } from "@/lib/session";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 import { EmailCodeButton } from "./EmailCodeButton";
+import { SecurityEvents } from "./SecurityEvents";
 import { asksCode, codeHintKey } from "@/lib/mfa";
 import { TwoFactorSection } from "./TwoFactorSection";
 
@@ -40,6 +41,7 @@ export function AccountPage() {
       <PasswordCard />
       <TwoFactorSection me={me} />
       <SessionsCard />
+      <SecurityCard />
       <DeleteAccountCard me={me} />
     </div>
   );
@@ -145,6 +147,18 @@ function DeleteAccountCard({ me }: { me: Me }) {
           {t("account.deleteAction")}
         </Button>
       </form>
+    </Card>
+  );
+}
+
+function SecurityCard() {
+  const { t } = useTranslation();
+  const events = useQuery({ queryKey: ["security-events"], queryFn: api.securityEvents });
+  return (
+    <Card title={t("security.title")}>
+      <p className="mb-2 text-sm text-slate-600">{t("security.intro")}</p>
+      <ErrorText error={events.error} />
+      {events.data && <SecurityEvents events={events.data} />}
     </Card>
   );
 }

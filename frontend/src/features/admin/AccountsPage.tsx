@@ -10,6 +10,7 @@ import { adminUsersQuery, meQuery } from "@/lib/queries";
 import { BackOfficeTitle } from "./BackOfficeLayout";
 import { Pager } from "./JournalPage";
 import { EmailCodeButton } from "@/features/account/EmailCodeButton";
+import { SecurityEvents } from "@/features/account/SecurityEvents";
 import { asksCode, codeHintKey } from "@/lib/mfa";
 
 const PAGE = 50;
@@ -24,6 +25,7 @@ export function AccountsPage() {
   const [filters, setFilters] = useState<AdminUserFilters>({});
   const [offset, setOffset] = useState(0);
   const [action, setAction] = useState<{ user: AdminUser; action: UserAction } | null>(null);
+  const [activity, setActivity] = useState<string | null>(null);
   const { data: me } = useQuery(meQuery);
   const list = useQuery({
     ...adminUsersQuery({ ...filters, limit: PAGE, offset }),
@@ -84,7 +86,7 @@ export function AccountsPage() {
         {list.data?.items.map((u) => (
           <li
             key={u.id}
-            className="flex flex-col gap-2 px-4 py-3 text-sm lg:flex-row lg:items-center"
+            className="flex flex-col gap-2 px-4 py-3 text-sm lg:flex-row lg:flex-wrap lg:items-center"
           >
             <div className="min-w-0 flex-1">
               <p className="font-medium text-slate-900">
@@ -125,6 +127,13 @@ export function AccountsPage() {
               </div>
             </div>
             <div className="flex flex-wrap gap-1">
+              <Button
+                variant="ghost"
+                aria-expanded={activity === u.id}
+                onClick={() => setActivity(activity === u.id ? null : u.id)}
+              >
+                {t("security.show")}
+              </Button>
               {u.open_sessions > 0 && (
                 <Button
                   variant="ghost"
@@ -154,6 +163,11 @@ export function AccountsPage() {
                 </Button>
               )}
             </div>
+            {activity === u.id && (
+              <div className="basis-full rounded-lg bg-slate-50 p-3">
+                <UserSecurity userId={u.id} />
+              </div>
+            )}
           </li>
         ))}
         {list.data && list.data.items.length === 0 && (
@@ -237,5 +251,19 @@ function UserActionPanel({
       </form>
       <ErrorText error={run.error} />
     </section>
+  );
+}
+
+/** Journal de sécurité d'un compte (sa consultation est journalisée côté serveur). */
+function UserSecurity({ userId }: { userId: string }) {
+  const events = useQuery({
+    queryKey: ["admin", "users", userId, "security"],
+    queryFn: () => adminApi.securityEvents(userId),
+  });
+  return (
+    <>
+      <ErrorText error={events.error} />
+      {events.data && <SecurityEvents events={events.data} />}
+    </>
   );
 }

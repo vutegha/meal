@@ -45,6 +45,48 @@
         "title": "AccountDeleteIn",
         "type": "object"
       },
+      "AccountEventOut": {
+        "description": "Une ligne du journal de sécurité d'un compte.",
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "ip": {
+            "title": "Ip",
+            "type": "string"
+          },
+          "user_agent": {
+            "title": "User Agent",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "ip",
+          "user_agent",
+          "data",
+          "created_at"
+        ],
+        "title": "AccountEventOut",
+        "type": "object"
+      },
       "AccountType": {
         "enum": [
           "individual",
@@ -1342,6 +1384,16 @@
           },
           "currency": {
             "title": "Currency",
+            "type": "string"
+          },
+          "demo_mode": {
+            "default": false,
+            "title": "Demo Mode",
+            "type": "boolean"
+          },
+          "environment": {
+            "default": "production",
+            "title": "Environment",
             "type": "string"
           },
           "monthly_recurring": {
@@ -18065,6 +18117,59 @@
         ]
       }
     },
+    "/api/v1/admin/users/{user_id}/security-events": {
+      "get": {
+        "description": "Journal de sécurité d'un compte (connexions, essais refusés, mot de passe, 2FA), pour\ntraiter un compte compromis ou une demande d'aide. La consultation est journalisée.",
+        "operationId": "user_security_events_api_v1_admin_users__user_id__security_events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccountEventOut"
+                  },
+                  "title": "Response User Security Events Api V1 Admin Users  User Id  Security Events Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "User Security Events",
+        "tags": [
+          "administration"
+        ]
+      }
+    },
     "/api/v1/admin/users/{user_id}/sessions/revoke": {
       "post": {
         "description": "Déconnecte la personne de tous ses appareils.",
@@ -18930,6 +19035,37 @@
           }
         },
         "summary": "Register",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/security-events": {
+      "get": {
+        "description": "Activité de sécurité de son compte (180 derniers jours, 50 plus récentes).",
+        "operationId": "my_security_events_api_v1_auth_security_events_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccountEventOut"
+                  },
+                  "title": "Response My Security Events Api V1 Auth Security Events Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Security Events",
         "tags": [
           "auth"
         ]

@@ -16,6 +16,7 @@ from sqlalchemy.orm import selectinload
 from app.api.admin import PlatformAdmin, payment_rows, rows_for
 from app.api.deps import SessionDep
 from app.models import (
+    AccountEvent,
     Membership,
     Organization,
     Passkey,
@@ -36,6 +37,7 @@ from app.schemas.admin import (
     AdminUserOrg,
     AdminUsers,
 )
+from app.schemas.auth import AccountEventOut
 from app.services import audit, mfa
 
 router = APIRouter(prefix="/admin", tags=["administration"])
@@ -77,11 +79,19 @@ async def _organization(session: AsyncSession, org_id: UUID) -> Organization:
 
 @router.get("/organizations/{org_id}", response_model=AdminOrganization)
 async def organization_detail(
-    org_id: UUID, _: PlatformAdmin, session: SessionDep
+    org_id: UUID, admin: PlatformAdmin, session: SessionDep
 ) -> AdminOrganization:
     """L'espace, ses membres, ses paiements et les gestes de l'équipe qui le concernent."""
     if await session.get(Organization, org_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Espace introuvable")
+    await audit.platform_view(
+        session,
+        actor_id=admin.id,
+        action="view.organization",
+        entity_type="organization",
+        entity_id=org_id,
+        organization_id=org_id,
+    )
     [row] = await rows_for(session, [org_id])
     memberships = await session.scalars(
         select(Membership)
@@ -233,7 +243,7 @@ async def _users(session: AsyncSession, users: list[User]) -> list[AdminUser]:
 
 @router.get("/users", response_model=AdminUsers)
 async def list_users(
-    _: PlatformAdmin,
+    admin: PlatformAdmin,
     session: SessionDep,
     q: Annotated[str | None, Query(max_length=200)] = None,
     kind: Annotated[str | None, Query(pattern="^(platform|inactive|no_mfa)$")] = None,
@@ -262,8 +272,42 @@ async def list_users(
         )
     )
     items = await _users(session, users)
+    await audit.platform_view(
+        session,
+        actor_id=admin.id,
+        action="view.users",
+        entity_type="user",
+        data={"q": q.strip()} if q else None,
+    )
     await session.commit()
     return AdminUsers(total=total or 0, items=items)
+
+
+@router.get("/users/{user_id}/security-events", response_model=list[AccountEventOut])
+async def user_security_events(
+    user_id: UUID, admin: PlatformAdmin, session: SessionDep
+) -> list[AccountEvent]:
+    """Journal de sécurité d'un compte (connexions, essais refusés, mot de passe, 2FA), pour
+    traiter un compte compromis ou une demande d'aide. La consultation est journalisée."""
+    if await session.get(User, user_id) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Compte introuvable")
+    rows = list(
+        await session.scalars(
+            select(AccountEvent)
+            .where(AccountEvent.user_id == user_id)
+            .order_by(AccountEvent.created_at.desc())
+            .limit(100)
+        )
+    )
+    await audit.platform_view(
+        session,
+        actor_id=admin.id,
+        action="view.user_security",
+        entity_type="user",
+        entity_id=user_id,
+    )
+    await session.commit()
+    return rows
 
 
 async def _user(session: AsyncSession, user_id: UUID) -> User:
