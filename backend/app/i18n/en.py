@@ -727,6 +727,9 @@ TEXTS: dict[str, str] = {
     "{project} : l'activité {activity} confiée à {person} est en retard depuis le {date}.": (
         "{project}: activity {activity}, assigned to {person}, has been overdue since {date}."
     ),
+    "Seuls la personne et l'administrateur modifient ce profil": (
+        "Only the person and the administrator can edit this profile"
+    ),
     "Indiquez à la fois le début et la fin, la fin après le début": (
         "Give both the start and the end, the end after the start"
     ),

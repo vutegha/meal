@@ -96,6 +96,7 @@ it("montre tout le menu à l'administrateur, regroupé par usage", async () => {
     "Leçons apprises",
     "RédactionOption",
     "Modèles",
+    "Profil de l'organisation",
     "Membres",
     "Abonnement",
     "Données personnelles",
@@ -108,7 +109,13 @@ it("envoie l'agent de terrain sur ses saisies, sans les pages de gestion", async
   const router = setup("field_agent", "/orgs/org-1");
   await waitFor(() => expect(router.state.location.pathname).toBe("/orgs/org-1/saisies"));
   expect(await screen.findByRole("heading", { name: "Bonjour Amani" })).toBeInTheDocument();
-  expect(await menu()).toEqual(["Ma journée", "Mes saisies", "Engagements", "Projetslecture"]);
+  expect(await menu()).toEqual([
+    "Ma journée",
+    "Mes saisies",
+    "Engagements",
+    "Projetslecture",
+    "Profil de l'organisation",
+  ]);
   expect(await screen.findByRole("link", { name: "Enregistrer une plainte" })).toBeInTheDocument();
 });
 

@@ -10,6 +10,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     String,
+    Text,
     UniqueConstraint,
     false,
     func,
@@ -53,6 +54,15 @@ class Organization(IdMixin, TimestampMixin, Base):
     # Suivi des engagements des membres (activités, valeurs, retours tenus à temps), sans note
     # ni classement. Désactivé : la page n'affiche rien.
     member_tracking: Mapped[bool] = mapped_column(default=True, server_default=true())
+    # Profil public de l'organisation, visible de tous ses membres.
+    acronym: Mapped[str] = mapped_column(String(40), default="", server_default="")
+    description: Mapped[str] = mapped_column(Text, default="", server_default="")
+    country: Mapped[str] = mapped_column(String(80), default="", server_default="")
+    city: Mapped[str] = mapped_column(String(120), default="", server_default="")
+    address: Mapped[str] = mapped_column(String(300), default="", server_default="")
+    phone: Mapped[str] = mapped_column(String(40), default="", server_default="")
+    email: Mapped[str] = mapped_column(String(200), default="", server_default="")
+    website: Mapped[str] = mapped_column(String(200), default="", server_default="")
     # Espace suspendu par l'équipe de la plateforme (impayé, abus) : ses membres ne peuvent plus
     # l'ouvrir ; rien n'est effacé. Le motif est au journal de la plateforme.
     suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -145,6 +155,12 @@ class Membership(IdMixin, TimestampMixin, Base):
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     role: Mapped[Role] = mapped_column(
         Enum(Role, name="role", values_callable=lambda e: [m.value for m in e])
+    )
+    # Profil professionnel dans cette organisation (fonction, lieu d'affectation, compétences).
+    job_title: Mapped[str] = mapped_column(String(120), default="", server_default="")
+    duty_station: Mapped[str] = mapped_column(String(120), default="", server_default="")
+    skills: Mapped[list[str]] = mapped_column(
+        JSONB, default=list, server_default=text("'[]'::jsonb")
     )
 
     organization: Mapped[Organization] = relationship(back_populates="memberships")

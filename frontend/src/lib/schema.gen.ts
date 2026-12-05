@@ -1718,6 +1718,24 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/people/{user_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Person Profile */
+    get: operations["person_profile_api_v1_orgs__org_id__people__user_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Person Profile */
+    patch: operations["update_person_profile_api_v1_orgs__org_id__people__user_id__patch"];
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/personal-data": {
     parameters: {
       query?: never;
@@ -1774,6 +1792,24 @@ export interface paths {
     head?: never;
     /** Update Privacy */
     patch: operations["update_privacy_api_v1_orgs__org_id__privacy_patch"];
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/profile": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Org Profile */
+    get: operations["org_profile_api_v1_orgs__org_id__profile_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Org Profile */
+    patch: operations["update_org_profile_api_v1_orgs__org_id__profile_patch"];
     trace?: never;
   };
   "/api/v1/orgs/{org_id}/projects": {
@@ -6776,6 +6812,78 @@ export interface components {
       /** Platform Has Logo */
       platform_has_logo: boolean;
     };
+    /** OrgProfileOut */
+    OrgProfileOut: {
+      /** Acronym */
+      acronym: string;
+      /** Address */
+      address: string;
+      /** City */
+      city: string;
+      /** Country */
+      country: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Description */
+      description: string;
+      /** Email */
+      email: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Members
+       * @default 0
+       */
+      members: number;
+      /** Name */
+      name: string;
+      /** Phone */
+      phone: string;
+      /**
+       * Projects Active
+       * @default 0
+       */
+      projects_active: number;
+      /**
+       * Projects Total
+       * @default 0
+       */
+      projects_total: number;
+      /** Website */
+      website: string;
+      /**
+       * Zones
+       * @default []
+       */
+      zones: string[];
+    };
+    /** OrgProfileUpdate */
+    OrgProfileUpdate: {
+      /** Acronym */
+      acronym?: string | null;
+      /** Address */
+      address?: string | null;
+      /** City */
+      city?: string | null;
+      /** Country */
+      country?: string | null;
+      /** Description */
+      description?: string | null;
+      /** Email */
+      email?: string | null;
+      /** Name */
+      name?: string | null;
+      /** Phone */
+      phone?: string | null;
+      /** Website */
+      website?: string | null;
+    };
     /** OrganizationCloseIn */
     OrganizationCloseIn: {
       /** Code */
@@ -7108,6 +7216,86 @@ export interface components {
       updated_at: string;
       /** Version */
       version: number;
+    };
+    /** PersonActivity */
+    PersonActivity: {
+      /** Code */
+      code: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Planned End */
+      planned_end: string | null;
+      /** Planned Start */
+      planned_start: string | null;
+      /** Project Code */
+      project_code: string;
+      /**
+       * Project Id
+       * Format: uuid
+       */
+      project_id: string;
+      /** Status */
+      status: string;
+      /** Title */
+      title: string;
+    };
+    /** PersonProfileOut */
+    PersonProfileOut: {
+      /** Activities */
+      activities: components["schemas"]["PersonActivity"][];
+      /** Activities Done */
+      activities_done: number;
+      /** Can Edit */
+      can_edit: boolean;
+      /** Duty Station */
+      duty_station: string;
+      /** Email */
+      email: string | null;
+      /** Full Name */
+      full_name: string;
+      /** Job Title */
+      job_title: string;
+      /**
+       * Member Since
+       * Format: date-time
+       */
+      member_since: string;
+      /** Projects */
+      projects: components["schemas"]["PersonProject"][];
+      role: components["schemas"]["Role"];
+      /** Skills */
+      skills: string[];
+      /**
+       * User Id
+       * Format: uuid
+       */
+      user_id: string;
+    };
+    /** PersonProfileUpdate */
+    PersonProfileUpdate: {
+      /** Duty Station */
+      duty_station?: string | null;
+      /** Job Title */
+      job_title?: string | null;
+      /** Skills */
+      skills?: string[] | null;
+    };
+    /** PersonProject */
+    PersonProject: {
+      /** Code */
+      code: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Status */
+      status: string;
+      /** Title */
+      title: string;
     };
     /** PersonalDataResult */
     PersonalDataResult: {
@@ -12132,6 +12320,74 @@ export interface operations {
       };
     };
   };
+  person_profile_api_v1_orgs__org_id__people__user_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PersonProfileOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_person_profile_api_v1_orgs__org_id__people__user_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PersonProfileUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PersonProfileOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   search_person_api_v1_orgs__org_id__personal_data_get: {
     parameters: {
       query: {
@@ -12253,6 +12509,72 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["PrivacySettings"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  org_profile_api_v1_orgs__org_id__profile_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrgProfileOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_org_profile_api_v1_orgs__org_id__profile_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OrgProfileUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrgProfileOut"];
         };
       };
       /** @description Validation Error */

@@ -44,7 +44,8 @@ test("mot de passe changé et double authentification", async ({ page }) => {
   await page.getByRole("button", { name: "J'ai noté mes codes" }).click();
   await expect(page.getByText(/Active : un code vous est demandé/)).toBeVisible();
 
-  await page.getByRole("button", { name: "Se déconnecter" }).click();
+  await page.getByRole("button", { name: "Menu du compte" }).click();
+  await page.getByRole("menuitem", { name: "Se déconnecter" }).click();
   await expect(page).toHaveURL(/\/login/);
   await page.getByLabel("Adresse e-mail").fill(email);
   await page.getByLabel("Mot de passe").fill("nouveau-mdp-e2e");

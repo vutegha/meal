@@ -67,6 +67,14 @@ export const ORG_PAGES = {
     viewer: "read",
   },
   templates: { admin: "edit", project_manager: "edit", meal_officer: "edit" },
+  orgProfile: {
+    admin: "edit",
+    project_manager: "read",
+    meal_officer: "read",
+    finance: "read",
+    field_agent: "read",
+    viewer: "read",
+  },
   members: { admin: "edit", project_manager: "read" },
   billing: { admin: "edit" },
   privacy: { admin: "edit" },
@@ -81,7 +89,7 @@ export const NAV_GROUPS: { key: string; pages: OrgPage[] }[] = [
   { key: "steering", pages: ["projects", "dashboard"] },
   { key: "learning", pages: ["lessons"] },
   { key: "tools", pages: ["drafting", "templates"] },
-  { key: "organization", pages: ["members", "billing", "privacy", "audit"] },
+  { key: "organization", pages: ["orgProfile", "members", "billing", "privacy", "audit"] },
 ];
 
 /** Onglets d'un projet. */

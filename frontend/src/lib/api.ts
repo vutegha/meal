@@ -1962,6 +1962,79 @@ export const myDayApi = {
     request<void>(`/orgs/${orgId}/my-day/snooze`, json("POST", { key })),
 };
 
+/** Profil de l'organisation, visible de tous ses membres ; modifié par l'administrateur. */
+export interface OrgProfile {
+  id: string;
+  name: string;
+  acronym: string;
+  description: string;
+  country: string;
+  city: string;
+  address: string;
+  phone: string;
+  email: string;
+  website: string;
+  created_at: string;
+  members: number;
+  projects_active: number;
+  projects_total: number;
+  zones: string[];
+}
+
+export type OrgProfileInput = Partial<
+  Pick<
+    OrgProfile,
+    | "name"
+    | "acronym"
+    | "description"
+    | "country"
+    | "city"
+    | "address"
+    | "phone"
+    | "email"
+    | "website"
+  >
+>;
+
+/** Profil professionnel d'un membre : l'e-mail n'est donné qu'à la personne et à l'administrateur. */
+export interface PersonProfile {
+  user_id: string;
+  full_name: string;
+  email: string | null;
+  role: Role;
+  job_title: string;
+  duty_station: string;
+  skills: string[];
+  member_since: string;
+  can_edit: boolean;
+  projects: { id: string; code: string; title: string; status: ProjectStatus }[];
+  activities: {
+    id: string;
+    project_id: string;
+    project_code: string;
+    code: string;
+    title: string;
+    planned_start: string | null;
+    planned_end: string | null;
+    status: TaskStatus;
+  }[];
+  activities_done: number;
+}
+
+export type PersonProfileInput = Partial<
+  Pick<PersonProfile, "job_title" | "duty_station" | "skills">
+>;
+
+export const profilesApi = {
+  organization: (orgId: string) => request<OrgProfile>(`/orgs/${orgId}/profile`),
+  updateOrganization: (orgId: string, body: OrgProfileInput) =>
+    request<OrgProfile>(`/orgs/${orgId}/profile`, json("PATCH", body)),
+  person: (orgId: string, userId: string) =>
+    request<PersonProfile>(`/orgs/${orgId}/people/${userId}`),
+  updatePerson: (orgId: string, userId: string, body: PersonProfileInput) =>
+    request<PersonProfile>(`/orgs/${orgId}/people/${userId}`, json("PATCH", body)),
+};
+
 export const notificationsApi = {
   list: (orgId: string, unread = false, offset = 0) =>
     request<NotificationPage>(

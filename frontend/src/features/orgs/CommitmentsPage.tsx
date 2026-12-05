@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -56,7 +57,7 @@ export function CommitmentsPage() {
       {data.data?.enabled && (
         <ul className="grid gap-4 lg:grid-cols-2">
           {data.data.members.map((m) => (
-            <MemberSheet key={m.user_id} member={m} />
+            <MemberSheet key={m.user_id} orgId={orgId} member={m} />
           ))}
         </ul>
       )}
@@ -64,7 +65,7 @@ export function CommitmentsPage() {
   );
 }
 
-function MemberSheet({ member }: { member: MemberCommitments }) {
+function MemberSheet({ orgId, member }: { orgId: string; member: MemberCommitments }) {
   const { t } = useTranslation();
   const a = member.activities;
   const f = member.feedback;
@@ -82,7 +83,13 @@ function MemberSheet({ member }: { member: MemberCommitments }) {
           {initials(member.full_name)}
         </span>
         <div className="min-w-0">
-          <p className="truncate font-semibold text-slate-900">{member.full_name}</p>
+          <Link
+            to="/orgs/$orgId/people/$userId"
+            params={{ orgId, userId: member.user_id }}
+            className="block truncate font-semibold text-slate-900 hover:text-brand-700 hover:underline"
+          >
+            {member.full_name}
+          </Link>
           <p className="text-xs text-slate-500">{t(`roles.${member.role}`)}</p>
         </div>
       </div>
