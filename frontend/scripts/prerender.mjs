@@ -15,6 +15,8 @@ const ssr = join(root, "dist-ssr");
 
 // Le rendu tourne dans Node : quelques objets du navigateur, vides, suffisent aux modules.
 globalThis.window ??= globalThis;
+// Adresse lue par certains liens (ex. « Essayer la démo ») : celle du site en ligne.
+globalThis.location ??= new URL("https://traceo.ledinitiatives.com/");
 globalThis.localStorage ??= {
   getItem: () => null,
   setItem: () => undefined,
