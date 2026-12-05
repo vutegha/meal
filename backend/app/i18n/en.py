@@ -712,6 +712,12 @@ TEXTS: dict[str, str] = {
     "{project} : l'activité {activity} devait se terminer le {date} ; aucune exécution n'est saisie.": (
         "{project}: activity {activity} was due to end on {date}; no implementation has been recorded."
     ),
+    "{project} : vous êtes responsable de l'activité {activity} ({start} – {end}).": (
+        "{project}: you are responsible for activity {activity} ({start} – {end})."
+    ),
+    "{project} : vous êtes responsable de l'activité {activity}.": (
+        "{project}: you are responsible for activity {activity}."
+    ),
     "{project} : votre activité {activity} commence le {date}.": (
         "{project}: your activity {activity} starts on {date}."
     ),
@@ -720,6 +726,9 @@ TEXTS: dict[str, str] = {
     ),
     "{project} : l'activité {activity} confiée à {person} est en retard depuis le {date}.": (
         "{project}: activity {activity}, assigned to {person}, has been overdue since {date}."
+    ),
+    "Indiquez à la fois le début et la fin, la fin après le début": (
+        "Give both the start and the end, the end after the start"
     ),
     "Seules les activités ont un responsable et un avancement": (
         "Only activities have a person in charge and a progress status"

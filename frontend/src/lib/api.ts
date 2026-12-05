@@ -455,6 +455,32 @@ export interface TeamMember {
 export interface Team {
   defined: boolean;
   members: TeamMember[];
+  /** Tracéo désigne seul un responsable 14 jours avant le début des activités qui n'en ont pas. */
+  auto_assign: boolean;
+}
+
+/** Proposition de Tracéo pour une activité : dates et/ou responsable, avec les chiffres qui
+ * justifient le choix du responsable (aucun score). */
+export interface AutoPlanItem {
+  node_id: string;
+  code: string;
+  title: string;
+  level: string;
+  planned_start: string | null;
+  planned_end: string | null;
+  dates_proposed: boolean;
+  responsible_id: string | null;
+  responsible_name: string;
+  responsible_proposed: boolean;
+  overlapping: number;
+  overdue: number;
+  same_output: number;
+  executions: number;
+}
+
+export interface AutoPlan {
+  items: AutoPlanItem[];
+  can_plan_dates: boolean;
 }
 
 export interface LogframeCheck {
@@ -591,8 +617,19 @@ export const projectsApi = {
       json("PATCH", { status }),
     ),
   team: (orgId: string, projectId: string) => request<Team>(`${project(orgId, projectId)}/team`),
-  setTeam: (orgId: string, projectId: string, userIds: string[]) =>
-    request<Team>(`${project(orgId, projectId)}/team`, json("PUT", { user_ids: userIds })),
+  setTeam: (orgId: string, projectId: string, userIds: string[], autoAssign?: boolean) =>
+    request<Team>(
+      `${project(orgId, projectId)}/team`,
+      json("PUT", { user_ids: userIds, auto_assign: autoAssign }),
+    ),
+  autoPlan: (orgId: string, projectId: string) =>
+    request<AutoPlan>(`${project(orgId, projectId)}/auto-plan`),
+  applyAutoPlan: (
+    orgId: string,
+    projectId: string,
+    items: Pick<AutoPlanItem, "node_id" | "planned_start" | "planned_end" | "responsible_id">[],
+  ) =>
+    request<{ updated: number }>(`${project(orgId, projectId)}/auto-plan`, json("POST", { items })),
   deleteNode: (orgId: string, projectId: string, nodeId: string) =>
     request<void>(`${project(orgId, projectId)}/logframe/nodes/${nodeId}`, { method: "DELETE" }),
   budgetLines: (orgId: string, projectId: string) =>

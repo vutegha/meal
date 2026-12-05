@@ -356,7 +356,13 @@ async def test_tasks_go_to_their_responsible_and_escalate(client: AsyncClient) -
     await run()
     mine = (await client.get(f"/api/v1/orgs/{org}/notifications", headers=agent)).json()
     kinds = sorted(n["kind"] for n in mine["items"])
-    assert kinds == ["activity_overdue", "activity_upcoming"]
+    # Chaque désignation est annoncée à la personne, puis viennent les rappels.
+    assert kinds == [
+        "activity_assigned",
+        "activity_assigned",
+        "activity_overdue",
+        "activity_upcoming",
+    ]
     upcoming = next(n for n in mine["items"] if n["kind"] == "activity_upcoming")
     assert upcoming["text"].startswith("P1 : votre activité A1.1.1 Former 30 AVEC commence le")
     # Le chef de projet de l'équipe est prévenu du retard d'une semaine, pas pm2 (hors équipe).
@@ -390,4 +396,5 @@ async def test_tasks_go_to_their_responsible_and_escalate(client: AsyncClient) -
         await session.commit()
     await run()
     mine = (await client.get(f"/api/v1/orgs/{org}/notifications", headers=agent)).json()
-    assert [n["kind"] for n in mine["items"]] == ["activity_upcoming"]
+    # Une activité terminée n'est plus rappelée (reste l'annonce de l'autre désignation).
+    assert sorted(n["kind"] for n in mine["items"]) == ["activity_assigned", "activity_upcoming"]

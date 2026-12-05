@@ -43,7 +43,12 @@ export const auditQuery = (orgId: string, action = "", page = 0) =>
 export const projectsQuery = (orgId: string) =>
   queryOptions({ queryKey: ["orgs", orgId, "projects"], queryFn: () => projectsApi.list(orgId) });
 
-const projectKey = (orgId: string, projectId: string) => ["orgs", orgId, "projects", projectId];
+export const projectKey = (orgId: string, projectId: string) => [
+  "orgs",
+  orgId,
+  "projects",
+  projectId,
+];
 
 export const projectQuery = (orgId: string, projectId: string) =>
   queryOptions({

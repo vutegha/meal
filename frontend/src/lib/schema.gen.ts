@@ -1909,6 +1909,31 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/auto-plan": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Preview Auto Plan
+     * @description Ce que Tracéo propose : dates des activités qui n'en ont pas, responsable de celles qui
+     *     n'en ont pas. Rien n'est enregistré.
+     */
+    get: operations["preview_auto_plan_api_v1_orgs__org_id__projects__project_id__auto_plan_get"];
+    put?: never;
+    /**
+     * Apply Auto Plan
+     * @description Enregistre les propositions retenues ; chaque responsable désigné est prévenu.
+     */
+    post: operations["apply_auto_plan_api_v1_orgs__org_id__projects__project_id__auto_plan_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/budget/lines": {
     parameters: {
       query?: never;
@@ -4124,6 +4149,23 @@ export interface components {
        * Format: uuid
        */
       id: string;
+    };
+    /** AutoPlanIn */
+    AutoPlanIn: {
+      /** Items */
+      items: components["schemas"]["PlanChoice"][];
+    };
+    /** AutoPlanOut */
+    AutoPlanOut: {
+      /** Can Plan Dates */
+      can_plan_dates: boolean;
+      /** Items */
+      items: components["schemas"]["PlanItemOut"][];
+    };
+    /** AutoPlanResult */
+    AutoPlanResult: {
+      /** Updated */
+      updated: number;
     };
     /** BillingUsage */
     BillingUsage: {
@@ -7078,6 +7120,58 @@ export interface components {
       /** Submissions */
       submissions: components["schemas"]["SubmissionMatch"][];
     };
+    /** PlanChoice */
+    PlanChoice: {
+      /**
+       * Node Id
+       * Format: uuid
+       */
+      node_id: string;
+      /** Planned End */
+      planned_end?: string | null;
+      /** Planned Start */
+      planned_start?: string | null;
+      /** Responsible Id */
+      responsible_id?: string | null;
+    };
+    /**
+     * PlanItemOut
+     * @description Proposition de Tracéo pour une activité : dates et/ou responsable, avec les chiffres qui
+     *     justifient le choix du responsable.
+     */
+    PlanItemOut: {
+      /** Code */
+      code: string;
+      /** Dates Proposed */
+      dates_proposed: boolean;
+      /** Executions */
+      executions: number;
+      /** Level */
+      level: string;
+      /**
+       * Node Id
+       * Format: uuid
+       */
+      node_id: string;
+      /** Overdue */
+      overdue: number;
+      /** Overlapping */
+      overlapping: number;
+      /** Planned End */
+      planned_end: string | null;
+      /** Planned Start */
+      planned_start: string | null;
+      /** Responsible Id */
+      responsible_id: string | null;
+      /** Responsible Name */
+      responsible_name: string;
+      /** Responsible Proposed */
+      responsible_proposed: boolean;
+      /** Same Output */
+      same_output: number;
+      /** Title */
+      title: string;
+    };
     /** PlanLimits */
     PlanLimits: {
       /** Members */
@@ -8057,6 +8151,8 @@ export interface components {
     TaskStatus: "todo" | "in_progress" | "done";
     /** TeamIn */
     TeamIn: {
+      /** Auto Assign */
+      auto_assign?: boolean | null;
       /** User Ids */
       user_ids: string[];
     };
@@ -8076,6 +8172,11 @@ export interface components {
     };
     /** TeamOut */
     TeamOut: {
+      /**
+       * Auto Assign
+       * @default false
+       */
+      auto_assign: boolean;
       /** Defined */
       defined: boolean;
       /** Members */
@@ -12491,6 +12592,74 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ProjectAnswer"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  preview_auto_plan_api_v1_orgs__org_id__projects__project_id__auto_plan_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AutoPlanOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  apply_auto_plan_api_v1_orgs__org_id__projects__project_id__auto_plan_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AutoPlanIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AutoPlanResult"];
         };
       };
       /** @description Validation Error */

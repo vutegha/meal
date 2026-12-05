@@ -1851,6 +1851,58 @@
         "title": "AuditLogOut",
         "type": "object"
       },
+      "AutoPlanIn": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlanChoice"
+            },
+            "maxItems": 1000,
+            "minItems": 1,
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AutoPlanIn",
+        "type": "object"
+      },
+      "AutoPlanOut": {
+        "properties": {
+          "can_plan_dates": {
+            "title": "Can Plan Dates",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlanItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "can_plan_dates"
+        ],
+        "title": "AutoPlanOut",
+        "type": "object"
+      },
+      "AutoPlanResult": {
+        "properties": {
+          "updated": {
+            "title": "Updated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "updated"
+        ],
+        "title": "AutoPlanResult",
+        "type": "object"
+      },
       "BillingUsage": {
         "properties": {
           "credits_used_this_month": {
@@ -10041,6 +10093,160 @@
         "title": "PersonalDataResult",
         "type": "object"
       },
+      "PlanChoice": {
+        "properties": {
+          "node_id": {
+            "format": "uuid",
+            "title": "Node Id",
+            "type": "string"
+          },
+          "planned_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned End"
+          },
+          "planned_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Start"
+          },
+          "responsible_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsible Id"
+          }
+        },
+        "required": [
+          "node_id"
+        ],
+        "title": "PlanChoice",
+        "type": "object"
+      },
+      "PlanItemOut": {
+        "description": "Proposition de Tracéo pour une activité : dates et/ou responsable, avec les chiffres qui\njustifient le choix du responsable.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "dates_proposed": {
+            "title": "Dates Proposed",
+            "type": "boolean"
+          },
+          "executions": {
+            "title": "Executions",
+            "type": "integer"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "node_id": {
+            "format": "uuid",
+            "title": "Node Id",
+            "type": "string"
+          },
+          "overdue": {
+            "title": "Overdue",
+            "type": "integer"
+          },
+          "overlapping": {
+            "title": "Overlapping",
+            "type": "integer"
+          },
+          "planned_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned End"
+          },
+          "planned_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Start"
+          },
+          "responsible_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsible Id"
+          },
+          "responsible_name": {
+            "title": "Responsible Name",
+            "type": "string"
+          },
+          "responsible_proposed": {
+            "title": "Responsible Proposed",
+            "type": "boolean"
+          },
+          "same_output": {
+            "title": "Same Output",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "code",
+          "title",
+          "level",
+          "planned_start",
+          "planned_end",
+          "dates_proposed",
+          "responsible_id",
+          "responsible_name",
+          "responsible_proposed",
+          "overlapping",
+          "overdue",
+          "same_output",
+          "executions"
+        ],
+        "title": "PlanItemOut",
+        "type": "object"
+      },
       "PlanLimits": {
         "properties": {
           "members": {
@@ -12603,6 +12809,17 @@
       },
       "TeamIn": {
         "properties": {
+          "auto_assign": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Auto Assign"
+          },
           "user_ids": {
             "items": {
               "format": "uuid",
@@ -12650,6 +12867,11 @@
       },
       "TeamOut": {
         "properties": {
+          "auto_assign": {
+            "default": false,
+            "title": "Auto Assign",
+            "type": "boolean"
+          },
           "defined": {
             "title": "Defined",
             "type": "boolean"
@@ -20511,6 +20733,132 @@
         "summary": "Ask Project",
         "tags": [
           "documents et IA"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/auto-plan": {
+      "get": {
+        "description": "Ce que Tracéo propose : dates des activités qui n'en ont pas, responsable de celles qui\nn'en ont pas. Rien n'est enregistré.",
+        "operationId": "preview_auto_plan_api_v1_orgs__org_id__projects__project_id__auto_plan_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoPlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview Auto Plan",
+        "tags": [
+          "projets"
+        ]
+      },
+      "post": {
+        "description": "Enregistre les propositions retenues ; chaque responsable désigné est prévenu.",
+        "operationId": "apply_auto_plan_api_v1_orgs__org_id__projects__project_id__auto_plan_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutoPlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutoPlanResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Apply Auto Plan",
+        "tags": [
+          "projets"
         ]
       }
     },

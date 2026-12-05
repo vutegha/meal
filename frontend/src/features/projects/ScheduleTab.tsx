@@ -48,6 +48,7 @@ import {
   todayIndex,
 } from "@/lib/schedule";
 
+import { AutoPlanCard } from "./AutoPlanCard";
 import { TorBadge } from "./TorTab";
 import { JobProgress } from "./JobProgress";
 import { useJob } from "./useJob";
@@ -548,6 +549,8 @@ export function ScheduleTab({ orgId, project }: { orgId: string; project: Projec
         </div>
       </Card>
 
+      {canPlan && <AutoPlanCard orgId={orgId} projectId={project.id} />}
+
       <TeamCard orgId={orgId} projectId={project.id} team={team.data} />
 
       {selectedNode && (
@@ -691,7 +694,8 @@ function TeamCard({
   const canEdit = permissions.manageProjects(role);
   const [editing, setEditing] = useState<string[] | null>(null);
   const save = useMutation({
-    mutationFn: (ids: string[]) => projectsApi.setTeam(orgId, projectId, ids),
+    mutationFn: ({ ids, auto }: { ids: string[]; auto?: boolean }) =>
+      projectsApi.setTeam(orgId, projectId, ids, auto),
     onSuccess: (data) => {
       queryClient.setQueryData(teamQuery(orgId, projectId).queryKey, data);
       setEditing(null);
@@ -699,6 +703,7 @@ function TeamCard({
   });
   if (!team) return null;
   const inTeam = team.members.filter((m) => !team.defined || m.in_team);
+  const teamIds = team.defined ? inTeam.map((m) => m.user_id) : [];
   return (
     <Card title={t("schedule.team.title")}>
       <p className="mb-3 text-sm text-slate-600">
@@ -708,7 +713,7 @@ function TeamCard({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            save.mutate(editing);
+            save.mutate({ ids: editing });
           }}
           className="space-y-3"
         >
@@ -759,14 +764,28 @@ function TeamCard({
             ))}
           </ul>
           {canEdit && (
-            <Button
-              variant="ghost"
-              className="mt-3"
-              onClick={() => setEditing(team.defined ? inTeam.map((m) => m.user_id) : [])}
-            >
+            <Button variant="ghost" className="mt-3" onClick={() => setEditing(teamIds)}>
               {t("schedule.team.edit")}
             </Button>
           )}
+          <label className="mt-4 flex items-start gap-3 rounded-lg border border-slate-200/80 bg-slate-50/60 p-3 text-sm">
+            <input
+              type="checkbox"
+              className="mt-0.5"
+              checked={team.auto_assign}
+              disabled={!canEdit || save.isPending}
+              onChange={(e) => save.mutate({ ids: teamIds, auto: e.target.checked })}
+            />
+            <span>
+              <span className="block font-medium text-slate-900">
+                {t("schedule.team.autoAssign")}
+              </span>
+              <span className="mt-0.5 block text-xs text-slate-600">
+                {t("schedule.team.autoAssignHint")}
+              </span>
+            </span>
+          </label>
+          <ErrorText error={save.error} />
         </>
       )}
     </Card>
