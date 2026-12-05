@@ -30,6 +30,10 @@ const AccountPage = lazyRouteComponent(
   () => import("@/features/account/AccountPage"),
   "AccountPage",
 );
+const OrgSettingsPage = lazyRouteComponent(
+  () => import("@/features/orgs/OrgSettingsPage"),
+  "OrgSettingsPage",
+);
 const MailSettingsPage = lazyRouteComponent(
   () => import("@/features/orgs/MailSettingsPage"),
   "MailSettingsPage",
@@ -428,6 +432,16 @@ const myDayRoute = createRoute({
   component: MyDayPage,
 });
 
+const settingsRoute = createRoute({
+  getParentRoute: () => orgRoute,
+  path: "/reglages",
+  component: () => (
+    <RoleGate page="settings">
+      <OrgSettingsPage />
+    </RoleGate>
+  ),
+});
+
 const mailRoute = createRoute({
   getParentRoute: () => orgRoute,
   path: "/messagerie",
@@ -633,6 +647,7 @@ const routeTree = rootRoute.addChildren([
     commitmentsRoute,
     orgProfileRoute,
     mailRoute,
+    settingsRoute,
     personRoute,
     fieldHomeRoute,
     orgDashboardRoute,

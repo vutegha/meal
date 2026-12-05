@@ -325,7 +325,9 @@ async def _activity_reminders(
         if (
             start
             and node.status == TaskStatus.TODO
-            and today <= start <= today + timedelta(days=ACTIVITY_UPCOMING_DAYS)
+            and today
+            <= start
+            <= today + timedelta(days=org.reminder_upcoming_days or ACTIVITY_UPCOMING_DAYS)
         ):
             created += await notify(
                 session,
@@ -349,7 +351,8 @@ async def _activity_reminders(
                 entity_id=node.id,
             )
             # Toujours en retard une semaine après : le chef de projet est prévenu.
-            if responsible and (today - end).days >= OVERDUE_ESCALATION_DAYS:
+            escalation = org.reminder_escalation_days or OVERDUE_ESCALATION_DAYS
+            if responsible and (today - end).days >= escalation:
                 created += await notify(
                     session,
                     organization_id=org.id,

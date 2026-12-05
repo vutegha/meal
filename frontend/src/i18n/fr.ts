@@ -373,7 +373,9 @@ export const fr = {
     tabs: {
       orgProfile: "Profil",
       members: "Équipe",
+      templates: "Modèles",
       mail: "Messagerie",
+      settings: "Réglages",
       billing: "Abonnement",
       privacy: "Données personnelles",
       audit: "Journal",
@@ -394,6 +396,20 @@ export const fr = {
     reactivateConfirm: "Rendre l'accès à {{name}} ?",
     removeConfirm:
       "Retirer {{name}} de l'organisation ? Son historique reste dans les projets, mais il faudra l'inviter de nouveau.",
+    import: {
+      title: "Ajouter plusieurs membres",
+      hint: "Liste CSV ou Excel avec une ligne d'en-têtes : E-mail, Nom complet, Rôle, Fonction (le rôle par défaut est Agent terrain). Tracéo montre d'abord ce qu'il fera.",
+      template: "Télécharger le modèle",
+      choose: "Choisir un fichier",
+      confirm_one: "Ajouter {{count}} personne",
+      confirm_other: "Ajouter {{count}} personnes",
+      preview: "Aperçu : {{ok}} à ajouter, {{errors}} ligne(s) à corriger.",
+      done: "{{count}} personne(s) ajoutée(s), {{errors}} ligne(s) écartée(s). Les nouvelles personnes reçoivent leur invitation par e-mail.",
+      line: "Ligne",
+      status: "Résultat",
+      ok: "Prêt",
+      added: "Ajouté",
+    },
     memberSuspendedTitle: "Accès suspendu",
     memberSuspendedText:
       "Un administrateur de cet espace a suspendu votre accès. Vos contributions sont conservées : contactez-le pour le rétablir.",
@@ -444,8 +460,32 @@ export const fr = {
     testOk: "E-mail d'essai envoyé à {{to}}.",
     testFailed: "Échec de l'envoi : {{detail}}",
   },
+  orgSettings: {
+    title: "Réglages",
+    intro: "Langue de l'espace et délais des rappels envoyés à l'équipe.",
+    language: "Langue",
+    defaultLanguage: "Langue par défaut de l'espace",
+    languageHint:
+      "Utilisée pour les e-mails et les alertes des membres qui n'ont pas choisi leur langue dans Mon compte.",
+    reminders: "Rappels et attribution automatique",
+    days: {
+      reminder_upcoming_days: "Rappel avant le début (jours)",
+      reminder_escalation_days: "Retard signalé aux chefs de projet après (jours)",
+      auto_assign_days: "Attribution automatique avant le début (jours)",
+    },
+    hints: {
+      reminder_upcoming_days:
+        "Le responsable est prévenu quand son activité commence dans ce délai.",
+      reminder_escalation_days:
+        "Une activité en retard depuis ce nombre de jours est signalée aux chefs de projet.",
+      auto_assign_days:
+        "Pour les projets en attribution automatique, un responsable est désigné ce nombre de jours avant le début.",
+    },
+    saved: "Réglages enregistrés.",
+  },
   nav: {
     orgProfile: "Organisation",
+    settings: "Réglages",
     mail: "Messagerie",
     bottom: "Accès rapide",
     commitments: "Engagements",
@@ -692,6 +732,13 @@ export const fr = {
     targetGroups: "Groupes cibles",
   },
   orgProfile: {
+    logo: {
+      title: "Logo",
+      hint: "PNG ou JPEG, 2 Mo au plus. Il apparaît dans le menu et sur le profil de l'organisation.",
+      upload: "Ajouter un logo",
+      replace: "Remplacer le logo",
+      remove: "Retirer le logo",
+    },
     eyebrow: "Profil de l'organisation",
     since: "Sur Tracéo depuis {{year}}",
     edit: "Modifier le profil",

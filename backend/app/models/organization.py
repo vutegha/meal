@@ -67,6 +67,14 @@ class Organization(IdMixin, TimestampMixin, Base):
     # Espace suspendu par l'équipe de la plateforme (impayé, abus) : ses membres ne peuvent plus
     # l'ouvrir ; rien n'est effacé. Le motif est au journal de la plateforme.
     suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Logo (PNG réencodé, sans métadonnées) ; différé : l'organisation est lue à chaque requête.
+    logo: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
+    logo_updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Rappels de l'espace (jours) : activité qui commence bientôt, retard signalé aux chefs de
+    # projet, attribution automatique avant le début.
+    reminder_upcoming_days: Mapped[int] = mapped_column(default=3, server_default="3")
+    reminder_escalation_days: Mapped[int] = mapped_column(default=7, server_default="7")
+    auto_assign_days: Mapped[int] = mapped_column(default=14, server_default="14")
 
     memberships: Mapped[list["Membership"]] = relationship(
         back_populates="organization", cascade="all, delete-orphan"

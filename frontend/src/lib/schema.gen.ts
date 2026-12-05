@@ -1769,6 +1769,25 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/logo": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Logo */
+    get: operations["get_logo_api_v1_orgs__org_id__logo_get"];
+    /** Upload Logo */
+    put: operations["upload_logo_api_v1_orgs__org_id__logo_put"];
+    post?: never;
+    /** Delete Logo */
+    delete: operations["delete_logo_api_v1_orgs__org_id__logo_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/mail-settings": {
     parameters: {
       query?: never;
@@ -1824,6 +1843,23 @@ export interface paths {
      *     elle-même son mot de passe : l'administrateur ne le connaît jamais.
      */
     post: operations["add_member_api_v1_orgs__org_id__members_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/members/import": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Import Members */
+    post: operations["import_members_api_v1_orgs__org_id__members_import_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -3631,6 +3667,24 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Settings */
+    get: operations["get_settings__api_v1_orgs__org_id__settings_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Settings */
+    patch: operations["update_settings_api_v1_orgs__org_id__settings_patch"];
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/sms/config": {
     parameters: {
       query?: never;
@@ -4551,6 +4605,11 @@ export interface components {
       /** Projects */
       projects: number;
     };
+    /** Body_import_members_api_v1_orgs__org_id__members_import_post */
+    Body_import_members_api_v1_orgs__org_id__members_import_post: {
+      /** File */
+      file: string;
+    };
     /** Body_upload_document_api_v1_orgs__org_id__projects__project_id__documents_post */
     Body_upload_document_api_v1_orgs__org_id__projects__project_id__documents_post: {
       /** File */
@@ -4597,6 +4656,11 @@ export interface components {
     };
     /** Body_upload_logo_api_v1_admin_showcase_references__reference_id__logo_put */
     Body_upload_logo_api_v1_admin_showcase_references__reference_id__logo_put: {
+      /** File */
+      file: string;
+    };
+    /** Body_upload_logo_api_v1_orgs__org_id__logo_put */
+    Body_upload_logo_api_v1_orgs__org_id__logo_put: {
       /** File */
       file: string;
     };
@@ -6168,6 +6232,54 @@ export interface components {
        */
       until: string;
     };
+    /** ImportOut */
+    ImportOut: {
+      /**
+       * Added
+       * @default 0
+       */
+      added: number;
+      /** Dry Run */
+      dry_run: boolean;
+      /**
+       * Errors
+       * @default 0
+       */
+      errors: number;
+      /** Rows */
+      rows: components["schemas"]["ImportRow"][];
+    };
+    /** ImportRow */
+    ImportRow: {
+      /**
+       * Detail
+       * @default
+       */
+      detail: string;
+      /** Email */
+      email: string;
+      /** Full Name */
+      full_name: string;
+      /**
+       * Invite Emailed
+       * @default false
+       */
+      invite_emailed: boolean;
+      /**
+       * Job Title
+       * @default
+       */
+      job_title: string;
+      /** Line */
+      line: number;
+      /** Role */
+      role: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "ok" | "added" | "error";
+    };
     /** IndicatorCommitments */
     IndicatorCommitments: {
       /** Due */
@@ -7113,6 +7225,8 @@ export interface components {
        * Format: uuid
        */
       id: string;
+      /** Logo Version */
+      logo_version?: string | null;
       /** Name */
       name: string;
       /** Plan */
@@ -7371,6 +7485,8 @@ export interface components {
        * Format: uuid
        */
       id: string;
+      /** Logo Version */
+      logo_version?: string | null;
       /**
        * Members
        * @default 0
@@ -7418,6 +7534,41 @@ export interface components {
       phone?: string | null;
       /** Website */
       website?: string | null;
+    };
+    /** OrgSettingsOut */
+    OrgSettingsOut: {
+      /**
+       * Auto Assign Days
+       * @default 14
+       */
+      auto_assign_days: number;
+      /**
+       * Default Language
+       * @default fr
+       * @enum {string}
+       */
+      default_language: "fr" | "en";
+      /**
+       * Reminder Escalation Days
+       * @default 7
+       */
+      reminder_escalation_days: number;
+      /**
+       * Reminder Upcoming Days
+       * @default 3
+       */
+      reminder_upcoming_days: number;
+    };
+    /** OrgSettingsUpdate */
+    OrgSettingsUpdate: {
+      /** Auto Assign Days */
+      auto_assign_days?: number | null;
+      /** Default Language */
+      default_language?: ("fr" | "en") | null;
+      /** Reminder Escalation Days */
+      reminder_escalation_days?: number | null;
+      /** Reminder Upcoming Days */
+      reminder_upcoming_days?: number | null;
     };
     /** OrganizationCloseIn */
     OrganizationCloseIn: {
@@ -12954,6 +13105,99 @@ export interface operations {
       };
     };
   };
+  get_logo_api_v1_orgs__org_id__logo_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  upload_logo_api_v1_orgs__org_id__logo_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_upload_logo_api_v1_orgs__org_id__logo_put"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_logo_api_v1_orgs__org_id__logo_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   get_mail_settings_api_v1_orgs__org_id__mail_settings_get: {
     parameters: {
       query?: never;
@@ -13104,6 +13348,43 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MemberAddedOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  import_members_api_v1_orgs__org_id__members_import_post: {
+    parameters: {
+      query?: {
+        dry_run?: boolean;
+      };
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_import_members_api_v1_orgs__org_id__members_import_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ImportOut"];
         };
       };
       /** @description Validation Error */
@@ -17747,6 +18028,72 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["UploadProgress"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_settings__api_v1_orgs__org_id__settings_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrgSettingsOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_settings_api_v1_orgs__org_id__settings_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OrgSettingsUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrgSettingsOut"];
         };
       };
       /** @description Validation Error */

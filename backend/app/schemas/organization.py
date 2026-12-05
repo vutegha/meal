@@ -68,6 +68,8 @@ class MyOrganizationOut(OrganizationOut):
     suspended: bool = False
     # Accès de cette personne suspendu par un administrateur de l'espace.
     access_suspended: bool = False
+    # Version du logo de l'organisation (absent : pas de logo).
+    logo_version: str | None = None
 
 
 class UserOut(ORMModel):
@@ -162,5 +164,8 @@ def my_organization(membership: Membership) -> MyOrganizationOut:
             "subscription_status": effective_status(org.subscription) if org.subscription else None,
             "suspended": org.suspended_at is not None,
             "access_suspended": membership.suspended_at is not None,
+            "logo_version": (
+                str(int(org.logo_updated_at.timestamp())) if org.logo_updated_at else None
+            ),
         }
     )

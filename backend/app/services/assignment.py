@@ -1,7 +1,8 @@
 """Planification et attribution automatiques des activités d'un projet.
 
 Tracéo propose, par des règles simples et lisibles ; le chef de projet valide (ou laisse
-l'attribution automatique du projet désigner seule un responsable 14 jours avant le début).
+l'attribution automatique du projet désigner seule un responsable, 14 jours avant le début par
+défaut, délai réglable dans Organisation > Réglages).
 
 Dates (activités sans dates seulement) : la période restante du projet, d'aujourd'hui à sa date
 de fin, est partagée en tranches égales et successives entre les activités d'un même résultat,
@@ -309,7 +310,7 @@ async def run_auto_assign(
     """Attribution automatique du jour : pour chaque projet en cours qui l'a activée, désigne un
     responsable aux activités qui commencent dans les 14 jours et n'en ont pas. Renvoie le
     nombre d'activités attribuées. Les dates ne sont jamais changées ici."""
-    from app.models import ProjectStatus
+    from app.models import Organization, ProjectStatus
     from app.services import audit
 
     query = select(Project).where(
@@ -318,13 +319,19 @@ async def run_auto_assign(
     if organization_id:
         query = query.where(Project.organization_id == organization_id)
     assigned = 0
+    ahead: dict[UUID, int] = {}
     for project in list(await session.scalars(query)):
+        if project.organization_id not in ahead:
+            org = await session.get(Organization, project.organization_id)
+            ahead[project.organization_id] = (
+                org.auto_assign_days if org and org.auto_assign_days else AUTO_ASSIGN_AHEAD_DAYS
+            )
         items = await plan(
             session,
             project,
             today,
             dates=False,
-            starting_by=today + timedelta(days=AUTO_ASSIGN_AHEAD_DAYS),
+            starting_by=today + timedelta(days=ahead[project.organization_id]),
         )
         for item in items:
             if not item.responsible_proposed or item.responsible_id is None:
