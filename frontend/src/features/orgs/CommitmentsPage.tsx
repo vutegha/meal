@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Card, ErrorText } from "@/components/ui";
+import { Card, ErrorText, PageHeader } from "@/components/ui";
 import type { MemberCommitments } from "@/lib/api";
 import { commitmentsQuery } from "@/lib/queries";
 import { initials } from "@/lib/schedule";
@@ -21,27 +21,31 @@ export function CommitmentsPage() {
 
   return (
     <>
-      <Card>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          {t(team ? "commitments.titleTeam" : "commitments.titleOwn")}
-        </h1>
-        <p className="mt-1 max-w-2xl text-sm text-slate-600">{t("commitments.intro")}</p>
-        <p className="mt-2 max-w-2xl text-xs text-slate-500">{t("commitments.visibility")}</p>
-        <label className="mt-3 inline-flex items-center gap-2 text-sm">
-          <span className="text-slate-600">{t("commitments.period")}</span>
-          <select
-            className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm"
-            value={days}
-            onChange={(e) => setDays(Number(e.target.value))}
-          >
-            {PERIODS.map((n) => (
-              <option key={n} value={n}>
-                {t("commitments.days", { count: n })}
-              </option>
-            ))}
-          </select>
-        </label>
-      </Card>
+      <PageHeader
+        title={t(team ? "commitments.titleTeam" : "commitments.titleOwn")}
+        description={
+          <>
+            <p>{t("commitments.intro")}</p>
+            <p className="mt-1.5 text-xs text-slate-500">{t("commitments.visibility")}</p>
+          </>
+        }
+        actions={
+          <label className="inline-flex items-center gap-2 text-sm">
+            <span className="text-slate-600">{t("commitments.period")}</span>
+            <select
+              className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-sm shadow-sm"
+              value={days}
+              onChange={(e) => setDays(Number(e.target.value))}
+            >
+              {PERIODS.map((n) => (
+                <option key={n} value={n}>
+                  {t("commitments.days", { count: n })}
+                </option>
+              ))}
+            </select>
+          </label>
+        }
+      />
       <ErrorText error={data.error} />
       {data.isPending && <p className="text-sm text-slate-500">{t("common.loading")}</p>}
       {data.data && !data.data.enabled && (
@@ -72,7 +76,7 @@ function MemberSheet({ member }: { member: MemberCommitments }) {
     f.on_time + f.late + f.overdue === 0 &&
     p.executions + p.tors + p.reports === 0;
   return (
-    <li className="rounded-xl border border-slate-200 bg-white p-4">
+    <li className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(23,36,42,0.04),0_1px_3px_rgba(23,36,42,0.06)]">
       <div className="flex items-center gap-3">
         <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand-800">
           {initials(member.full_name)}

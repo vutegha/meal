@@ -35,7 +35,7 @@ test("du document de projet au rapport narratif validé", async ({ page }) => {
 
   // Projet créé avec son document : l'extraction démarre d'elle-même et pré-remplit la fiche,
   // le cadre logique, les indicateurs, le budget et le chronogramme.
-  await page.getByRole("button", { name: "+ Nouveau projet" }).click();
+  await page.getByRole("button", { name: "Nouveau projet" }).click();
   await page.getByLabel("Code").fill("E2E-01");
   await page.getByLabel("Intitulé").fill("Résilience économique à Rutshuru");
   await page.getByLabel("Devise").fill("USD");
@@ -198,7 +198,7 @@ test("du document de projet au rapport narratif validé", async ({ page }) => {
   await expect(page.getByText("Suivi par activité")).toBeVisible();
   await expect(page.getByText("36", { exact: true })).toBeVisible();
   const logframe = page.waitForEvent("download");
-  await page.getByRole("button", { name: "⬇ PDF" }).first().click();
+  await page.getByRole("button", { name: "PDF", exact: true }).first().click();
   expect((await logframe).suggestedFilename()).toBe("cadre-logique-E2E-01.pdf");
 
   // Consommation IA de l'organisation : extraction, TdR, rapport et classement journalisés

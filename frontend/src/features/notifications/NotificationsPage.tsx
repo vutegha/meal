@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Button, Card, ErrorText, Pager } from "@/components/ui";
+import { Button, Card, ErrorText, Pager, PageHeader } from "@/components/ui";
 import { PROJECT_TABS, type ProjectTab } from "@/features/projects/tabs";
 import { type AppNotification, notificationsApi } from "@/lib/api";
 import { permissions } from "@/lib/permissions";
@@ -36,12 +36,7 @@ export function NotificationsPage() {
 
   return (
     <>
-      <Card>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          {t("notifications.title")}
-        </h1>
-        <p className="mt-1 max-w-2xl text-sm text-slate-600">{t("notifications.intro")}</p>
-      </Card>
+      <PageHeader title={t("notifications.title")} description={t("notifications.intro")} />
       <Card>
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <div role="group" aria-label={t("notifications.filter")} className="flex gap-1">

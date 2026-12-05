@@ -3,7 +3,7 @@ import { useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Button, Card, ErrorText, Select } from "@/components/ui";
+import { Button, Card, ErrorText, Select, PageHeader } from "@/components/ui";
 import { Kpi } from "@/features/projects/DashboardTab";
 import {
   BENEFICIARIES,
@@ -141,9 +141,7 @@ export function OrgDashboardPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-        {t("orgDashboard.title")}
-      </h1>
+      <PageHeader title={t("orgDashboard.title")} />
       <Card>
         <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <Select label={t("orgDashboard.year")} value={filters.year ?? ""} onChange={set("year")}>

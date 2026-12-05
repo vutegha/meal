@@ -3,7 +3,8 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { type DragEvent, type FormEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Button, Card, ErrorText, Field } from "@/components/ui";
+import { Icon } from "@/components/icons";
+import { Button, Card, ErrorText, Field, PageHeader } from "@/components/ui";
 import { aiApi, projectsApi } from "@/lib/api";
 import { permissions } from "@/lib/permissions";
 import { projectsQuery } from "@/lib/queries";
@@ -87,12 +88,17 @@ export function ProjectsPage() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">{t("projects.title")}</h1>
-        {permissions.manageProjects(role) && (
-          <Button onClick={() => setOpen((v) => !v)}>+ {t("projects.new")}</Button>
-        )}
-      </div>
+      <PageHeader
+        title={t("projects.title")}
+        actions={
+          permissions.manageProjects(role) && (
+            <Button onClick={() => setOpen((v) => !v)}>
+              <Icon name="plus" />
+              {t("projects.new")}
+            </Button>
+          )
+        }
+      />
 
       {open && (
         <Card title={t("projects.new")}>
@@ -159,7 +165,7 @@ export function ProjectsPage() {
                   }}
                 />
                 <Button type="button" variant="ghost" onClick={() => input.current?.click()}>
-                  ⬆ {t("projects.setup.choose")}
+                  {t("projects.setup.choose")}
                 </Button>
                 <span className="text-xs text-slate-500">
                   {t("projects.setup.drop")} · {t("documents.formats")}
@@ -203,39 +209,56 @@ export function ProjectsPage() {
         </Card>
       )}
 
-      <Card>
-        {projects.isPending ? (
-          <p className="text-sm text-slate-500">{t("common.loading")}</p>
-        ) : projects.data?.length ? (
-          <ul className="divide-y divide-slate-100">
-            {projects.data.map((project) => (
-              <li key={project.id}>
-                <Link
-                  to="/orgs/$orgId/projects/$projectId"
-                  params={{ orgId, projectId: project.id }}
-                  search={{ tab: "dashboard" }}
-                  // Téléphone : code et statut sur une ligne, puis le titre en entier et le
-                  // bailleur ; écran large : une seule ligne alignée.
-                  className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-md px-2 py-3 hover:bg-slate-50 sm:grid-cols-[7.5rem_1fr_auto_auto]"
-                >
+      {projects.isPending ? (
+        <p className="text-sm text-slate-500">{t("common.loading")}</p>
+      ) : projects.data?.length ? (
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {projects.data.map((project) => (
+            <li key={project.id}>
+              <Link
+                to="/orgs/$orgId/projects/$projectId"
+                params={{ orgId, projectId: project.id }}
+                search={{ tab: "dashboard" }}
+                className="group flex h-full flex-col rounded-xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(23,36,42,0.04)] transition hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md"
+              >
+                <span className="flex items-center justify-between gap-2">
                   <span className="font-mono text-xs text-slate-500">{project.code}</span>
-                  <span className="col-span-2 row-start-2 font-medium break-words text-slate-900 sm:col-span-1 sm:col-start-2 sm:row-start-1">
-                    {project.title}
-                  </span>
-                  <span className="col-span-2 row-start-3 text-sm text-slate-500 sm:col-span-1 sm:col-start-3 sm:row-start-1">
-                    {project.donor}
-                  </span>
-                  <span className="col-start-2 row-start-1 justify-self-end sm:col-start-4">
-                    <StatusBadge status={project.status} />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-slate-500">{t("projects.empty")}</p>
-        )}
-      </Card>
+                  <StatusBadge status={project.status} />
+                </span>
+                <span className="mt-3 font-display text-base leading-snug font-semibold break-words text-slate-900 group-hover:text-brand-800">
+                  {project.title}
+                </span>
+                {project.donor && (
+                  <span className="mt-1 text-sm text-slate-500">{project.donor}</span>
+                )}
+                <span className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-4 text-xs text-slate-500">
+                  {project.start_date && project.end_date && (
+                    <span className="inline-flex items-center gap-1">
+                      <Icon name="calendar" className="size-3.5" />
+                      {project.start_date.slice(0, 4)} – {project.end_date.slice(0, 4)}
+                    </span>
+                  )}
+                  {project.zones.length > 0 && (
+                    <span className="inline-flex min-w-0 items-center gap-1">
+                      <Icon name="mapPin" className="size-3.5" />
+                      <span className="truncate">{project.zones.join(", ")}</span>
+                    </span>
+                  )}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Card>
+          <div className="flex flex-col items-center gap-3 py-8 text-center">
+            <span className="inline-flex size-12 items-center justify-center rounded-full bg-brand-50 text-brand-700 ring-1 ring-brand-100">
+              <Icon name="folder" className="size-6" />
+            </span>
+            <p className="max-w-md text-sm text-slate-600">{t("projects.empty")}</p>
+          </div>
+        </Card>
+      )}
     </>
   );
 }

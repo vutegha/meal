@@ -1984,6 +1984,7 @@ export const fr = {
     snooze: "Reporter d'une semaine",
     snoozedCount_one: "Une proposition reportée reviendra dans la semaine.",
     snoozedCount_other: "{{count}} propositions reportées reviendront dans la semaine.",
+    summary: { overdue: "En retard", today: "Aujourd'hui", soon: "Bientôt" },
     groups: {
       overdue_one: "En retard ({{count}})",
       overdue_other: "En retard ({{count}})",

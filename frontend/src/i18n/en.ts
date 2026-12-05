@@ -1960,6 +1960,7 @@ export const en: Messages = {
     snooze: "Postpone one week",
     snoozedCount_one: "One postponed suggestion will come back within the week.",
     snoozedCount_other: "{{count}} postponed suggestions will come back within the week.",
+    summary: { overdue: "Overdue", today: "Today", soon: "Coming up" },
     groups: {
       overdue_one: "Overdue ({{count}})",
       overdue_other: "Overdue ({{count}})",

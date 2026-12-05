@@ -3,7 +3,9 @@ import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router"
 import { lazy, Suspense, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Button, Card, ErrorText } from "@/components/ui";
+import { Icon } from "@/components/icons";
+import { Card, ErrorText } from "@/components/ui";
+import { Button as BaseButton } from "@/components/ui/button";
 import { controlClass } from "@/components/ui/input";
 import { download, projectsApi } from "@/lib/api";
 import { FeatureGate } from "@/features/orgs/FeatureGate";
@@ -73,8 +75,14 @@ export function ProjectPage() {
 
   return (
     <>
-      <Link to="/orgs/$orgId" params={{ orgId }} className="text-sm text-brand-700 hover:underline">
-        ← {t("projects.back")}
+      <Link
+        to="/orgs/$orgId"
+        params={{ orgId }}
+        search={{ projets: true }}
+        className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-brand-700"
+      >
+        <Icon name="chevronRight" className="size-3.5 rotate-180" />
+        {t("projects.back")}
       </Link>
       <Card>
         <div className="flex flex-wrap items-start gap-3">
@@ -96,28 +104,34 @@ export function ProjectPage() {
           </div>
           <StatusBadge status={p.status} />
           {exportable && (
-            <div className="flex flex-wrap gap-1">
-              <Button
-                variant="ghost"
+            <div className="flex flex-wrap gap-2">
+              <BaseButton
+                variant="outline"
+                size="sm"
                 onClick={() => exportFile.mutate("xlsx")}
                 disabled={exportFile.isPending}
               >
-                ⬇ {t("projects.export")}
-              </Button>
-              <Button
-                variant="ghost"
+                <Icon name="download" className="size-3.5" />
+                {t("projects.export")}
+              </BaseButton>
+              <BaseButton
+                variant="outline"
+                size="sm"
                 onClick={() => exportFile.mutate("pdf")}
                 disabled={exportFile.isPending}
               >
-                ⬇ PDF
-              </Button>
-              <Button
-                variant="ghost"
+                <Icon name="download" className="size-3.5" />
+                PDF
+              </BaseButton>
+              <BaseButton
+                variant="outline"
+                size="sm"
                 onClick={() => exportFile.mutate("docx")}
                 disabled={exportFile.isPending}
               >
-                ⬇ Word
-              </Button>
+                <Icon name="download" className="size-3.5" />
+                Word
+              </BaseButton>
             </div>
           )}
         </div>
@@ -152,7 +166,7 @@ export function ProjectPage() {
           className="hidden md:sticky md:top-4 md:mx-0 md:w-56 md:shrink-0 md:overflow-visible md:block md:px-0"
           aria-label={p.title}
         >
-          <div className="flex gap-1 whitespace-nowrap md:flex-col md:gap-4 md:whitespace-normal md:rounded-xl md:border md:border-slate-200 md:bg-white md:p-2">
+          <div className="flex gap-1 whitespace-nowrap md:flex-col md:gap-4 md:whitespace-normal md:rounded-xl md:border md:border-slate-200/80 md:bg-white md:p-2 md:shadow-[0_1px_2px_rgba(23,36,42,0.04)]">
             {TAB_GROUPS.map((group) => ({
               ...group,
               tabs: group.tabs.filter((key) => tabAccess(key, role)),
@@ -168,10 +182,10 @@ export function ProjectPage() {
                       key={key}
                       onClick={() => navigate({ to: ".", search: { tab: key } })}
                       aria-current={tab === key ? "page" : undefined}
-                      className={`rounded-md px-3 py-2 text-left text-sm font-medium md:border-l-2 ${
+                      className={`rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors ${
                         tab === key
-                          ? "bg-brand-50 text-brand-800 md:border-brand-700"
-                          : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 md:border-transparent"
+                          ? "bg-brand-50 text-brand-800 ring-1 ring-brand-100"
+                          : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                       }`}
                     >
                       {t(`projects.tabs.${key}`)}
