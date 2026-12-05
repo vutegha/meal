@@ -1,5 +1,6 @@
 import base64
 from datetime import UTC, datetime
+from uuid import UUID
 
 import segno
 from fastapi import APIRouter, HTTPException, Request, status
@@ -12,12 +13,19 @@ from app.core import crypto
 from app.core.config import get_settings
 from app.core.security import decode_token, hash_password, verify_password
 from app.i18n import tr
-from app.models import Membership, Role, User, UserSession
+from app.models import Membership, Passkey, Role, User, UserSession
 from app.schemas.auth import (
     AccountDeleteIn,
+    EmailCodeSent,
     LoginIn,
     MeUpdate,
+    PasskeyCredentialIn,
+    PasskeyLoginOptionsIn,
+    PasskeyOptionsOut,
+    PasskeyOut,
+    PasskeyRegisterIn,
     PasswordChangeIn,
+    PasswordConfirmIn,
     PasswordForgotIn,
     PasswordResetIn,
     RecoveryCodesOut,
@@ -29,12 +37,26 @@ from app.schemas.auth import (
     TotpSetupOut,
 )
 from app.schemas.organization import MeOut, my_organization
-from app.services import accounts, audit, billing, mailer, mfa, passwords, ratelimit, sessions, sms
+from app.services import (
+    accounts,
+    audit,
+    billing,
+    mailer,
+    mfa,
+    passkeys,
+    passwords,
+    ratelimit,
+    sessions,
+    sms,
+)
 from app.services.organizations import create_organization
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 OTP_HEADER = "X-OTP-Required"
+# Méthodes actives (email, totp, passkey) et adresse masquée où le code vient de partir.
+METHODS_HEADER = "X-MFA-Methods"
+EMAIL_HEADER = "X-OTP-Email"
 
 
 def _agent(request: Request) -> str:
@@ -101,27 +123,53 @@ async def login(body: LoginIn, request: Request, session: SessionDep) -> TokenPa
         for key in keys:
             await ratelimit.add_failure(key)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Identifiants invalides")
-    if user.totp_enabled_at and user.totp_secret:
-        if not body.otp:
-            # Mot de passe correct : l'interface demande le code de l'application.
-            raise HTTPException(
-                status.HTTP_401_UNAUTHORIZED,
-                "Code de vérification requis",
-                headers={OTP_HEADER: "1"},
-            )
-        if not mfa.verify(user, body.otp):
-            for key in keys:
-                await ratelimit.add_failure(key)
-            raise HTTPException(
-                status.HTTP_401_UNAUTHORIZED,
-                "Code de vérification incorrect",
-                headers={OTP_HEADER: "1"},
-            )
+    method = "password"
+    if mfa.enabled(user):
+        method = await _second_factor(body, user, keys, session)
     await ratelimit.reset(f"email:{email}")
     pair = await sessions.open_session(session, user, _agent(request))
-    await audit.login(session, user.id, _agent(request))
+    await audit.login(session, user.id, _agent(request), method)
     await session.commit()
     return pair
+
+
+def _mask(email: str) -> str:
+    """« serge@exemple.org » → « s***@exemple.org » : la personne reconnaît son adresse."""
+    local, _, domain = email.partition("@")
+    return f"{local[:1]}***@{domain}"
+
+
+async def _second_factor(
+    body: LoginIn, user: User, keys: dict[str, int], session: SessionDep
+) -> str:
+    """Mot de passe accepté, double authentification active : vérifie le code ou envoie celui
+    par e-mail. Renvoie la méthode utilisée (journal)."""
+    methods = mfa.methods(user)
+    headers = {OTP_HEADER: "1", METHODS_HEADER: ",".join(methods)}
+    if not body.otp or body.send_email_code:
+        detail = "Code de vérification requis"
+        if "email" in methods:
+            result = await mfa.send_email_code(user)
+            await session.commit()
+            if result in (mfa.EmailSend.UNAVAILABLE, mfa.EmailSend.LIMITED):
+                headers[EMAIL_HEADER] = result.value
+            else:
+                headers[EMAIL_HEADER] = _mask(user.email)
+        # Mot de passe correct : l'interface demande le code (application, e-mail, secours) ou
+        # propose la clé d'accès.
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail, headers=headers)
+    if user.totp_enabled_at and mfa.accept_totp(user, body.otp):
+        return "password+totp"
+    if mfa.accept_email_code(user, body.otp):
+        return "password+email"
+    if mfa.accept_recovery(user, body.otp):
+        return "password+recovery"
+    await session.commit()  # essais du code par e-mail
+    for key in keys:
+        await ratelimit.add_failure(key)
+    raise HTTPException(
+        status.HTTP_401_UNAUTHORIZED, "Code de vérification incorrect", headers=headers
+    )
 
 
 @router.post("/refresh", response_model=TokenPair)
@@ -256,6 +304,7 @@ async def totp_enable(body: TotpCodeIn, user: CurrentUser, session: SessionDep) 
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Code incorrect")
     user.totp_enabled_at = user.totp_enabled_at or datetime.now(UTC)
     codes = mfa.new_recovery_codes(user)
+    await audit.account(session, user.id, "auth.mfa_enabled", {"method": "totp"})
     await session.commit()
     return RecoveryCodesOut(recovery_codes=codes)
 
@@ -265,7 +314,8 @@ async def totp_recovery_codes(
     body: TotpCodeIn, user: CurrentUser, session: SessionDep
 ) -> RecoveryCodesOut:
     """Remplace les codes de secours (les anciens ne valent plus rien)."""
-    if not user.totp_enabled_at or not mfa.verify(user, body.code):
+    if not mfa.enabled(user) or not mfa.verify(user, body.code):
+        await session.commit()
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Code incorrect")
     codes = mfa.new_recovery_codes(user)
     await session.commit()
@@ -275,12 +325,172 @@ async def totp_recovery_codes(
 @router.post("/totp/disable", status_code=status.HTTP_204_NO_CONTENT)
 async def totp_disable(body: TotpCodeIn, user: CurrentUser, session: SessionDep) -> None:
     if not user.totp_enabled_at or not mfa.verify(user, body.code):
+        await session.commit()
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Code incorrect")
     user.totp_secret = None
     user.totp_enabled_at = None
     user.totp_last_step = None
-    user.totp_recovery_codes = []
+    mfa.drop_recovery_codes_if_unused(user)
+    await audit.account(session, user.id, "auth.mfa_disabled", {"method": "totp"})
     await session.commit()
+
+
+# --- Code par e-mail ---------------------------------------------------------------------
+
+
+def _email_answer(user: User, result: "mfa.EmailSend") -> EmailCodeSent:
+    if result == mfa.EmailSend.UNAVAILABLE:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "L'envoi d'e-mails n'est pas configuré sur ce serveur : le code ne peut pas partir.",
+        )
+    if result == mfa.EmailSend.LIMITED:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Trop de codes demandés. Réessayez dans quelques minutes.",
+        )
+    return EmailCodeSent(
+        sent=result == mfa.EmailSend.SENT,
+        email_hint=_mask(user.email),
+        minutes=mfa.EMAIL_CODE_MINUTES,
+    )
+
+
+@router.post("/email-code", response_model=EmailCodeSent)
+async def email_code(user: CurrentUser, session: SessionDep) -> EmailCodeSent:
+    """Envoie un code à l'adresse du compte : pour activer la méthode, ou pour confirmer un
+    geste sensible (désactivation, suppression du compte, gestes du back-office)."""
+    result = await mfa.send_email_code(user, purpose="confirm")
+    await session.commit()
+    return _email_answer(user, result)
+
+
+@router.post("/email-otp/enable", response_model=RecoveryCodesOut)
+async def email_otp_enable(
+    body: TotpCodeIn, user: CurrentUser, session: SessionDep
+) -> RecoveryCodesOut:
+    """Active le code par e-mail à chaque connexion, une fois prouvé que les e-mails arrivent.
+    Première méthode activée : les codes de secours sont remis (montrés une fois)."""
+    if user.email_otp_enabled_at:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Le code par e-mail est déjà actif")
+    if not mfa.accept_email_code(user, body.code):
+        await session.commit()
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Code incorrect")
+    user.email_otp_enabled_at = datetime.now(UTC)
+    codes = mfa.ensure_recovery_codes(user)
+    await audit.account(session, user.id, "auth.mfa_enabled", {"method": "email"})
+    await session.commit()
+    return RecoveryCodesOut(recovery_codes=codes)
+
+
+@router.post("/email-otp/disable", status_code=status.HTTP_204_NO_CONTENT)
+async def email_otp_disable(body: TotpCodeIn, user: CurrentUser, session: SessionDep) -> None:
+    if not user.email_otp_enabled_at or not mfa.verify(user, body.code):
+        await session.commit()
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Code incorrect")
+    user.email_otp_enabled_at = None
+    mfa.clear_email_code(user)
+    mfa.drop_recovery_codes_if_unused(user)
+    await audit.account(session, user.id, "auth.mfa_disabled", {"method": "email"})
+    await session.commit()
+
+
+# --- Clés d'accès (passkeys) ---------------------------------------------------------------
+
+
+def _passkey_out(p: Passkey) -> PasskeyOut:
+    return PasskeyOut(id=p.id, name=p.name, created_at=p.created_at, last_used_at=p.last_used_at)
+
+
+@router.get("/passkeys", response_model=list[PasskeyOut])
+async def list_passkeys(user: CurrentUser, session: SessionDep) -> list[PasskeyOut]:
+    return [_passkey_out(p) for p in await passkeys.user_passkeys(session, user.id)]
+
+
+@router.post("/passkeys/options", response_model=PasskeyOptionsOut)
+async def passkey_register_options(user: CurrentUser, session: SessionDep) -> PasskeyOptionsOut:
+    """Défi pour créer une clé d'accès sur cet appareil (navigator.credentials.create)."""
+    challenge_id, options = await passkeys.registration_options(session, user)
+    return PasskeyOptionsOut(challenge_id=challenge_id, options=options)
+
+
+@router.post("/passkeys", response_model=RecoveryCodesOut, status_code=status.HTTP_201_CREATED)
+async def passkey_register(
+    body: PasskeyRegisterIn, request: Request, user: CurrentUser, session: SessionDep
+) -> RecoveryCodesOut:
+    """Enregistre la clé créée par l'appareil. Première méthode activée : codes de secours."""
+    try:
+        passkey = await passkeys.register(
+            session,
+            user,
+            body.challenge_id,
+            body.credential,
+            body.name or tr("Clé d'accès", i18n.current()),
+            request.headers.get("origin"),
+        )
+    except passkeys.PasskeyError as error:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(error)) from error
+    codes = mfa.ensure_recovery_codes(user)
+    await audit.account(
+        session, user.id, "auth.mfa_enabled", {"method": "passkey", "name": passkey.name}
+    )
+    await session.commit()
+    return RecoveryCodesOut(recovery_codes=codes)
+
+
+@router.post("/passkeys/{passkey_id}/delete", status_code=status.HTTP_204_NO_CONTENT)
+async def passkey_delete(
+    passkey_id: UUID, body: PasswordConfirmIn, user: CurrentUser, session: SessionDep
+) -> None:
+    """Retire une clé d'accès (appareil perdu, remplacé) ; le mot de passe est redemandé."""
+    if not verify_password(body.password, user.password_hash):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Mot de passe incorrect")
+    if not await passkeys.remove(session, user, passkey_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Clé d'accès introuvable")
+    mfa.drop_recovery_codes_if_unused(user)
+    await audit.account(session, user.id, "auth.mfa_disabled", {"method": "passkey"})
+    await session.commit()
+
+
+@router.post("/passkey/login/options", response_model=PasskeyOptionsOut)
+async def passkey_login_options(
+    body: PasskeyLoginOptionsIn, session: SessionDep
+) -> PasskeyOptionsOut:
+    """Défi de connexion par clé d'accès (navigator.credentials.get)."""
+    challenge_id, options = await passkeys.login_options(session, body.email)
+    return PasskeyOptionsOut(challenge_id=challenge_id, options=options)
+
+
+@router.post(
+    "/passkey/login",
+    response_model=TokenPair,
+    responses={429: {"description": "Trop de tentatives, réessayer plus tard"}},
+)
+async def passkey_login(
+    body: PasskeyCredentialIn, request: Request, session: SessionDep
+) -> TokenPair:
+    """Connexion par clé d'accès : l'appareil prouve la clé et la personne (empreinte, visage
+    ou code de l'appareil). Vaut connexion complète, sans mot de passe ni autre code."""
+    settings = get_settings()
+    key = f"ip:{request.client.host if request.client else 'inconnue'}"
+    if await ratelimit.failures(key) >= settings.login_max_failures_per_ip:
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            "Trop de tentatives de connexion. Réessayez dans "
+            f"{settings.login_window_minutes} minutes.",
+            headers={"Retry-After": str(settings.login_window_minutes * 60)},
+        )
+    try:
+        user = await passkeys.authenticate(
+            session, body.challenge_id, body.credential, request.headers.get("origin")
+        )
+    except passkeys.PasskeyError as error:
+        await ratelimit.add_failure(key)
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, str(error)) from error
+    pair = await sessions.open_session(session, user, _agent(request))
+    await audit.login(session, user.id, _agent(request), "passkey")
+    await session.commit()
+    return pair
 
 
 @router.post("/me/delete", status_code=status.HTTP_204_NO_CONTENT)
@@ -359,10 +569,13 @@ async def me(user: CurrentUser, session: SessionDep) -> MeOut:
         must_change_password=user.must_change_password,
         totp_enabled=user.totp_enabled_at is not None,
         recovery_codes_left=len(user.totp_recovery_codes or []),
+        email_otp_enabled=user.email_otp_enabled_at is not None,
+        passkeys=len(await passkeys.user_passkeys(session, user.id)),
+        mfa_enabled=mfa.enabled(user),
         # Administrateur sans double authentification : l'interface le lui recommande.
         # Démonstration : compte partagé, la double authentification n'y est pas proposée.
         mfa_recommended=(admin or user.is_platform_admin)
-        and user.totp_enabled_at is None
+        and not mfa.enabled(user)
         and not get_settings().demo_mode,
         organizations=[
             my_organization(m)

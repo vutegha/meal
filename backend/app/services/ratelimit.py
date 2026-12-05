@@ -74,3 +74,34 @@ async def reset(key: str) -> None:
 
 def clear_memory() -> None:
     _memory.clear()
+    _values.clear()
+
+
+# --- Valeurs éphémères (défis des clés d'accès) ----------------------------------------------
+# Même stockage que les compteurs : Redis, ou la mémoire pour les tests et le développement.
+
+VALUE_PREFIX = "wemeal:ephemeral:"
+_values: dict[str, tuple[str, float]] = {}
+
+
+async def put_value(key: str, value: str, ttl_seconds: int) -> None:
+    if not _use_memory():
+        try:
+            await _client().set(VALUE_PREFIX + key, value, ex=ttl_seconds)
+            return
+        except RedisError:
+            logger.warning("Redis indisponible : valeurs éphémères en mémoire")
+    _values[key] = (value, time.monotonic() + ttl_seconds)
+
+
+async def pop_value(key: str) -> str | None:
+    """Lit et efface la valeur : elle ne sert qu'une fois."""
+    if not _use_memory():
+        try:
+            raw = await _client().getdel(VALUE_PREFIX + key)
+            if raw is not None:
+                return raw.decode() if isinstance(raw, bytes) else str(raw)
+        except RedisError:
+            logger.warning("Redis indisponible : valeurs éphémères en mémoire")
+    value, until = _values.pop(key, ("", 0.0))
+    return value if until > time.monotonic() else None

@@ -33,7 +33,7 @@ test("mot de passe changé et double authentification", async ({ page }) => {
   await page.getByRole("button", { name: "Changer le mot de passe" }).click();
   await expect(page.getByText(/Mot de passe changé/)).toBeVisible();
 
-  await page.getByRole("button", { name: "Activer" }).click();
+  await page.getByRole("button", { name: "Activer", exact: true }).click();
   await expect(page.getByAltText("QR code de la double authentification")).toBeVisible();
   const secret = (await page.locator("code").textContent())!.trim();
   // Code de la période précédente (encore accepté) : celui de la connexion restera neuf, car un
@@ -52,5 +52,55 @@ test("mot de passe changé et double authentification", async ({ page }) => {
   await page.getByRole("button", { name: "Se connecter" }).click();
   await page.getByLabel("Code de vérification").fill(totp(secret));
   await page.getByRole("button", { name: "Se connecter" }).click();
+  await expect(page.getByRole("heading", { name: "Projets" })).toBeVisible();
+});
+
+test("clé d'accès créée sur l'ordinateur, puis connexion sans mot de passe", async ({
+  page,
+  context,
+}) => {
+  // Authentificateur virtuel de Chromium : joue le rôle de Windows Hello ou de Touch ID.
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("WebAuthn.enable");
+  await cdp.send("WebAuthn.addVirtualAuthenticator", {
+    options: {
+      protocol: "ctap2",
+      transport: "internal",
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified: true,
+    },
+  });
+
+  const email = `cle-${Date.now()}@wemeal.org`;
+  await page.goto("/register");
+  await page.getByLabel("Nom complet").fill("Agent Clé");
+  await page.getByLabel("Nom de votre organisation").fill("ONG à clé");
+  await page.getByLabel("Adresse e-mail").fill(email);
+  await page.getByLabel("Mot de passe").fill("motdepasse-e2e");
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await page.getByRole("link", { name: "Mon compte" }).first().click();
+
+  await page.getByLabel("Nom de cet appareil").fill("Ordinateur du bureau");
+  await page.getByRole("button", { name: "Créer une clé d'accès" }).click();
+  // Première méthode activée : les codes de secours sont remis une fois.
+  await expect(page.getByRole("heading", { name: "Codes de secours" })).toBeVisible();
+  await page.getByRole("button", { name: "J'ai noté mes codes" }).click();
+  await expect(page.getByText("Ordinateur du bureau", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Menu du compte" }).click();
+  await page.getByRole("menuitem", { name: "Se déconnecter" }).click();
+  await expect(page).toHaveURL(/\/login/);
+  await page.getByRole("button", { name: "Utiliser une clé d'accès" }).click();
+  await expect(page.getByRole("heading", { name: "Projets" })).toBeVisible();
+
+  // Mot de passe seul : la clé d'accès est demandée en deuxième étape.
+  await page.getByRole("button", { name: "Menu du compte" }).click();
+  await page.getByRole("menuitem", { name: "Se déconnecter" }).click();
+  await page.getByLabel("Adresse e-mail").fill(email);
+  await page.getByLabel("Mot de passe").fill("motdepasse-e2e");
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await expect(page.getByText(/Confirmez avec votre clé d'accès/)).toBeVisible();
+  await page.getByRole("button", { name: "Utiliser ma clé d'accès" }).click();
   await expect(page.getByRole("heading", { name: "Projets" })).toBeVisible();
 });

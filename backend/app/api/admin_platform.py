@@ -18,6 +18,7 @@ from app.api.deps import SessionDep
 from app.models import (
     Membership,
     Organization,
+    Passkey,
     Payment,
     PlatformAuditLog,
     User,
@@ -96,7 +97,7 @@ async def organization_detail(
             role=m.role,
             joined_at=m.created_at,
             last_login_at=m.user.last_login_at,
-            totp_enabled=m.user.totp_enabled_at is not None,
+            totp_enabled=mfa.enabled(m.user),
             is_active=m.user.is_active,
         )
         for m in memberships
@@ -219,7 +220,7 @@ async def _users(session: AsyncSession, users: list[User]) -> list[AdminUser]:
             full_name=u.full_name,
             is_active=u.is_active,
             is_platform_admin=u.is_platform_admin,
-            totp_enabled=u.totp_enabled_at is not None,
+            totp_enabled=mfa.enabled(u),
             recovery_codes_left=len(u.totp_recovery_codes or []),
             created_at=u.created_at,
             last_login_at=u.last_login_at,
@@ -249,7 +250,11 @@ async def list_users(
     elif kind == "inactive":
         query = query.where(User.is_active.is_(False))
     elif kind == "no_mfa":
-        query = query.where(User.totp_enabled_at.is_(None))
+        query = query.where(
+            User.totp_enabled_at.is_(None),
+            User.email_otp_enabled_at.is_(None),
+            User.has_passkeys.is_(False),
+        )
     total = await session.scalar(select(func.count()).select_from(query.subquery()))
     users = list(
         await session.scalars(
@@ -277,7 +282,7 @@ async def _answer(session: AsyncSession, user: User) -> AdminUser:
 
 def _require_code(admin: User, code: str | None) -> None:
     """Geste sensible sur le compte d'autrui : le code de double authentification est redemandé."""
-    if admin.totp_enabled_at and not mfa.verify(admin, code):
+    if mfa.asks_code(admin) and not mfa.verify(admin, code):
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Code de vérification incorrect")
 
 
@@ -346,10 +351,8 @@ async def reset_user_mfa(
         )
     _require_code(admin, body.code)
     user = await _user(session, user_id)
-    user.totp_secret = None
-    user.totp_enabled_at = None
-    user.totp_last_step = None
-    user.totp_recovery_codes = []
+    mfa.reset_all(user)
+    await session.execute(delete(Passkey).where(Passkey.user_id == user.id))
     await _close_sessions(session, user.id)
     _log(session, admin, user, "user.mfa_reset", body.reason)
     return await _answer(session, user)

@@ -17,7 +17,15 @@ from sqlalchemy.orm import selectinload
 from app.core.db import bind_org
 from app.core.security import hash_password, verify_password
 from app.documents.storage import get_storage
-from app.models import Membership, Organization, PasswordReset, Role, User, UserSession
+from app.models import (
+    Membership,
+    Organization,
+    Passkey,
+    PasswordReset,
+    Role,
+    User,
+    UserSession,
+)
 from app.services import audit, erasures, mfa
 
 logger = logging.getLogger(__name__)
@@ -29,7 +37,7 @@ def confirmation_error(user: User, password: str, code: str | None) -> str | Non
     """Geste définitif : mot de passe, et code de double authentification quand elle est active."""
     if not verify_password(password, user.password_hash):
         return "Mot de passe incorrect"
-    if user.totp_enabled_at and not mfa.verify(user, code):
+    if mfa.asks_code(user) and not mfa.verify(user, code):
         return "Code de vérification incorrect"
     return None
 
@@ -79,9 +87,8 @@ async def delete_account(session: AsyncSession, user: User) -> None:
     user.email = f"supprime-{user.id}@invalid"
     user.full_name = DELETED_NAME
     user.password_hash = hash_password(secrets.token_urlsafe(32))
-    user.totp_secret = None
-    user.totp_enabled_at = None
-    user.totp_recovery_codes = []
+    mfa.reset_all(user)
+    await session.execute(delete(Passkey).where(Passkey.user_id == user.id))
     user.phone = ""
     user.phone_alerts = False
     user.phone_alerts_consent_at = None

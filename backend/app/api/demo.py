@@ -27,7 +27,7 @@ BLOCKED: list[tuple[set[str], re.Pattern[str]]] = [
     (
         {"POST"},
         re.compile(
-            r"/api/v1/auth/(register|logout-all|password(/forgot|/reset)?|totp/.+|me/delete)"
+            r"/api/v1/auth/(register|logout-all|password(/forgot|/reset)?|totp/.+|email-code|email-otp/.+|passkeys(/.+)?|me/delete)"
         ),
     ),
     ({"POST"}, re.compile(r"/api/v1/orgs/?")),

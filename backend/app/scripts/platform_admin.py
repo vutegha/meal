@@ -27,7 +27,8 @@ from sqlalchemy import delete, func, select
 
 from app.core.db import system_session
 from app.core.security import hash_password
-from app.models import Membership, PlatformAuditLog, User, UserSession
+from app.models import Membership, Passkey, PlatformAuditLog, User, UserSession
+from app.services import mfa
 
 MIN_PASSWORD = 8
 
@@ -105,10 +106,8 @@ async def reset_mfa(email: str) -> int:
         if user is None:
             print(f"Aucun compte pour {email}.")
             return 1
-        user.totp_secret = None
-        user.totp_enabled_at = None
-        user.totp_last_step = None
-        user.totp_recovery_codes = []
+        mfa.reset_all(user)
+        await session.execute(delete(Passkey).where(Passkey.user_id == user.id))
         await session.execute(delete(UserSession).where(UserSession.user_id == user.id))
         session.add(
             PlatformAuditLog(

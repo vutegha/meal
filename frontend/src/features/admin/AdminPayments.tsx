@@ -20,6 +20,8 @@ import { adminPaymentsQuery, meQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
 import { Pager } from "./JournalPage";
+import { EmailCodeButton } from "@/features/account/EmailCodeButton";
+import { asksCode, codeHintKey } from "@/lib/mfa";
 
 const PAGE = 50;
 const STATUSES = ["pending", "paid", "refunded", "canceled", "failed"] as const;
@@ -290,7 +292,7 @@ function PaymentAction({
   const [note, setNote] = useState("");
   const [code, setCode] = useState("");
   const refund = kind === "refund";
-  const askCode = refund && !!me?.totp_enabled;
+  const askCode = refund && asksCode(me);
   const run = useMutation({
     mutationFn: () =>
       refund
@@ -347,14 +349,17 @@ function PaymentAction({
           onChange={(e) => setNote(e.target.value)}
         />
         {askCode && (
-          <Field
-            label={t("auth.otpCode")}
-            hint={t("account.recoveryHint")}
-            autoComplete="one-time-code"
-            required
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-          />
+          <div className="space-y-2">
+            <Field
+              label={t("auth.otpCode")}
+              hint={t(codeHintKey(me))}
+              autoComplete="one-time-code"
+              required
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+            />
+            {me?.email_otp_enabled && <EmailCodeButton />}
+          </div>
         )}
         <div className="flex flex-wrap gap-2 sm:col-span-2">
           <Button

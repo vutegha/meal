@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Literal, Self
+from typing import Any, Literal, Self
 from uuid import UUID
 
 from pydantic import BaseModel, EmailStr, Field, model_validator
@@ -46,6 +46,8 @@ class LoginIn(BaseModel):
     # Code de l'application d'authentification, quand la double authentification est active.
     # Ou l'un des codes de secours (xxxxx-xxxxx).
     otp: str | None = Field(default=None, max_length=16)
+    # Demande un (nouveau) code par e-mail, quand cette méthode est active.
+    send_email_code: bool = False
 
 
 class RefreshIn(BaseModel):
@@ -109,3 +111,44 @@ class SessionOut(BaseModel):
     rotated_at: datetime | None
     user_agent: str
     current: bool
+
+
+class EmailCodeSent(BaseModel):
+    """Code envoyé (ou encore valable : un code vient de partir) à l'adresse du compte."""
+
+    sent: bool
+    email_hint: str
+    minutes: int
+
+
+class PasskeyOptionsOut(BaseModel):
+    """Défi WebAuthn, transmis tel quel à navigator.credentials (create ou get)."""
+
+    challenge_id: str
+    options: dict[str, Any]
+
+
+class PasskeyLoginOptionsIn(BaseModel):
+    # Facultatif : sans adresse, l'appareil propose les clés qu'il connaît pour ce site.
+    email: EmailStr | None = None
+
+
+class PasskeyCredentialIn(BaseModel):
+    challenge_id: str = Field(max_length=100)
+    # Réponse de l'appareil (PublicKeyCredential encodée en JSON, champs en base64url).
+    credential: dict[str, Any]
+
+
+class PasskeyRegisterIn(PasskeyCredentialIn):
+    name: str = Field(default="", max_length=100)
+
+
+class PasskeyOut(BaseModel):
+    id: UUID
+    name: str
+    created_at: datetime
+    last_used_at: datetime | None
+
+
+class PasswordConfirmIn(BaseModel):
+    password: str = Field(max_length=128)
