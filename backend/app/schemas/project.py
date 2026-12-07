@@ -101,6 +101,10 @@ class NodeIn(BaseModel):
         return self
 
 
+# Heures déclarées pour une tâche ou une activité : au plus 999 h.
+HOURS_MAX = 999
+
+
 class NodeUpdate(BaseModel):
     code: str | None = Field(default=None, max_length=40)
     title: str | None = Field(default=None, min_length=1)
@@ -114,6 +118,8 @@ class NodeUpdate(BaseModel):
     responsible_id: UUID | None = None
     status: TaskStatus | None = None
     actual_end: date | None = None
+    # Heures de travail déclarées en terminant l'activité (timesheet).
+    hours_spent: float | None = Field(default=None, gt=0, le=HOURS_MAX)
 
     @model_validator(mode="after")
     def dates(self) -> Self:
@@ -135,6 +141,8 @@ class NodeOut(ORMModel):
     responsible_id: UUID | None = None
     status: TaskStatus = TaskStatus.TODO
     actual_end: date | None = None
+    actual_start: date | None = None
+    hours_spent: float | None = None
 
 
 class NodeTree(NodeOut):
@@ -146,6 +154,8 @@ class ProgressIn(BaseModel):
 
     status: TaskStatus
     actual_end: date | None = None
+    # Heures de travail déclarées en terminant l'activité (timesheet mensuel).
+    hours_spent: float | None = Field(default=None, gt=0, le=HOURS_MAX)
 
 
 class TeamMemberOut(BaseModel):

@@ -9,6 +9,7 @@ son auteur ou un administrateur.
 import re
 from collections import defaultdict
 from datetime import UTC, datetime
+from decimal import Decimal
 from typing import Annotated
 from uuid import UUID, uuid4
 
@@ -30,6 +31,7 @@ from app.models import (
     TaskFile,
     User,
 )
+from app.schemas.project import HOURS_MAX
 from app.schemas.task import (
     CommentIn,
     CommentOut,
@@ -170,6 +172,8 @@ async def _task_rows(
             done_at=task.done_at,
             done_by_name=finisher_name if task.done_at else None,
             result=task.result,
+            assigned_at=task.assigned_at,
+            hours_spent=float(task.hours_spent) if task.hours_spent is not None else None,
             files=files.get(task.id, []),
             created_at=task.created_at,
             comments=count or 0,
@@ -224,6 +228,7 @@ async def create_task(
         created_by_id=member.user_id,
         due_on=body.due_on,
         activity_id=body.activity_id,
+        assigned_at=datetime.now(UTC) if body.assignee_id else None,
     )
     session.add(task)
     await session.flush()
@@ -264,9 +269,13 @@ async def update_task(
     if "assignee_id" in fields and body.assignee_id != task.assignee_id:
         await _check_person(session, project, body.assignee_id)
         task.assignee_id = body.assignee_id
+        # Le temps de la nouvelle personne se compte à partir d'ici.
+        task.assigned_at = datetime.now(UTC) if body.assignee_id else None
         reassigned = True
     if "result" in fields and body.result is not None:
         task.result = body.result.strip()
+    if "hours_spent" in fields:
+        task.hours_spent = _hours(body.hours_spent)
     if "done" in fields and body.done is not None:
         if body.done and task.done_at is None and len(task.result.strip()) < 3:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, RESULT_REQUIRED)
@@ -303,6 +312,10 @@ async def delete_task(
     await get_storage().delete_prefix(_prefix(project, task.id))
 
 
+def _hours(value: float | None) -> Decimal | None:
+    return None if value is None else Decimal(str(round(value, 2)))
+
+
 def _prefix(project: Project, task_id: UUID) -> str:
     return f"{project.organization_id}/{project.id}/tasks/{task_id}/"
 
@@ -321,6 +334,7 @@ async def complete_task(
     result: Annotated[str, Form(max_length=2000)],
     files: list[UploadFile] | None = None,
     consent_given: Annotated[bool, Form()] = False,
+    hours_spent: Annotated[float | None, Form(gt=0, le=HOURS_MAX)] = None,
 ) -> TaskOut:
     """Terminer une tâche : bref résultat atteint (obligatoire) et, au besoin, des pièces
     justificatives. Les deux sont repris dans les rapports du projet."""
@@ -388,6 +402,8 @@ async def complete_task(
             await storage.delete(key)
         raise
     task.result = result.strip()
+    if hours_spent is not None:
+        task.hours_spent = _hours(hours_spent)
     if task.done_at is None:
         task.done_at = datetime.now(UTC)
         task.done_by_id = member.user_id

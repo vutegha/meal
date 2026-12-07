@@ -398,7 +398,14 @@ async def update_node(
         await _check_owner(session, org_id, tracking["responsible_id"])
     changes.update(tracking)
     if body.status is not None:
-        changes.update(_progress(node, body.status, tracking.get("actual_end", node.actual_end)))
+        changes.update(
+            _progress(
+                node,
+                body.status,
+                tracking.get("actual_end", node.actual_end),
+                body.hours_spent,
+            )
+        )
     previous_owner = node.responsible_id
     for field, value in changes.items():
         setattr(node, field, value)
@@ -424,6 +431,8 @@ def _plain(value: Any) -> Any:
         return value.isoformat()
     if isinstance(value, UUID):
         return str(value)
+    if isinstance(value, Decimal):
+        return float(value)
     return value
 
 
@@ -435,11 +444,28 @@ def _activity_only(level: NodeLevel) -> None:
         )
 
 
-def _progress(node: LogframeNode, new: TaskStatus, actual_end: date | None) -> dict[str, Any]:
-    """État et date de fin réelle : posée à « terminé » (aujourd'hui par défaut), retirée sinon."""
+def _progress(
+    node: LogframeNode, new: TaskStatus, actual_end: date | None, hours: float | None = None
+) -> dict[str, Any]:
+    """État, dates réelles et heures déclarées.
+
+    - « en cours » pose la date de démarrage réel (aujourd'hui) si elle manque ;
+    - « terminé » pose la date de fin réelle (aujourd'hui par défaut) et garde les heures
+      déclarées ;
+    - « à faire » efface les dates réelles et les heures.
+    """
+    today = date.today()
     if new == TaskStatus.DONE:
-        return {"status": new, "actual_end": actual_end or node.actual_end or date.today()}
-    return {"status": new, "actual_end": None}
+        changes: dict[str, Any] = {
+            "status": new,
+            "actual_end": actual_end or node.actual_end or today,
+        }
+        if hours is not None:
+            changes["hours_spent"] = Decimal(str(round(hours, 2)))
+        return changes
+    if new == TaskStatus.IN_PROGRESS:
+        return {"status": new, "actual_end": None, "actual_start": node.actual_start or today}
+    return {"status": new, "actual_end": None, "actual_start": None, "hours_spent": None}
 
 
 @router.patch("/{project_id}/activities/{node_id}/progress", response_model=NodeOut)
@@ -461,7 +487,7 @@ async def update_progress(
             status.HTTP_403_FORBIDDEN,
             "Seul le responsable de l'activité ou un planificateur peut en changer l'état",
         )
-    changes = _progress(node, body.status, body.actual_end)
+    changes = _progress(node, body.status, body.actual_end, body.hours_spent)
     for field, value in changes.items():
         setattr(node, field, value)
     _log(

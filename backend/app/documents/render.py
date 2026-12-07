@@ -57,6 +57,8 @@ class RenderedDocument:
     figures: list[Figure] = field(default_factory=list)
     figures_title: str = "Photos"
     layout: Layout = field(default_factory=Layout)
+    # Logos PNG ou JPEG en tête du PDF (organisation, bailleur, partenaires).
+    logos: list[bytes] = field(default_factory=list)
 
 
 _BULLET = re.compile(r"^\s*[-*•]\s+(.*)$")
@@ -204,8 +206,28 @@ def _inline(text: str) -> str:
     return _BOLD.sub(r"<b>\1</b>", html.escape(text))
 
 
+def _logo_sizes(logos: list[bytes], height: int = 40, most: int = 130) -> list[tuple[int, int]]:
+    """Taille d'affichage de chaque logo : même hauteur, largeur bornée, proportions gardées."""
+    from PIL import Image
+
+    sizes = []
+    for data in logos:
+        with Image.open(BytesIO(data)) as image:
+            w, h = image.size
+        width = round(w * height / h) if h else most
+        sizes.append((most, max(1, round(h * most / w))) if width > most else (width, height))
+    return sizes
+
+
 def to_html(document: RenderedDocument) -> str:
-    parts = [f"<h1>{html.escape(document.title)}</h1>"]
+    parts = []
+    if document.logos:
+        images = "&#160;&#160;&#160;".join(
+            f"<img src='logo-{index}' width='{width}' height='{height}'/>"
+            for index, (width, height) in enumerate(_logo_sizes(document.logos))
+        )
+        parts.append(f"<p class='logos'>{images}</p>")
+    parts.append(f"<h1>{html.escape(document.title)}</h1>")
     if document.subtitle:
         parts.append(f"<p class='subtitle'>{html.escape(document.subtitle)}</p>")
     if document.meta:
@@ -254,6 +276,7 @@ h3 { font-size: 11pt; }
 table { border-collapse: collapse; width: 100%; margin: 6pt 0; }
 th, td { border: 0.5pt solid #999; padding: 3pt 5pt; text-align: left; vertical-align: top; }
 th { background-color: #eef4f3; }
+p.logos { margin: 0 0 8pt 0; }
 """
 
 
@@ -263,6 +286,8 @@ def to_pdf(document: RenderedDocument) -> bytes:
     archive = pymupdf.Archive()
     for index, figure in enumerate(document.figures):
         archive.add(figure.data, f"figure-{index}")
+    for index, logo in enumerate(document.logos):
+        archive.add(logo, f"logo-{index}")
     css = _CSS.replace("#0f5b52", document.layout.color)
     story = pymupdf.Story(html=to_html(document), user_css=css, archive=archive)
     buffer = BytesIO()

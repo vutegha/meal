@@ -551,6 +551,9 @@ export interface LogframeNode {
   status?: TaskStatus;
   /** Date de fin réelle, posée quand l'activité passe à « terminé ». */
   actual_end?: string | null;
+  /** Date de démarrage réel (passage à « en cours ») et heures déclarées à la fin. */
+  actual_start?: string | null;
+  hours_spent?: number | null;
   children: LogframeNode[];
 }
 
@@ -728,10 +731,16 @@ export const projectsApi = {
       `${project(orgId, projectId)}/logframe/nodes/${nodeId}`,
       json("PATCH", body),
     ),
-  updateProgress: (orgId: string, projectId: string, nodeId: string, status: TaskStatus) =>
+  updateProgress: (
+    orgId: string,
+    projectId: string,
+    nodeId: string,
+    status: TaskStatus,
+    hoursSpent?: number | null,
+  ) =>
     request<LogframeNode>(
       `${project(orgId, projectId)}/activities/${nodeId}/progress`,
-      json("PATCH", { status }),
+      json("PATCH", hoursSpent ? { status, hours_spent: hoursSpent } : { status }),
     ),
   team: (orgId: string, projectId: string) => request<Team>(`${project(orgId, projectId)}/team`),
   setTeam: (orgId: string, projectId: string, userIds: string[], autoAssign?: boolean) =>
@@ -2171,6 +2180,92 @@ export const myDayApi = {
     request<void>(`/orgs/${orgId}/my-day/snooze`, json("POST", { key })),
 };
 
+/** Timesheet mensuel : tâches et activités terminées dans le mois et temps passé. */
+export interface TimesheetEntry {
+  kind: "task" | "activity";
+  project_id: string;
+  project_code: string;
+  project_title: string;
+  title: string;
+  activity_label: string | null;
+  started_on: string | null;
+  closed_on: string | null;
+  due_on: string | null;
+  /** Jours ouvrés entre le moment où la tâche a été confiée (ou démarrée) et sa clôture. */
+  working_days: number | null;
+  /** Heures déclarées par la personne ; null si non déclarées. */
+  hours: number | null;
+  result: string;
+}
+
+export interface Timesheet {
+  user_id: string;
+  full_name: string;
+  role: Role;
+  job_title: string;
+  hours_declared: number;
+  missing_hours: number;
+  working_days: number;
+  closed: TimesheetEntry[];
+  still_open: TimesheetEntry[];
+}
+
+export interface Timesheets {
+  month: string;
+  period_start: string;
+  period_end: string;
+  month_working_days: number;
+  people: { user_id: string; full_name: string }[];
+  sheets: Timesheet[];
+}
+
+export interface TimesheetFilter {
+  month: string;
+  userId?: string;
+  projectId?: string;
+}
+
+const timesheetQuery = (f: TimesheetFilter) => {
+  const params = new URLSearchParams({ month: f.month });
+  if (f.userId) params.set("user_id", f.userId);
+  if (f.projectId) params.set("project_id", f.projectId);
+  return params;
+};
+
+/** Logo du bailleur ou d'un partenaire technique et financier, en tête du timesheet PDF. */
+export interface ProjectLogo {
+  id: string;
+  name: string;
+  kind: "donor" | "partner";
+  position: number;
+}
+
+export const projectLogosApi = {
+  list: (orgId: string, projectId: string) =>
+    request<ProjectLogo[]>(`${project(orgId, projectId)}/logos`),
+  imagePath: (orgId: string, projectId: string, logoId: string) =>
+    `${project(orgId, projectId)}/logos/${logoId}`,
+  add: (orgId: string, projectId: string, name: string, kind: string, file: File) => {
+    const body = new FormData();
+    body.append("name", name);
+    body.append("kind", kind);
+    body.append("file", file);
+    return request<ProjectLogo>(`${project(orgId, projectId)}/logos`, { method: "POST", body });
+  },
+  remove: (orgId: string, projectId: string, logoId: string) =>
+    request<void>(`${project(orgId, projectId)}/logos/${logoId}`, { method: "DELETE" }),
+};
+
+export const timesheetApi = {
+  get: (orgId: string, filter: TimesheetFilter) =>
+    request<Timesheets>(`/orgs/${orgId}/timesheets?${timesheetQuery(filter)}`),
+  exportPath: (orgId: string, filter: TimesheetFilter, format: "xlsx" | "pdf") => {
+    const params = timesheetQuery(filter);
+    params.set("format", format);
+    return `/orgs/${orgId}/timesheets/export?${params}`;
+  },
+};
+
 /** Profil de l'organisation, visible de tous ses membres ; modifié par l'administrateur. */
 export interface OrgProfile {
   id: string;
@@ -2406,6 +2501,9 @@ export interface ProjectTask {
   done_by_name: string | null;
   /** Résultat atteint, décrit en terminant la tâche. */
   result: string;
+  /** Tâche confiée le (début du décompte) et heures déclarées à la clôture (timesheet). */
+  assigned_at?: string | null;
+  hours_spent?: number | null;
   files: TaskFile[];
   created_at: string;
   comments: number;
@@ -2447,7 +2545,11 @@ export const tasksApi = {
     orgId: string,
     projectId: string,
     taskId: string,
-    body: Partial<ProjectTaskInput> & { done?: boolean; result?: string },
+    body: Partial<ProjectTaskInput> & {
+      done?: boolean;
+      result?: string;
+      hours_spent?: number | null;
+    },
   ) => request<ProjectTask>(`${project(orgId, projectId)}/tasks/${taskId}`, json("PATCH", body)),
   remove: (orgId: string, projectId: string, taskId: string) =>
     request<void>(`${project(orgId, projectId)}/tasks/${taskId}`, { method: "DELETE" }),
@@ -2459,10 +2561,12 @@ export const tasksApi = {
     result: string,
     files: File[],
     consentGiven: boolean,
+    hoursSpent?: number | null,
   ) => {
     const body = new FormData();
     body.append("result", result);
     body.append("consent_given", String(consentGiven));
+    if (hoursSpent) body.append("hours_spent", String(hoursSpent));
     for (const file of files) body.append("files", file);
     return request<ProjectTask>(`${project(orgId, projectId)}/tasks/${taskId}/complete`, {
       method: "POST",

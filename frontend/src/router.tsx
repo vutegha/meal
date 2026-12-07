@@ -80,6 +80,10 @@ const NotificationsPage = lazyRouteComponent(
   "NotificationsPage",
 );
 const AuditPage = lazyRouteComponent(() => import("@/features/orgs/AuditPage"), "AuditPage");
+const TimesheetPage = lazyRouteComponent(
+  () => import("@/features/orgs/TimesheetPage"),
+  "TimesheetPage",
+);
 const CommitmentsPage = lazyRouteComponent(
   () => import("@/features/orgs/CommitmentsPage"),
   "CommitmentsPage",
@@ -464,6 +468,12 @@ const personRoute = createRoute({
   component: PersonProfilePage,
 });
 
+const timesheetRoute = createRoute({
+  getParentRoute: () => orgRoute,
+  path: "/timesheet",
+  component: TimesheetPage,
+});
+
 const commitmentsRoute = createRoute({
   getParentRoute: () => orgRoute,
   path: "/engagements",
@@ -645,6 +655,7 @@ const routeTree = rootRoute.addChildren([
     orgIndexRoute,
     myDayRoute,
     commitmentsRoute,
+    timesheetRoute,
     orgProfileRoute,
     mailRoute,
     settingsRoute,

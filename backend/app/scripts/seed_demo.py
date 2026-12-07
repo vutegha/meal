@@ -55,6 +55,7 @@ from app.models import (
     Project,
     ProjectMember,
     ProjectStatus,
+    ProjectTask,
     ReportStatus,
     Role,
     TaskStatus,
@@ -70,6 +71,41 @@ from app.services.proposals import month_end, month_start
 ORG_NAME = "LEDINX"
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
+# (tâche, résultat atteint, heures déclarées) : 4 le mois dernier, 2 ce mois-ci.
+DEMO_TASKS: list[tuple[str, str, float]] = [
+    (
+        "Vérifier les listes de présence de la session",
+        "Listes vérifiées et signées ; 3 doublons corrigés.",
+        4,
+    ),
+    (
+        "Saisir les fiches de collecte dans Trasséo",
+        "42 fiches saisies et contrôlées.",
+        6.5,
+    ),
+    (
+        "Animer la réunion de restitution communautaire",
+        "Réunion tenue avec 35 participants ; PV partagé.",
+        5,
+    ),
+    (
+        "Photographier les réalisations pour le rapport",
+        "12 photos avec consentement, jointes à l'exécution.",
+        2.5,
+    ),
+    (
+        "Mettre à jour le suivi des bénéficiaires",
+        "Base à jour : 18 nouveaux ménages enregistrés.",
+        3,
+    ),
+    (
+        "Relancer les comités pour les pièces justificatives",
+        "4 comités relancés, 3 dossiers reçus.",
+        2,
+    ),
+]
 
 
 def _at(day: date, hour: int = 10) -> datetime:
@@ -163,8 +199,59 @@ class Builder:
             await self._form()
             await self._feedback()
             await self._lessons()
+        if not self.draft and not self.closed:
+            await self._tasks()
         await self.session.flush()
         return project
+
+    async def _tasks(self) -> None:
+        """Tâches de l'équipe terminées le mois dernier et ce mois-ci, avec résultat et heures
+        déclarées, plus une tâche encore ouverte par personne : alimente le timesheet."""
+        last_month = (self.today.replace(day=1) - timedelta(days=1)).replace(day=1)
+        people = [*self.field, self.meal]
+        activities = [node for node, _ in self.activities]
+        for p_index, person in enumerate(people):
+            for t_index, (title, result, hours) in enumerate(DEMO_TASKS):
+                activity = activities[(p_index + t_index) % len(activities)]
+                # Chaque projet n'en garde qu'une partie, à des dates propres.
+                if self.rng.random() < 0.6:
+                    continue
+                month = last_month if t_index < 4 else self.today.replace(day=1)
+                assigned = month + timedelta(
+                    days=1 + 6 * (t_index % 4) + p_index + self.rng.randint(0, 3)
+                )
+                if assigned >= self.today:
+                    continue
+                done = min(assigned + timedelta(days=self.rng.randint(0, 4)), self.today)
+                declared = None if (t_index + p_index) % 5 == 4 else Decimal(str(hours))
+                self.session.add(
+                    ProjectTask(
+                        organization_id=self.org.id,
+                        project_id=self.project.id,
+                        title=title,
+                        assignee_id=person.id,
+                        created_by_id=self.manager.id,
+                        activity_id=activity.id,
+                        due_on=assigned + timedelta(days=5),
+                        created_at=_at(assigned, 9),
+                        assigned_at=_at(assigned, 9),
+                        done_at=_at(done, 16),
+                        done_by_id=person.id,
+                        result=result,
+                        hours_spent=declared,
+                    )
+                )
+            self.session.add(
+                ProjectTask(
+                    organization_id=self.org.id,
+                    project_id=self.project.id,
+                    title="Préparer la mission de suivi du mois prochain",
+                    assignee_id=person.id,
+                    created_by_id=self.manager.id,
+                    due_on=self.today + timedelta(days=10),
+                    assigned_at=_at(self.today - timedelta(days=2), 9),
+                )
+            )
 
     async def _node(
         self, level: NodeLevel, code: str, title: str, parent: LogframeNode | None, position: int
@@ -269,10 +356,14 @@ class Builder:
             node.status = TaskStatus.IN_PROGRESS
         elif self.closed or node.planned_end < self.today:
             node.status, node.actual_end = TaskStatus.DONE, node.planned_end
+            # Heures déclarées par le responsable en terminant (timesheet mensuel).
+            node.hours_spent = Decimal(8 * (2 + index % 5))
         elif not self.draft and node.planned_start <= self.today:
             node.status = TaskStatus.IN_PROGRESS
         else:
             node.status = TaskStatus.TODO
+        if node.status != TaskStatus.TODO:
+            node.actual_start = node.planned_start
 
     # ------------------------------------------------------------------ budget et documents
 

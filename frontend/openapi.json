@@ -2135,6 +2135,32 @@
         "title": "BillingUsage",
         "type": "object"
       },
+      "Body_add_logo_api_v1_orgs__org_id__projects__project_id__logos_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          },
+          "kind": {
+            "default": "partner",
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "name"
+        ],
+        "title": "Body_add_logo_api_v1_orgs__org_id__projects__project_id__logos_post",
+        "type": "object"
+      },
       "Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post": {
         "properties": {
           "consent_given": {
@@ -2156,6 +2182,19 @@
               }
             ],
             "title": "Files"
+          },
+          "hours_spent": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 999.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours Spent"
           },
           "result": {
             "maxLength": 2000,
@@ -10184,6 +10223,18 @@
             ],
             "title": "Actual End"
           },
+          "actual_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Start"
+          },
           "assumptions": {
             "title": "Assumptions",
             "type": "string"
@@ -10195,6 +10246,17 @@
           "description": {
             "title": "Description",
             "type": "string"
+          },
+          "hours_spent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours Spent"
           },
           "id": {
             "format": "uuid",
@@ -10294,6 +10356,18 @@
             ],
             "title": "Actual End"
           },
+          "actual_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual Start"
+          },
           "assumptions": {
             "title": "Assumptions",
             "type": "string"
@@ -10313,6 +10387,17 @@
           "description": {
             "title": "Description",
             "type": "string"
+          },
+          "hours_spent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours Spent"
           },
           "id": {
             "format": "uuid",
@@ -10445,6 +10530,19 @@
               }
             ],
             "title": "Description"
+          },
+          "hours_spent": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 999.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours Spent"
           },
           "planned_end": {
             "anyOf": [
@@ -12772,6 +12870,19 @@
             ],
             "title": "Actual End"
           },
+          "hours_spent": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 999.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours Spent"
+          },
           "status": {
             "$ref": "#/components/schemas/TaskStatus"
           }
@@ -12895,6 +13006,35 @@
           "title"
         ],
         "title": "ProjectIn",
+        "type": "object"
+      },
+      "ProjectLogoOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "position"
+        ],
+        "title": "ProjectLogoOut",
         "type": "object"
       },
       "ProjectOut": {
@@ -15237,6 +15377,18 @@
             ],
             "title": "Activity Label"
           },
+          "assigned_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned At"
+          },
           "assignee_id": {
             "anyOf": [
               {
@@ -15342,6 +15494,17 @@
             "title": "Files",
             "type": "array"
           },
+          "hours_spent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours Spent"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -15436,6 +15599,19 @@
               }
             ],
             "title": "Due On"
+          },
+          "hours_spent": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 999.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours Spent"
           },
           "result": {
             "anyOf": [
@@ -15951,6 +16127,245 @@
           "updated_at"
         ],
         "title": "TestimonialOut",
+        "type": "object"
+      },
+      "TimesheetEntryOut": {
+        "properties": {
+          "activity_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activity Label"
+          },
+          "closed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed On"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "project_code": {
+            "title": "Project Code",
+            "type": "string"
+          },
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "project_title": {
+            "title": "Project Title",
+            "type": "string"
+          },
+          "result": {
+            "title": "Result",
+            "type": "string"
+          },
+          "started_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started On"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "working_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Working Days"
+          }
+        },
+        "required": [
+          "kind",
+          "project_id",
+          "project_code",
+          "project_title",
+          "title",
+          "activity_label",
+          "started_on",
+          "closed_on",
+          "due_on",
+          "working_days",
+          "hours",
+          "result"
+        ],
+        "title": "TimesheetEntryOut",
+        "type": "object"
+      },
+      "TimesheetOut": {
+        "properties": {
+          "closed": {
+            "items": {
+              "$ref": "#/components/schemas/TimesheetEntryOut"
+            },
+            "title": "Closed",
+            "type": "array"
+          },
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "hours_declared": {
+            "title": "Hours Declared",
+            "type": "number"
+          },
+          "job_title": {
+            "title": "Job Title",
+            "type": "string"
+          },
+          "missing_hours": {
+            "title": "Missing Hours",
+            "type": "integer"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "still_open": {
+            "items": {
+              "$ref": "#/components/schemas/TimesheetEntryOut"
+            },
+            "title": "Still Open",
+            "type": "array"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          },
+          "working_days": {
+            "title": "Working Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "user_id",
+          "full_name",
+          "role",
+          "job_title",
+          "hours_declared",
+          "missing_hours",
+          "working_days",
+          "closed",
+          "still_open"
+        ],
+        "title": "TimesheetOut",
+        "type": "object"
+      },
+      "TimesheetPersonOut": {
+        "properties": {
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "full_name"
+        ],
+        "title": "TimesheetPersonOut",
+        "type": "object"
+      },
+      "TimesheetsOut": {
+        "properties": {
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "month_working_days": {
+            "title": "Month Working Days",
+            "type": "integer"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/components/schemas/TimesheetPersonOut"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "sheets": {
+            "items": {
+              "$ref": "#/components/schemas/TimesheetOut"
+            },
+            "title": "Sheets",
+            "type": "array"
+          }
+        },
+        "required": [
+          "month",
+          "period_start",
+          "period_end",
+          "month_working_days",
+          "people",
+          "sheets"
+        ],
+        "title": "TimesheetsOut",
         "type": "object"
       },
       "TokenPair": {
@@ -30033,6 +30448,259 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/logos": {
+      "get": {
+        "operationId": "list_logos_api_v1_orgs__org_id__projects__project_id__logos_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectLogoOut"
+                  },
+                  "title": "Response List Logos Api V1 Orgs  Org Id  Projects  Project Id  Logos Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Logos",
+        "tags": [
+          "projets"
+        ]
+      },
+      "post": {
+        "operationId": "add_logo_api_v1_orgs__org_id__projects__project_id__logos_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_logo_api_v1_orgs__org_id__projects__project_id__logos_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectLogoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Logo",
+        "tags": [
+          "projets"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/logos/{logo_id}": {
+      "delete": {
+        "operationId": "delete_logo_api_v1_orgs__org_id__projects__project_id__logos__logo_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "logo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Logo Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Logo",
+        "tags": [
+          "projets"
+        ]
+      },
+      "get": {
+        "operationId": "get_logo_api_v1_orgs__org_id__projects__project_id__logos__logo_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "logo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Logo Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Logo",
+        "tags": [
+          "projets"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/projects/{project_id}/people": {
       "get": {
         "description": "Personnes que l'on peut citer avec « @ » : l'équipe du projet, sans les lecteurs.",
@@ -33991,6 +34659,218 @@
         "summary": "Update Template",
         "tags": [
           "modèles"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/timesheets": {
+      "get": {
+        "description": "Timesheets du mois (le mois écoulé par défaut) des personnes visibles.",
+        "operationId": "timesheets_api_v1_orgs__org_id__timesheets_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-\\d{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "in": "query",
+            "name": "user_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "project_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimesheetsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Timesheets",
+        "tags": [
+          "timesheet"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/timesheets/export": {
+      "get": {
+        "description": "Timesheets du mois en Excel (une feuille par agent, plus une synthèse) ou en PDF (une\nsection par agent, avec les cases de signature).",
+        "operationId": "export_timesheets_api_v1_orgs__org_id__timesheets_export_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "xlsx",
+              "enum": [
+                "xlsx",
+                "pdf"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}-\\d{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "in": "query",
+            "name": "user_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "User Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "project_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Timesheets",
+        "tags": [
+          "timesheet"
         ]
       }
     },

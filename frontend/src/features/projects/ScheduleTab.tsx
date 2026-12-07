@@ -49,6 +49,7 @@ import {
 } from "@/lib/schedule";
 
 import { AutoPlanCard } from "./AutoPlanCard";
+import { HoursField } from "./HoursField";
 import { CommentThread } from "./CommentThread";
 import { TorBadge } from "./TorTab";
 import { JobProgress } from "./JobProgress";
@@ -614,6 +615,11 @@ function TaskSection({
       projectsApi.updateProgress(orgId, projectId, activity.id, status),
     onSuccess: refresh,
   });
+  const hours = useMutation({
+    mutationFn: (value: number | null) =>
+      projectsApi.updateProgress(orgId, projectId, activity.id, "done", value),
+    onSuccess: refresh,
+  });
   const members = (team?.members ?? []).filter((m) => !team?.defined || m.in_team);
   const responsible = team?.members.find((m) => m.user_id === activity.responsible_id);
   const canTrack = canPlan || activity.responsible_id === meId;
@@ -673,8 +679,21 @@ function TaskSection({
           {t("schedule.doneOn", { date: activity.actual_end })}
         </p>
       )}
+      {status === "in_progress" && activity.actual_start && (
+        <p className="text-xs text-slate-500">
+          {t("schedule.startedOn", { date: activity.actual_start })}
+        </p>
+      )}
+      {status === "done" && (
+        <HoursField
+          value={activity.hours_spent}
+          canEdit={canTrack}
+          pending={hours.isPending}
+          onSave={(value) => hours.mutate(value)}
+        />
+      )}
       <p className="text-xs text-slate-500">{t("schedule.taskHelp")}</p>
-      <ErrorText error={assign.error ?? progress.error} />
+      <ErrorText error={assign.error ?? progress.error ?? hours.error} />
     </section>
   );
 }

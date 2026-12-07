@@ -32,6 +32,7 @@ const PAGE_LINKS: Record<
   myDay: { to: "/orgs/$orgId/ma-journee", label: "nav.myDay", icon: "sun" },
   fieldHome: { to: "/orgs/$orgId/saisies", label: "nav.fieldHome", icon: "clipboard" },
   commitments: { to: "/orgs/$orgId/engagements", label: "nav.commitments", icon: "target" },
+  timesheet: { to: "/orgs/$orgId/timesheet", label: "nav.timesheet", icon: "clock" },
   projects: { to: "/orgs/$orgId", label: "nav.projects", icon: "folder" },
   dashboard: { to: "/orgs/$orgId/dashboard", label: "nav.dashboard", icon: "chart" },
   lessons: {

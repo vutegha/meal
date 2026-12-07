@@ -18,6 +18,8 @@ import {
   reportsApi,
   tasksApi,
   templatesApi,
+  type TimesheetFilter,
+  timesheetApi,
   torApi,
   torKnowledgeApi,
 } from "./api";
@@ -328,6 +330,12 @@ export const adminPaymentsQuery = (filters: AdminPaymentFilters) =>
 
 export const myDayQuery = (orgId: string) =>
   queryOptions({ queryKey: ["orgs", orgId, "my-day"], queryFn: () => myDayApi.get(orgId) });
+
+export const timesheetQuery = (orgId: string, filter: TimesheetFilter) =>
+  queryOptions({
+    queryKey: ["orgs", orgId, "timesheets", filter],
+    queryFn: () => timesheetApi.get(orgId, filter),
+  });
 
 export const commitmentsQuery = (orgId: string, days: number) =>
   queryOptions({

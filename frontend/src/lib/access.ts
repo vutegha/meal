@@ -43,6 +43,8 @@ export const ORG_PAGES = {
     field_agent: "read",
     viewer: "read",
   },
+  // Timesheet mensuel : chacun le sien, l'équipe pour l'administrateur et le chef de projet.
+  timesheet: ALL,
   projects: {
     admin: "edit",
     project_manager: "edit",
@@ -87,7 +89,7 @@ export type OrgPage = keyof typeof ORG_PAGES;
 
 /** Groupes du menu latéral, dans l'ordre d'affichage. */
 export const NAV_GROUPS: { key: string; pages: OrgPage[] }[] = [
-  { key: "work", pages: ["myDay", "fieldHome", "commitments"] },
+  { key: "work", pages: ["myDay", "fieldHome", "commitments", "timesheet"] },
   { key: "steering", pages: ["projects", "dashboard"] },
   { key: "learning", pages: ["lessons"] },
   { key: "tools", pages: ["drafting"] },
@@ -167,6 +169,7 @@ export const PROJECT_TAB_ACCESS: Record<ProjectTab, Matrix> = {
     field_agent: "entry",
   },
   lessons: { admin: "edit", project_manager: "edit", meal_officer: "edit", viewer: "read" },
+  timesheet: ALL,
   documents: { admin: "edit", project_manager: "edit", meal_officer: "edit" },
 };
 

@@ -29,6 +29,8 @@ class TaskUpdate(BaseModel):
     # true n'est admis que si le résultat est déjà décrit.
     done: bool | None = None
     result: str | None = Field(default=None, max_length=2000)
+    # Heures de travail déclarées (timesheet) ; null les retire.
+    hours_spent: float | None = Field(default=None, gt=0, le=999)
 
 
 class TaskFileOut(BaseModel):
@@ -54,6 +56,9 @@ class TaskOut(BaseModel):
     done_by_name: str | None
     # Résultat atteint et pièces justificatives, saisis en terminant la tâche.
     result: str
+    # Début du décompte (tâche confiée) et heures déclarées à la clôture (timesheet).
+    assigned_at: datetime | None = None
+    hours_spent: float | None = None
     files: list[TaskFileOut]
     created_at: datetime
     comments: int

@@ -51,6 +51,7 @@ TENANT_TABLES = (
     "project_tasks",
     "comments",
     "task_files",
+    "project_logos",
 )
 
 POLICY = (
