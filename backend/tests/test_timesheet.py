@@ -284,6 +284,8 @@ async def test_pdf_header_logos_and_signature(client: AsyncClient) -> None:
     for expected in ("ONG Kivu Espoir", "Projet", "Période cumulée", "Signature", "Former"):
         assert expected in text, expected
     assert len(pdf[0].get_images()) == 2
+    # Format paysage.
+    assert pdf[0].rect.width > pdf[0].rect.height
     # La signature de l'agent termine le document.
     assert "Signature" in pdf[pdf.page_count - 1].get_text()
 

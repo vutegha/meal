@@ -524,6 +524,10 @@ def to_xlsx(
         ws.append([tr("Date", language), "", "", tr("Date", language)])
         for column, width in zip("ABCDEFGHI", (14, 10, 40, 28, 14, 14, 12, 12, 50), strict=True):
             ws.column_dimensions[column].width = width
+        ws.page_setup.orientation = "landscape"
+        ws.page_setup.fitToWidth = 1
+        ws.sheet_properties.pageSetUpPr.fitToPage = True
+    summary.page_setup.orientation = "landscape"
     return save_as_text(wb)
 
 
@@ -682,6 +686,7 @@ def to_document(
         sections=sections,
         layout=Layout(header=org.name, footer=f"Trasséo · {sheet.full_name}"),
         logos=logos or [],
+        landscape=True,
     )
 
 
@@ -713,6 +718,7 @@ def to_pdf(
                 )
             ],
             layout=Layout(header=org.name, footer="Trasséo"),
+            landscape=True,
         )
         return render_pdf(empty)
     merged = pymupdf.open()  # type: ignore[no-untyped-call]

@@ -59,6 +59,8 @@ class RenderedDocument:
     layout: Layout = field(default_factory=Layout)
     # Logos PNG ou JPEG en tête du PDF (organisation, bailleur, partenaires).
     logos: list[bytes] = field(default_factory=list)
+    # Page A4 à l'italienne (paysage) plutôt qu'à la française.
+    landscape: bool = False
 
 
 _BULLET = re.compile(r"^\s*[-*•]\s+(.*)$")
@@ -292,7 +294,7 @@ def to_pdf(document: RenderedDocument) -> bytes:
     story = pymupdf.Story(html=to_html(document), user_css=css, archive=archive)
     buffer = BytesIO()
     writer = pymupdf.DocumentWriter(buffer)
-    page = pymupdf.paper_rect("a4")
+    page = pymupdf.paper_rect("a4-l" if document.landscape else "a4")
     area = page + (56, 56, -56, -56)
     more = True
     while more:
