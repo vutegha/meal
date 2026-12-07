@@ -13,6 +13,7 @@ export const PROJECT_TABS = [
   "reports",
   "feedback",
   "lessons",
+  "timesheet",
   "documents",
 ] as const;
 export type ProjectTab = (typeof PROJECT_TABS)[number];
@@ -22,7 +23,7 @@ export const TAB_GROUPS: { key: string; tabs: ProjectTab[] }[] = [
   { key: "overview", tabs: ["dashboard", "tasks"] },
   { key: "plan", tabs: ["logframe", "schedule", "budget", "tor"] },
   { key: "follow", tabs: ["execution", "indicators", "forms"] },
-  { key: "account", tabs: ["reports", "feedback", "lessons"] },
+  { key: "account", tabs: ["reports", "timesheet", "feedback", "lessons"] },
   { key: "sources", tabs: ["documents"] },
 ];
 

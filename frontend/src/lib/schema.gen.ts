@@ -3318,6 +3318,42 @@ export interface paths {
     patch: operations["update_node_api_v1_orgs__org_id__projects__project_id__logframe_nodes__node_id__patch"];
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/logos": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Logos */
+    get: operations["list_logos_api_v1_orgs__org_id__projects__project_id__logos_get"];
+    put?: never;
+    /** Add Logo */
+    post: operations["add_logo_api_v1_orgs__org_id__projects__project_id__logos_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/logos/{logo_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Logo */
+    get: operations["get_logo_api_v1_orgs__org_id__projects__project_id__logos__logo_id__get"];
+    put?: never;
+    post?: never;
+    /** Delete Logo */
+    delete: operations["delete_logo_api_v1_orgs__org_id__projects__project_id__logos__logo_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/people": {
     parameters: {
       query?: never;
@@ -4121,6 +4157,47 @@ export interface paths {
     head?: never;
     /** Update Template */
     patch: operations["update_template_api_v1_orgs__org_id__templates__template_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/timesheets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Timesheets
+     * @description Timesheets du mois (le mois écoulé par défaut) des personnes visibles.
+     */
+    get: operations["timesheets_api_v1_orgs__org_id__timesheets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/timesheets/export": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Export Timesheets
+     * @description Timesheets du mois en Excel (une feuille par agent, plus une synthèse) ou en PDF (une
+     *     section par agent, avec les cases de signature).
+     */
+    get: operations["export_timesheets_api_v1_orgs__org_id__timesheets_export_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/v1/orgs/{org_id}/tor-knowledge": {
@@ -5138,6 +5215,18 @@ export interface components {
       /** Projects */
       projects: number;
     };
+    /** Body_add_logo_api_v1_orgs__org_id__projects__project_id__logos_post */
+    Body_add_logo_api_v1_orgs__org_id__projects__project_id__logos_post: {
+      /** File */
+      file: string;
+      /**
+       * Kind
+       * @default partner
+       */
+      kind: string;
+      /** Name */
+      name: string;
+    };
     /** Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post */
     Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post: {
       /**
@@ -5147,6 +5236,8 @@ export interface components {
       consent_given: boolean;
       /** Files */
       files?: string[] | null;
+      /** Hours Spent */
+      hours_spent?: number | null;
       /** Result */
       result: string;
     };
@@ -8082,12 +8173,16 @@ export interface components {
     NodeOut: {
       /** Actual End */
       actual_end?: string | null;
+      /** Actual Start */
+      actual_start?: string | null;
       /** Assumptions */
       assumptions: string;
       /** Code */
       code: string;
       /** Description */
       description: string;
+      /** Hours Spent */
+      hours_spent?: number | null;
       /**
        * Id
        * Format: uuid
@@ -8113,6 +8208,8 @@ export interface components {
     NodeTree: {
       /** Actual End */
       actual_end?: string | null;
+      /** Actual Start */
+      actual_start?: string | null;
       /** Assumptions */
       assumptions: string;
       /**
@@ -8124,6 +8221,8 @@ export interface components {
       code: string;
       /** Description */
       description: string;
+      /** Hours Spent */
+      hours_spent?: number | null;
       /**
        * Id
        * Format: uuid
@@ -8155,6 +8254,8 @@ export interface components {
       code?: string | null;
       /** Description */
       description?: string | null;
+      /** Hours Spent */
+      hours_spent?: number | null;
       /** Planned End */
       planned_end?: string | null;
       /** Planned Start */
@@ -9060,6 +9161,8 @@ export interface components {
     ProgressIn: {
       /** Actual End */
       actual_end?: string | null;
+      /** Hours Spent */
+      hours_spent?: number | null;
       status: components["schemas"]["TaskStatus"];
     };
     /** ProjectAnswer */
@@ -9113,6 +9216,20 @@ export interface components {
        * @default []
        */
       zones: string[];
+    };
+    /** ProjectLogoOut */
+    ProjectLogoOut: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Kind */
+      kind: string;
+      /** Name */
+      name: string;
+      /** Position */
+      position: number;
     };
     /** ProjectOut */
     ProjectOut: {
@@ -10010,6 +10127,8 @@ export interface components {
       activity_id: string | null;
       /** Activity Label */
       activity_label: string | null;
+      /** Assigned At */
+      assigned_at?: string | null;
       /** Assignee Id */
       assignee_id: string | null;
       /** Assignee Name */
@@ -10037,6 +10156,8 @@ export interface components {
       due_on: string | null;
       /** Files */
       files: components["schemas"]["TaskFileOut"][];
+      /** Hours Spent */
+      hours_spent?: number | null;
       /**
        * Id
        * Format: uuid
@@ -10063,6 +10184,8 @@ export interface components {
       done?: boolean | null;
       /** Due On */
       due_on?: string | null;
+      /** Hours Spent */
+      hours_spent?: number | null;
       /** Result */
       result?: string | null;
       /** Title */
@@ -10291,6 +10414,91 @@ export interface components {
        * Format: date-time
        */
       updated_at: string;
+    };
+    /** TimesheetEntryOut */
+    TimesheetEntryOut: {
+      /** Activity Label */
+      activity_label: string | null;
+      /** Closed On */
+      closed_on: string | null;
+      /** Due On */
+      due_on: string | null;
+      /** Hours */
+      hours: number | null;
+      /** Kind */
+      kind: string;
+      /** Project Code */
+      project_code: string;
+      /**
+       * Project Id
+       * Format: uuid
+       */
+      project_id: string;
+      /** Project Title */
+      project_title: string;
+      /** Result */
+      result: string;
+      /** Started On */
+      started_on: string | null;
+      /** Title */
+      title: string;
+      /** Working Days */
+      working_days: number | null;
+    };
+    /** TimesheetOut */
+    TimesheetOut: {
+      /** Closed */
+      closed: components["schemas"]["TimesheetEntryOut"][];
+      /** Full Name */
+      full_name: string;
+      /** Hours Declared */
+      hours_declared: number;
+      /** Job Title */
+      job_title: string;
+      /** Missing Hours */
+      missing_hours: number;
+      /** Role */
+      role: string;
+      /** Still Open */
+      still_open: components["schemas"]["TimesheetEntryOut"][];
+      /**
+       * User Id
+       * Format: uuid
+       */
+      user_id: string;
+      /** Working Days */
+      working_days: number;
+    };
+    /** TimesheetPersonOut */
+    TimesheetPersonOut: {
+      /** Full Name */
+      full_name: string;
+      /**
+       * User Id
+       * Format: uuid
+       */
+      user_id: string;
+    };
+    /** TimesheetsOut */
+    TimesheetsOut: {
+      /** Month */
+      month: string;
+      /** Month Working Days */
+      month_working_days: number;
+      /** People */
+      people: components["schemas"]["TimesheetPersonOut"][];
+      /**
+       * Period End
+       * Format: date
+       */
+      period_end: string;
+      /**
+       * Period Start
+       * Format: date
+       */
+      period_start: string;
+      /** Sheets */
+      sheets: components["schemas"]["TimesheetOut"][];
     };
     /** TokenPair */
     TokenPair: {
@@ -18004,6 +18212,138 @@ export interface operations {
       };
     };
   };
+  list_logos_api_v1_orgs__org_id__projects__project_id__logos_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProjectLogoOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  add_logo_api_v1_orgs__org_id__projects__project_id__logos_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_add_logo_api_v1_orgs__org_id__projects__project_id__logos_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProjectLogoOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_logo_api_v1_orgs__org_id__projects__project_id__logos__logo_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        logo_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_logo_api_v1_orgs__org_id__projects__project_id__logos__logo_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        logo_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   list_people_api_v1_orgs__org_id__projects__project_id__people_get: {
     parameters: {
       query?: never;
@@ -19958,6 +20298,77 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["TemplateOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  timesheets_api_v1_orgs__org_id__timesheets_get: {
+    parameters: {
+      query?: {
+        month?: string | null;
+        user_id?: string | null;
+        project_id?: string | null;
+      };
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TimesheetsOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  export_timesheets_api_v1_orgs__org_id__timesheets_export_get: {
+    parameters: {
+      query?: {
+        format?: "xlsx" | "pdf";
+        month?: string | null;
+        user_id?: string | null;
+        project_id?: string | null;
+      };
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
         };
       };
       /** @description Validation Error */

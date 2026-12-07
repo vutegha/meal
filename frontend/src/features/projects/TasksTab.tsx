@@ -9,9 +9,11 @@ import { download, type Project, type ProjectPerson, type ProjectTask, tasksApi 
 import { flattenTree, formatDate } from "@/lib/format";
 import { canWriteTasks, mentionedIds } from "@/lib/mentions";
 import { logframeQuery, peopleQuery, tasksQuery } from "@/lib/queries";
+import { parseHours } from "@/lib/timesheet";
 import { cn } from "@/lib/utils";
 
 import { CommentThread, WithMentions } from "./CommentThread";
+import { HoursField } from "./HoursField";
 import { MentionInput } from "./MentionInput";
 
 type Filter = "open" | "mine" | "done" | "all";
@@ -296,7 +298,7 @@ function TaskRow({
         <div className="hidden shrink-0 gap-1 sm:flex">{actions}</div>
       </div>
       <div className="mt-2 flex gap-1 pl-7 sm:hidden">{actions}</div>
-      {task.done_at && (task.result || task.files.length > 0) && (
+      {task.done_at && (
         <TaskOutcome task={task} orgId={orgId} projectId={projectId} language={language} />
       )}
       {closing && !task.done_at && (
@@ -334,7 +336,14 @@ function TaskOutcome({
   language: string;
 }) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const [error, setError] = useState<unknown>(null);
+  const hours = useMutation({
+    mutationFn: (value: number | null) =>
+      tasksApi.update(orgId, projectId, task.id, { hours_spent: value }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: tasksQuery(orgId, projectId).queryKey }),
+  });
   const open = async (fileId: string, filename: string) => {
     setError(null);
     try {
@@ -359,6 +368,14 @@ function TaskOutcome({
         )}
       </p>
       {task.result && <p className="mt-1 whitespace-pre-line text-slate-900">{task.result}</p>}
+      <div className="mt-1.5">
+        <HoursField
+          value={task.hours_spent}
+          canEdit={task.can_edit}
+          pending={hours.isPending}
+          onSave={(value) => hours.mutate(value)}
+        />
+      </div>
       {task.files.length > 0 && (
         <ul className="mt-2 flex flex-wrap gap-2">
           {task.files.map((f) => (
@@ -379,7 +396,7 @@ function TaskOutcome({
           ))}
         </ul>
       )}
-      <ErrorText error={error} />
+      <ErrorText error={error ?? hours.error} />
     </div>
   );
 }
@@ -403,16 +420,26 @@ function CompleteTask({
   const [result, setResult] = useState(task.result);
   const [files, setFiles] = useState<File[]>([]);
   const [consent, setConsent] = useState(false);
+  const [hoursText, setHoursText] = useState("");
+  const hours = parseHours(hoursText);
   const photos = files.some((f) => f.type.startsWith("image/") || IMAGE.test(f.name));
   const complete = useMutation({
     mutationFn: () =>
-      tasksApi.complete(orgId, projectId, task.id, result.trim(), files, consent && photos),
+      tasksApi.complete(
+        orgId,
+        projectId,
+        task.id,
+        result.trim(),
+        files,
+        consent && photos,
+        hours ?? null,
+      ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: tasksQuery(orgId, projectId).queryKey });
       onClose();
     },
   });
-  const tooShort = result.trim().length < 3;
+  const tooShort = result.trim().length < 3 || hours === undefined;
   return (
     <form
       className="mt-3 space-y-3 rounded-lg border border-brand-200 bg-brand-50/40 p-3 sm:ml-7"
@@ -436,6 +463,23 @@ function CompleteTask({
           placeholder={t("tasks.complete.resultPlaceholder")}
           className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
         />
+      </label>
+      <label className="block text-sm">
+        <span className="mb-1 block text-xs font-medium text-slate-700">
+          {t("tasks.complete.hours")}
+        </span>
+        <input
+          type="text"
+          inputMode="decimal"
+          className="w-28 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm"
+          value={hoursText}
+          onChange={(e) => setHoursText(e.target.value)}
+          placeholder="4,5"
+          aria-invalid={hours === undefined}
+        />
+        <span className="mt-1 block text-xs text-slate-500">
+          {hours === undefined ? t("timesheet.hoursInvalid") : t("tasks.complete.hoursHelp")}
+        </span>
       </label>
       <div className="space-y-2 text-sm">
         <p className="text-xs font-medium text-slate-700">{t("tasks.complete.files")}</p>

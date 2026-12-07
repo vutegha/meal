@@ -91,6 +91,7 @@ it("montre tout le menu à l'administrateur, regroupé par usage", async () => {
   expect(await menu()).toEqual([
     "Ma journée",
     "Engagements",
+    "Timesheet",
     "Projets",
     "Tableau de bord",
     "Leçons apprises",
@@ -135,6 +136,7 @@ it("envoie l'agent de terrain sur ses saisies, sans les pages de gestion", async
     "Ma journée",
     "Mes saisies",
     "Engagements",
+    "Timesheet",
     "Projetslecture",
     "Organisation",
   ]);
@@ -164,6 +166,7 @@ it("ne montre à la finance que les onglets du projet qui la concernent", async 
     "TdR",
     "Exécutionsaisie",
     "Rapports",
+    "Timesheet",
   ]);
   // Plaintes et retours : pas pour ce rôle, même par l'adresse.
   expect(

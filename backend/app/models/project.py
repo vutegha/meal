@@ -9,6 +9,7 @@ from sqlalchemy import (
     Enum,
     ForeignKey,
     Index,
+    LargeBinary,
     Numeric,
     String,
     Text,
@@ -122,6 +123,29 @@ class LogframeNode(IdMixin, TimestampMixin, Base):
     )
     # Date de fin réelle, posée quand l'activité passe à « terminé ».
     actual_end: Mapped[date | None]
+    # Date de démarrage réel, posée quand l'activité passe à « en cours » (timesheet).
+    actual_start: Mapped[date | None]
+    # Heures de travail déclarées par le responsable en terminant l'activité.
+    hours_spent: Mapped[Decimal | None] = mapped_column(Numeric(6, 2))
+
+
+class ProjectLogo(IdMixin, TimestampMixin, Base):
+    """Logo du bailleur ou d'un partenaire technique et financier du projet, repris en tête des
+    documents produits pour le projet (timesheet). Image réencodée en PNG, sans métadonnées."""
+
+    __tablename__ = "project_logos"
+
+    organization_id: Mapped[UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), index=True
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        ForeignKey("projects.id", ondelete="CASCADE"), index=True
+    )
+    name: Mapped[str] = mapped_column(String(200))
+    # « donor » (bailleur) ou « partner » (partenaire technique et financier).
+    kind: Mapped[str] = mapped_column(String(20), default="partner")
+    position: Mapped[int] = mapped_column(default=0)
+    image: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
 
 
 class ProjectMember(IdMixin, TimestampMixin, Base):

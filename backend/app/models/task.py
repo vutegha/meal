@@ -7,9 +7,10 @@
 """
 
 from datetime import date, datetime
+from decimal import Decimal
 from uuid import UUID
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, Text
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Numeric, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, IdMixin, TimestampMixin
@@ -39,6 +40,11 @@ class ProjectTask(IdMixin, TimestampMixin, Base):
     done_by_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     # Résultat atteint, décrit par la personne qui termine la tâche (repris dans les rapports).
     result: Mapped[str] = mapped_column(Text, default="", server_default="")
+    # Début du décompte du temps : moment où la tâche a été confiée à la personne (remis à jour
+    # quand elle change de main).
+    assigned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Heures de travail déclarées par la personne en terminant la tâche (timesheet mensuel).
+    hours_spent: Mapped[Decimal | None] = mapped_column(Numeric(6, 2))
 
 
 class TaskFile(IdMixin, TimestampMixin, Base):
