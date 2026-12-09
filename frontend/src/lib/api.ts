@@ -668,6 +668,8 @@ export interface Indicator {
   expected_to_date: string | null;
   status: ProgressStatus;
   form_rule: FormRule | null;
+  /** Indicateur commun de l'organisation : additionné au niveau du portefeuille. */
+  common_code: string;
 }
 
 export type FormRule = components["schemas"]["FormRule"];
@@ -824,6 +826,7 @@ export const projectsApi = {
       source_of_verification?: string;
       disaggregations?: string[];
       form_rule?: FormRule | null;
+      common_code?: string;
     },
   ) =>
     request<Indicator>(
@@ -1407,7 +1410,31 @@ async function sendInChunks(base: string, uploadId: string, file: Blob): Promise
   }
 }
 
+export type ParticipantCategory = "women" | "men" | "girls" | "boys";
+
+/** Ligne de liste de présence : un code pseudonymisé, jamais le nom. */
+export interface AttendanceItem {
+  code: string;
+  category: ParticipantCategory;
+  with_disability: boolean;
+}
+
 export const executionsApi = {
+  attendance: (orgId: string, projectId: string, executionId: string) =>
+    request<{ items: AttendanceItem[]; participants: Participants }>(
+      `${project(orgId, projectId)}/executions/${executionId}/attendance`,
+    ),
+  setAttendance: (
+    orgId: string,
+    projectId: string,
+    executionId: string,
+    items: AttendanceItem[],
+    updateCounts = true,
+  ) =>
+    request<{ items: AttendanceItem[]; participants: Participants }>(
+      `${project(orgId, projectId)}/executions/${executionId}/attendance`,
+      json("PUT", { items, update_counts: updateCounts }),
+    ),
   list: (orgId: string, projectId: string, filters: ExecutionFilters = {}) =>
     request<Page<Execution>>(
       `${project(orgId, projectId)}/executions${searchParams({ limit: PAGE_SIZE, ...filters })}`,
@@ -2179,6 +2206,58 @@ export interface OrgDashboard {
   by_location: DashboardBreakdown[];
   by_zone: DashboardBreakdown[];
   by_project: DashboardBreakdown[];
+  /** Codes distincts des listes de présence ; null sans liste. */
+  unique_people: number | null;
+  unique_masked: boolean;
+  listed_participations: number;
+  indicators: ProjectIndicatorStatus[];
+  late_indicators: LateIndicator[];
+  common_indicators: CommonIndicator[];
+  points: MapPoint[];
+}
+
+export interface ProjectIndicatorStatus {
+  project_id: string;
+  code: string;
+  title: string;
+  on_track: number;
+  watch: number;
+  late: number;
+  no_data: number;
+  not_due: number;
+}
+
+export interface LateIndicator {
+  project_id: string;
+  project_code: string;
+  indicator_id: string;
+  code: string;
+  name: string;
+  unit: string;
+  achieved: string | null;
+  expected: string | null;
+  target: string | null;
+  status: string;
+}
+
+export interface CommonIndicator {
+  common_code: string;
+  name: string;
+  unit: string;
+  projects: string[];
+  target: string | null;
+  achieved: string | null;
+  achievement_rate: number | null;
+  additive: boolean;
+}
+
+/** Lieu arrondi à environ 1 km : nombre d'exécutions ou de réponses. */
+export interface MapPoint {
+  latitude: number;
+  longitude: number;
+  kind: "execution" | "response";
+  count: number;
+  label: string;
 }
 
 export interface DashboardSummary {
@@ -2214,6 +2293,8 @@ export const dashboardApi = {
   org: (orgId: string, filters: DashboardFilters) =>
     request<OrgDashboard>(`/orgs/${orgId}/dashboard${dashboardQuery(filters)}`),
   /** Quelques phrases tirées des chiffres affichés (IA, modèle léger). */
+  exportPath: (orgId: string, filters: DashboardFilters) =>
+    `/orgs/${orgId}/dashboard.xlsx${dashboardQuery(filters)}`,
   summary: (orgId: string, filters: DashboardFilters) =>
     request<DashboardSummary>(`/orgs/${orgId}/dashboard/summary${dashboardQuery(filters)}`, {
       method: "POST",

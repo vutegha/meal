@@ -25,7 +25,7 @@ from fastapi import (
     status,
 )
 from fastapi.responses import JSONResponse, StreamingResponse
-from sqlalchemy import Date, func, select
+from sqlalchemy import Date, delete, func, select
 from sqlalchemy.orm import selectinload
 from starlette.datastructures import Headers
 
@@ -42,6 +42,7 @@ from app.documents.filetypes import (
 from app.documents.storage import CHUNK_BYTES, get_storage
 from app.models import (
     ActivityExecution,
+    Attendance,
     BudgetLine,
     Evidence,
     EvidenceKind,
@@ -57,6 +58,9 @@ from app.models import (
 )
 from app.schemas.execution import (
     ActivityRuns,
+    AttendanceIn,
+    AttendanceItem,
+    AttendanceOut,
     ConsentMethod,
     EvidenceOut,
     EvidenceUpdate,
@@ -379,6 +383,77 @@ async def update_execution(
     )
     await session.commit()
     return await _detail(session, await _get_execution(session, project, execution_id))
+
+
+def _counts(items: list[AttendanceItem]) -> Participants:
+    counts = Participants()
+    for item in items:
+        setattr(counts, item.category, getattr(counts, item.category) + 1)
+        counts.with_disability += item.with_disability
+    return counts
+
+
+@router.get("/executions/{execution_id}/attendance", response_model=AttendanceOut)
+async def get_attendance(
+    org_id: UUID, project_id: UUID, execution_id: UUID, _: Collector, session: SessionDep
+) -> AttendanceOut:
+    project = await svc.get_project(session, org_id, project_id)
+    execution = await _get_execution(session, project, execution_id)
+    rows = await session.scalars(
+        select(Attendance)
+        .where(Attendance.execution_id == execution.id)
+        .order_by(Attendance.participant_code)
+    )
+    items = [
+        AttendanceItem.model_validate(
+            {
+                "code": r.participant_code,
+                "category": r.category,
+                "with_disability": r.with_disability,
+            }
+        )
+        for r in rows
+    ]
+    return AttendanceOut(items=items, participants=_counts(items))
+
+
+@router.put("/executions/{execution_id}/attendance", response_model=AttendanceOut)
+async def set_attendance(
+    org_id: UUID,
+    project_id: UUID,
+    execution_id: UUID,
+    body: AttendanceIn,
+    member: Collector,
+    session: SessionDep,
+) -> AttendanceOut:
+    """Liste de présence pseudonymisée : compte les personnes uniques sur plusieurs séances."""
+    project = await svc.get_project(session, org_id, project_id)
+    execution = await _get_execution(session, project, execution_id)
+    await session.execute(delete(Attendance).where(Attendance.execution_id == execution.id))
+    session.add_all(
+        Attendance(
+            organization_id=project.organization_id,
+            project_id=project.id,
+            execution_id=execution.id,
+            participant_code=item.code,
+            category=item.category,
+            with_disability=item.with_disability,
+        )
+        for item in body.items
+    )
+    counts = _counts(body.items)
+    if body.update_counts and body.items:
+        execution.participants = counts.model_dump()
+    _log(
+        session,
+        member,
+        "execution.attendance_updated",
+        "activity_execution",
+        execution.id,
+        {"participants": len(body.items), "counts_updated": body.update_counts},
+    )
+    await session.commit()
+    return AttendanceOut(items=body.items, participants=counts)
 
 
 @router.delete("/executions/{execution_id}", status_code=status.HTTP_204_NO_CONTENT)

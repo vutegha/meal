@@ -253,6 +253,9 @@ class Indicator(IdMixin, TimestampMixin, Base):
     period_targets: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
     # Calcul de la valeur depuis un formulaire : voir schemas.project.FormRule.
     form_rule: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    # Indicateur commun de l'organisation (même code dans plusieurs projets) : additionné au
+    # niveau du portefeuille dans le tableau de bord de l'organisation.
+    common_code: Mapped[str] = mapped_column(String(40), default="", server_default="", index=True)
     owner_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"), index=True
     )

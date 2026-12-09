@@ -760,6 +760,9 @@ export const en: Messages = {
       "“{{dimension}}” adds up to {{sum}} instead of {{total}}: fix the breakdown or the total.",
     viewList: "Indicators",
     viewItt: "Tracking table (ITT)",
+    commonCode: "Organisation-wide code",
+    commonCodeHint:
+      "Same code in several projects (e.g. VSLA-W): the organisation dashboard adds them up.",
     expectedToDate: "Expected by now: {{value}} {{unit}}",
     status: {
       on_track: "On track",
@@ -791,6 +794,10 @@ export const en: Messages = {
     pending: "including {{count}} still to check",
   },
   itt: {
+    curve: "Target / actual curve",
+    noCurve: "No target or value to plot yet.",
+    actualCumulative: "Cumulative actual",
+    targetCumulative: "Cumulative target",
     step: "Periods",
     month: "Months",
     quarter: "Quarters",
@@ -1310,6 +1317,56 @@ export const en: Messages = {
     disaggregation: "Participants breakdown",
     empty:
       "Nothing to show yet: start with the logframe, or import the proposal in the Documents and Trasséo tab.",
+  },
+  portfolio: {
+    title: "Portfolio indicators",
+    empty: "No indicator in the selected projects.",
+    none: "No indicator",
+    late: "Late or to watch",
+    indicator: "Indicator",
+    expected: "Expected to date",
+    common: "Common indicators",
+    commonIntro:
+      "Indicators tracked under the same common code in several projects, added up when they all accumulate in the same unit.",
+    notAdditive: "No total: aggregation other than a sum",
+    map: "Map of places",
+    mapIntro:
+      "Positions of completed activities and form responses, rounded to about 1 km. No base map: no position is sent to an outside service. Activities and responses are counted, never people.",
+    kinds: { execution: "Completed activities", response: "Form responses" },
+    count: {
+      execution_one: "{{count}} completed activity",
+      execution_other: "{{count}} completed activities",
+      response_one: "{{count}} response",
+      response_other: "{{count}} responses",
+    },
+    unnamed: "Unnamed place",
+    table: "Show the table of places",
+    kind: "Type",
+    number: "Number",
+    position: "Position (rounded)",
+    exportExcel: "Export to Excel",
+    print: "Print or save as PDF",
+    unique_one: "{{count}} unique person out of {{listed}} listed participations",
+    unique_other: "{{count}} unique people out of {{listed}} listed participations",
+    uniqueMasked: "Unique people: fewer than 5 (hidden)",
+  },
+  attendance: {
+    title: "Attendance list (codes, no names)",
+    intro:
+      "One code per participant (card number or code issued by the organisation), never the name: the link stays outside Trasséo. Trasséo can then count unique people across several sessions, next to participations.",
+    count_one: "{{count}} participant listed",
+    count_other: "{{count}} participants listed",
+    empty: "No attendance list for this activity.",
+    start: "Enter the list",
+    edit: "Edit the list",
+    paste: "Paste a list (one line per person)",
+    pasteHint: "Code ; category (W, M, girl, boy) ; disability (yes)",
+    read: "Read the list",
+    unread: "Unreadable lines, skipped: {{lines}}",
+    code: "Code",
+    category: "Category",
+    add: "Add a line",
+    updateCounts: "Replace the activity's head counts with the list's",
   },
   orgDashboard: {
     summary: {

@@ -1988,6 +1988,81 @@
         "title": "ApplySuggestionIn",
         "type": "object"
       },
+      "AttendanceIn": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AttendanceItem"
+            },
+            "maxItems": 2000,
+            "title": "Items",
+            "type": "array"
+          },
+          "update_counts": {
+            "default": true,
+            "title": "Update Counts",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "AttendanceIn",
+        "type": "object"
+      },
+      "AttendanceItem": {
+        "description": "Une ligne de la liste de présence : un code pseudonymisé, jamais le nom.",
+        "properties": {
+          "category": {
+            "enum": [
+              "women",
+              "men",
+              "girls",
+              "boys"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "code": {
+            "maxLength": 40,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]*$",
+            "title": "Code",
+            "type": "string"
+          },
+          "with_disability": {
+            "default": false,
+            "title": "With Disability",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "category"
+        ],
+        "title": "AttendanceItem",
+        "type": "object"
+      },
+      "AttendanceOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AttendanceItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "participants": {
+            "$ref": "#/components/schemas/Participants"
+          }
+        },
+        "required": [
+          "items",
+          "participants"
+        ],
+        "title": "AttendanceOut",
+        "type": "object"
+      },
       "AuditLogOut": {
         "properties": {
           "action": {
@@ -3236,6 +3311,78 @@
           "members"
         ],
         "title": "CommitmentsOut",
+        "type": "object"
+      },
+      "CommonIndicator": {
+        "description": "Indicateur commun de l'organisation : même code dans plusieurs projets, additionné quand\ntous l'agrègent par somme et dans la même unité.",
+        "properties": {
+          "achieved": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Achieved"
+          },
+          "achievement_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Achievement Rate"
+          },
+          "additive": {
+            "default": true,
+            "title": "Additive",
+            "type": "boolean"
+          },
+          "common_code": {
+            "title": "Common Code",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "projects": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Projects",
+            "type": "array"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "common_code",
+          "name",
+          "unit",
+          "projects"
+        ],
+        "title": "CommonIndicator",
         "type": "object"
       },
       "Condition": {
@@ -7283,6 +7430,12 @@
             "title": "Collection Method",
             "type": "string"
           },
+          "common_code": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Common Code",
+            "type": "string"
+          },
           "definition": {
             "default": "",
             "title": "Definition",
@@ -7423,6 +7576,11 @@
           },
           "collection_method": {
             "title": "Collection Method",
+            "type": "string"
+          },
+          "common_code": {
+            "default": "",
+            "title": "Common Code",
             "type": "string"
           },
           "definition": {
@@ -7654,6 +7812,18 @@
               }
             ],
             "title": "Collection Method"
+          },
+          "common_code": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Common Code"
           },
           "definition": {
             "anyOf": [
@@ -9413,6 +9583,87 @@
         "title": "KnowledgeUpdate",
         "type": "object"
       },
+      "LateIndicator": {
+        "properties": {
+          "achieved": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Achieved"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected"
+          },
+          "indicator_id": {
+            "format": "uuid",
+            "title": "Indicator Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "project_code": {
+            "title": "Project Code",
+            "type": "string"
+          },
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "project_code",
+          "indicator_id",
+          "code",
+          "name",
+          "unit",
+          "status"
+        ],
+        "title": "LateIndicator",
+        "type": "object"
+      },
       "LearningIn": {
         "properties": {
           "enabled": {
@@ -10018,6 +10269,44 @@
           "route"
         ],
         "title": "MailTestOut",
+        "type": "object"
+      },
+      "MapPoint": {
+        "description": "Lieu arrondi à environ 1 km : nombre d'exécutions ou de réponses, jamais de personnes.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "execution",
+              "response"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "title": "Label",
+            "type": "string"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude",
+          "kind",
+          "count"
+        ],
+        "title": "MapPoint",
         "type": "object"
       },
       "MeOut": {
@@ -11513,6 +11802,14 @@
             "title": "By Zone",
             "type": "array"
           },
+          "common_indicators": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/CommonIndicator"
+            },
+            "title": "Common Indicators",
+            "type": "array"
+          },
           "completed_executions": {
             "title": "Completed Executions",
             "type": "integer"
@@ -11521,11 +11818,40 @@
             "title": "Executions",
             "type": "integer"
           },
+          "indicators": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ProjectIndicators"
+            },
+            "title": "Indicators",
+            "type": "array"
+          },
+          "late_indicators": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/LateIndicator"
+            },
+            "title": "Late Indicators",
+            "type": "array"
+          },
+          "listed_participations": {
+            "default": 0,
+            "title": "Listed Participations",
+            "type": "integer"
+          },
           "options": {
             "$ref": "#/components/schemas/DashboardOptions"
           },
           "people": {
             "$ref": "#/components/schemas/People"
+          },
+          "points": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/MapPoint"
+            },
+            "title": "Points",
+            "type": "array"
           },
           "projects": {
             "title": "Projects",
@@ -11537,6 +11863,22 @@
             },
             "title": "Spending",
             "type": "array"
+          },
+          "unique_masked": {
+            "default": false,
+            "title": "Unique Masked",
+            "type": "boolean"
+          },
+          "unique_people": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unique People"
           }
         },
         "required": [
@@ -13807,6 +14149,56 @@
           "title"
         ],
         "title": "ProjectIn",
+        "type": "object"
+      },
+      "ProjectIndicators": {
+        "description": "État des indicateurs d'un projet, comparés à l'attendu à date.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "late": {
+            "default": 0,
+            "title": "Late",
+            "type": "integer"
+          },
+          "no_data": {
+            "default": 0,
+            "title": "No Data",
+            "type": "integer"
+          },
+          "not_due": {
+            "default": 0,
+            "title": "Not Due",
+            "type": "integer"
+          },
+          "on_track": {
+            "default": 0,
+            "title": "On Track",
+            "type": "integer"
+          },
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "watch": {
+            "default": 0,
+            "title": "Watch",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "project_id",
+          "code",
+          "title"
+        ],
+        "title": "ProjectIndicators",
         "type": "object"
       },
       "ProjectLogoOut": {
@@ -23098,6 +23490,149 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/dashboard.xlsx": {
+      "get": {
+        "description": "Le tableau de bord affiché, avec ses filtres, en Excel (effectifs masqués compris).",
+        "operationId": "export_dashboard_api_v1_orgs__org_id__dashboard_xlsx_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 2000,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 12,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zone",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Zone",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "location",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Location",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "project_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "beneficiary",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "women",
+                    "men",
+                    "girls",
+                    "boys",
+                    "with_disability"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Beneficiary"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Dashboard",
+        "tags": [
+          "tableau de bord"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/dashboard/summary": {
       "post": {
         "description": "Quelques phrases sur le tableau de bord affiché, tirées des seuls chiffres agrégés.",
@@ -28271,6 +28806,151 @@
           }
         ],
         "summary": "Update Execution",
+        "tags": [
+          "exécution"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/executions/{execution_id}/attendance": {
+      "get": {
+        "operationId": "get_attendance_api_v1_orgs__org_id__projects__project_id__executions__execution_id__attendance_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "execution_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Execution Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Attendance",
+        "tags": [
+          "exécution"
+        ]
+      },
+      "put": {
+        "description": "Liste de présence pseudonymisée : compte les personnes uniques sur plusieurs séances.",
+        "operationId": "set_attendance_api_v1_orgs__org_id__projects__project_id__executions__execution_id__attendance_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "execution_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Execution Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttendanceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttendanceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Attendance",
         "tags": [
           "exécution"
         ]

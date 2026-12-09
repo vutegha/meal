@@ -777,6 +777,9 @@ export const fr = {
       "« {{dimension}} » fait {{sum}} au lieu de {{total}} : corrigez la ventilation ou le total.",
     viewList: "Indicateurs",
     viewItt: "Tableau de suivi (ITT)",
+    commonCode: "Code commun de l'organisation",
+    commonCodeHint:
+      "Même code dans plusieurs projets (ex. AVEC-F) : le tableau de bord de l'organisation en fait le total.",
     expectedToDate: "Attendu à cette date : {{value}} {{unit}}",
     status: {
       on_track: "Sur la bonne voie",
@@ -809,6 +812,10 @@ export const fr = {
     pending: "dont {{count}} encore à vérifier",
   },
   itt: {
+    curve: "Courbe cible / réalisé",
+    noCurve: "Pas encore de cible ni de valeur à tracer.",
+    actualCumulative: "Réalisé cumulé",
+    targetCumulative: "Cible cumulée",
     step: "Périodes",
     month: "Mois",
     quarter: "Trimestres",
@@ -1337,6 +1344,56 @@ export const fr = {
     disaggregation: "Répartition des participants",
     empty:
       "Rien à afficher pour l'instant : commencez par le cadre logique, ou importez la proposition dans l'onglet Documents et Trasséo.",
+  },
+  portfolio: {
+    title: "Indicateurs du portefeuille",
+    empty: "Aucun indicateur dans les projets retenus.",
+    none: "Pas d'indicateur",
+    late: "En retard ou à surveiller",
+    indicator: "Indicateur",
+    expected: "Attendu à date",
+    common: "Indicateurs communs",
+    commonIntro:
+      "Indicateurs suivis sous le même code commun dans plusieurs projets, additionnés quand tous se cumulent dans la même unité.",
+    notAdditive: "Pas de total : agrégation différente d'une somme",
+    map: "Carte des lieux",
+    mapIntro:
+      "Positions des activités réalisées et des réponses aux formulaires, arrondies à environ 1 km. Sans fond de carte : aucune position n'est envoyée à un service extérieur. On compte des activités et des réponses, jamais des personnes.",
+    kinds: { execution: "Activités réalisées", response: "Réponses aux formulaires" },
+    count: {
+      execution_one: "{{count}} activité réalisée",
+      execution_other: "{{count}} activités réalisées",
+      response_one: "{{count}} réponse",
+      response_other: "{{count}} réponses",
+    },
+    unnamed: "Lieu sans nom",
+    table: "Voir le tableau des lieux",
+    kind: "Type",
+    number: "Nombre",
+    position: "Position (arrondie)",
+    exportExcel: "Exporter en Excel",
+    print: "Imprimer ou enregistrer en PDF",
+    unique_one: "{{count}} personne unique sur {{listed}} participations listées",
+    unique_other: "{{count}} personnes uniques sur {{listed}} participations listées",
+    uniqueMasked: "Personnes uniques : moins de 5 (masqué)",
+  },
+  attendance: {
+    title: "Liste de présence (codes, sans nom)",
+    intro:
+      "Un code par participant (numéro de carte ou code remis par l'organisation), jamais le nom : la correspondance reste hors de Trasséo. Trasséo compte ainsi les personnes uniques sur plusieurs séances, à côté des participations.",
+    count_one: "{{count}} participant listé",
+    count_other: "{{count}} participants listés",
+    empty: "Pas de liste de présence pour cette activité.",
+    start: "Saisir la liste",
+    edit: "Modifier la liste",
+    paste: "Coller une liste (une ligne par personne)",
+    pasteHint: "Code ; catégorie (F, H, fille, garçon) ; handicap (oui)",
+    read: "Lire la liste",
+    unread: "Lignes illisibles, non reprises : {{lines}}",
+    code: "Code",
+    category: "Catégorie",
+    add: "Ajouter une ligne",
+    updateCounts: "Remplacer les effectifs de l'activité par ceux de la liste",
   },
   orgDashboard: {
     summary: {

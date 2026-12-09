@@ -6,7 +6,17 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import DateTime, Enum, ForeignKey, Index, Numeric, String, Text
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    Enum,
+    ForeignKey,
+    Index,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -114,3 +124,27 @@ class Evidence(IdMixin, TimestampMixin, Base):
     extra: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
 
     execution: Mapped[ActivityExecution] = relationship(back_populates="evidence")
+
+
+class Attendance(IdMixin, TimestampMixin, Base):
+    """Liste de présence d'une exécution, sans nom : un identifiant pseudonymisé par participant
+    (numéro de carte, code remis par l'organisation), sa catégorie et le handicap. Sert à compter
+    les personnes uniques à côté des participations. La correspondance nom ↔ code reste hors de
+    Trasséo."""
+
+    __tablename__ = "execution_attendances"
+    __table_args__ = (UniqueConstraint("execution_id", "participant_code"),)
+
+    organization_id: Mapped[UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), index=True
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        ForeignKey("projects.id", ondelete="CASCADE"), index=True
+    )
+    execution_id: Mapped[UUID] = mapped_column(
+        ForeignKey("activity_executions.id", ondelete="CASCADE"), index=True
+    )
+    participant_code: Mapped[str] = mapped_column(String(40), index=True)
+    # women, men, girls, boys (mêmes catégories que les effectifs de l'exécution).
+    category: Mapped[str] = mapped_column(String(10))
+    with_disability: Mapped[bool] = mapped_column(Boolean, default=False)

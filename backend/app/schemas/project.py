@@ -403,6 +403,11 @@ class FormProposal(BaseModel):
     source: str
 
 
+def _common_code(value: str | None) -> str | None:
+    """Code commun de l'organisation : majuscules, sans espaces autour."""
+    return None if value is None else value.strip().upper()
+
+
 class IndicatorIn(BaseModel):
     node_id: UUID
     code: str = Field(default="", max_length=40)
@@ -419,8 +424,10 @@ class IndicatorIn(BaseModel):
     owner_id: UUID | None = None
     period_targets: list[PeriodTarget] = Field(default=[], max_length=60)
     form_rule: FormRule | None = None
+    common_code: str = Field(default="", max_length=40)
 
     _targets = field_validator("period_targets")(_sorted_targets)
+    _common = field_validator("common_code")(_common_code)
 
 
 class IndicatorUpdate(BaseModel):
@@ -439,8 +446,10 @@ class IndicatorUpdate(BaseModel):
     owner_id: UUID | None = None
     period_targets: list[PeriodTarget] | None = Field(default=None, max_length=60)
     form_rule: FormRule | None = None
+    common_code: str | None = Field(default=None, max_length=40)
 
     _targets = field_validator("period_targets")(_sorted_targets)
+    _common = field_validator("common_code")(_common_code)
 
 
 class IndicatorOut(ORMModel):
@@ -459,6 +468,7 @@ class IndicatorOut(ORMModel):
     frequency: str
     owner_id: UUID | None
     form_rule: FormRule | None = None
+    common_code: str = ""
     achieved: Decimal | None = None
     achievement_rate: float | None = None
     # Cibles intermédiaires avec la valeur atteinte sur chaque période.

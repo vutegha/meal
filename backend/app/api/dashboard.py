@@ -3,7 +3,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import Date, Integer, func, select
 
 from app import i18n
@@ -17,14 +17,22 @@ from app.models import (
     Expense,
     FeedbackEntry,
     Membership,
+    Organization,
     Project,
     Role,
 )
 from app.schemas.dashboard import Beneficiary, DashboardSummary, OrgDashboard
 from app.services import feedback as fb
-from app.services import scoping
+from app.services import portfolio, scoping
 from app.services.ai import call_structured
-from app.services.dashboard import CATEGORIES, ExpenseRow, Filters, RunGroup, build_dashboard
+from app.services.dashboard import (
+    CATEGORIES,
+    ExpenseRow,
+    Filters,
+    RunGroup,
+    build_dashboard,
+    kept_projects,
+)
 
 router = APIRouter(prefix="/orgs/{org_id}", tags=["tableau de bord"])
 
@@ -118,7 +126,41 @@ async def org_dashboard(
         project_id=project_id,
         beneficiary=beneficiary,
     )
-    return build_dashboard(projects, executions, expenses, filters, years, locations)
+    board = build_dashboard(projects, executions, expenses, filters, years, locations)
+    return await portfolio.enrich(session, board, org_id, kept_projects(projects, filters), filters)
+
+
+@router.get("/dashboard.xlsx")
+async def export_dashboard(
+    org_id: UUID,
+    member: DashboardReader,
+    session: SessionDep,
+    year: Annotated[int | None, Query(ge=2000, le=2100)] = None,
+    month: Annotated[int | None, Query(ge=1, le=12)] = None,
+    zone: str = "",
+    location: str = "",
+    project_id: UUID | None = None,
+    beneficiary: Beneficiary | None = None,
+) -> Response:
+    """Le tableau de bord affiché, avec ses filtres, en Excel (effectifs masqués compris)."""
+    board = await org_dashboard(
+        org_id, member, session, year, month, zone, location, project_id, beneficiary
+    )
+    name = await session.scalar(select(Organization.name).where(Organization.id == org_id))
+    filters = Filters(
+        year=year,
+        month=month,
+        zone=zone,
+        location=location,
+        project_id=project_id,
+        beneficiary=beneficiary,
+    )
+    content = portfolio.workbook(board, name or "", filters, i18n.current())
+    return Response(
+        content,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": 'attachment; filename="tableau-de-bord.xlsx"'},
+    )
 
 
 # Mois récents transmis pour la synthèse : assez pour comparer, peu de jetons.
