@@ -1,5 +1,6 @@
 import { currentLanguage, type Language, translate } from "../i18n";
 import { type Tokens, tokenStore } from "./tokens";
+import type { components } from "./schema.gen";
 
 export type Role =
   "admin" | "project_manager" | "meal_officer" | "field_agent" | "finance" | "viewer";
@@ -653,7 +654,16 @@ export interface Indicator {
   achieved: string | null;
   achievement_rate: number | null;
   period_targets: PeriodProgress[];
+  expected_to_date: string | null;
+  status: ProgressStatus;
 }
+
+/** État d'un indicateur par rapport à l'attendu à date (seuils 90 % et 70 %). */
+export type ProgressStatus = "on_track" | "watch" | "late" | "no_data" | "not_due";
+
+export type IttStep = "month" | "quarter" | "year";
+export type Itt = components["schemas"]["IttOut"];
+export type IttRow = components["schemas"]["IttRow"];
 
 export interface PeriodTarget {
   period_start: string;
@@ -829,6 +839,27 @@ export const projectsApi = {
       `${project(orgId, projectId)}/indicators/${indicatorId}/values`,
       json("POST", body),
     ),
+  /** Valeur totale d'une période et sa ventilation : {"Sexe": {"Femmes": "30"}}. */
+  addEntry: (
+    orgId: string,
+    projectId: string,
+    indicatorId: string,
+    body: {
+      period_start: string;
+      period_end: string;
+      value: string;
+      source: string;
+      breakdown: Record<string, Record<string, string>>;
+    },
+  ) =>
+    request<unknown>(
+      `${project(orgId, projectId)}/indicators/${indicatorId}/entries`,
+      json("POST", body),
+    ),
+  itt: (orgId: string, projectId: string, step: IttStep) =>
+    request<Itt>(`${project(orgId, projectId)}/itt?step=${step}`),
+  ittExportPath: (orgId: string, projectId: string, step: IttStep) =>
+    `${project(orgId, projectId)}/itt.xlsx?step=${step}`,
   exportPath: (orgId: string, projectId: string) => `${project(orgId, projectId)}/export.xlsx`,
 };
 

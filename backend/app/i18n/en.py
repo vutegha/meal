@@ -7,6 +7,15 @@ Les `{valeurs}` doivent être les mêmes des deux côtés (vérifié par tests/t
 
 # Messages d'erreur et d'état renvoyés par l'API.
 ERRORS: dict[str, str] = {
+    "Vous avez soumis ce document : un autre responsable doit l'approuver": (
+        "You submitted this document: another manager must approve it"
+    ),
+    "Cette période figure dans le rapport approuvé « {title} » : seul l'administrateur peut en modifier les valeurs": (
+        "This period is covered by the approved report “{title}”: only the administrator can change its values"
+    ),
+    "La ventilation ne correspond pas au total : {dimensions}": (
+        "The breakdown does not add up to the total: {dimensions}"
+    ),
     # Double authentification : code par e-mail et clés d'accès
     "L'envoi d'e-mails n'est pas configuré sur ce serveur : le code ne peut pas partir.": (
         "E-mail sending is not configured on this server: the code cannot be sent."
@@ -726,9 +735,10 @@ TEXTS: dict[str, str] = {
     "[À compléter : aucun indicateur n'est défini pour ce projet.]": (
         "[To be completed: no indicator is defined for this project.]"
     ),
-    "| Code | Indicateur | Référence | Cible | Sur la période | Cumul | Atteinte |": (
-        "| Code | Indicator | Baseline | Target | In the period | Cumulative | Achievement |"
+    "| Code | Indicateur | Référence | Cible finale | Cible de la période | Sur la période | Écart | Cumul | Atteinte |": (
+        "| Code | Indicator | Baseline | Final target | Period target | In the period | Gap | Cumulative | Achievement |"
     ),
+    "Ventilation sur la période :": "Breakdown for the period:",
     "unité ?": "unit?",
     "[À compléter : aucun budget n'est saisi pour ce projet.]": (
         "[To be completed: no budget has been entered for this project.]"
@@ -1096,6 +1106,23 @@ TEXTS: dict[str, str] = {
     "Signature et visa": "Signature and approval",
     "Période cumulée": "Cumulative period",
     "du {start} au {end} ({days} jours ouvrés)": "from {start} to {end} ({days} working days)",
+    # Tableau de suivi des indicateurs (ITT)
+    "Tableau de suivi des indicateurs (ITT)": "Indicator tracking table (ITT)",
+    "Ventilation": "Breakdown",
+    "Cible finale": "Final target",
+    "Cumul": "Cumulative",
+    "Réalisé": "Actual",
+    "Écart": "Gap",
+    "Attendu à date": "Expected to date",
+    "État": "Status",
+    "Commentaire sur l'écart": "Comment on the gap",
+    "Sur la bonne voie": "On track",
+    "À surveiller": "Watch",
+    "En retard": "Behind",
+    "Pas de valeur": "No value",
+    "Rien d'attendu encore": "Nothing due yet",
+    "Ventilation non saisie : ": "Breakdown not entered: ",
+    "Seules les 60 dernières périodes sont affichées.": "Only the last 60 periods are shown.",
 }
 
 EN: dict[str, str] = {**ERRORS, **TEXTS}

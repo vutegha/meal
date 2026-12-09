@@ -26,7 +26,7 @@ from app.schemas.report import ApplySuggestionIn, ReportOut, ReportSummary
 from app.schemas.tor import TorReview, TorUpdate, TorVersionOut
 from app.services import projects as svc
 from app.services import report as report_svc
-from app.services import templates
+from app.services import templates, workflow
 from app.services.jobs import enqueue
 
 router = APIRouter(prefix="/orgs/{org_id}/projects/{project_id}", tags=["rapports"])
@@ -146,6 +146,7 @@ async def transition_report(
         report.review_comment = ""
     elif action == "approve":
         _require(report, ReportStatus.SUBMITTED, "Seuls les rapports soumis peuvent être approuvés")
+        await workflow.forbid_self_approval(session, report.submitted_by, member)
         report.status = ReportStatus.APPROVED
         report.approved_by, report.approved_at = member.user_id, datetime.now(UTC)
         report.review_comment = comment
@@ -209,6 +210,9 @@ async def apply_suggestion(
     if indicator is None:
         raise svc.not_found("Indicateur")
     execution = await report_svc.get_execution(session, project, report.execution_id)
+    await svc.check_value_unlocked(
+        session, project.id, execution.end_date or execution.start_date, member.role
+    )
     value = IndicatorValue(
         organization_id=org_id,
         indicator_id=indicator.id,

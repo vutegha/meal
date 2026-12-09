@@ -10,6 +10,7 @@ import {
   type ExecutionFilters,
   executionsApi,
   type FeedbackFilters,
+  type IttStep,
   myDayApi,
   notificationsApi,
   periodicApi,
@@ -90,6 +91,12 @@ export const budgetSummaryQuery = (orgId: string, projectId: string) =>
   queryOptions({
     queryKey: [...projectKey(orgId, projectId), "budget-summary"],
     queryFn: () => projectsApi.budgetSummary(orgId, projectId),
+  });
+
+export const ittQuery = (orgId: string, projectId: string, step: IttStep) =>
+  queryOptions({
+    queryKey: [...projectKey(orgId, projectId), "itt", step],
+    queryFn: () => projectsApi.itt(orgId, projectId, step),
   });
 
 export const indicatorsQuery = (orgId: string, projectId: string) =>

@@ -19,6 +19,7 @@ import {
 } from "@/lib/queries";
 
 import { AskProject } from "./AskProject";
+import { ProgressBadge } from "./ProgressBadge";
 import { TorBadge } from "./TorTab";
 
 function Bar({ rate, tone = "brand" }: { rate: number | null; tone?: "brand" | "red" }) {
@@ -84,8 +85,8 @@ export function DashboardTab({ orgId, project }: { orgId: string; project: Proje
     { women: 0, men: 0, girls: 0, boys: 0, with_disability: 0 } as Participants,
   );
   const reached = PEOPLE.reduce((sum, key) => sum + people[key], 0);
-  const measured = (indicators.data ?? []).filter((i) => i.achievement_rate !== null);
-  const onTrack = measured.filter((i) => (i.achievement_rate ?? 0) >= 0.5).length;
+  // Comparé à ce qui est attendu à date (cibles par période ou prorata), pas à la cible finale.
+  const onTrack = (indicators.data ?? []).filter((i) => i.status === "on_track").length;
   const torByActivity = new Map((tors.data ?? []).map((tor) => [tor.activity_id, tor]));
   const budgetByActivity = new Map(
     (budget.data?.by_activity ?? []).map((row) => [row.activity_id, row]),
@@ -207,6 +208,11 @@ export function DashboardTab({ orgId, project }: { orgId: string; project: Proje
                       ` · ${formatRate(indicator.achievement_rate, lang)}`}
                   </p>
                   <Bar rate={indicator.achievement_rate} />
+                  <ProgressBadge
+                    status={indicator.status}
+                    expected={indicator.expected_to_date}
+                    unit={indicator.unit}
+                  />
                 </div>
               </li>
             ))}

@@ -2,6 +2,10 @@
 
 *Évaluation du 9 décembre 2026, sur `main` après la PR #102 (commit `10f36e0`). Demandée par Serge : « évalue l'état des indicator tracking tables, digital data collection, dashboards and reporting workflows ». Rapport seulement : aucune correction n'est faite avant son « go ».*
 
+## Suivi des décisions
+
+* **9 décembre 2026, « go » de Serge : lot 1 appliqué.** R1 : onglet Indicateurs > « Tableau de suivi (ITT) » par mois, trimestre ou année (cible, réalisé, taux, écart, ventilation, état) et export Excel `itt.xlsx` ; le tableau des indicateurs des rapports périodiques montre la cible de la période, l'écart et la ventilation. R2 : « Saisir une valeur » demande le total et la ventilation par dimension prévue ; pour un indicateur cumulé, chaque ventilation doit faire le total (contrôlé à l'écran et par le serveur, route `…/entries`). R3 : chaque indicateur a un état « Sur la bonne voie / À surveiller / En retard / Pas de valeur / Rien d'attendu encore », comparé à l'attendu à date (cibles par période, sinon prorata de la durée du projet), repris par le tableau de bord. R4 : on n'approuve plus un rapport ou un TdR qu'on a soumis soi-même quand un autre administrateur ou chef de projet actif existe ; les valeurs d'une période couverte par un rapport périodique approuvé sont verrouillées (seul l'administrateur peut les changer, journalisé avec le rapport concerné). Les tableaux d'un rapport approuvé étaient déjà figés (recalcul seulement en brouillon). Corrigé au passage : la suppression d'une valeur d'indicateur et la liste des valeurs répondaient en erreur 500.
+
 ## 1. En bref
 
 | Domaine | Ce qui existe | Maturité | Écart principal |

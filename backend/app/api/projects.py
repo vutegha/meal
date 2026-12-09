@@ -12,6 +12,7 @@ from app.api.deps import AnyMember, SessionDep, require_membership
 from app.documents.render import to_docx, to_pdf
 from app.models import (
     PARENT_LEVEL,
+    Aggregation,
     BudgetLine,
     Expense,
     Indicator,
@@ -36,11 +37,14 @@ from app.schemas.project import (
     ExchangeRate,
     ExpenseIn,
     ExpenseOut,
+    IndicatorEntryIn,
     IndicatorIn,
     IndicatorOut,
     IndicatorUpdate,
     IndicatorValueIn,
     IndicatorValueOut,
+    IttOut,
+    IttStep,
     LogframeCheck,
     NodeIn,
     NodeOut,
@@ -55,7 +59,7 @@ from app.schemas.project import (
     TeamMemberOut,
     TeamOut,
 )
-from app.services import assignment, audit, billing, planning_mail, scoping
+from app.services import assignment, audit, billing, itt, planning_mail, scoping
 from app.services import projects as svc
 from app.services.export import logframe_document, logframe_workbook
 
@@ -999,7 +1003,13 @@ async def list_indicator_values(
     org_id: UUID, project_id: UUID, indicator_id: UUID, _: AnyMember, session: SessionDep
 ) -> list[IndicatorValue]:
     project = await svc.get_project(session, org_id, project_id)
-    return list((await _get_indicator(session, project, indicator_id)).values)
+    indicator = await _get_indicator(session, project, indicator_id)
+    rows = await session.scalars(
+        select(IndicatorValue)
+        .where(IndicatorValue.indicator_id == indicator.id)
+        .order_by(IndicatorValue.period_end, IndicatorValue.created_at)
+    )
+    return list(rows)
 
 
 @router.post(
@@ -1023,6 +1033,7 @@ async def record_indicator_value(
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             f"Désagrégations non prévues pour cet indicateur : {', '.join(sorted(unknown))}",
         )
+    locked = await svc.check_value_unlocked(session, project.id, body.period_end, member.role)
     value = IndicatorValue(
         organization_id=org_id,
         indicator_id=indicator.id,
@@ -1037,10 +1048,122 @@ async def record_indicator_value(
         "indicator.value_recorded",
         "indicator_value",
         value.id,
-        {"indicator": indicator.name, "value": str(body.value)},
+        {
+            "indicator": indicator.name,
+            "value": str(body.value),
+            **({"approved_report": locked.title} if locked else {}),
+        },
     )
     await session.commit()
     return value
+
+
+def _sum_mismatch(entry: IndicatorEntryIn) -> list[str]:
+    return [
+        dimension
+        for dimension, categories in entry.breakdown.items()
+        if sum(categories.values(), Decimal(0)) != entry.value
+    ]
+
+
+@router.post(
+    "/{project_id}/indicators/{indicator_id}/entries",
+    response_model=list[IndicatorValueOut],
+    status_code=status.HTTP_201_CREATED,
+)
+async def record_indicator_entry(
+    org_id: UUID,
+    project_id: UUID,
+    indicator_id: UUID,
+    body: IndicatorEntryIn,
+    member: Collector,
+    session: SessionDep,
+) -> list[IndicatorValue]:
+    """Valeur totale d'une période et sa ventilation, enregistrées ensemble.
+
+    Pour un indicateur cumulé (`sum`), chaque ventilation doit totaliser la valeur : 30 femmes
+    et 20 hommes pour 50 personnes. Une valeur en dernière mesure (taux, score) se ventile sans
+    contrôle de somme.
+    """
+    project = await svc.get_project(session, org_id, project_id)
+    indicator = await _get_indicator(session, project, indicator_id)
+    unknown = set(body.breakdown) - set(indicator.disaggregations)
+    if unknown:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            f"Désagrégations non prévues pour cet indicateur : {', '.join(sorted(unknown))}",
+        )
+    if indicator.aggregation == Aggregation.SUM and (wrong := _sum_mismatch(body)):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            f"La ventilation ne correspond pas au total : {', '.join(sorted(wrong))}",
+        )
+    locked = await svc.check_value_unlocked(session, project.id, body.period_end, member.role)
+    common = {
+        "organization_id": org_id,
+        "indicator_id": indicator.id,
+        "recorded_by": member.user_id,
+        "period_start": body.period_start,
+        "period_end": body.period_end,
+        "source": body.source,
+    }
+    rows = [IndicatorValue(**common, value=body.value, disaggregation={})]
+    rows += [
+        IndicatorValue(**common, value=amount, disaggregation={dimension: category})
+        for dimension, categories in body.breakdown.items()
+        for category, amount in categories.items()
+    ]
+    session.add_all(rows)
+    await session.flush()
+    _log(
+        session,
+        member,
+        "indicator.value_recorded",
+        "indicator_value",
+        rows[0].id,
+        {
+            "indicator": indicator.name,
+            "value": str(body.value),
+            "breakdown": {
+                d: {c: str(v) for c, v in cats.items()} for d, cats in body.breakdown.items()
+            },
+            **({"approved_report": locked.title} if locked else {}),
+        },
+    )
+    await session.commit()
+    return rows
+
+
+@router.get("/{project_id}/itt", response_model=IttOut)
+async def indicator_tracking_table(
+    org_id: UUID,
+    project_id: UUID,
+    _: AnyMember,
+    session: SessionDep,
+    step: IttStep = "quarter",
+) -> IttOut:
+    """Tableau de suivi des indicateurs : cible, réalisé, taux et écart par période."""
+    project = await svc.get_project(session, org_id, project_id)
+    return await itt.build(session, project, step)
+
+
+@router.get("/{project_id}/itt.xlsx", response_class=Response)
+async def export_indicator_tracking_table(
+    org_id: UUID,
+    project_id: UUID,
+    member: LogframeReader,
+    session: SessionDep,
+    step: IttStep = "quarter",
+) -> Response:
+    project = await svc.get_project(session, org_id, project_id)
+    content = itt.workbook(project, await itt.build(session, project, step))
+    _log(session, member, "export.itt", "project", project.id, {"format": "xlsx", "step": step})
+    await session.commit()
+    return Response(
+        content,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="itt-{project.code}-{step}.xlsx"'},
+    )
 
 
 @router.delete(
@@ -1057,16 +1180,25 @@ async def delete_indicator_value(
 ) -> None:
     project = await svc.get_project(session, org_id, project_id)
     indicator = await _get_indicator(session, project, indicator_id)
-    value = next((v for v in indicator.values if v.id == value_id), None)
+    value = await session.scalar(
+        select(IndicatorValue).where(
+            IndicatorValue.id == value_id, IndicatorValue.indicator_id == indicator.id
+        )
+    )
     if value is None:
         raise svc.not_found("Valeur")
+    locked = await svc.check_value_unlocked(session, project.id, value.period_end, member.role)
     _log(
         session,
         member,
         "indicator.value_deleted",
         "indicator_value",
         value.id,
-        {"indicator": indicator.name, "value": str(value.value)},
+        {
+            "indicator": indicator.name,
+            "value": str(value.value),
+            **({"approved_report": locked.title} if locked else {}),
+        },
     )
     await session.delete(value)
     await session.commit()

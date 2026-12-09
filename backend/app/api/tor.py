@@ -26,7 +26,7 @@ from app.schemas.tor import (
     TorVersionOut,
 )
 from app.services import projects as svc
-from app.services import templates, tor_knowledge
+from app.services import templates, tor_knowledge, workflow
 from app.services import tor as tor_svc
 from app.services.jobs import enqueue
 
@@ -258,6 +258,7 @@ async def approve_tor(
     project = await svc.get_project(session, org_id, project_id)
     tor = await tor_svc.get_tor(session, project, tor_id, for_update=True)
     _require(tor, TorStatus.SUBMITTED, "Seuls les TdR soumis peuvent être approuvés")
+    await workflow.forbid_self_approval(session, tor.submitted_by, member)
     tor.status = TorStatus.APPROVED
     tor.approved_by, tor.approved_at = member.user_id, datetime.now(UTC)
     tor.review_comment = body.comment

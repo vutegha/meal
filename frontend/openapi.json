@@ -6926,6 +6926,65 @@
         "title": "IndicatorCommitments",
         "type": "object"
       },
+      "IndicatorEntryIn": {
+        "description": "Valeur d'une période avec sa ventilation : {\"Sexe\": {\"Femmes\": 30, \"Hommes\": 20}}.",
+        "properties": {
+          "breakdown": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            "maxProperties": 10,
+            "title": "Breakdown",
+            "type": "object"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "source": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Source",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "period_start",
+          "period_end",
+          "value"
+        ],
+        "title": "IndicatorEntryIn",
+        "type": "object"
+      },
       "IndicatorIn": {
         "properties": {
           "aggregation": {
@@ -7101,6 +7160,18 @@
             "title": "Disaggregations",
             "type": "array"
           },
+          "expected_to_date": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected To Date"
+          },
           "frequency": {
             "title": "Frequency",
             "type": "string"
@@ -7141,6 +7212,18 @@
           },
           "source_of_verification": {
             "title": "Source Of Verification",
+            "type": "string"
+          },
+          "status": {
+            "default": "not_due",
+            "enum": [
+              "on_track",
+              "watch",
+              "late",
+              "no_data",
+              "not_due"
+            ],
+            "title": "Status",
             "type": "string"
           },
           "target": {
@@ -8266,6 +8349,308 @@
           }
         },
         "title": "InvoiceIssuer",
+        "type": "object"
+      },
+      "IttBreakdown": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "cells": {
+            "items": {
+              "anyOf": [
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "cumulative": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cumulative"
+          },
+          "dimension": {
+            "title": "Dimension",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dimension",
+          "category",
+          "cells"
+        ],
+        "title": "IttBreakdown",
+        "type": "object"
+      },
+      "IttCell": {
+        "properties": {
+          "actual": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual"
+          },
+          "gap": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gap"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          }
+        },
+        "title": "IttCell",
+        "type": "object"
+      },
+      "IttOut": {
+        "properties": {
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/IttPeriod"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/IttRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "step": {
+            "enum": [
+              "month",
+              "quarter",
+              "year"
+            ],
+            "title": "Step",
+            "type": "string"
+          },
+          "truncated": {
+            "default": false,
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "step",
+          "periods",
+          "rows"
+        ],
+        "title": "IttOut",
+        "type": "object"
+      },
+      "IttPeriod": {
+        "properties": {
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "label"
+        ],
+        "title": "IttPeriod",
+        "type": "object"
+      },
+      "IttRow": {
+        "properties": {
+          "aggregation": {
+            "$ref": "#/components/schemas/Aggregation"
+          },
+          "baseline": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline"
+          },
+          "breakdown": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/IttBreakdown"
+            },
+            "title": "Breakdown",
+            "type": "array"
+          },
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/IttCell"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "cumulative": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cumulative"
+          },
+          "expected_to_date": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected To Date"
+          },
+          "indicator_id": {
+            "format": "uuid",
+            "title": "Indicator Id",
+            "type": "string"
+          },
+          "level": {
+            "$ref": "#/components/schemas/NodeLevel"
+          },
+          "missing_breakdown": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Breakdown",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "node": {
+            "title": "Node",
+            "type": "string"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "status": {
+            "default": "not_due",
+            "enum": [
+              "on_track",
+              "watch",
+              "late",
+              "no_data",
+              "not_due"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "indicator_id",
+          "code",
+          "name",
+          "level",
+          "node",
+          "unit",
+          "aggregation",
+          "baseline",
+          "target",
+          "cells"
+        ],
+        "title": "IttRow",
         "type": "object"
       },
       "JobOut": {
@@ -29619,6 +30004,89 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/indicators/{indicator_id}/entries": {
+      "post": {
+        "description": "Valeur totale d'une période et sa ventilation, enregistrées ensemble.\n\nPour un indicateur cumulé (`sum`), chaque ventilation doit totaliser la valeur : 30 femmes\net 20 hommes pour 50 personnes. Une valeur en dernière mesure (taux, score) se ventile sans\ncontrôle de somme.",
+        "operationId": "record_indicator_entry_api_v1_orgs__org_id__projects__project_id__indicators__indicator_id__entries_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "indicator_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Indicator Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IndicatorEntryIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/IndicatorValueOut"
+                  },
+                  "title": "Response Record Indicator Entry Api V1 Orgs  Org Id  Projects  Project Id  Indicators  Indicator Id  Entries Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Record Indicator Entry",
+        "tags": [
+          "projets"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/projects/{project_id}/indicators/{indicator_id}/values": {
       "get": {
         "operationId": "list_indicator_values_api_v1_orgs__org_id__projects__project_id__indicators__indicator_id__values_get",
@@ -29833,6 +30301,146 @@
           }
         ],
         "summary": "Delete Indicator Value",
+        "tags": [
+          "projets"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/itt": {
+      "get": {
+        "description": "Tableau de suivi des indicateurs : cible, réalisé, taux et écart par période.",
+        "operationId": "indicator_tracking_table_api_v1_orgs__org_id__projects__project_id__itt_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "step",
+            "required": false,
+            "schema": {
+              "default": "quarter",
+              "enum": [
+                "month",
+                "quarter",
+                "year"
+              ],
+              "title": "Step",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IttOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Indicator Tracking Table",
+        "tags": [
+          "projets"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/itt.xlsx": {
+      "get": {
+        "operationId": "export_indicator_tracking_table_api_v1_orgs__org_id__projects__project_id__itt_xlsx_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "step",
+            "required": false,
+            "schema": {
+              "default": "quarter",
+              "enum": [
+                "month",
+                "quarter",
+                "year"
+              ],
+              "title": "Step",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Indicator Tracking Table",
         "tags": [
           "projets"
         ]

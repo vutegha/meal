@@ -41,3 +41,45 @@ export function filterIndicators(
     return words.every((word) => haystack.includes(word));
   });
 }
+
+/** Ventilation saisie : une dimension (Sexe) et ses catégories (Femmes : 30). */
+export interface BreakdownRow {
+  category: string;
+  value: string;
+}
+
+/** Nombre saisi avec virgule ou point ; NaN si vide ou invalide. */
+const toNumber = (text: string) => (text.trim() ? Number(text.replace(",", ".")) : Number.NaN);
+
+/** Ventilation prête à envoyer : lignes vides retirées, virgules remplacées par des points. */
+export function breakdownBody(
+  rows: Record<string, BreakdownRow[]>,
+): Record<string, Record<string, string>> {
+  const out: Record<string, Record<string, string>> = {};
+  for (const [dimension, items] of Object.entries(rows)) {
+    const filled = items.filter((r) => r.category.trim() && r.value.trim());
+    if (filled.length)
+      out[dimension] = Object.fromEntries(
+        filled.map((r) => [r.category.trim(), r.value.trim().replace(",", ".")]),
+      );
+  }
+  return out;
+}
+
+/**
+ * Dimensions dont la somme ne retombe pas sur le total, pour un indicateur cumulé (« sum ») :
+ * 30 femmes et 20 hommes doivent faire 50. Une dimension non remplie n'est pas contrôlée.
+ */
+export function breakdownMismatches(
+  total: string,
+  rows: Record<string, BreakdownRow[]>,
+): { dimension: string; sum: number }[] {
+  const expected = toNumber(total);
+  if (Number.isNaN(expected)) return [];
+  return Object.entries(breakdownBody(rows))
+    .map(([dimension, items]) => ({
+      dimension,
+      sum: Object.values(items).reduce((acc, v) => acc + toNumber(v), 0),
+    }))
+    .filter(({ sum }) => Math.abs(sum - expected) > 1e-9);
+}
