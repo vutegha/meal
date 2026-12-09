@@ -6,6 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile, status
 from sqlalchemy import func, select
 
+from app import i18n
 from app.api.deps import AnyMember, SessionDep, require_membership
 from app.api.projects import _log
 from app.i18n import tr
@@ -13,12 +14,13 @@ from app.models import DocumentTemplate, Membership, Role
 from app.schemas.template import (
     BuiltinSection,
     BuiltinTemplates,
+    DonorFormat,
     TemplateIn,
     TemplateKind,
     TemplateOut,
     TemplateUpdate,
 )
-from app.services import billing
+from app.services import billing, donor_formats
 from app.services import periodic as periodic_svc
 from app.services import projects as svc
 from app.services import report as report_svc
@@ -47,6 +49,12 @@ async def builtin_templates(org_id: UUID, _: AnyMember) -> BuiltinTemplates:
         report=_builtin(report_svc.REPORT_SECTIONS, report_svc.COMPUTED),
         periodic=_builtin(periodic_svc.PERIODIC_SECTIONS, periodic_svc.COMPUTED),
     )
+
+
+@router.get("/donor-formats", response_model=list[DonorFormat])
+async def donor_format_list(org_id: UUID, _: AnyMember) -> list[DonorFormat]:
+    """Formats de rapport des principaux bailleurs (UE, Nations unies, IPTT), à relire."""
+    return [DonorFormat.model_validate(f) for f in donor_formats.catalog(i18n.current())]
 
 
 @router.get("", response_model=list[TemplateOut])

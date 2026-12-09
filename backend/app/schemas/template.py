@@ -97,3 +97,12 @@ class BuiltinTemplates(BaseModel):
     tor: list[BuiltinSection]
     report: list[BuiltinSection]
     periodic: list[BuiltinSection]
+
+
+class DonorFormat(BaseModel):
+    """Format de rapport d'un bailleur livré par Trasséo, à relire avant de l'enregistrer."""
+
+    id: str
+    name: str
+    description: str
+    template: TemplateIn

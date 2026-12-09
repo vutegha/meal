@@ -303,6 +303,40 @@ function ImportButton({
   );
 }
 
+function DonorFormats({
+  orgId,
+  onPick,
+}: {
+  orgId: string;
+  onPick: (template: TemplateIn, name: string) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const formats = useQuery({
+    queryKey: ["orgs", orgId, "templates", "donor-formats", i18n.language],
+    queryFn: () => templatesApi.donorFormats(orgId),
+  });
+  if (!formats.data?.length) return null;
+  return (
+    <div className="mt-4 border-t border-slate-100 pt-3">
+      <p className="text-sm font-medium text-slate-900">{t("templates.donorFormats")}</p>
+      <p className="mt-0.5 text-xs text-slate-500">{t("templates.donorFormatsHint")}</p>
+      <ul className="mt-2 divide-y divide-slate-100">
+        {formats.data.map((f) => (
+          <li key={f.id} className="flex flex-wrap items-start gap-2 py-2 text-sm">
+            <div className="min-w-0 flex-1">
+              <p className="font-medium">{f.name}</p>
+              <p className="text-xs text-slate-500">{f.description}</p>
+            </div>
+            <Button variant="ghost" onClick={() => onPick(f.template, f.name)}>
+              {t("templates.useFormat")}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** Modèles de TdR et de rapports de l'organisation, avec leurs variantes par bailleur. */
 export function TemplatesPage() {
   const { t } = useTranslation();
@@ -312,16 +346,22 @@ export function TemplatesPage() {
   const templates = useQuery(templatesQuery(orgId));
   const builtin = useQuery(builtinTemplatesQuery(orgId));
   const [editing, setEditing] = useState<DocumentTemplate | TemplateKind | null>(null);
-  const [proposal, setProposal] = useState<{ template: TemplateIn; filename: string } | null>(null);
+  const [proposal, setProposal] = useState<{
+    template: TemplateIn;
+    filename: string;
+    preset?: boolean;
+  } | null>(null);
 
   if (proposal)
     return (
       <Card title={t("templates.newOf", { kind: t(`templates.kinds.${proposal.template.kind}`) })}>
         <p className="mb-4 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
-          {t("templates.proposal", {
-            name: proposal.filename,
-            count: proposal.template.sections.length,
-          })}
+          {proposal.preset
+            ? t("templates.formatProposal", { name: proposal.filename })
+            : t("templates.proposal", {
+                name: proposal.filename,
+                count: proposal.template.sections.length,
+              })}
         </p>
         <TemplateForm orgId={orgId} initial={proposal.template} onDone={() => setProposal(null)} />
       </Card>
@@ -407,6 +447,12 @@ export function TemplatesPage() {
                   onProposal={(template, filename) => setProposal({ template, filename })}
                 />
               </div>
+            )}
+            {canEdit && kind === "periodic" && (
+              <DonorFormats
+                orgId={orgId}
+                onPick={(template, name) => setProposal({ template, filename: name, preset: true })}
+              />
             )}
           </Card>
         );
