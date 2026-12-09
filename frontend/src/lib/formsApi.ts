@@ -3,7 +3,9 @@ import type {
   FormInput,
   FormStatus,
   FormSummary,
+  ReviewStatus,
   Submission,
+  SubmissionFilters,
   SubmissionInput,
 } from "./api";
 import { formExportPath } from "./api";
@@ -62,10 +64,40 @@ export const formsApi = {
         body,
       }),
     ) as Promise<Submission>,
-  submissions: (orgId: string, projectId: string, formId: string) =>
+  /** Réponses filtrées, les plus récentes d'abord, avec leur nombre total. */
+  submissions: async (
+    orgId: string,
+    projectId: string,
+    formId: string,
+    filters: SubmissionFilters = {},
+  ): Promise<{ items: Submission[]; total: number }> => {
+    const call = client.GET(`${FORM}/submissions`, {
+      params: {
+        path: atForm(orgId, projectId, formId),
+        query: {
+          review: filters.review || undefined,
+          duplicates: filters.duplicates || undefined,
+          limit: filters.limit ?? 100,
+        },
+      },
+    });
+    const { response } = await call;
+    const items = (await unwrap(call)) as Submission[];
+    return { items, total: Number(response.headers.get("X-Total-Count") ?? items.length) };
+  },
+  review: (
+    orgId: string,
+    projectId: string,
+    formId: string,
+    id: string,
+    body: { status: ReviewStatus; comment: string },
+  ) =>
     unwrap(
-      client.GET(`${FORM}/submissions`, { params: { path: atForm(orgId, projectId, formId) } }),
-    ) as Promise<Submission[]>,
+      client.POST(`${FORM}/submissions/{submission_id}/review`, {
+        params: { path: { ...atForm(orgId, projectId, formId), submission_id: id } },
+        body,
+      }),
+    ) as Promise<Submission>,
   removeSubmission: (orgId: string, projectId: string, formId: string, id: string) =>
     unwrap(
       client.DELETE(`${FORM}/submissions/{submission_id}`, {

@@ -37,6 +37,7 @@ from app.schemas.project import (
     ExchangeRate,
     ExpenseIn,
     ExpenseOut,
+    FormProposal,
     IndicatorEntryIn,
     IndicatorIn,
     IndicatorOut,
@@ -59,7 +60,15 @@ from app.schemas.project import (
     TeamMemberOut,
     TeamOut,
 )
-from app.services import assignment, audit, billing, itt, planning_mail, scoping
+from app.services import (
+    assignment,
+    audit,
+    billing,
+    form_indicator,
+    itt,
+    planning_mail,
+    scoping,
+)
 from app.services import projects as svc
 from app.services.export import logframe_document, logframe_workbook
 
@@ -943,6 +952,8 @@ async def create_indicator(
     project = await svc.get_project(session, org_id, project_id)
     await svc.get_node(session, project, body.node_id)
     await _check_owner(session, org_id, body.owner_id)
+    if body.form_rule:
+        await form_indicator.check_rule(session, project, body.disaggregations, body.form_rule)
     indicator = Indicator(organization_id=org_id, project_id=project.id, **body.model_dump())
     session.add(indicator)
     await session.flush()
@@ -963,7 +974,12 @@ async def update_indicator(
     project = await svc.get_project(session, org_id, project_id)
     indicator = await _get_indicator(session, project, indicator_id)
     changes = body.model_dump(exclude_unset=True)
-    nullable = {"baseline", "target", "owner_id"}
+    nullable = {"baseline", "target", "owner_id", "form_rule"}
+    if body.form_rule:
+        dimensions = (
+            body.disaggregations if body.disaggregations is not None else indicator.disaggregations
+        )
+        await form_indicator.check_rule(session, project, dimensions, body.form_rule)
     if changes.get("node_id"):
         await svc.get_node(session, project, changes["node_id"])
     if "owner_id" in changes:
@@ -1132,6 +1148,26 @@ async def record_indicator_entry(
     )
     await session.commit()
     return rows
+
+
+@router.get("/{project_id}/indicators/{indicator_id}/form-proposal", response_model=FormProposal)
+async def propose_from_form(
+    org_id: UUID,
+    project_id: UUID,
+    indicator_id: UUID,
+    period_start: date,
+    period_end: date,
+    _: Collector,
+    session: SessionDep,
+) -> FormProposal:
+    """Valeur de la période calculée depuis le formulaire relié, à vérifier puis enregistrer."""
+    if period_end < period_start:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "La date de fin doit suivre la date de début"
+        )
+    project = await svc.get_project(session, org_id, project_id)
+    indicator = await _get_indicator(session, project, indicator_id)
+    return await form_indicator.propose(session, project, indicator, period_start, period_end)
 
 
 @router.get("/{project_id}/itt", response_model=IttOut)

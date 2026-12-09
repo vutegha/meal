@@ -3097,7 +3097,10 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** List Submissions */
+    /**
+     * List Submissions
+     * @description Réponses filtrées, les plus récentes d'abord ; le total est dans `X-Total-Count`.
+     */
     get: operations["list_submissions_api_v1_orgs__org_id__projects__project_id__forms__form_id__submissions_get"];
     put?: never;
     /** Submit */
@@ -3120,6 +3123,26 @@ export interface paths {
     post?: never;
     /** Delete Submission */
     delete: operations["delete_submission_api_v1_orgs__org_id__projects__project_id__forms__form_id__submissions__submission_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/forms/{form_id}/submissions/{submission_id}/review": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Review Submission
+     * @description Valider ou rejeter une réponse (motif obligatoire pour un rejet).
+     */
+    post: operations["review_submission_api_v1_orgs__org_id__projects__project_id__forms__form_id__submissions__submission_id__review_post"];
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -3196,6 +3219,26 @@ export interface paths {
      *     contrôle de somme.
      */
     post: operations["record_indicator_entry_api_v1_orgs__org_id__projects__project_id__indicators__indicator_id__entries_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/indicators/{indicator_id}/form-proposal": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Propose From Form
+     * @description Valeur de la période calculée depuis le formulaire relié, à vérifier puis enregistrer.
+     */
+    get: operations["propose_from_form_api_v1_orgs__org_id__projects__project_id__indicators__indicator_id__form_proposal_get"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -5671,6 +5714,22 @@ export interface components {
        */
       period_start: string;
     };
+    /**
+     * Condition
+     * @description Afficher une question seulement si une question précédente a telle réponse.
+     */
+    Condition: {
+      /** Key */
+      key: string;
+      /**
+       * Op
+       * @default equals
+       * @enum {string}
+       */
+      op: "equals" | "not_equals" | "includes" | "gt" | "lt" | "answered";
+      /** Value */
+      value?: string | number | boolean | null;
+    };
     /** DashboardOptions */
     DashboardOptions: {
       /** Locations */
@@ -6867,7 +6926,17 @@ export interface components {
        * Type
        * @enum {string}
        */
-      type: "text" | "number" | "integer" | "select" | "multiselect" | "yesno" | "date";
+      type:
+        | "text"
+        | "number"
+        | "integer"
+        | "select"
+        | "multiselect"
+        | "yesno"
+        | "date"
+        | "time"
+        | "geopoint"
+        | "note";
     };
     /** FormField */
     FormField: {
@@ -6880,6 +6949,10 @@ export interface components {
       key: string;
       /** Label */
       label: string;
+      /** Max */
+      max?: number | null;
+      /** Min */
+      min?: number | null;
       /** Options */
       options?: string[];
       /**
@@ -6892,11 +6965,23 @@ export interface components {
        * @default false
        */
       required: boolean;
+      /** Show If */
+      show_if?: components["schemas"]["Condition"][];
       /**
        * Type
        * @enum {string}
        */
-      type: "text" | "number" | "integer" | "select" | "multiselect" | "yesno" | "date";
+      type:
+        | "text"
+        | "number"
+        | "integer"
+        | "select"
+        | "multiselect"
+        | "yesno"
+        | "date"
+        | "time"
+        | "geopoint"
+        | "note";
     };
     /** FormGenerateIn */
     FormGenerateIn: {
@@ -6954,6 +7039,86 @@ export interface components {
       submissions: number;
       /** Title */
       title: string;
+    };
+    /**
+     * FormProposal
+     * @description Valeur proposée pour une période à partir du formulaire, à vérifier avant d'enregistrer.
+     */
+    FormProposal: {
+      /**
+       * Breakdown
+       * @default {}
+       */
+      breakdown: {
+        [key: string]: {
+          [key: string]: string;
+        };
+      };
+      /**
+       * Form Id
+       * Format: uuid
+       */
+      form_id: string;
+      /** Form Title */
+      form_title: string;
+      /** Pending */
+      pending: number;
+      /** Source */
+      source: string;
+      /** Submissions */
+      submissions: number;
+      /** Value */
+      value: string;
+    };
+    /**
+     * FormRule
+     * @description Valeur d'un indicateur calculée depuis les réponses d'un formulaire du projet.
+     *
+     *     - `count` : nombre de réponses (qui remplissent `where`, s'il est donné) ;
+     *     - `sum` : somme d'une question nombre (`field`) sur ces réponses.
+     *
+     *     `split_by` (question à choix ou oui/non) ventile la valeur dans la dimension `dimension`
+     *     de l'indicateur (ex. question « sexe » → dimension « Sexe »). Les réponses rejetées à la
+     *     revue ne comptent jamais ; `only_validated` écarte aussi celles encore à vérifier.
+     */
+    FormRule: {
+      /** Dimension */
+      dimension?: string | null;
+      /** Field */
+      field?: string | null;
+      /**
+       * Form Id
+       * Format: uuid
+       */
+      form_id: string;
+      /**
+       * Mode
+       * @default count
+       * @enum {string}
+       */
+      mode: "count" | "sum";
+      /**
+       * Only Validated
+       * @default false
+       */
+      only_validated: boolean;
+      /** Split By */
+      split_by?: string | null;
+      /** Where */
+      where?: components["schemas"]["FormRuleFilter"][];
+    };
+    /** FormRuleFilter */
+    FormRuleFilter: {
+      /** Key */
+      key: string;
+      /**
+       * Op
+       * @default equals
+       * @enum {string}
+       */
+      op: "equals" | "not_equals" | "includes" | "gt" | "lt" | "answered";
+      /** Value */
+      value?: string | number | boolean | null;
     };
     /** FormSummary */
     FormSummary: {
@@ -7128,6 +7293,7 @@ export interface components {
        * @default []
        */
       disaggregations: string[];
+      form_rule?: components["schemas"]["FormRule"] | null;
       /**
        * Frequency
        * @default
@@ -7179,6 +7345,7 @@ export interface components {
       disaggregations: string[];
       /** Expected To Date */
       expected_to_date?: string | null;
+      form_rule?: components["schemas"]["FormRule"] | null;
       /** Frequency */
       frequency: string;
       /**
@@ -7248,6 +7415,7 @@ export interface components {
       definition?: string | null;
       /** Disaggregations */
       disaggregations?: string[] | null;
+      form_rule?: components["schemas"]["FormRule"] | null;
       /** Frequency */
       frequency?: string | null;
       /** Name */
@@ -10226,6 +10394,24 @@ export interface components {
       location: string;
       /** Longitude */
       longitude: number | null;
+      /**
+       * Possible Duplicate
+       * @default false
+       */
+      possible_duplicate: boolean;
+      /**
+       * Review Comment
+       * @default
+       */
+      review_comment: string;
+      /**
+       * Review Status
+       * @default pending
+       * @enum {string}
+       */
+      review_status: "pending" | "validated" | "rejected";
+      /** Reviewed At */
+      reviewed_at?: string | null;
       /** Submitted By */
       submitted_by: string | null;
       /**
@@ -10233,6 +10419,19 @@ export interface components {
        * @default
        */
       submitter_name: string;
+    };
+    /** SubmissionReview */
+    SubmissionReview: {
+      /**
+       * Comment
+       * @default
+       */
+      comment: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "pending" | "validated" | "rejected";
     };
     /** SubscriptionAddonOut */
     SubscriptionAddonOut: {
@@ -17732,7 +17931,15 @@ export interface operations {
   };
   list_submissions_api_v1_orgs__org_id__projects__project_id__forms__form_id__submissions_get: {
     parameters: {
-      query?: never;
+      query?: {
+        review?: ("pending" | "validated" | "rejected") | null;
+        submitted_by?: string | null;
+        date_from?: string | null;
+        date_to?: string | null;
+        duplicates?: boolean;
+        limit?: number;
+        offset?: number;
+      };
       header?: never;
       path: {
         org_id: string;
@@ -17820,6 +18027,44 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  review_submission_api_v1_orgs__org_id__projects__project_id__forms__form_id__submissions__submission_id__review_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        form_id: string;
+        submission_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SubmissionReview"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SubmissionOut"];
+        };
       };
       /** @description Validation Error */
       422: {
@@ -18025,6 +18270,42 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["IndicatorValueOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  propose_from_form_api_v1_orgs__org_id__projects__project_id__indicators__indicator_id__form_proposal_get: {
+    parameters: {
+      query: {
+        period_start: string;
+        period_end: string;
+      };
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        indicator_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormProposal"];
         };
       };
       /** @description Validation Error */

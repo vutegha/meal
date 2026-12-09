@@ -247,6 +247,8 @@ class Indicator(IdMixin, TimestampMixin, Base):
     frequency: Mapped[str] = mapped_column(String(40), default="")
     # Cibles intermédiaires : [{period_start, period_end, target}].
     period_targets: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    # Calcul de la valeur depuis un formulaire : voir schemas.project.FormRule.
+    form_rule: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     owner_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"), index=True
     )

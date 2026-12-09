@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { FormField } from "./api";
-import { blankField, formatAnswer, toAnswers, withKeys } from "./forms";
+import { blankField, formatAnswer, isVisible, toAnswers, withKeys } from "./forms";
 
 const field = (patch: Partial<FormField>): FormField => ({ ...blankField([]), ...patch });
 
@@ -48,5 +48,38 @@ describe("formatAnswer", () => {
     expect(formatAnswer(["a", "b"], yesNo, "fr")).toBe("a, b");
     expect(formatAnswer(1500, yesNo, "en")).toBe("1,500");
     expect(formatAnswer(undefined, yesNo, "fr")).toBe("");
+  });
+});
+
+describe("conditions d'affichage", () => {
+  const member = field({ key: "membre", label: "Membre ?", type: "yesno" });
+  const savings = field({
+    key: "epargne",
+    label: "Épargne",
+    type: "number",
+    show_if: [{ key: "membre", op: "equals", value: true }],
+  });
+
+  it("masque la question tant que la condition n'est pas remplie, et n'envoie rien", () => {
+    expect(isVisible(savings, {})).toBe(false);
+    expect(isVisible(savings, { membre: true })).toBe(true);
+    expect(toAnswers([member, savings], { membre: false, epargne: "12" })).toEqual({
+      membre: false,
+    });
+    expect(toAnswers([member, savings], { membre: true, epargne: "12" })).toEqual({
+      membre: true,
+      epargne: 12,
+    });
+  });
+
+  it("suit la question visée quand sa clé change avec son libellé", () => {
+    const renamed = withKeys([{ ...member, label: "Fait partie d'une AVEC" }, savings], false);
+    expect(renamed[1].show_if?.[0].key).toBe(renamed[0].key);
+  });
+
+  it("affiche une position", () => {
+    expect(formatAnswer({ latitude: -1.5, longitude: 29.2 }, { yes: "Oui", no: "Non" }, "fr")).toBe(
+      "-1.5, 29.2",
+    );
   });
 });

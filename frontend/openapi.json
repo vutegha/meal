@@ -3238,6 +3238,51 @@
         "title": "CommitmentsOut",
         "type": "object"
       },
+      "Condition": {
+        "description": "Afficher une question seulement si une question précédente a telle réponse.",
+        "properties": {
+          "key": {
+            "pattern": "^[a-z0-9_]{1,40}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "op": {
+            "default": "equals",
+            "enum": [
+              "equals",
+              "not_equals",
+              "includes",
+              "gt",
+              "lt",
+              "answered"
+            ],
+            "title": "Op",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "title": "Condition",
+        "type": "object"
+      },
       "DashboardOptions": {
         "properties": {
           "locations": {
@@ -6425,7 +6470,10 @@
               "select",
               "multiselect",
               "yesno",
-              "date"
+              "date",
+              "time",
+              "geopoint",
+              "note"
             ],
             "title": "Type",
             "type": "string"
@@ -6459,6 +6507,28 @@
             "title": "Label",
             "type": "string"
           },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min"
+          },
           "options": {
             "items": {
               "type": "string"
@@ -6477,6 +6547,14 @@
             "title": "Required",
             "type": "boolean"
           },
+          "show_if": {
+            "items": {
+              "$ref": "#/components/schemas/Condition"
+            },
+            "maxItems": 5,
+            "title": "Show If",
+            "type": "array"
+          },
           "type": {
             "enum": [
               "text",
@@ -6485,7 +6563,10 @@
               "select",
               "multiselect",
               "yesno",
-              "date"
+              "date",
+              "time",
+              "geopoint",
+              "note"
             ],
             "title": "Type",
             "type": "string"
@@ -6639,6 +6720,176 @@
           "created_at"
         ],
         "title": "FormOut",
+        "type": "object"
+      },
+      "FormProposal": {
+        "description": "Valeur proposée pour une période à partir du formulaire, à vérifier avant d'enregistrer.",
+        "properties": {
+          "breakdown": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "default": {},
+            "title": "Breakdown",
+            "type": "object"
+          },
+          "form_id": {
+            "format": "uuid",
+            "title": "Form Id",
+            "type": "string"
+          },
+          "form_title": {
+            "title": "Form Title",
+            "type": "string"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "submissions": {
+            "title": "Submissions",
+            "type": "integer"
+          },
+          "value": {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "form_id",
+          "form_title",
+          "value",
+          "submissions",
+          "pending",
+          "source"
+        ],
+        "title": "FormProposal",
+        "type": "object"
+      },
+      "FormRule": {
+        "description": "Valeur d'un indicateur calculée depuis les réponses d'un formulaire du projet.\n\n- `count` : nombre de réponses (qui remplissent `where`, s'il est donné) ;\n- `sum` : somme d'une question nombre (`field`) sur ces réponses.\n\n`split_by` (question à choix ou oui/non) ventile la valeur dans la dimension `dimension`\nde l'indicateur (ex. question « sexe » → dimension « Sexe »). Les réponses rejetées à la\nrevue ne comptent jamais ; `only_validated` écarte aussi celles encore à vérifier.",
+        "properties": {
+          "dimension": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dimension"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9_]{1,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "form_id": {
+            "format": "uuid",
+            "title": "Form Id",
+            "type": "string"
+          },
+          "mode": {
+            "default": "count",
+            "enum": [
+              "count",
+              "sum"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "only_validated": {
+            "default": false,
+            "title": "Only Validated",
+            "type": "boolean"
+          },
+          "split_by": {
+            "anyOf": [
+              {
+                "pattern": "^[a-z0-9_]{1,40}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Split By"
+          },
+          "where": {
+            "items": {
+              "$ref": "#/components/schemas/FormRuleFilter"
+            },
+            "maxItems": 5,
+            "title": "Where",
+            "type": "array"
+          }
+        },
+        "required": [
+          "form_id"
+        ],
+        "title": "FormRule",
+        "type": "object"
+      },
+      "FormRuleFilter": {
+        "properties": {
+          "key": {
+            "pattern": "^[a-z0-9_]{1,40}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "op": {
+            "default": "equals",
+            "enum": [
+              "equals",
+              "not_equals",
+              "includes",
+              "gt",
+              "lt",
+              "answered"
+            ],
+            "title": "Op",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "title": "FormRuleFilter",
         "type": "object"
       },
       "FormSummary": {
@@ -7030,6 +7281,16 @@
             "title": "Disaggregations",
             "type": "array"
           },
+          "form_rule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FormRule"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "frequency": {
             "default": "",
             "maxLength": 40,
@@ -7171,6 +7432,16 @@
               }
             ],
             "title": "Expected To Date"
+          },
+          "form_rule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FormRule"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "frequency": {
             "title": "Frequency",
@@ -7393,6 +7664,16 @@
               }
             ],
             "title": "Disaggregations"
+          },
+          "form_rule": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FormRule"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "frequency": {
             "anyOf": [
@@ -15457,6 +15738,38 @@
             ],
             "title": "Longitude"
           },
+          "possible_duplicate": {
+            "default": false,
+            "title": "Possible Duplicate",
+            "type": "boolean"
+          },
+          "review_comment": {
+            "default": "",
+            "title": "Review Comment",
+            "type": "string"
+          },
+          "review_status": {
+            "default": "pending",
+            "enum": [
+              "pending",
+              "validated",
+              "rejected"
+            ],
+            "title": "Review Status",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
           "submitted_by": {
             "anyOf": [
               {
@@ -15486,6 +15799,30 @@
           "submitted_by"
         ],
         "title": "SubmissionOut",
+        "type": "object"
+      },
+      "SubmissionReview": {
+        "properties": {
+          "comment": {
+            "default": "",
+            "maxLength": 1000,
+            "title": "Comment",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "validated",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "SubmissionReview",
         "type": "object"
       },
       "SubscriptionAddonOut": {
@@ -29454,6 +29791,7 @@
     },
     "/api/v1/orgs/{org_id}/projects/{project_id}/forms/{form_id}/submissions": {
       "get": {
+        "description": "Réponses filtrées, les plus récentes d'abord ; le total est dans `X-Total-Count`.",
         "operationId": "list_submissions_api_v1_orgs__org_id__projects__project_id__forms__form_id__submissions_get",
         "parameters": [
           {
@@ -29484,6 +29822,111 @@
               "format": "uuid",
               "title": "Form Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "review",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "validated",
+                    "rejected"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Review"
+            }
+          },
+          {
+            "in": "query",
+            "name": "submitted_by",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Submitted By"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "duplicates",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Duplicates",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
             }
           }
         ],
@@ -29666,6 +30109,95 @@
           }
         ],
         "summary": "Delete Submission",
+        "tags": [
+          "formulaires"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/forms/{form_id}/submissions/{submission_id}/review": {
+      "post": {
+        "description": "Valider ou rejeter une réponse (motif obligatoire pour un rejet).",
+        "operationId": "review_submission_api_v1_orgs__org_id__projects__project_id__forms__form_id__submissions__submission_id__review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "form_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Form Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "submission_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Submission Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmissionReview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmissionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Review Submission",
         "tags": [
           "formulaires"
         ]
@@ -30082,6 +30614,95 @@
           }
         ],
         "summary": "Record Indicator Entry",
+        "tags": [
+          "projets"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/indicators/{indicator_id}/form-proposal": {
+      "get": {
+        "description": "Valeur de la période calculée depuis le formulaire relié, à vérifier puis enregistrer.",
+        "operationId": "propose_from_form_api_v1_orgs__org_id__projects__project_id__indicators__indicator_id__form_proposal_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "indicator_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Indicator Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "period_start",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Period Start",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "period_end",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Period End",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormProposal"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Propose From Form",
         "tags": [
           "projets"
         ]

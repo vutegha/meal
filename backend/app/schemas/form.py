@@ -4,7 +4,30 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-FieldType = Literal["text", "number", "integer", "select", "multiselect", "yesno", "date"]
+FieldType = Literal[
+    "text",
+    "number",
+    "integer",
+    "select",
+    "multiselect",
+    "yesno",
+    "date",
+    "time",
+    "geopoint",
+    "note",
+]
+ConditionOp = Literal["equals", "not_equals", "includes", "gt", "lt", "answered"]
+ReviewStatus = Literal["pending", "validated", "rejected"]
+
+
+class Condition(BaseModel):
+    """Afficher une question seulement si une question précédente a telle réponse."""
+
+    key: str = Field(pattern=r"^[a-z0-9_]{1,40}$")
+    op: ConditionOp = "equals"
+    value: str | float | bool | None = None
+
+
 FormStatus = Literal["draft", "published", "closed"]
 
 
@@ -18,9 +41,21 @@ class FormField(BaseModel):
     # Donnée qui identifie une personne (nom, téléphone, numéro de carte) ou la concerne de près
     # (santé, statut) : absente de la synthèse et des exports, sauf demande explicite.
     personal: bool = False
+    # Bornes : valeur pour un nombre, nombre de caractères pour un texte.
+    min: float | None = None
+    max: float | None = None
+    # Toutes les conditions doivent être remplies pour que la question s'affiche.
+    show_if: list[Condition] = Field(default_factory=list, max_length=5)
 
     @model_validator(mode="after")
     def _options(self) -> "FormField":
+        if self.min is not None and self.max is not None and self.min > self.max:
+            raise ValueError(f"« {self.label} » : le minimum dépasse le maximum")
+        if self.type not in ("number", "integer", "text"):
+            self.min = self.max = None
+        if self.type == "note":
+            self.required = False
+            self.personal = False
         self.options = [o.strip() for o in self.options if o.strip()]
         if self.type in ("select", "multiselect"):
             if len(self.options) < 2:
@@ -36,6 +71,15 @@ def _unique(fields: list[FormField]) -> list[FormField]:
     keys = [f.key for f in fields]
     if len(set(keys)) != len(keys):
         raise ValueError("Deux questions ont la même clé")
+    # Une condition porte sur une question posée avant (pas sur elle-même ni une note).
+    earlier: dict[str, FormField] = {}
+    for field in fields:
+        for condition in field.show_if:
+            if condition.key not in earlier or earlier[condition.key].type == "note":
+                raise ValueError(
+                    f"« {field.label} » : la condition doit porter sur une question précédente"
+                )
+        earlier[field.key] = field
     return fields
 
 
@@ -118,6 +162,16 @@ class SubmissionOut(BaseModel):
     collected_at: datetime
     submitted_by: UUID | None
     submitter_name: str = ""
+    review_status: ReviewStatus = "pending"
+    review_comment: str = ""
+    reviewed_at: datetime | None = None
+    # Mêmes réponses qu'une autre réponse du formulaire : doublon probable, à vérifier.
+    possible_duplicate: bool = False
+
+
+class SubmissionReview(BaseModel):
+    status: ReviewStatus
+    comment: str = Field(default="", max_length=1000)
 
 
 class FieldSummary(BaseModel):

@@ -11,6 +11,7 @@ import {
   executionsApi,
   type FeedbackFilters,
   type IttStep,
+  type SubmissionFilters,
   myDayApi,
   notificationsApi,
   periodicApi,
@@ -278,10 +279,16 @@ export const formSummaryQuery = (orgId: string, projectId: string, formId: strin
     queryFn: () => formsApi.summary(orgId, projectId, formId),
   });
 
-export const submissionsQuery = (orgId: string, projectId: string, formId: string) =>
+export const submissionsQuery = (
+  orgId: string,
+  projectId: string,
+  formId: string,
+  filters: SubmissionFilters = {},
+) =>
   queryOptions({
-    queryKey: [...projectKey(orgId, projectId), "forms", formId, "submissions"],
-    queryFn: () => formsApi.submissions(orgId, projectId, formId),
+    queryKey: [...projectKey(orgId, projectId), "forms", formId, "submissions", filters],
+    queryFn: () => formsApi.submissions(orgId, projectId, formId, filters),
+    placeholderData: keepPreviousData,
   });
 
 export const catalogQuery = queryOptions({

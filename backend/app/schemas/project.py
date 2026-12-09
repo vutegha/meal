@@ -338,6 +338,53 @@ def _sorted_targets(targets: list[PeriodTarget] | None) -> list[PeriodTarget] | 
     return targets
 
 
+class FormRuleFilter(BaseModel):
+    key: str = Field(pattern=r"^[a-z0-9_]{1,40}$")
+    op: Literal["equals", "not_equals", "includes", "gt", "lt", "answered"] = "equals"
+    value: str | float | bool | None = None
+
+
+class FormRule(BaseModel):
+    """Valeur d'un indicateur calculée depuis les réponses d'un formulaire du projet.
+
+    - `count` : nombre de réponses (qui remplissent `where`, s'il est donné) ;
+    - `sum` : somme d'une question nombre (`field`) sur ces réponses.
+
+    `split_by` (question à choix ou oui/non) ventile la valeur dans la dimension `dimension`
+    de l'indicateur (ex. question « sexe » → dimension « Sexe »). Les réponses rejetées à la
+    revue ne comptent jamais ; `only_validated` écarte aussi celles encore à vérifier.
+    """
+
+    form_id: UUID
+    mode: Literal["count", "sum"] = "count"
+    field: str | None = Field(default=None, pattern=r"^[a-z0-9_]{1,40}$")
+    where: list[FormRuleFilter] = Field(default_factory=list, max_length=5)
+    split_by: str | None = Field(default=None, pattern=r"^[a-z0-9_]{1,40}$")
+    dimension: str | None = Field(default=None, max_length=60)
+    only_validated: bool = False
+
+    @model_validator(mode="after")
+    def check(self) -> Self:
+        if self.mode == "sum" and not self.field:
+            raise ValueError("Choisissez la question à additionner")
+        if bool(self.split_by) != bool(self.dimension):
+            raise ValueError("La ventilation demande une question et une dimension")
+        return self
+
+
+class FormProposal(BaseModel):
+    """Valeur proposée pour une période à partir du formulaire, à vérifier avant d'enregistrer."""
+
+    form_id: UUID
+    form_title: str
+    value: Decimal
+    breakdown: dict[str, dict[str, Decimal]] = {}
+    submissions: int
+    # Réponses comptées mais pas encore validées à la revue.
+    pending: int
+    source: str
+
+
 class IndicatorIn(BaseModel):
     node_id: UUID
     code: str = Field(default="", max_length=40)
@@ -353,6 +400,7 @@ class IndicatorIn(BaseModel):
     frequency: str = Field(default="", max_length=40)
     owner_id: UUID | None = None
     period_targets: list[PeriodTarget] = Field(default=[], max_length=60)
+    form_rule: FormRule | None = None
 
     _targets = field_validator("period_targets")(_sorted_targets)
 
@@ -372,6 +420,7 @@ class IndicatorUpdate(BaseModel):
     frequency: str | None = Field(default=None, max_length=40)
     owner_id: UUID | None = None
     period_targets: list[PeriodTarget] | None = Field(default=None, max_length=60)
+    form_rule: FormRule | None = None
 
     _targets = field_validator("period_targets")(_sorted_targets)
 
@@ -391,6 +440,7 @@ class IndicatorOut(ORMModel):
     collection_method: str
     frequency: str
     owner_id: UUID | None
+    form_rule: FormRule | None = None
     achieved: Decimal | None = None
     achievement_rate: float | None = None
     # Cibles intermédiaires avec la valeur atteinte sur chaque période.

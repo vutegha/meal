@@ -7,6 +7,8 @@ import { Badge, Button, Card, ErrorText, Field, Select } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
 import {
   type CollectionForm,
+  type Condition,
+  type ConditionOp,
   download,
   FIELD_TYPES,
   type FieldSummary,
@@ -14,6 +16,9 @@ import {
   type FormField,
   type FormInput,
   type FormStatus,
+  type GeoPoint,
+  type ReviewStatus,
+  type Submission,
 } from "@/lib/api";
 import { flattenTree } from "@/lib/format";
 import {
@@ -21,6 +26,7 @@ import {
   type Draft,
   emptyDraft,
   formatAnswer,
+  isVisible,
   toAnswers,
   withKeys,
   withOptions,
@@ -56,16 +62,119 @@ function useActivities(orgId: string, projectId: string) {
 
 // --- Conception ---------------------------------------------------------------------------
 
+const NUMERIC = new Set<FieldType>(["number", "integer"]);
+
+function ConditionEditor({
+  field,
+  earlier,
+  onChange,
+}: {
+  field: FormField;
+  earlier: FormField[];
+  onChange: (patch: Partial<FormField>) => void;
+}) {
+  const { t } = useTranslation();
+  const candidates = earlier.filter((f) => f.type !== "note");
+  const condition = field.show_if?.[0];
+  const target = candidates.find((f) => f.key === condition?.key);
+  if (!candidates.length) return null;
+  const set = (patch: Partial<Condition>) =>
+    onChange({
+      show_if: [{ key: "", op: "equals", value: null, ...condition, ...patch } as Condition],
+    });
+  const choices =
+    target?.type === "yesno"
+      ? [
+          [t("forms.yes"), true],
+          [t("forms.no"), false],
+        ]
+      : (target?.options ?? []).map((o) => [o, o]);
+  return (
+    <div className="grid gap-2 rounded bg-slate-50 p-2 sm:grid-cols-3">
+      <Select
+        label={t("forms.showIf")}
+        value={condition?.key ?? ""}
+        onChange={(e) =>
+          e.target.value
+            ? set({ key: e.target.value, value: null, op: "equals" })
+            : onChange({ show_if: [] })
+        }
+      >
+        <option value="">{t("forms.always")}</option>
+        {candidates.map((f) => (
+          <option key={f.key} value={f.key}>
+            {f.label || f.key}
+          </option>
+        ))}
+      </Select>
+      {condition && target && (
+        <>
+          <Select
+            label={t("forms.operator")}
+            value={condition.op}
+            onChange={(e) => set({ op: e.target.value as ConditionOp })}
+          >
+            {(
+              [
+                "equals",
+                "not_equals",
+                ...(target.type === "multiselect" ? ["includes"] : []),
+                ...(NUMERIC.has(target.type) ? ["gt", "lt"] : []),
+                "answered",
+              ] as ConditionOp[]
+            ).map((op) => (
+              <option key={op} value={op}>
+                {t(`forms.ops.${op}`)}
+              </option>
+            ))}
+          </Select>
+          {condition.op !== "answered" &&
+            (choices.length ? (
+              <Select
+                label={t("forms.conditionValue")}
+                value={String(condition.value ?? "")}
+                onChange={(e) => {
+                  const picked = choices.find(([, v]) => String(v) === e.target.value);
+                  set({ value: picked ? (picked[1] as string | boolean) : null });
+                }}
+              >
+                <option value="">–</option>
+                {choices.map(([label, value]) => (
+                  <option key={String(value)} value={String(value)}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+            ) : (
+              <Field
+                label={t("forms.conditionValue")}
+                type={NUMERIC.has(target.type) ? "number" : "text"}
+                value={String(condition.value ?? "")}
+                onChange={(e) =>
+                  set({
+                    value: NUMERIC.has(target.type) ? Number(e.target.value) : e.target.value,
+                  })
+                }
+              />
+            ))}
+        </>
+      )}
+    </div>
+  );
+}
+
 function FieldEditor({
   field,
   index,
   count,
   locked,
+  earlier,
   onChange,
   onMove,
   onRemove,
 }: {
   field: FormField;
+  earlier: FormField[];
   index: number;
   count: number;
   locked: boolean;
@@ -117,10 +226,27 @@ function FieldEditor({
         </label>
       )}
       <Field
-        label={t("forms.hint")}
+        label={t(field.type === "note" ? "forms.noteText" : "forms.hint")}
         value={field.hint}
         onChange={(e) => onChange({ hint: e.target.value })}
       />
+      {(NUMERIC.has(field.type) || field.type === "text") && (
+        <div className="grid grid-cols-2 gap-2 sm:w-80">
+          {(["min", "max"] as const).map((bound) => (
+            <Field
+              key={bound}
+              label={t(field.type === "text" ? `forms.${bound}Length` : `forms.${bound}Value`)}
+              type="number"
+              step="any"
+              value={field[bound] ?? ""}
+              onChange={(e) =>
+                onChange({ [bound]: e.target.value === "" ? null : Number(e.target.value) })
+              }
+            />
+          ))}
+        </div>
+      )}
+      <ConditionEditor field={field} earlier={earlier} onChange={onChange} />
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <label className="flex items-center gap-2">
           <input
@@ -267,6 +393,7 @@ function FormBuilder({
           field={field}
           index={index}
           count={draft.fields.length}
+          earlier={draft.fields.slice(0, index)}
           locked={locked}
           onChange={(patch) =>
             setFields(
@@ -329,6 +456,50 @@ function AnswerInput({
     </>
   );
   const hint = field.hint && <p className="text-xs font-normal text-slate-500">{field.hint}</p>;
+  if (field.type === "note")
+    return (
+      <div className="rounded-md border-l-4 border-brand-300 bg-brand-50 px-3 py-2 text-sm">
+        <p className="font-medium">{field.label}</p>
+        {field.hint && <p className="whitespace-pre-line text-slate-600">{field.hint}</p>}
+      </div>
+    );
+  if (field.type === "geopoint") {
+    const point = value as GeoPoint | null;
+    return (
+      <fieldset className="space-y-1">
+        <legend className="text-sm font-medium text-slate-700">{legend}</legend>
+        {hint}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() =>
+              navigator.geolocation.getCurrentPosition(
+                ({ coords }) =>
+                  onChange({
+                    latitude: Number(coords.latitude.toFixed(6)),
+                    longitude: Number(coords.longitude.toFixed(6)),
+                  }),
+                () => onChange(null),
+                { enableHighAccuracy: true, timeout: 15_000 },
+              )
+            }
+          >
+            📍 {point ? `${point.latitude}, ${point.longitude}` : t("forms.capturePosition")}
+          </Button>
+          {point && (
+            <button
+              type="button"
+              className="text-xs text-slate-500 hover:underline"
+              onClick={() => onChange(null)}
+            >
+              {t("common.remove")}
+            </button>
+          )}
+        </div>
+      </fieldset>
+    );
+  }
   if (field.type === "yesno" || field.type === "select" || field.type === "multiselect") {
     const choices: [string, Draft][] =
       field.type === "yesno"
@@ -369,12 +540,14 @@ function AnswerInput({
       </fieldset>
     );
   }
+  const bounds = { min: field.min ?? undefined, max: field.max ?? undefined };
   const input = {
-    text: { type: "text" },
-    number: { type: "number", step: "any" },
-    integer: { type: "number", step: 1 },
+    text: { type: "text", minLength: bounds.min, maxLength: bounds.max },
+    number: { type: "number", step: "any", ...bounds },
+    integer: { type: "number", step: 1, ...bounds },
     date: { type: "date" },
-  }[field.type];
+    time: { type: "time" },
+  }[field.type as "text" | "number" | "integer" | "date" | "time"];
   return (
     <label className="block space-y-1 text-sm font-medium text-slate-700">
       <span>{legend}</span>
@@ -445,10 +618,16 @@ function FillForm({
       onDone(result.offline ? "queued" : "sent");
     },
   });
+  // Réponses déjà données : elles décident des questions affichées (conditions).
+  const answersSoFar = toAnswers(form.fields, drafts);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const missing = form.fields.find(
-      (f) => f.type === "multiselect" && f.required && !(drafts[f.key] as string[]).length,
+      (f) =>
+        isVisible(f, answersSoFar) &&
+        f.required &&
+        ((f.type === "multiselect" && !(drafts[f.key] as string[]).length) ||
+          (f.type === "geopoint" && !drafts[f.key])),
     );
     if (missing) return setError(t("forms.requiredMissing", { label: missing.label }));
     setError("");
@@ -460,14 +639,16 @@ function FillForm({
       {form.description && (
         <p className="text-sm whitespace-pre-line text-slate-600">{form.description}</p>
       )}
-      {form.fields.map((field) => (
-        <AnswerInput
-          key={field.key}
-          field={field}
-          value={drafts[field.key]}
-          onChange={(value) => setDrafts({ ...drafts, [field.key]: value })}
-        />
-      ))}
+      {form.fields
+        .filter((field) => isVisible(field, answersSoFar))
+        .map((field) => (
+          <AnswerInput
+            key={field.key}
+            field={field}
+            value={drafts[field.key]}
+            onChange={(value) => setDrafts({ ...drafts, [field.key]: value })}
+          />
+        ))}
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-0 flex-1">
           <Field
@@ -555,6 +736,89 @@ function SummaryItem({ field, total }: { field: FieldSummary; total: number }) {
   );
 }
 
+const REVIEW_TONES = { pending: "neutral", validated: "success", rejected: "danger" } as const;
+
+function ReviewCell({
+  orgId,
+  projectId,
+  form,
+  submission,
+}: {
+  orgId: string;
+  projectId: string;
+  form: CollectionForm;
+  submission: Submission;
+}) {
+  const { t } = useTranslation();
+  const invalidate = useInvalidateProject(orgId, projectId);
+  const [rejecting, setRejecting] = useState(false);
+  const [comment, setComment] = useState("");
+  const review = useMutation({
+    mutationFn: (body: { status: ReviewStatus; comment: string }) =>
+      formsApi.review(orgId, projectId, form.id, submission.id, body),
+    onSuccess: async () => {
+      setRejecting(false);
+      await invalidate();
+    },
+  });
+  return (
+    <div className="min-w-40 space-y-1">
+      <div className="flex flex-wrap items-center gap-1">
+        <Badge tone={REVIEW_TONES[submission.review_status]}>
+          {t(`forms.review.${submission.review_status}`)}
+        </Badge>
+        {submission.possible_duplicate && (
+          <Badge tone="warning" title={t("forms.duplicateHint")}>
+            {t("forms.duplicate")}
+          </Badge>
+        )}
+      </div>
+      {submission.review_comment && (
+        <p className="text-slate-500 italic">{submission.review_comment}</p>
+      )}
+      {rejecting ? (
+        <form
+          className="flex gap-1"
+          onSubmit={(e) => {
+            e.preventDefault();
+            review.mutate({ status: "rejected", comment });
+          }}
+        >
+          <input
+            aria-label={t("forms.rejectReason")}
+            placeholder={t("forms.rejectReason")}
+            required
+            className="w-32 rounded border border-slate-300 px-1 py-0.5"
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+          />
+          <button className="text-red-700 hover:underline" disabled={review.isPending}>
+            {t("forms.reject")}
+          </button>
+        </form>
+      ) : (
+        <div className="flex gap-2">
+          {submission.review_status !== "validated" && (
+            <button
+              className="text-emerald-700 hover:underline"
+              disabled={review.isPending}
+              onClick={() => review.mutate({ status: "validated", comment: "" })}
+            >
+              {t("forms.validate")}
+            </button>
+          )}
+          {submission.review_status !== "rejected" && (
+            <button className="text-red-700 hover:underline" onClick={() => setRejecting(true)}>
+              {t("forms.reject")}
+            </button>
+          )}
+        </div>
+      )}
+      <ErrorText error={review.error} />
+    </div>
+  );
+}
+
 function Submissions({
   orgId,
   projectId,
@@ -567,7 +831,15 @@ function Submissions({
   const { t, i18n } = useTranslation();
   const { role } = useCurrentOrg();
   const invalidate = useInvalidateProject(orgId, projectId);
-  const submissions = useQuery(submissionsQuery(orgId, projectId, form.id));
+  const [filter, setFilter] = useState<"" | ReviewStatus | "duplicates">("");
+  const [limit, setLimit] = useState(100);
+  const submissions = useQuery(
+    submissionsQuery(orgId, projectId, form.id, {
+      review: filter === "duplicates" ? "" : filter,
+      duplicates: filter === "duplicates",
+      limit,
+    }),
+  );
   const remove = useMutation({
     mutationFn: (id: string) => formsApi.removeSubmission(orgId, projectId, form.id, id),
     onSuccess: invalidate,
@@ -577,53 +849,91 @@ function Submissions({
     timeStyle: "short",
   });
   const yesNo = { yes: t("forms.yes"), no: t("forms.no") };
-  if (!submissions.data?.length) return <ErrorText error={submissions.error} />;
+  const fields = form.fields.filter((f) => f.type !== "note");
+  const items = submissions.data?.items ?? [];
+  const total = submissions.data?.total ?? 0;
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-xs">
-        <thead className="text-slate-500">
-          <tr>
-            <th className="py-1 pr-3">{t("forms.collectedAt")}</th>
-            <th className="py-1 pr-3">{t("forms.collectedBy")}</th>
-            <th className="py-1 pr-3">{t("execution.location")}</th>
-            {form.fields.map((field) => (
-              <th key={field.key} className="py-1 pr-3">
-                {field.label}
-              </th>
-            ))}
-            <th />
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-100">
-          {submissions.data.map((submission) => (
-            <tr key={submission.id}>
-              <td className="py-1 pr-3 whitespace-nowrap">
-                {dates.format(new Date(submission.collected_at))}
-              </td>
-              <td className="py-1 pr-3">{submission.submitter_name}</td>
-              <td className="py-1 pr-3">{submission.location}</td>
-              {form.fields.map((field) => (
-                <td key={field.key} className="py-1 pr-3">
-                  {formatAnswer(submission.answers[field.key], yesNo, i18n.language)}
-                </td>
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-end gap-3">
+        <Select
+          label={t("forms.reviewFilter")}
+          value={filter}
+          onChange={(e) => setFilter(e.target.value as typeof filter)}
+        >
+          <option value="">{t("forms.allResponses")}</option>
+          <option value="pending">{t("forms.review.pending")}</option>
+          <option value="validated">{t("forms.review.validated")}</option>
+          <option value="rejected">{t("forms.review.rejected")}</option>
+          <option value="duplicates">{t("forms.duplicates")}</option>
+        </Select>
+        <p className="text-xs text-slate-500">{t("forms.shown", { shown: items.length, total })}</p>
+      </div>
+      <ErrorText error={submissions.error} />
+      {items.length > 0 && (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="text-slate-500">
+              <tr>
+                <th className="py-1 pr-3">{t("forms.collectedAt")}</th>
+                <th className="py-1 pr-3">{t("forms.collectedBy")}</th>
+                <th className="py-1 pr-3">{t("forms.reviewColumn")}</th>
+                <th className="py-1 pr-3">{t("execution.location")}</th>
+                {fields.map((field) => (
+                  <th key={field.key} className="py-1 pr-3">
+                    {field.label}
+                  </th>
+                ))}
+                <th />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {items.map((submission) => (
+                <tr
+                  key={submission.id}
+                  className={`align-top ${submission.review_status === "rejected" ? "text-slate-400" : ""}`}
+                >
+                  <td className="py-1 pr-3 whitespace-nowrap">
+                    {dates.format(new Date(submission.collected_at))}
+                  </td>
+                  <td className="py-1 pr-3">{submission.submitter_name}</td>
+                  <td className="py-1 pr-3">
+                    <ReviewCell
+                      orgId={orgId}
+                      projectId={projectId}
+                      form={form}
+                      submission={submission}
+                    />
+                  </td>
+                  <td className="py-1 pr-3">{submission.location}</td>
+                  {fields.map((field) => (
+                    <td key={field.key} className="py-1 pr-3">
+                      {formatAnswer(submission.answers[field.key], yesNo, i18n.language)}
+                    </td>
+                  ))}
+                  <td className="py-1">
+                    {permissions.manageProjects(role) && (
+                      <button
+                        className="text-red-700 hover:underline"
+                        onClick={() => {
+                          if (window.confirm(t("forms.confirmDeleteSubmission")))
+                            remove.mutate(submission.id);
+                        }}
+                      >
+                        {t("logframe.delete")}
+                      </button>
+                    )}
+                  </td>
+                </tr>
               ))}
-              <td className="py-1">
-                {permissions.manageProjects(role) && (
-                  <button
-                    className="text-red-700 hover:underline"
-                    onClick={() => {
-                      if (window.confirm(t("forms.confirmDeleteSubmission")))
-                        remove.mutate(submission.id);
-                    }}
-                  >
-                    {t("logframe.delete")}
-                  </button>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+            </tbody>
+          </table>
+        </div>
+      )}
+      {items.length < total && (
+        <Button variant="ghost" onClick={() => setLimit(Math.min(limit + 100, 500))}>
+          {t("forms.showMore")}
+        </Button>
+      )}
     </div>
   );
 }
