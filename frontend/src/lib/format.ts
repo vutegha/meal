@@ -29,3 +29,9 @@ export function formatDate(value: string, language = "fr"): string {
     new Date(year, month - 1, day),
   );
 }
+
+export function formatDateTime(value: string, language = "fr"): string {
+  return new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" }).format(
+    new Date(value),
+  );
+}

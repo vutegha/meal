@@ -9,7 +9,7 @@ from datetime import UTC, date, datetime
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Query, Response, status
+from fastapi import APIRouter, HTTPException, Query, Response, UploadFile, status
 from openpyxl import Workbook
 from sqlalchemy import func, select
 
@@ -19,20 +19,24 @@ from app.api.projects import Collector, Planner, ProjectAdmin, _log
 from app.documents.spreadsheet import save_as_text
 from app.i18n import tr
 from app.llm.client import LLMError
-from app.models import CollectionForm, FormSubmission, Project, User
+from app.models import CollectionForm, FormSubmission, Organization, Project, User
 from app.schemas.form import (
     FormField,
     FormGenerateIn,
+    FormImport,
     FormIn,
     FormOut,
     FormSummary,
     FormUpdate,
+    KoboAsset,
+    KoboImportIn,
+    KoboPullOut,
     ReviewStatus,
     SubmissionIn,
     SubmissionOut,
     SubmissionReview,
 )
-from app.services import form_generation
+from app.services import form_generation, kobo, xlsform
 from app.services import forms as forms_svc
 from app.services import projects as svc
 from app.services.export import _sheet, _wrap
@@ -160,6 +164,149 @@ async def generate_form(
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
 
 
+# --- XLSForm et KoboToolbox --------------------------------------------------------------------
+
+
+async def kobo_client(session: SessionDep, org_id: UUID) -> kobo.Client:
+    org = await session.get_one(Organization, org_id)
+    if not (org.kobo_server and org.kobo_token):
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "Connectez d'abord KoboToolbox (Organisation > Réglages de l'espace)",
+        )
+    return kobo.Client(org.kobo_server, org.kobo_token)
+
+
+def _imported(result: xlsform.Imported, uid: str = "") -> FormImport:
+    form = result.form.model_copy(update={"kobo_asset_uid": uid})
+    return FormImport(form=form, warnings=result.warnings)
+
+
+@router.post("/import/xlsform", response_model=FormImport, dependencies=[plan_feature("forms")])
+async def import_xlsform(
+    org_id: UUID, project_id: UUID, file: UploadFile, _: Planner, session: SessionDep
+) -> FormImport:
+    """Convertit un fichier XLSForm (ODK, KoboToolbox). Rien n'est enregistré : le formulaire
+    s'ouvre dans l'éditeur, avec ce qui n'a pas pu être repris."""
+    await svc.get_project(session, org_id, project_id)
+    data = await file.read(xlsform.MAX_BYTES + 1)
+    try:
+        result = await asyncio.to_thread(xlsform.from_xlsx, data, file.filename or "")
+    except xlsform.XlsFormError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    return _imported(result)
+
+
+@router.get("/kobo/assets", response_model=list[KoboAsset], dependencies=[plan_feature("forms")])
+async def kobo_assets(
+    org_id: UUID, project_id: UUID, _: Planner, session: SessionDep
+) -> list[dict[str, Any]]:
+    await svc.get_project(session, org_id, project_id)
+    client = await kobo_client(session, org_id)
+    try:
+        return await client.assets()
+    except kobo.KoboError as exc:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(exc)) from exc
+
+
+@router.post("/import/kobo", response_model=FormImport, dependencies=[plan_feature("forms")])
+async def import_kobo(
+    org_id: UUID, project_id: UUID, body: KoboImportIn, _: Planner, session: SessionDep
+) -> FormImport:
+    await svc.get_project(session, org_id, project_id)
+    client = await kobo_client(session, org_id)
+    try:
+        result = await client.form(body.asset_uid)
+    except kobo.KoboError as exc:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(exc)) from exc
+    except xlsform.XlsFormError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    return _imported(result, body.asset_uid)
+
+
+@router.post(
+    "/{form_id}/kobo/pull", response_model=KoboPullOut, dependencies=[plan_feature("forms")]
+)
+async def kobo_pull(
+    org_id: UUID, project_id: UUID, form_id: UUID, member: Planner, session: SessionDep
+) -> KoboPullOut:
+    """Récupère les réponses du formulaire KoboToolbox d'origine. Une réponse déjà récupérée
+    n'est pas reprise ; une réponse qui ne passe pas les contrôles est comptée et expliquée."""
+    project = await svc.get_project(session, org_id, project_id)
+    form = await _get(session, project, form_id)
+    if not form.kobo_asset_uid:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Ce formulaire n'est pas relié à KoboToolbox")
+    client = await kobo_client(session, org_id)
+    try:
+        imported = await client.form(form.kobo_asset_uid)
+        records = await client.records(form.kobo_asset_uid)
+    except kobo.KoboError as exc:
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, str(exc)) from exc
+    except xlsform.XlsFormError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    fields = _fields(form)
+    converted: list[kobo.Converted] = []
+    errors: list[str] = []
+    rejected = 0
+    for record in records:
+        try:
+            converted.append(kobo.convert_record(record, fields, imported, form.id))
+        except forms_svc.InvalidAnswers as exc:
+            rejected += 1
+            if len(errors) < 10:
+                errors.append(f"{record.get('_id', '?')} : {exc}")
+    ids = [c.client_uuid for c in converted]
+    existing: set[UUID] = set()
+    for start in range(0, len(ids), 1000):
+        rows = await session.scalars(
+            select(FormSubmission.client_uuid).where(
+                FormSubmission.client_uuid.in_(ids[start : start + 1000])
+            )
+        )
+        existing.update(u for u in rows if u is not None)
+    added = 0
+    for item in converted:
+        if item.client_uuid in existing:
+            continue
+        existing.add(item.client_uuid)
+        extra: dict[str, Any] = {}
+        if item.collected_at is not None:
+            extra["collected_at"] = item.collected_at
+        session.add(
+            FormSubmission(
+                organization_id=org_id,
+                project_id=project.id,
+                form_id=form.id,
+                answers=item.answers,
+                form_version=form.version,
+                latitude=item.latitude,
+                longitude=item.longitude,
+                client_uuid=item.client_uuid,
+                location="KoboToolbox",
+                submitted_by=member.user_id,
+                **extra,
+            )
+        )
+        added += 1
+    form.kobo_pulled_at = datetime.now(UTC)
+    _log(
+        session,
+        member,
+        "form.kobo_pulled",
+        "form",
+        form.id,
+        {"added": added, "rejected": rejected, "asset": form.kobo_asset_uid},
+    )
+    await session.commit()
+    return KoboPullOut(
+        added=added,
+        already=len(converted) - added,
+        rejected=rejected,
+        errors=errors,
+        pulled_at=form.kobo_pulled_at,
+    )
+
+
 @router.get("/{form_id}", response_model=FormOut)
 async def get_form(
     org_id: UUID, project_id: UUID, form_id: UUID, _: Collector, session: SessionDep
@@ -212,6 +359,8 @@ async def update_form(
         new_version = True
     if "activity_id" in data:
         await _check_activity(session, project, body.activity_id)
+    if data.get("kobo_asset_uid", "") is None:
+        data.pop("kobo_asset_uid")
     for key, value in data.items():
         setattr(form, key, value)
     _log(

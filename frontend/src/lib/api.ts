@@ -2134,9 +2134,68 @@ export interface CollectionForm {
   submissions: number;
   /** Version des questions : augmente quand elles changent après les premières réponses. */
   version: number;
+  /** Formulaire KoboToolbox d'origine (vide sinon) et dernière récupération de ses réponses. */
+  kobo_asset_uid: string;
+  kobo_pulled_at: string | null;
 }
 
-export type FormInput = Pick<CollectionForm, "title" | "description" | "activity_id" | "fields">;
+export type FormInput = Pick<CollectionForm, "title" | "description" | "activity_id" | "fields"> & {
+  kobo_asset_uid?: string;
+};
+
+/** Formulaire converti depuis un XLSForm ou KoboToolbox, avec ce qui n'a pas pu être repris. */
+export interface FormImport {
+  form: FormInput;
+  warnings: string[];
+}
+
+export interface KoboAsset {
+  uid: string;
+  name: string;
+  deployed: boolean;
+  submissions: number;
+}
+
+export interface KoboPull {
+  added: number;
+  already: number;
+  rejected: number;
+  errors: string[];
+  pulled_at: string;
+}
+
+export interface KoboSettings {
+  server: string;
+  token_set: boolean;
+}
+
+export const KOBO_SERVERS = ["https://kf.kobotoolbox.org", "https://eu.kobotoolbox.org"] as const;
+
+export const koboApi = {
+  settings: (orgId: string) => request<KoboSettings>(`/orgs/${orgId}/kobo`),
+  connect: (orgId: string, body: { server: string; token: string }) =>
+    request<KoboSettings>(`/orgs/${orgId}/kobo`, json("PUT", body)),
+  disconnect: (orgId: string) => request<void>(`/orgs/${orgId}/kobo`, { method: "DELETE" }),
+  assets: (orgId: string, projectId: string) =>
+    request<KoboAsset[]>(`${project(orgId, projectId)}/forms/kobo/assets`),
+  importForm: (orgId: string, projectId: string, assetUid: string) =>
+    request<FormImport>(
+      `${project(orgId, projectId)}/forms/import/kobo`,
+      json("POST", { asset_uid: assetUid }),
+    ),
+  importXlsForm: (orgId: string, projectId: string, file: File) => {
+    const body = new FormData();
+    body.append("file", file);
+    return request<FormImport>(`${project(orgId, projectId)}/forms/import/xlsform`, {
+      method: "POST",
+      body,
+    });
+  },
+  pull: (orgId: string, projectId: string, formId: string) =>
+    request<KoboPull>(`${project(orgId, projectId)}/forms/${formId}/kobo/pull`, {
+      method: "POST",
+    }),
+};
 
 export interface SubmissionInput {
   answers: Record<string, AnswerValue>;

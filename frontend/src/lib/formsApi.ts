@@ -42,7 +42,10 @@ export const formsApi = {
     ) as Promise<FormInput>,
   create: (orgId: string, projectId: string, body: FormInput) =>
     unwrap(
-      client.POST(FORMS, { params: { path: at(orgId, projectId) }, body }),
+      client.POST(FORMS, {
+        params: { path: at(orgId, projectId) },
+        body: { ...body, kobo_asset_uid: body.kobo_asset_uid ?? "" },
+      }),
     ) as Promise<CollectionForm>,
   update: (
     orgId: string,

@@ -1873,6 +1873,28 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/kobo": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Kobo */
+    get: operations["get_kobo_api_v1_orgs__org_id__kobo_get"];
+    /**
+     * Set Kobo
+     * @description Enregistre le serveur et le jeton personnel KoboToolbox après un essai de connexion.
+     */
+    put: operations["set_kobo_api_v1_orgs__org_id__kobo_put"];
+    post?: never;
+    /** Delete Kobo */
+    delete: operations["delete_kobo_api_v1_orgs__org_id__kobo_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/lessons": {
     parameters: {
       query?: never;
@@ -3095,6 +3117,61 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/forms/import/kobo": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Import Kobo */
+    post: operations["import_kobo_api_v1_orgs__org_id__projects__project_id__forms_import_kobo_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/forms/import/xlsform": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Import Xlsform
+     * @description Convertit un fichier XLSForm (ODK, KoboToolbox). Rien n'est enregistré : le formulaire
+     *     s'ouvre dans l'éditeur, avec ce qui n'a pas pu être repris.
+     */
+    post: operations["import_xlsform_api_v1_orgs__org_id__projects__project_id__forms_import_xlsform_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/forms/kobo/assets": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Kobo Assets */
+    get: operations["kobo_assets_api_v1_orgs__org_id__projects__project_id__forms_kobo_assets_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/forms/{form_id}": {
     parameters: {
       query?: never;
@@ -3125,6 +3202,27 @@ export interface paths {
     get: operations["export_submissions_api_v1_orgs__org_id__projects__project_id__forms__form_id__export_xlsx_get"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/forms/{form_id}/kobo/pull": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Kobo Pull
+     * @description Récupère les réponses du formulaire KoboToolbox d'origine. Une réponse déjà récupérée
+     *     n'est pas reprise ; une réponse qui ne passe pas les contrôles est comptée et expliquée.
+     */
+    post: operations["kobo_pull_api_v1_orgs__org_id__projects__project_id__forms__form_id__kobo_pull_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -5516,6 +5614,11 @@ export interface components {
        */
       kind: "tor" | "report" | "periodic";
     };
+    /** Body_import_xlsform_api_v1_orgs__org_id__projects__project_id__forms_import_xlsform_post */
+    Body_import_xlsform_api_v1_orgs__org_id__projects__project_id__forms_import_xlsform_post: {
+      /** File */
+      file: string;
+    };
     /** Body_upload_document_api_v1_orgs__org_id__projects__project_id__documents_post */
     Body_upload_document_api_v1_orgs__org_id__projects__project_id__documents_post: {
       /** File */
@@ -7176,6 +7279,15 @@ export interface components {
       /** Request */
       request: string;
     };
+    /**
+     * FormImport
+     * @description Formulaire converti (XLSForm ou KoboToolbox), à relire avant de l'enregistrer.
+     */
+    FormImport: {
+      form: components["schemas"]["FormIn"];
+      /** Warnings */
+      warnings?: string[];
+    };
     /** FormIn */
     FormIn: {
       /** Activity Id */
@@ -7187,6 +7299,11 @@ export interface components {
       description: string;
       /** Fields */
       fields: components["schemas"]["FormField"][];
+      /**
+       * Kobo Asset Uid
+       * @default
+       */
+      kobo_asset_uid: string;
       /** Title */
       title: string;
     };
@@ -7208,6 +7325,13 @@ export interface components {
        * Format: uuid
        */
       id: string;
+      /**
+       * Kobo Asset Uid
+       * @default
+       */
+      kobo_asset_uid: string;
+      /** Kobo Pulled At */
+      kobo_pulled_at?: string | null;
       /**
        * Project Id
        * Format: uuid
@@ -7326,6 +7450,8 @@ export interface components {
       description?: string | null;
       /** Fields */
       fields?: components["schemas"]["FormField"][] | null;
+      /** Kobo Asset Uid */
+      kobo_asset_uid?: string | null;
       /** Status */
       status?: ("draft" | "published" | "closed") | null;
       /** Title */
@@ -8177,6 +8303,58 @@ export interface components {
       title?: string | null;
       /** Use As */
       use_as?: ("context" | "model") | null;
+    };
+    /** KoboAsset */
+    KoboAsset: {
+      /** Deployed */
+      deployed: boolean;
+      /** Name */
+      name: string;
+      /** Submissions */
+      submissions: number;
+      /** Uid */
+      uid: string;
+    };
+    /** KoboImportIn */
+    KoboImportIn: {
+      /** Asset Uid */
+      asset_uid: string;
+    };
+    /** KoboPullOut */
+    KoboPullOut: {
+      /** Added */
+      added: number;
+      /** Already */
+      already: number;
+      /** Errors */
+      errors?: string[];
+      /**
+       * Pulled At
+       * Format: date-time
+       */
+      pulled_at: string;
+      /** Rejected */
+      rejected: number;
+    };
+    /** KoboSettingsIn */
+    KoboSettingsIn: {
+      /** Server */
+      server: string;
+      /** Token */
+      token: string;
+    };
+    /** KoboSettingsOut */
+    KoboSettingsOut: {
+      /**
+       * Server
+       * @default
+       */
+      server: string;
+      /**
+       * Token Set
+       * @default false
+       */
+      token_set: boolean;
     };
     /** LateIndicator */
     LateIndicator: {
@@ -15335,6 +15513,101 @@ export interface operations {
       };
     };
   };
+  get_kobo_api_v1_orgs__org_id__kobo_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["KoboSettingsOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  set_kobo_api_v1_orgs__org_id__kobo_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["KoboSettingsIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["KoboSettingsOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_kobo_api_v1_orgs__org_id__kobo_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   list_org_lessons_api_v1_orgs__org_id__lessons_get: {
     parameters: {
       query?: {
@@ -18399,6 +18672,110 @@ export interface operations {
       };
     };
   };
+  import_kobo_api_v1_orgs__org_id__projects__project_id__forms_import_kobo_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["KoboImportIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormImport"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  import_xlsform_api_v1_orgs__org_id__projects__project_id__forms_import_xlsform_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_import_xlsform_api_v1_orgs__org_id__projects__project_id__forms_import_xlsform_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormImport"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  kobo_assets_api_v1_orgs__org_id__projects__project_id__forms_kobo_assets_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["KoboAsset"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   get_form_api_v1_orgs__org_id__projects__project_id__forms__form_id__get: {
     parameters: {
       query?: never;
@@ -18522,6 +18899,39 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  kobo_pull_api_v1_orgs__org_id__projects__project_id__forms__form_id__kobo_pull_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        form_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["KoboPullOut"];
+        };
       };
       /** @description Validation Error */
       422: {

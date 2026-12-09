@@ -22,8 +22,9 @@ from app.api.deps import AnyMember, OrgAdmin, SessionDep
 from app.api.organizations import added_out, invite_member
 from app.i18n import tr, translate_message
 from app.models import Organization, Role
+from app.schemas.form import KoboSettingsIn, KoboSettingsOut
 from app.schemas.profile import ImportOut, ImportRow, OrgSettingsOut, OrgSettingsUpdate
-from app.services import audit, invoicing
+from app.services import audit, invoicing, kobo
 
 router = APIRouter(prefix="/orgs/{org_id}", tags=["organizations"])
 
@@ -86,6 +87,56 @@ async def update_settings(
     await session.commit()
     await session.refresh(org)
     return org
+
+
+# --- KoboToolbox -----------------------------------------------------------------------------
+
+
+@router.get("/kobo", response_model=KoboSettingsOut)
+async def get_kobo(org_id: UUID, _: OrgAdmin, session: SessionDep) -> KoboSettingsOut:
+    org = await session.get_one(Organization, org_id)
+    return KoboSettingsOut(server=org.kobo_server, token_set=bool(org.kobo_token))
+
+
+@router.put("/kobo", response_model=KoboSettingsOut)
+async def set_kobo(
+    org_id: UUID, body: KoboSettingsIn, admin: OrgAdmin, session: SessionDep
+) -> KoboSettingsOut:
+    """Enregistre le serveur et le jeton personnel KoboToolbox après un essai de connexion."""
+    try:
+        server = kobo.normalize_server(body.server)
+        await kobo.Client(server, body.token.strip()).assets()
+    except kobo.KoboError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    org = await session.get_one(Organization, org_id)
+    org.kobo_server, org.kobo_token = server, body.token.strip()
+    audit.record(
+        session,
+        organization_id=org_id,
+        actor_id=admin.user_id,
+        action="organization.kobo_connected",
+        entity_type="organization",
+        entity_id=org_id,
+        data={"server": server},
+    )
+    await session.commit()
+    return KoboSettingsOut(server=server, token_set=True)
+
+
+@router.delete("/kobo", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_kobo(org_id: UUID, admin: OrgAdmin, session: SessionDep) -> None:
+    org = await session.get_one(Organization, org_id)
+    org.kobo_server, org.kobo_token = "", ""
+    audit.record(
+        session,
+        organization_id=org_id,
+        actor_id=admin.user_id,
+        action="organization.kobo_disconnected",
+        entity_type="organization",
+        entity_id=org_id,
+        data={},
+    )
+    await session.commit()
 
 
 # --- Logo -------------------------------------------------------------------------------------

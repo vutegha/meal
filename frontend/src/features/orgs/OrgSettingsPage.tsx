@@ -3,7 +3,7 @@ import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button, Card, ErrorText, Field, PageHeader, Select } from "@/components/ui";
-import { type OrgSettings, orgSettingsApi } from "@/lib/api";
+import { KOBO_SERVERS, koboApi, type OrgSettings, orgSettingsApi } from "@/lib/api";
 
 import { useCurrentOrg } from "./useCurrentOrg";
 
@@ -12,6 +12,89 @@ const DAYS = [
   { key: "reminder_escalation_days", max: 60 },
   { key: "auto_assign_days", max: 60 },
 ] as const;
+
+/** Connexion KoboToolbox : serveur et jeton personnel (stocké chiffré, jamais réaffiché). */
+function KoboCard({ orgId }: { orgId: string }) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const key = ["orgs", orgId, "kobo"];
+  const current = useQuery({ queryKey: key, queryFn: () => koboApi.settings(orgId) });
+  const [server, setServer] = useState<string>(KOBO_SERVERS[0]);
+  const [custom, setCustom] = useState("");
+  const [token, setToken] = useState("");
+  const connect = useMutation({
+    mutationFn: () =>
+      koboApi.connect(orgId, { server: server === "other" ? custom : server, token }),
+    onSuccess: (data) => {
+      queryClient.setQueryData(key, data);
+      setToken("");
+    },
+  });
+  const disconnect = useMutation({
+    mutationFn: () => koboApi.disconnect(orgId),
+    onSuccess: () => queryClient.setQueryData(key, { server: "", token_set: false }),
+  });
+  const connected = current.data?.token_set;
+  return (
+    <Card title={t("orgSettings.kobo.title")}>
+      <p className="text-sm text-slate-600">{t("orgSettings.kobo.intro")}</p>
+      {connected && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+          <p className="flex-1 font-medium text-brand-800">
+            ✓ {t("orgSettings.kobo.connected", { server: current.data?.server })}
+          </p>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => disconnect.mutate()}
+            disabled={disconnect.isPending}
+          >
+            {t("orgSettings.kobo.disconnect")}
+          </Button>
+        </div>
+      )}
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <Select
+          label={t("orgSettings.kobo.server")}
+          value={server}
+          onChange={(e) => setServer(e.target.value)}
+        >
+          {KOBO_SERVERS.map((s) => (
+            <option key={s} value={s}>
+              {s.replace("https://", "")}
+            </option>
+          ))}
+          <option value="other">{t("orgSettings.kobo.other")}</option>
+        </Select>
+        {server === "other" && (
+          <Field
+            label={t("orgSettings.kobo.customServer")}
+            placeholder="https://kobo.example.org"
+            value={custom}
+            onChange={(e) => setCustom(e.target.value)}
+          />
+        )}
+        <Field
+          label={t("orgSettings.kobo.token")}
+          type="password"
+          autoComplete="off"
+          value={token}
+          onChange={(e) => setToken(e.target.value)}
+        />
+      </div>
+      <p className="mt-1 text-xs text-slate-500">{t("orgSettings.kobo.tokenHint")}</p>
+      <ErrorText error={connect.error ?? disconnect.error} />
+      <Button
+        type="button"
+        className="mt-3"
+        onClick={() => connect.mutate()}
+        disabled={connect.isPending || token.trim().length < 10}
+      >
+        {connected ? t("orgSettings.kobo.replace") : t("orgSettings.kobo.connect")}
+      </Button>
+    </Card>
+  );
+}
 
 /** Réglages de l'espace : langue par défaut, délais des rappels, accès par équipe. */
 export function OrgSettingsPage() {
@@ -117,6 +200,7 @@ export function OrgSettingsPage() {
           {t("common.save")}
         </Button>
       </form>
+      <KoboCard orgId={orgId} />
     </div>
   );
 }
