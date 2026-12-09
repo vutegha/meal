@@ -113,11 +113,22 @@ def _span(
     return start, max(end, start)
 
 
-def _combine(aggregation: Aggregation, items: list[tuple[date, Decimal]]) -> Decimal | None:
+# Une valeur datée, avec numérateur et dénominateur pour un indicateur en pourcentage.
+Item = tuple[date, Decimal, Decimal | None, Decimal | None]
+
+
+def _combine(aggregation: Aggregation, items: Sequence[Item]) -> Decimal | None:
     if not items:
         return None
     if aggregation == Aggregation.SUM:
-        return sum((v for _, v in items), Decimal(0))
+        return sum((item[1] for item in items), Decimal(0))
+    if aggregation == Aggregation.MEAN:
+        return (sum((item[1] for item in items), Decimal(0)) / len(items)).quantize(svc.CENT)
+    if aggregation == Aggregation.PERCENT:
+        dens = [item[3] for item in items if item[3] is not None]
+        if dens and sum(dens):
+            nums = sum((item[2] or Decimal(0) for item in items), Decimal(0))
+            return (nums * 100 / sum(dens)).quantize(svc.CENT)
     return max(items, key=lambda item: item[0])[1]
 
 
@@ -145,6 +156,8 @@ async def build(
                 IndicatorValue.created_at,
                 IndicatorValue.value,
                 IndicatorValue.disaggregation,
+                IndicatorValue.numerator,
+                IndicatorValue.denominator,
             ).where(IndicatorValue.indicator_id.in_([i.id for i in indicators]))
         )
     ).all()
@@ -160,14 +173,16 @@ async def build(
         return None
 
     # Valeurs par indicateur : totales et ventilées (une seule dimension), datées pour `latest`.
-    totals: dict[object, list[list[tuple[date, Decimal]]]] = defaultdict(lambda: [[] for _ in cols])
-    split: dict[object, dict[tuple[str, str], list[list[tuple[date, Decimal]]]]] = defaultdict(dict)
+    totals: dict[object, list[list[Item]]] = defaultdict(lambda: [[] for _ in cols])
+    split: dict[object, dict[tuple[str, str], list[list[Item]]]] = defaultdict(dict)
     for row in sorted(rows_db, key=lambda r: (r.period_end, r.created_at)):
         index = column(row.period_end)
         stamp = row.period_end
         if not row.disaggregation:
             if index is not None:
-                totals[row.indicator_id][index].append((stamp, row.value))
+                totals[row.indicator_id][index].append(
+                    (stamp, row.value, row.numerator, row.denominator)
+                )
             continue
         if len(row.disaggregation) != 1:
             continue
@@ -175,18 +190,18 @@ async def build(
         key = (str(dimension), str(category))
         buckets = split[row.indicator_id].setdefault(key, [[] for _ in cols])
         if index is not None:
-            buckets[index].append((stamp, row.value))
+            buckets[index].append((stamp, row.value, None, None))
 
     out_rows: list[IttRow] = []
     for indicator in indicators:
         out = outs[indicator.id]
         aggregation = indicator.aggregation
         targets = [PeriodTarget.model_validate(raw) for raw in indicator.period_targets or []]
-        by_col: list[list[tuple[date, Decimal]]] = [[] for _ in cols]
+        by_col: list[list[Item]] = [[] for _ in cols]
         for t in targets:
             index = column(t.period_end)
             if index is not None:
-                by_col[index].append((t.period_end, t.target))
+                by_col[index].append((t.period_end, t.target, None, None))
         cells: list[IttCell] = []
         for index in range(len(cols)):
             target = _combine(aggregation, by_col[index])

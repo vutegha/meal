@@ -7,6 +7,9 @@ Les `{valeurs}` doivent être les mêmes des deux côtés (vérifié par tests/t
 
 # Messages d'erreur et d'état renvoyés par l'API.
 ERRORS: dict[str, str] = {
+    "Version du formulaire inconnue": "Unknown form version",
+    "Des réponses ont déjà été reçues : le type de ces questions ne peut plus changer ({changed}). Ajoutez plutôt une nouvelle question.": "Responses have already been received: the type of these questions can no longer change ({changed}). Add a new question instead.",
+    "Indiquez le numérateur et le dénominateur": "Give both the numerator and the denominator",
     "Le code {code} figure deux fois dans la liste": "Code {code} appears twice in the list",
     "Expliquez pourquoi la réponse est rejetée": "Explain why the response is rejected",
     "Aucun calcul depuis un formulaire n'est défini pour cet indicateur": (

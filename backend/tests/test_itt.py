@@ -28,6 +28,7 @@ def _indicator(**kw: Any) -> Any:
         "baseline": None,
         "aggregation": Aggregation.SUM,
         "period_targets": [],
+        "direction": "increase",
     }
     return SimpleNamespace(**{**base, **kw})
 

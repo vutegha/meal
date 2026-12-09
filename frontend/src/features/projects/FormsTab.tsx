@@ -216,7 +216,6 @@ function FieldEditor({
             className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-normal"
             rows={3}
             required
-            disabled={locked}
             value={options}
             onChange={(e) => {
               setOptions(e.target.value);
@@ -265,31 +264,27 @@ function FieldEditor({
           {t("forms.personal")}
         </label>
         <span className="flex-1" />
-        {!locked && (
-          <>
-            <Button
-              type="button"
-              variant="ghost"
-              aria-label={t("templates.up")}
-              disabled={index === 0}
-              onClick={() => onMove(-1)}
-            >
-              ↑
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              aria-label={t("templates.down")}
-              disabled={index === count - 1}
-              onClick={() => onMove(1)}
-            >
-              ↓
-            </Button>
-            <Button type="button" variant="danger" disabled={count === 1} onClick={onRemove}>
-              {t("common.remove")}
-            </Button>
-          </>
-        )}
+        <Button
+          type="button"
+          variant="ghost"
+          aria-label={t("templates.up")}
+          disabled={index === 0}
+          onClick={() => onMove(-1)}
+        >
+          ↑
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          aria-label={t("templates.down")}
+          disabled={index === count - 1}
+          onClick={() => onMove(1)}
+        >
+          ↓
+        </Button>
+        <Button type="button" variant="danger" disabled={count === 1} onClick={onRemove}>
+          {t("common.remove")}
+        </Button>
       </div>
     </fieldset>
   );
@@ -312,8 +307,10 @@ function FormBuilder({
   const { t } = useTranslation();
   const invalidate = useInvalidateProject(orgId, projectId);
   const activities = useActivities(orgId, projectId);
-  // Une fois des réponses reçues, les questions gardent leur clé, leur type et leurs choix.
+  // Une fois des réponses reçues, les questions existantes gardent leur clé et leur type ; le
+  // reste crée une nouvelle version du formulaire.
   const locked = !!form?.submissions;
+  const kept = new Set(locked && form ? form.fields.map((f) => f.key) : []);
   const [draft, setDraft] = useState<FormInput>(() =>
     form
       ? {
@@ -328,7 +325,7 @@ function FormBuilder({
   const [ids, setIds] = useState<string[]>(() => draft.fields.map(() => newId()));
   const save = useMutation({
     mutationFn: () => {
-      const body = { ...draft, fields: withKeys(draft.fields, locked) };
+      const body = { ...draft, fields: withKeys(draft.fields, kept) };
       return form
         ? formsApi.update(orgId, projectId, form.id, body)
         : formsApi.create(orgId, projectId, body);
@@ -385,7 +382,9 @@ function FormBuilder({
         />
       </label>
       {locked && (
-        <p className="rounded-md bg-amber-50 p-2 text-sm text-amber-800">{t("forms.locked")}</p>
+        <p className="rounded-md bg-amber-50 p-2 text-sm text-amber-800">
+          {t("forms.locked", { version: (form?.version ?? 1) + 1 })}
+        </p>
       )}
       {draft.fields.map((field, index) => (
         <FieldEditor
@@ -394,7 +393,7 @@ function FormBuilder({
           index={index}
           count={draft.fields.length}
           earlier={draft.fields.slice(0, index)}
-          locked={locked}
+          locked={kept.has(field.key)}
           onChange={(patch) =>
             setFields(
               draft.fields.map((f, i) => (i === index ? { ...f, ...patch } : f)),
@@ -410,20 +409,18 @@ function FormBuilder({
           }
         />
       ))}
-      {!locked && (
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() =>
-            setFields(
-              [...draft.fields, blankField(draft.fields.map((f) => f.key))],
-              [...ids, newId()],
-            )
-          }
-        >
-          + {t("forms.addQuestion")}
-        </Button>
-      )}
+      <Button
+        type="button"
+        variant="ghost"
+        onClick={() =>
+          setFields(
+            [...draft.fields, blankField(draft.fields.map((f) => f.key))],
+            [...ids, newId()],
+          )
+        }
+      >
+        + {t("forms.addQuestion")}
+      </Button>
       <ErrorText error={save.error} />
       <div className="flex gap-2">
         <Button type="submit" disabled={save.isPending}>
@@ -610,6 +607,7 @@ function FillForm({
         longitude: position?.longitude ?? null,
         collected_at: new Date().toISOString(),
         client_uuid: newId(),
+        form_version: form.version,
       });
       return navigator.onLine ? syncOutbox() : { offline: true, sent: 0, rejected: 0 };
     },

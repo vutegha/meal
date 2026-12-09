@@ -5210,7 +5210,7 @@ export interface components {
      * Aggregation
      * @enum {string}
      */
-    Aggregation: "sum" | "latest";
+    Aggregation: "sum" | "latest" | "mean" | "percent";
     /** AiCallOut */
     AiCallOut: {
       /** Cost Usd */
@@ -7225,6 +7225,11 @@ export interface components {
       submissions: number;
       /** Title */
       title: string;
+      /**
+       * Version
+       * @default 1
+       */
+      version: number;
     };
     /**
      * FormProposal
@@ -7435,6 +7440,10 @@ export interface components {
           [key: string]: number | string;
         };
       };
+      /** Denominator */
+      denominator?: number | string | null;
+      /** Numerator */
+      numerator?: number | string | null;
       /**
        * Period End
        * Format: date
@@ -7459,6 +7468,18 @@ export interface components {
       aggregation: components["schemas"]["Aggregation"];
       /** Baseline */
       baseline?: number | string | null;
+      /** Baseline Date */
+      baseline_date?: string | null;
+      /**
+       * Baseline Source
+       * @default
+       */
+      baseline_source: string;
+      /**
+       * Calculation
+       * @default
+       */
+      calculation: string;
       /**
        * Code
        * @default
@@ -7480,6 +7501,12 @@ export interface components {
        */
       definition: string;
       /**
+       * Direction
+       * @default increase
+       * @enum {string}
+       */
+      direction: "increase" | "decrease";
+      /**
        * Disaggregations
        * @default []
        */
@@ -7490,6 +7517,11 @@ export interface components {
        * @default
        */
       frequency: string;
+      /**
+       * Limitations
+       * @default
+       */
+      limitations: string;
       /** Name */
       name: string;
       /**
@@ -7512,6 +7544,11 @@ export interface components {
       /** Target */
       target?: number | string | null;
       /**
+       * Target Justification
+       * @default
+       */
+      target_justification: string;
+      /**
        * Unit
        * @default
        */
@@ -7526,6 +7563,18 @@ export interface components {
       aggregation: components["schemas"]["Aggregation"];
       /** Baseline */
       baseline: string | null;
+      /** Baseline Date */
+      baseline_date?: string | null;
+      /**
+       * Baseline Source
+       * @default
+       */
+      baseline_source: string;
+      /**
+       * Calculation
+       * @default
+       */
+      calculation: string;
       /** Code */
       code: string;
       /** Collection Method */
@@ -7537,6 +7586,12 @@ export interface components {
       common_code: string;
       /** Definition */
       definition: string;
+      /**
+       * Direction
+       * @default increase
+       * @enum {string}
+       */
+      direction: "increase" | "decrease";
       /** Disaggregations */
       disaggregations: string[];
       /** Expected To Date */
@@ -7549,6 +7604,11 @@ export interface components {
        * Format: uuid
        */
       id: string;
+      /**
+       * Limitations
+       * @default
+       */
+      limitations: string;
       /** Name */
       name: string;
       /**
@@ -7573,6 +7633,11 @@ export interface components {
       status: "on_track" | "watch" | "late" | "no_data" | "not_due";
       /** Target */
       target: string | null;
+      /**
+       * Target Justification
+       * @default
+       */
+      target_justification: string;
       /** Unit */
       unit: string;
     };
@@ -7603,6 +7668,12 @@ export interface components {
       aggregation?: components["schemas"]["Aggregation"] | null;
       /** Baseline */
       baseline?: number | string | null;
+      /** Baseline Date */
+      baseline_date?: string | null;
+      /** Baseline Source */
+      baseline_source?: string | null;
+      /** Calculation */
+      calculation?: string | null;
       /** Code */
       code?: string | null;
       /** Collection Method */
@@ -7611,11 +7682,15 @@ export interface components {
       common_code?: string | null;
       /** Definition */
       definition?: string | null;
+      /** Direction */
+      direction?: ("increase" | "decrease") | null;
       /** Disaggregations */
       disaggregations?: string[] | null;
       form_rule?: components["schemas"]["FormRule"] | null;
       /** Frequency */
       frequency?: string | null;
+      /** Limitations */
+      limitations?: string | null;
       /** Name */
       name?: string | null;
       /** Node Id */
@@ -7628,11 +7703,15 @@ export interface components {
       source_of_verification?: string | null;
       /** Target */
       target?: number | string | null;
+      /** Target Justification */
+      target_justification?: string | null;
       /** Unit */
       unit?: string | null;
     };
     /** IndicatorValueIn */
     IndicatorValueIn: {
+      /** Denominator */
+      denominator?: number | string | null;
       /**
        * Disaggregation
        * @default {}
@@ -7640,6 +7719,8 @@ export interface components {
       disaggregation: {
         [key: string]: unknown;
       };
+      /** Numerator */
+      numerator?: number | string | null;
       /**
        * Period End
        * Format: date
@@ -7660,6 +7741,8 @@ export interface components {
     };
     /** IndicatorValueOut */
     IndicatorValueOut: {
+      /** Denominator */
+      denominator?: string | null;
       /** Disaggregation */
       disaggregation: {
         [key: string]: unknown;
@@ -7674,6 +7757,8 @@ export interface components {
        * Format: uuid
        */
       indicator_id: string;
+      /** Numerator */
+      numerator?: string | null;
       /**
        * Period End
        * Format: date
@@ -10739,6 +10824,8 @@ export interface components {
       client_uuid?: string | null;
       /** Collected At */
       collected_at?: string | null;
+      /** Form Version */
+      form_version?: number | null;
       /** Latitude */
       latitude?: number | null;
       /**
@@ -10788,6 +10875,11 @@ export interface components {
        * Format: uuid
        */
       form_id: string;
+      /**
+       * Form Version
+       * @default 1
+       */
+      form_version: number;
       /**
        * Id
        * Format: uuid

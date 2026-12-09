@@ -1156,7 +1156,15 @@ async def record_indicator_entry(
         "period_end": body.period_end,
         "source": body.source,
     }
-    rows = [IndicatorValue(**common, value=body.value, disaggregation={})]
+    rows = [
+        IndicatorValue(
+            **common,
+            value=body.value,
+            disaggregation={},
+            numerator=body.numerator,
+            denominator=body.denominator,
+        )
+    ]
     rows += [
         IndicatorValue(**common, value=amount, disaggregation={dimension: category})
         for dimension, categories in body.breakdown.items()

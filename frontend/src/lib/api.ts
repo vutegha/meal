@@ -647,6 +647,11 @@ export interface BudgetSummary {
   }[];
 }
 
+/** sum : cumul ; latest : dernière valeur ; mean : moyenne ; percent : numérateurs / dénominateurs. */
+export type Aggregation = "sum" | "latest" | "mean" | "percent";
+export const AGGREGATIONS: Aggregation[] = ["sum", "latest", "mean", "percent"];
+export type Direction = "increase" | "decrease";
+
 export interface Indicator {
   id: string;
   node_id: string;
@@ -656,7 +661,7 @@ export interface Indicator {
   unit: string;
   baseline: string | null;
   target: string | null;
-  aggregation: "sum" | "latest";
+  aggregation: Aggregation;
   disaggregations: string[];
   source_of_verification: string;
   collection_method: string;
@@ -670,6 +675,14 @@ export interface Indicator {
   form_rule: FormRule | null;
   /** Indicateur commun de l'organisation : additionné au niveau du portefeuille. */
   common_code: string;
+  /** Sens attendu : hausse ou baisse (ex. taux de malnutrition). */
+  direction: Direction;
+  /** Fiche de référence (PIRS). */
+  calculation: string;
+  target_justification: string;
+  limitations: string;
+  baseline_date: string | null;
+  baseline_source: string;
 }
 
 export type FormRule = components["schemas"]["FormRule"];
@@ -827,6 +840,12 @@ export const projectsApi = {
       disaggregations?: string[];
       form_rule?: FormRule | null;
       common_code?: string;
+      direction?: Direction;
+      calculation?: string;
+      target_justification?: string;
+      limitations?: string;
+      baseline_date?: string | null;
+      baseline_source?: string;
     },
   ) =>
     request<Indicator>(
@@ -843,7 +862,8 @@ export const projectsApi = {
       unit: string;
       baseline: string | null;
       target: string | null;
-      aggregation: "sum" | "latest";
+      aggregation: Aggregation;
+      direction?: Direction;
       source_of_verification: string;
       disaggregations: string[];
     },
@@ -871,6 +891,8 @@ export const projectsApi = {
       value: string;
       source: string;
       breakdown: Record<string, Record<string, string>>;
+      numerator?: string | null;
+      denominator?: string | null;
     },
   ) =>
     request<unknown>(
@@ -957,7 +979,7 @@ export interface ProposedIndicator extends Sourced {
   unit: string;
   baseline: number | null;
   target: number | null;
-  aggregation: "sum" | "latest";
+  aggregation: Aggregation;
   disaggregations: string[];
   source_of_verification: string;
 }
@@ -2110,6 +2132,8 @@ export interface CollectionForm {
   activity_id: string | null;
   created_at: string;
   submissions: number;
+  /** Version des questions : augmente quand elles changent après les premières réponses. */
+  version: number;
 }
 
 export type FormInput = Pick<CollectionForm, "title" | "description" | "activity_id" | "fields">;
@@ -2121,10 +2145,13 @@ export interface SubmissionInput {
   longitude: number | null;
   collected_at: string;
   client_uuid: string;
+  /** Version du formulaire remplie (hors ligne, elle peut être ancienne). */
+  form_version?: number;
 }
 
 export interface Submission extends Omit<SubmissionInput, "client_uuid"> {
   id: string;
+  form_version: number;
   form_id: string;
   submitted_by: string | null;
   submitter_name: string;

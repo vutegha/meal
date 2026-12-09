@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import type { Indicator } from "./api";
-import { breakdownBody, breakdownMismatches, filterIndicators, parseList } from "./indicators";
+import {
+  breakdownBody,
+  breakdownMismatches,
+  filterIndicators,
+  parseList,
+  percentOf,
+} from "./indicators";
 
 const indicator = (id: string, nodeId: string, name: string, extra: Partial<Indicator> = {}) =>
   ({
@@ -70,5 +76,14 @@ describe("ventilation d'une valeur", () => {
     expect(breakdownMismatches("50.5", rows)).toEqual([]);
     expect(breakdownMismatches("50", rows)).toEqual([{ dimension: "Sexe", sum: 50.5 }]);
     expect(breakdownMismatches("", rows)).toEqual([]);
+  });
+});
+
+describe("percentOf", () => {
+  it("calcule le pourcentage et refuse un dénominateur nul", () => {
+    expect(percentOf("45", "100")).toBe(45);
+    expect(percentOf("2", "3")).toBe(66.67);
+    expect(percentOf("2", "0")).toBeNull();
+    expect(percentOf("", "10")).toBeNull();
   });
 });

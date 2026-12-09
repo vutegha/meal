@@ -4,7 +4,15 @@ import { useTranslation } from "react-i18next";
 
 import { Button, Card, ErrorText, Field, Select } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
-import { type FormProposal, type Indicator, type PeriodTarget, projectsApi } from "@/lib/api";
+import {
+  type Aggregation,
+  AGGREGATIONS,
+  type Direction,
+  type FormProposal,
+  type Indicator,
+  type PeriodTarget,
+  projectsApi,
+} from "@/lib/api";
 import { flattenTree, formatNumber, formatRate } from "@/lib/format";
 import {
   type BreakdownRow,
@@ -12,6 +20,7 @@ import {
   breakdownMismatches,
   filterIndicators,
   parseList,
+  percentOf,
 } from "@/lib/indicators";
 import { permissions } from "@/lib/permissions";
 import { indicatorsQuery, logframeQuery } from "@/lib/queries";
@@ -42,7 +51,11 @@ function ValueForm({
     period_end: "",
     value: "",
     source: indicator.source_of_verification,
+    numerator: "",
+    denominator: "",
   });
+  const percent = indicator.aggregation === "percent";
+  const ratio = percentOf(form.numerator, form.denominator);
   const [rows, setRows] = useState<Record<string, BreakdownRow[]>>(() =>
     Object.fromEntries(
       indicator.disaggregations.map((d) => [
@@ -76,8 +89,14 @@ function ValueForm({
   const add = useMutation({
     mutationFn: () =>
       projectsApi.addEntry(orgId, projectId, indicator.id, {
-        ...form,
+        period_start: form.period_start,
+        period_end: form.period_end,
+        source: form.source,
+        value: percent && ratio != null ? String(ratio) : form.value,
         breakdown: breakdownBody(rows),
+        ...(percent && ratio != null
+          ? { numerator: form.numerator, denominator: form.denominator }
+          : {}),
       }),
     onSuccess: async () => {
       await invalidate();
@@ -111,14 +130,40 @@ function ValueForm({
           value={form.period_end}
           onChange={(e) => setForm({ ...form, period_end: e.target.value })}
         />
-        <Field
-          label={`${t("indicators.total")}${indicator.unit ? ` (${indicator.unit})` : ""}`}
-          type="number"
-          step="any"
-          required
-          value={form.value}
-          onChange={(e) => setForm({ ...form, value: e.target.value })}
-        />
+        {percent ? (
+          <>
+            <Field
+              label={t("indicators.numerator")}
+              type="number"
+              step="any"
+              min={0}
+              required
+              value={form.numerator}
+              onChange={(e) => setForm({ ...form, numerator: e.target.value })}
+            />
+            <Field
+              label={t("indicators.denominator")}
+              type="number"
+              step="any"
+              min={0}
+              required
+              value={form.denominator}
+              onChange={(e) => setForm({ ...form, denominator: e.target.value })}
+            />
+            <p className="pb-2 text-sm font-medium text-slate-700" aria-live="polite">
+              = {ratio == null ? "–" : `${ratio} %`}
+            </p>
+          </>
+        ) : (
+          <Field
+            label={`${t("indicators.total")}${indicator.unit ? ` (${indicator.unit})` : ""}`}
+            type="number"
+            step="any"
+            required
+            value={form.value}
+            onChange={(e) => setForm({ ...form, value: e.target.value })}
+          />
+        )}
       </div>
       {indicator.form_rule && (
         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -331,12 +376,22 @@ function DetailsForm({
   const [source, setSource] = useState(indicator.source_of_verification);
   const [disaggregations, setDisaggregations] = useState(indicator.disaggregations.join(", "));
   const [common, setCommon] = useState(indicator.common_code ?? "");
+  const [pirs, setPirs] = useState({
+    direction: indicator.direction ?? "increase",
+    calculation: indicator.calculation ?? "",
+    target_justification: indicator.target_justification ?? "",
+    limitations: indicator.limitations ?? "",
+    baseline_date: indicator.baseline_date ?? "",
+    baseline_source: indicator.baseline_source ?? "",
+  });
   const save = useMutation({
     mutationFn: () =>
       projectsApi.updateIndicator(orgId, projectId, indicator.id, {
         source_of_verification: source,
         disaggregations: parseList(disaggregations),
         common_code: common,
+        ...pirs,
+        baseline_date: pirs.baseline_date || null,
       }),
     onSuccess: async () => {
       await invalidate();
@@ -366,6 +421,39 @@ function DetailsForm({
         maxLength={40}
         value={common}
         onChange={(e) => setCommon(e.target.value.toUpperCase())}
+      />
+      <Select
+        label={t("indicators.direction")}
+        value={pirs.direction}
+        onChange={(e) => setPirs({ ...pirs, direction: e.target.value as Direction })}
+      >
+        <option value="increase">{t("indicators.increase")}</option>
+        <option value="decrease">{t("indicators.decrease")}</option>
+      </Select>
+      <p className="text-sm font-medium text-slate-900 sm:col-span-2">{t("indicators.pirs")}</p>
+      {(["calculation", "target_justification", "limitations"] as const).map((key) => (
+        <label key={key} className="block text-sm font-medium text-slate-700 sm:col-span-2">
+          {t(`indicators.pirsFields.${key}`)}
+          <textarea
+            className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-normal"
+            rows={2}
+            maxLength={4000}
+            value={pirs[key]}
+            onChange={(e) => setPirs({ ...pirs, [key]: e.target.value })}
+          />
+        </label>
+      ))}
+      <Field
+        label={t("indicators.pirsFields.baseline_date")}
+        type="date"
+        value={pirs.baseline_date}
+        onChange={(e) => setPirs({ ...pirs, baseline_date: e.target.value })}
+      />
+      <Field
+        label={t("indicators.pirsFields.baseline_source")}
+        maxLength={2000}
+        value={pirs.baseline_source}
+        onChange={(e) => setPirs({ ...pirs, baseline_source: e.target.value })}
       />
       <div className="flex gap-2 sm:col-span-2">
         <Button type="submit" disabled={save.isPending}>
@@ -419,7 +507,8 @@ const emptyForm = {
   unit: "",
   baseline: "",
   target: "",
-  aggregation: "sum" as "sum" | "latest",
+  aggregation: "sum" as Aggregation,
+  direction: "increase" as Direction,
   source_of_verification: "",
   disaggregations: "",
 };
@@ -542,6 +631,20 @@ export function IndicatorsTab({ orgId, projectId }: Props) {
                         <dt className="inline font-medium">{t("indicators.source")} : </dt>
                         <dd className="inline">{indicator.source_of_verification || "–"}</dd>
                       </div>
+                      {indicator.calculation && (
+                        <div>
+                          <dt className="inline font-medium">
+                            {t("indicators.pirsFields.calculation")} :{" "}
+                          </dt>
+                          <dd className="inline">{indicator.calculation}</dd>
+                        </div>
+                      )}
+                      {indicator.direction === "decrease" && (
+                        <div>
+                          <dt className="inline font-medium">{t("indicators.direction")} : </dt>
+                          <dd className="inline">{t("indicators.decrease")}</dd>
+                        </div>
+                      )}
                       {indicator.common_code && (
                         <div>
                           <dt className="inline font-medium">{t("indicators.commonCode")} : </dt>
@@ -752,8 +855,19 @@ export function IndicatorsTab({ orgId, projectId }: Props) {
               value={form.aggregation}
               onChange={set("aggregation")}
             >
-              <option value="sum">{t("indicators.sum")}</option>
-              <option value="latest">{t("indicators.latest")}</option>
+              {AGGREGATIONS.map((a) => (
+                <option key={a} value={a}>
+                  {t(`indicators.${a}`)}
+                </option>
+              ))}
+            </Select>
+            <Select
+              label={t("indicators.direction")}
+              value={form.direction}
+              onChange={set("direction")}
+            >
+              <option value="increase">{t("indicators.increase")}</option>
+              <option value="decrease">{t("indicators.decrease")}</option>
             </Select>
           </div>
           <ErrorText error={add.error} />

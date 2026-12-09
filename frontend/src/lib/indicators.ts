@@ -83,3 +83,11 @@ export function breakdownMismatches(
     }))
     .filter(({ sum }) => Math.abs(sum - expected) > 1e-9);
 }
+
+/** Pourcentage d'un numérateur sur un dénominateur, arrondi à deux décimales (null si vide). */
+export function percentOf(numerator: string, denominator: string): number | null {
+  const num = Number(numerator);
+  const den = Number(denominator);
+  if (numerator === "" || denominator === "" || !Number.isFinite(num) || !(den > 0)) return null;
+  return Math.round((num * 10000) / den) / 100;
+}

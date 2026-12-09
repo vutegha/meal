@@ -100,9 +100,13 @@ async def test_form_lifecycle_and_summary(client: AsyncClient) -> None:
     assert by_key["problemes"]["counts"]["Attente"] == 1
     assert by_key["remarque"]["samples"] == ["Riz abîmé"]
 
-    # Les questions sont figées dès la première réponse.
+    # Après la première réponse, une question gardée ne change pas de type ; retirer ou ajouter
+    # des questions crée une nouvelle version et la série de réponses continue.
+    retyped = [{**PDM["fields"][0], "type": "text"}, *PDM["fields"][1:]]
+    r = await client.patch(url, headers=h, json={"fields": retyped})
+    assert r.status_code == 409 and "Taille du ménage" in r.json()["detail"]
     r = await client.patch(url, headers=h, json={"fields": PDM["fields"][:2]})
-    assert r.status_code == 409
+    assert r.status_code == 200 and r.json()["version"] == 2
     listed = (await client.get(base, headers=h)).json()
     assert listed[0]["submissions"] == 2
 
@@ -171,4 +175,5 @@ async def test_personal_questions_stay_out_of_summary_and_export(client: AsyncCl
     fields[3]["personal"] = True
     assert (await client.patch(url, headers=h, json={"fields": fields})).status_code == 200
     fields[3]["label"] = "Autres remarques"
-    assert (await client.patch(url, headers=h, json={"fields": fields})).status_code == 409
+    r = await client.patch(url, headers=h, json={"fields": fields})
+    assert r.status_code == 200 and r.json()["version"] == 2

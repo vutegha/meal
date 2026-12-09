@@ -12,6 +12,23 @@ class ORMModel(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+def _check_ratio(body: Any) -> None:
+    """Numérateur et dénominateur vont ensemble ; la valeur devient leur pourcentage."""
+    if (body.numerator is None) != (body.denominator is None):
+        raise ValueError("Indiquez le numérateur et le dénominateur")
+    if body.numerator is not None and body.denominator:
+        body.value = (body.numerator * 100 / body.denominator).quantize(Decimal("0.01"))
+
+
+def _fill_value(data: Any) -> Any:
+    """Un pourcentage peut n'arriver qu'avec son numérateur et son dénominateur."""
+    if isinstance(data, dict) and data.get("value") is None:
+        num, den = data.get("numerator"), data.get("denominator")
+        if num is not None and den not in (None, 0, "0"):
+            return {**data, "value": 0}
+    return data
+
+
 def _check_dates(start: date | None, end: date | None) -> None:
     if start and end and end < start:
         raise ValueError("La date de fin doit suivre la date de début")
@@ -403,6 +420,9 @@ class FormProposal(BaseModel):
     source: str
 
 
+Direction = Literal["increase", "decrease"]
+
+
 def _common_code(value: str | None) -> str | None:
     """Code commun de l'organisation : majuscules, sans espaces autour."""
     return None if value is None else value.strip().upper()
@@ -425,6 +445,12 @@ class IndicatorIn(BaseModel):
     period_targets: list[PeriodTarget] = Field(default=[], max_length=60)
     form_rule: FormRule | None = None
     common_code: str = Field(default="", max_length=40)
+    direction: Direction = "increase"
+    calculation: str = Field(default="", max_length=4000)
+    target_justification: str = Field(default="", max_length=4000)
+    limitations: str = Field(default="", max_length=4000)
+    baseline_date: date | None = None
+    baseline_source: str = Field(default="", max_length=2000)
 
     _targets = field_validator("period_targets")(_sorted_targets)
     _common = field_validator("common_code")(_common_code)
@@ -447,6 +473,12 @@ class IndicatorUpdate(BaseModel):
     period_targets: list[PeriodTarget] | None = Field(default=None, max_length=60)
     form_rule: FormRule | None = None
     common_code: str | None = Field(default=None, max_length=40)
+    direction: Direction | None = None
+    calculation: str | None = Field(default=None, max_length=4000)
+    target_justification: str | None = Field(default=None, max_length=4000)
+    limitations: str | None = Field(default=None, max_length=4000)
+    baseline_date: date | None = None
+    baseline_source: str | None = Field(default=None, max_length=2000)
 
     _targets = field_validator("period_targets")(_sorted_targets)
     _common = field_validator("common_code")(_common_code)
@@ -469,6 +501,12 @@ class IndicatorOut(ORMModel):
     owner_id: UUID | None
     form_rule: FormRule | None = None
     common_code: str = ""
+    direction: Direction = "increase"
+    calculation: str = ""
+    target_justification: str = ""
+    limitations: str = ""
+    baseline_date: date | None = None
+    baseline_source: str = ""
     achieved: Decimal | None = None
     achievement_rate: float | None = None
     # Cibles intermédiaires avec la valeur atteinte sur chaque période.
@@ -485,10 +523,18 @@ class IndicatorValueIn(BaseModel):
     value: Decimal
     disaggregation: dict[str, Any] = {}
     source: str = ""
+    numerator: Decimal | None = Field(default=None, ge=0)
+    denominator: Decimal | None = Field(default=None, gt=0)
+
+    @model_validator(mode="before")
+    @classmethod
+    def ratio_only(cls, data: Any) -> Any:
+        return _fill_value(data)
 
     @model_validator(mode="after")
     def dates(self) -> Self:
         _check_dates(self.period_start, self.period_end)
+        _check_ratio(self)
         return self
 
 
@@ -500,10 +546,18 @@ class IndicatorEntryIn(BaseModel):
     value: Decimal
     source: str = Field(default="", max_length=2000)
     breakdown: dict[str, dict[str, Decimal]] = Field(default_factory=dict, max_length=10)
+    numerator: Decimal | None = Field(default=None, ge=0)
+    denominator: Decimal | None = Field(default=None, gt=0)
+
+    @model_validator(mode="before")
+    @classmethod
+    def ratio_only(cls, data: Any) -> Any:
+        return _fill_value(data)
 
     @model_validator(mode="after")
     def check(self) -> Self:
         _check_dates(self.period_start, self.period_end)
+        _check_ratio(self)
         clean: dict[str, dict[str, Decimal]] = {}
         for dimension, categories in self.breakdown.items():
             dimension = dimension.strip()
@@ -528,6 +582,8 @@ class IndicatorValueOut(ORMModel):
     disaggregation: dict[str, Any]
     source: str
     recorded_by: UUID | None
+    numerator: Decimal | None = None
+    denominator: Decimal | None = None
 
 
 class LogframeCheck(BaseModel):

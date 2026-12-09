@@ -41,6 +41,12 @@ class CollectionForm(IdMixin, TimestampMixin, Base):
     status: Mapped[str] = mapped_column(String(20), default="draft")
     # [{"key", "label", "type", "required", "options": [...], "hint"}]
     fields: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    # Versions : la série de réponses continue quand les questions changent. Les questions des
+    # versions précédentes sont gardées ici : [{"version", "fields", "changed_at"}].
+    version: Mapped[int] = mapped_column(default=1, server_default="1")
+    previous_fields: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, default=list, server_default="[]"
+    )
     activity_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("logframe_nodes.id", ondelete="SET NULL"), index=True
     )
@@ -63,6 +69,7 @@ class FormSubmission(IdMixin, TimestampMixin, Base):
         ForeignKey("collection_forms.id", ondelete="CASCADE"), index=True
     )
     answers: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    form_version: Mapped[int] = mapped_column(default=1, server_default="1")
     location: Mapped[str] = mapped_column(String(300), default="")
     latitude: Mapped[float | None]
     longitude: Mapped[float | None]

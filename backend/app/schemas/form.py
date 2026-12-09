@@ -139,6 +139,7 @@ class FormOut(BaseModel):
     activity_id: UUID | None
     created_at: datetime
     submissions: int = 0
+    version: int = 1
 
 
 class SubmissionIn(BaseModel):
@@ -148,6 +149,8 @@ class SubmissionIn(BaseModel):
     longitude: float | None = Field(default=None, ge=-180, le=180)
     collected_at: datetime | None = None
     client_uuid: UUID | None = None
+    # Version du formulaire remplie hors ligne ; la version courante si absente.
+    form_version: int | None = Field(default=None, ge=1)
 
 
 class SubmissionOut(BaseModel):
@@ -156,6 +159,7 @@ class SubmissionOut(BaseModel):
     id: UUID
     form_id: UUID
     answers: dict[str, Any]
+    form_version: int = 1
     location: str
     latitude: float | None
     longitude: float | None

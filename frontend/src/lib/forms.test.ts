@@ -7,21 +7,18 @@ const field = (patch: Partial<FormField>): FormField => ({ ...blankField([]), ..
 
 describe("withKeys", () => {
   it("dérive des clés uniques des libellés et retire les choix inutiles", () => {
-    const fields = withKeys(
-      [
-        field({ label: "Ménage satisfait ?", type: "yesno", options: ["a"] }),
-        field({ label: "Ménage satisfait ?", type: "select", options: ["Oui", "Non"] }),
-      ],
-      false,
-    );
+    const fields = withKeys([
+      field({ label: "Ménage satisfait ?", type: "yesno", options: ["a"] }),
+      field({ label: "Ménage satisfait ?", type: "select", options: ["Oui", "Non"] }),
+    ]);
     expect(fields.map((f) => f.key)).toEqual(["menage_satisfait", "menage_satisfait_2"]);
     expect(fields[0].options).toEqual([]);
     expect(fields[1].options).toEqual(["Oui", "Non"]);
   });
 
   it("garde les clés d'un formulaire qui a déjà des réponses", () => {
-    const fields = [field({ key: "q1", label: "Autre libellé" })];
-    expect(withKeys(fields, true)[0].key).toBe("q1");
+    const fields = [field({ key: "q1", label: "Autre libellé" }), field({ key: "", label: "Q1" })];
+    expect(withKeys(fields, new Set(["q1"])).map((f) => f.key)).toEqual(["q1", "q1_2"]);
   });
 });
 
@@ -73,7 +70,7 @@ describe("conditions d'affichage", () => {
   });
 
   it("suit la question visée quand sa clé change avec son libellé", () => {
-    const renamed = withKeys([{ ...member, label: "Fait partie d'une AVEC" }, savings], false);
+    const renamed = withKeys([{ ...member, label: "Fait partie d'une AVEC" }, savings]);
     expect(renamed[1].show_if?.[0].key).toBe(renamed[0].key);
   });
 
