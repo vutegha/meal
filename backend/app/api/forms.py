@@ -5,7 +5,8 @@ coupure réseau n'est enregistrée qu'une fois.
 """
 
 import asyncio
-from typing import Any
+from datetime import UTC, date, datetime
+from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
@@ -26,8 +27,10 @@ from app.schemas.form import (
     FormOut,
     FormSummary,
     FormUpdate,
+    ReviewStatus,
     SubmissionIn,
     SubmissionOut,
+    SubmissionReview,
 )
 from app.services import form_generation
 from app.services import forms as forms_svc
@@ -255,28 +258,131 @@ async def submit(
     return submission
 
 
+REVIEW_LABELS = {"pending": "À vérifier", "validated": "Validée", "rejected": "Rejetée"}
+
+
 async def _submissions(
-    session: SessionDep, form: CollectionForm
+    session: SessionDep, form: CollectionForm, *, with_rejected: bool = True
 ) -> list[tuple[FormSubmission, str]]:
-    rows = await session.execute(
+    query = (
         select(FormSubmission, User.full_name)
         .outerjoin(User, User.id == FormSubmission.submitted_by)
         .where(FormSubmission.form_id == form.id)
         .order_by(FormSubmission.collected_at, FormSubmission.created_at)
     )
+    if not with_rejected:
+        query = query.where(FormSubmission.review_status != "rejected")
+    rows = await session.execute(query)
     return [(s, name or "") for s, name in rows]
+
+
+async def _duplicates(session: SessionDep, form: CollectionForm) -> set[UUID]:
+    """Réponses identiques (mêmes réponses à toutes les questions) à une autre du formulaire."""
+    groups = (
+        select(FormSubmission.answers)
+        .where(FormSubmission.form_id == form.id, FormSubmission.answers != {})
+        .group_by(FormSubmission.answers)
+        .having(func.count() > 1)
+    )
+    return set(
+        await session.scalars(
+            select(FormSubmission.id).where(
+                FormSubmission.form_id == form.id, FormSubmission.answers.in_(groups)
+            )
+        )
+    )
 
 
 @router.get("/{form_id}/submissions", response_model=list[SubmissionOut])
 async def list_submissions(
-    org_id: UUID, project_id: UUID, form_id: UUID, _: Planner, session: SessionDep
+    org_id: UUID,
+    project_id: UUID,
+    form_id: UUID,
+    _: Planner,
+    session: SessionDep,
+    response: Response,
+    review: ReviewStatus | None = None,
+    submitted_by: UUID | None = None,
+    date_from: date | None = None,
+    date_to: date | None = None,
+    duplicates: bool = False,
+    limit: Annotated[int, Query(ge=1, le=500)] = 100,
+    offset: Annotated[int, Query(ge=0)] = 0,
 ) -> list[SubmissionOut]:
+    """Réponses filtrées, les plus récentes d'abord ; le total est dans `X-Total-Count`."""
     project = await svc.get_project(session, org_id, project_id)
     form = await _get(session, project, form_id)
+    doubles = await _duplicates(session, form)
+    conditions = [FormSubmission.form_id == form.id]
+    if review:
+        conditions.append(FormSubmission.review_status == review)
+    if submitted_by:
+        conditions.append(FormSubmission.submitted_by == submitted_by)
+    if date_from:
+        conditions.append(func.date(FormSubmission.collected_at) >= date_from)
+    if date_to:
+        conditions.append(func.date(FormSubmission.collected_at) <= date_to)
+    if duplicates:
+        conditions.append(FormSubmission.id.in_(doubles or {UUID(int=0)}))
+    total = await session.scalar(select(func.count()).where(*conditions)) or 0
+    rows = await session.execute(
+        select(FormSubmission, User.full_name)
+        .outerjoin(User, User.id == FormSubmission.submitted_by)
+        .where(*conditions)
+        .order_by(FormSubmission.collected_at.desc(), FormSubmission.created_at.desc())
+        .limit(limit)
+        .offset(offset)
+    )
+    response.headers["X-Total-Count"] = str(total)
     return [
-        SubmissionOut.model_validate(s).model_copy(update={"submitter_name": name})
-        for s, name in await _submissions(session, form)
+        SubmissionOut.model_validate(s).model_copy(
+            update={"submitter_name": name or "", "possible_duplicate": s.id in doubles}
+        )
+        for s, name in rows
     ]
+
+
+@router.post("/{form_id}/submissions/{submission_id}/review", response_model=SubmissionOut)
+async def review_submission(
+    org_id: UUID,
+    project_id: UUID,
+    form_id: UUID,
+    submission_id: UUID,
+    body: SubmissionReview,
+    member: Planner,
+    session: SessionDep,
+) -> SubmissionOut:
+    """Valider ou rejeter une réponse (motif obligatoire pour un rejet)."""
+    project = await svc.get_project(session, org_id, project_id)
+    form = await _get(session, project, form_id)
+    submission = await session.scalar(
+        select(FormSubmission).where(
+            FormSubmission.id == submission_id, FormSubmission.form_id == form.id
+        )
+    )
+    if submission is None:
+        raise svc.not_found("Réponse")
+    comment = body.comment.strip()
+    if body.status == "rejected" and not comment:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "Expliquez pourquoi la réponse est rejetée"
+        )
+    submission.review_status = body.status
+    submission.review_comment = comment
+    reviewed = body.status != "pending"
+    submission.reviewed_by = member.user_id if reviewed else None
+    submission.reviewed_at = datetime.now(UTC) if reviewed else None
+    _log(
+        session,
+        member,
+        f"form.submission_{body.status}",
+        "form",
+        form.id,
+        {"title": form.title, "submission": str(submission.id)},
+    )
+    await session.commit()
+    await session.refresh(submission)
+    return SubmissionOut.model_validate(submission)
 
 
 @router.delete(
@@ -310,9 +416,10 @@ async def summary(
 ) -> FormSummary:
     project = await svc.get_project(session, org_id, project_id)
     form = await _get(session, project, form_id)
+    # Les réponses rejetées à la revue ne comptent pas.
     rows = await session.scalars(
         select(FormSubmission)
-        .where(FormSubmission.form_id == form.id)
+        .where(FormSubmission.form_id == form.id, FormSubmission.review_status != "rejected")
         .order_by(FormSubmission.collected_at)
     )
     return forms_svc.summarize(_fields(form), list(rows))
@@ -323,6 +430,8 @@ def _cell(value: Any, language: str = "fr") -> Any:
         return tr("Oui" if value else "Non", language)
     if isinstance(value, list):
         return ", ".join(str(v) for v in value)
+    if isinstance(value, dict) and "latitude" in value:
+        return f"{value['latitude']}, {value['longitude']}"
     return value
 
 
@@ -332,15 +441,16 @@ def _workbook(
     personal: bool,
     language: str = "fr",
 ) -> bytes:
-    fields = [f for f in _fields(form) if personal or not f.personal]
+    fields = [f for f in _fields(form) if (personal or not f.personal) and f.type != "note"]
     wb = Workbook()
     ws = wb.active
     assert ws is not None
     ws.title = tr("Réponses", language)
     headers = [
-        tr(h, language) for h in ("Date de collecte", "Saisi par", "Lieu", "Latitude", "Longitude")
+        tr(h, language)
+        for h in ("Date de collecte", "Saisi par", "Lieu", "Latitude", "Longitude", "Revue")
     ]
-    _sheet(ws, headers + [f.label for f in fields], [18, 20, 20, 11, 11] + [24] * len(fields))
+    _sheet(ws, headers + [f.label for f in fields], [18, 20, 20, 11, 11, 14] + [24] * len(fields))
     for submission, name in rows:
         ws.append(
             [
@@ -349,6 +459,7 @@ def _workbook(
                 submission.location,
                 submission.latitude,
                 submission.longitude,
+                tr(REVIEW_LABELS[submission.review_status], language),
                 *(_cell(submission.answers.get(f.key), language) for f in fields),
             ]
         )

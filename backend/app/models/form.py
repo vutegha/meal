@@ -12,7 +12,19 @@ from app.core.db import Base, IdMixin, TimestampMixin
 
 # Brouillon (questions modifiables), publié (réponses acceptées), clos (lecture seule).
 FORM_STATUSES = ("draft", "published", "closed")
-FIELD_TYPES = ("text", "number", "integer", "select", "multiselect", "yesno", "date")
+FIELD_TYPES = (
+    "text",
+    "number",
+    "integer",
+    "select",
+    "multiselect",
+    "yesno",
+    "date",
+    "time",
+    "geopoint",
+    "note",
+)
+REVIEW_STATUSES = ("pending", "validated", "rejected")
 
 
 class CollectionForm(IdMixin, TimestampMixin, Base):
@@ -62,3 +74,12 @@ class FormSubmission(IdMixin, TimestampMixin, Base):
     submitted_by: Mapped[UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"), index=True
     )
+    # Revue de la réponse par le chargé MEAL : à vérifier, validée ou rejetée (avec motif).
+    review_status: Mapped[str] = mapped_column(
+        String(20), default="pending", server_default="pending"
+    )
+    review_comment: Mapped[str] = mapped_column(Text, default="", server_default="")
+    reviewed_by: Mapped[UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

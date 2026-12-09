@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button, Card, ErrorText, Field, Select } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
-import { type Indicator, type PeriodTarget, projectsApi } from "@/lib/api";
+import { type FormProposal, type Indicator, type PeriodTarget, projectsApi } from "@/lib/api";
 import { flattenTree, formatNumber, formatRate } from "@/lib/format";
 import {
   type BreakdownRow,
@@ -16,6 +16,7 @@ import {
 import { permissions } from "@/lib/permissions";
 import { indicatorsQuery, logframeQuery } from "@/lib/queries";
 
+import { FormRuleEditor } from "./FormRuleEditor";
 import { IttTable } from "./IttTable";
 import { ProgressBadge } from "./ProgressBadge";
 import { useInvalidateProject } from "./useInvalidateProject";
@@ -54,6 +55,24 @@ function ValueForm({
     ),
   );
   const mismatches = indicator.aggregation === "sum" ? breakdownMismatches(form.value, rows) : [];
+  const [proposal, setProposal] = useState<FormProposal | null>(null);
+  const propose = useMutation({
+    mutationFn: () =>
+      projectsApi.formProposal(orgId, projectId, indicator.id, form.period_start, form.period_end),
+    onSuccess: (data) => {
+      setProposal(data);
+      setForm((f) => ({ ...f, value: String(Number(data.value)), source: data.source }));
+      setRows((current) => {
+        const next = { ...current };
+        for (const [dimension, categories] of Object.entries(data.breakdown ?? {}))
+          next[dimension] = Object.entries(categories).map(([category, value]) => ({
+            category,
+            value: String(Number(value)),
+          }));
+        return next;
+      });
+    },
+  });
   const add = useMutation({
     mutationFn: () =>
       projectsApi.addEntry(orgId, projectId, indicator.id, {
@@ -101,6 +120,27 @@ function ValueForm({
           onChange={(e) => setForm({ ...form, value: e.target.value })}
         />
       </div>
+      {indicator.form_rule && (
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!form.period_start || !form.period_end || propose.isPending}
+            onClick={() => propose.mutate()}
+          >
+            {t("formRule.compute")}
+          </Button>
+          {proposal ? (
+            <span className="text-slate-600">
+              {proposal.source}
+              {proposal.pending > 0 && ` · ${t("formRule.pending", { count: proposal.pending })}`}
+            </span>
+          ) : (
+            <span className="text-slate-500">{t("formRule.computeHint")}</span>
+          )}
+          <ErrorText error={propose.error} />
+        </div>
+      )}
       {indicator.disaggregations.length > 0 && (
         <fieldset className="space-y-2">
           <legend className="text-xs font-medium text-slate-600">
@@ -387,6 +427,7 @@ export function IndicatorsTab({ orgId, projectId }: Props) {
   const [valueFor, setValueFor] = useState<string | null>(null);
   const [targetsFor, setTargetsFor] = useState<string | null>(null);
   const [detailsFor, setDetailsFor] = useState<string | null>(null);
+  const [ruleFor, setRuleFor] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [nodeFilter, setNodeFilter] = useState("");
   const [view, setView] = useState<"list" | "itt">("list");
@@ -562,6 +603,16 @@ export function IndicatorsTab({ orgId, projectId }: Props) {
                     )}
                     {canPlan && (
                       <Button
+                        variant="ghost"
+                        className="!px-2 !py-1 text-xs"
+                        onClick={() => setRuleFor(indicator.id)}
+                      >
+                        {indicator.form_rule ? "✓ " : ""}
+                        {t("formRule.button")}
+                      </Button>
+                    )}
+                    {canPlan && (
+                      <Button
                         variant="danger"
                         className="!px-2 !py-1 text-xs"
                         onClick={() => remove.mutate(indicator.id)}
@@ -591,6 +642,16 @@ export function IndicatorsTab({ orgId, projectId }: Props) {
                       projectId={projectId}
                       indicator={indicator}
                       onDone={() => setDetailsFor(null)}
+                    />
+                  </div>
+                )}
+                {ruleFor === indicator.id && (
+                  <div className="mt-2">
+                    <FormRuleEditor
+                      orgId={orgId}
+                      projectId={projectId}
+                      indicator={indicator}
+                      onDone={() => setRuleFor(null)}
                     />
                   </div>
                 )}

@@ -656,7 +656,11 @@ export interface Indicator {
   period_targets: PeriodProgress[];
   expected_to_date: string | null;
   status: ProgressStatus;
+  form_rule: FormRule | null;
 }
+
+export type FormRule = components["schemas"]["FormRule"];
+export type FormProposal = components["schemas"]["FormProposal"];
 
 /** État d'un indicateur par rapport à l'attendu à date (seuils 90 % et 70 %). */
 export type ProgressStatus = "on_track" | "watch" | "late" | "no_data" | "not_due";
@@ -806,6 +810,7 @@ export const projectsApi = {
       period_targets?: PeriodTarget[];
       source_of_verification?: string;
       disaggregations?: string[];
+      form_rule?: FormRule | null;
     },
   ) =>
     request<Indicator>(
@@ -855,6 +860,16 @@ export const projectsApi = {
     request<unknown>(
       `${project(orgId, projectId)}/indicators/${indicatorId}/entries`,
       json("POST", body),
+    ),
+  formProposal: (
+    orgId: string,
+    projectId: string,
+    indicatorId: string,
+    start: string,
+    end: string,
+  ) =>
+    request<FormProposal>(
+      `${project(orgId, projectId)}/indicators/${indicatorId}/form-proposal?period_start=${start}&period_end=${end}`,
     ),
   itt: (orgId: string, projectId: string, step: IttStep) =>
     request<Itt>(`${project(orgId, projectId)}/itt?step=${step}`),
@@ -1994,10 +2009,21 @@ export const FIELD_TYPES = [
   "multiselect",
   "yesno",
   "date",
+  "time",
+  "geopoint",
+  "note",
 ] as const;
 export type FieldType = (typeof FIELD_TYPES)[number];
 export type FormStatus = "draft" | "published" | "closed";
-export type AnswerValue = string | number | boolean | string[];
+export type GeoPoint = { latitude: number; longitude: number };
+export type AnswerValue = string | number | boolean | string[] | GeoPoint;
+export type ConditionOp = "equals" | "not_equals" | "includes" | "gt" | "lt" | "answered";
+export interface Condition {
+  key: string;
+  op: ConditionOp;
+  value: string | number | boolean | null;
+}
+export type ReviewStatus = "pending" | "validated" | "rejected";
 
 export interface FormField {
   key: string;
@@ -2008,6 +2034,11 @@ export interface FormField {
   hint: string;
   /** Identifie une personne ou la concerne de près : hors synthèse et hors export par défaut. */
   personal: boolean;
+  /** Bornes : valeur d'un nombre, nombre de caractères d'un texte. */
+  min?: number | null;
+  max?: number | null;
+  /** La question ne s'affiche que si toutes ces conditions sont remplies. */
+  show_if?: Condition[];
 }
 
 export interface CollectionForm {
@@ -2038,6 +2069,16 @@ export interface Submission extends Omit<SubmissionInput, "client_uuid"> {
   form_id: string;
   submitted_by: string | null;
   submitter_name: string;
+  review_status: ReviewStatus;
+  review_comment: string;
+  reviewed_at: string | null;
+  possible_duplicate: boolean;
+}
+
+export interface SubmissionFilters {
+  review?: ReviewStatus | "";
+  duplicates?: boolean;
+  limit?: number;
 }
 
 export interface FieldSummary {

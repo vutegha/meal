@@ -7,6 +7,38 @@ Les `{valeurs}` doivent être les mêmes des deux côtés (vérifié par tests/t
 
 # Messages d'erreur et d'état renvoyés par l'API.
 ERRORS: dict[str, str] = {
+    "Expliquez pourquoi la réponse est rejetée": "Explain why the response is rejected",
+    "Aucun calcul depuis un formulaire n'est défini pour cet indicateur": (
+        "No calculation from a form is set for this indicator"
+    ),
+    "Formulaire introuvable dans ce projet": "Form not found in this project",
+    "La question à additionner doit être un nombre du formulaire": (
+        "The question to add up must be a number question of the form"
+    ),
+    "La condition porte sur une question inconnue du formulaire": (
+        "The condition refers to an unknown question of the form"
+    ),
+    "La ventilation se fait par une question à choix unique ou oui/non": (
+        "The breakdown uses a single-choice or yes/no question"
+    ),
+    "Cette ventilation n'est pas prévue pour l'indicateur": (
+        "This breakdown is not planned for the indicator"
+    ),
+    "« {label} » : au moins {min} caractères": "“{label}”: at least {min} characters",
+    "« {label} » : au plus {max} caractères": "“{label}”: at most {max} characters",
+    "« {label} » : valeur minimale {min}": "“{label}”: minimum value {min}",
+    "« {label} » : valeur maximale {max}": "“{label}”: maximum value {max}",
+    "« {label} » : le minimum dépasse le maximum": "“{label}”: the minimum is above the maximum",
+    "« {label} » : la condition doit porter sur une question précédente": (
+        "“{label}”: the condition must refer to an earlier question"
+    ),
+    "Choisissez la question à additionner": "Choose the question to add up",
+    "La ventilation demande une question et une dimension": (
+        "The breakdown needs a question and a dimension"
+    ),
+    "« {label} » : heure attendue (HH:MM)": "“{label}”: time expected (HH:MM)",
+    "« {label} » : position attendue": "“{label}”: location expected",
+    "« {label} » : position hors limites": "“{label}”: location out of range",
     "Vous avez soumis ce document : un autre responsable doit l'approuver": (
         "You submitted this document: another manager must approve it"
     ),
@@ -1106,6 +1138,12 @@ TEXTS: dict[str, str] = {
     "Signature et visa": "Signature and approval",
     "Période cumulée": "Cumulative period",
     "du {start} au {end} ({days} jours ouvrés)": "from {start} to {end} ({days} working days)",
+    "À vérifier": "To check",
+    "Validée": "Validated",
+    "Rejetée": "Rejected",
+    "Revue": "Review",
+    "Non renseigné": "Not given",
+    "Formulaire « {title} » : {count} réponse(s) du {start} au {end}": "Form “{title}”: {count} response(s) from {start} to {end}",
     # Tableau de suivi des indicateurs (ITT)
     "Tableau de suivi des indicateurs (ITT)": "Indicator tracking table (ITT)",
     "Ventilation": "Breakdown",
