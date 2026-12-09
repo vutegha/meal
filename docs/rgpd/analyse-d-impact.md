@@ -30,6 +30,7 @@ liste des [sous-traitants](sous-traitants.md). En résumé :
 | Plaintes et retours | Contact du plaignant, récit (violences, fraude, abus) | Responsables désignés pour les retours sensibles |
 | Preuves des activités | Photos de personnes, listes de présence, position de la prise de vue | Équipe du projet ; originaux non floutés : responsables |
 | Formulaires | Réponses des ménages, questions marquées « Donnée personnelle » | Responsables et chargés de suivi-évaluation |
+| Listes de présence codées (personnes uniques) | Code pseudonymisé du participant, catégorie (femme, homme, fille, garçon), handicap ; jamais le nom | Responsables, chargés de suivi-évaluation et agents de terrain ; tableaux : nombres seulement |
 | Comptes de l'équipe | E-mail, sessions, journal des actions | Administrateurs |
 
 ## 3. Nécessité et proportionnalité
@@ -40,6 +41,14 @@ liste des [sous-traitants](sous-traitants.md). En résumé :
   formulaire sont exclues de la synthèse et de l'export simple ; les listes de présence, photos
   de personnes, contacts et réponses aux formulaires ne sont jamais envoyés à l'IA ; les visages
   sont floutés dans les vignettes et les rapports ; les métadonnées des photos sont retirées.
+- **Personnes uniques** : la liste de présence codée ne contient qu'un code remis par
+  l'organisation (numéro de carte), sa catégorie et le handicap ; le serveur refuse les espaces,
+  donc un nom et un prénom. La correspondance code ↔ personne reste hors de Trasséo (registre
+  papier ou outil de l'organisation, à protéger). Les tableaux de bord n'affichent que des
+  nombres, masqués sous 5 dans une vue restreinte. Le code reste une donnée personnelle
+  (pseudonymisée) : il est effacé avec l'activité ou en modifiant la liste.
+- **Carte des lieux** : positions arrondies à environ 1 km, nombre d'activités ou de réponses
+  seulement, sans fond de carte externe (aucune position envoyée à un service tiers).
 - **Durées limitées** : retours clôturés anonymisés après `[36]` mois, SMS non rattachés effacés
   après 30 jours, journal des consultations après 365 jours, purge automatique chaque nuit.
 - **Information des personnes** : accusé de réception par SMS avec la phrase d'information et

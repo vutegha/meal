@@ -8,6 +8,7 @@ import { formatNumber, formatRate } from "@/lib/format";
 import { ittQuery } from "@/lib/queries";
 
 import { ProgressBadge } from "./ProgressBadge";
+import { TrendChart } from "./TrendChart";
 
 /**
  * Tableau de suivi des indicateurs (ITT) : pour chaque période, cible, réalisé, taux et écart,
@@ -23,6 +24,8 @@ export function IttTable({ orgId, projectId }: { orgId: string; projectId: strin
       download(projectsApi.ittExportPath(orgId, projectId, step), `itt-${step}.xlsx`),
   });
   const data = itt.data;
+  const [curveId, setCurveId] = useState("");
+  const curve = data?.rows.find((r) => r.indicator_id === curveId) ?? data?.rows[0];
 
   return (
     <div className="space-y-3">
@@ -166,6 +169,25 @@ export function IttTable({ orgId, projectId }: { orgId: string; projectId: strin
             </tbody>
           </table>
           {data.truncated && <p className="mt-2 text-xs text-slate-500">{t("itt.truncated")}</p>}
+        </div>
+      )}
+      {data && curve && (
+        <div className="rounded-lg border border-slate-200 p-3">
+          <div className="mb-2 flex flex-wrap items-end gap-3">
+            <h3 className="text-sm font-medium text-slate-900">{t("itt.curve")}</h3>
+            <Select
+              label={t("indicators.name")}
+              value={curve.indicator_id}
+              onChange={(e) => setCurveId(e.target.value)}
+            >
+              {data.rows.map((r) => (
+                <option key={r.indicator_id} value={r.indicator_id}>
+                  {r.code} {r.name}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <TrendChart itt={data} row={curve} />
         </div>
       )}
     </div>

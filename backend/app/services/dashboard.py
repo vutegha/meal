@@ -93,6 +93,31 @@ def _zone(execution: RunGroup, project: Project) -> str:
     return zones[0] if len(zones) == 1 else "—"
 
 
+def kept_projects(projects: list[Project], filters: Filters) -> list[Project]:
+    """Projets retenus par les filtres de projet et de zone."""
+    return [
+        p
+        for p in projects
+        if (filters.project_id is None or p.id == filters.project_id)
+        and (not filters.zone or filters.zone in [z.strip() for z in p.zones])
+    ]
+
+
+def place_matches(location: str, project: Project, filters: Filters) -> bool:
+    """Lieu et zone d'une exécution (ou d'une réponse) au regard des filtres."""
+    probe = RunGroup(
+        project_id=project.id,
+        start_date=date.min,
+        location=location or "",
+        status=ExecutionStatus.COMPLETED,
+        count=0,
+        participants={},
+    )
+    return (not filters.zone or _zone(probe, project) == filters.zone) and (
+        not filters.location or _location(probe) == filters.location
+    )
+
+
 def build_dashboard(
     projects: list[Project],
     executions: list[RunGroup],
@@ -113,12 +138,7 @@ def build_dashboard(
         ],
     )
 
-    kept = [
-        p
-        for p in projects
-        if (filters.project_id is None or p.id == filters.project_id)
-        and (not filters.zone or filters.zone in [z.strip() for z in p.zones])
-    ]
+    kept = kept_projects(projects, filters)
     by_id = {p.id: p for p in kept}
     selected = [
         e

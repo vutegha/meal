@@ -38,6 +38,7 @@ from app.models.drafting import (
 )
 from app.models.execution import (
     ActivityExecution,
+    Attendance,
     Evidence,
     EvidenceKind,
     ExecutionStatus,
@@ -123,6 +124,7 @@ __all__ = [
     "ReportStatus",
     "ReportVersion",
     "ActivityExecution",
+    "Attendance",
     "Evidence",
     "EvidenceKind",
     "ExecutionStatus",

@@ -7,12 +7,15 @@ import { Button, Card, ErrorText, Select, PageHeader } from "@/components/ui";
 import { Kpi } from "@/features/projects/DashboardTab";
 import {
   BENEFICIARIES,
+  download,
   dashboardApi,
   type DashboardBreakdown,
   type DashboardFilters,
 } from "@/lib/api";
 import { formatMoney, formatNumber } from "@/lib/format";
 import { orgDashboardQuery } from "@/lib/queries";
+
+import { CommonIndicators, PlacesMap, PortfolioIndicators } from "./PortfolioCards";
 
 const PEOPLE_COLORS = ["bg-brand-700", "bg-brand-400", "bg-mango-500", "bg-slate-500"];
 
@@ -128,6 +131,9 @@ export function OrgDashboardPage() {
     placeholderData: keepPreviousData,
   });
   const data = dashboard.data;
+  const exportFile = useMutation({
+    mutationFn: () => download(dashboardApi.exportPath(orgId, filters), "tableau-de-bord.xlsx"),
+  });
   const set = (key: keyof DashboardFilters) => (e: { target: { value: string } }) =>
     setFilters((f) => ({ ...f, [key]: e.target.value || undefined }));
   const monthName = (month: number) =>
@@ -205,7 +211,19 @@ export function OrgDashboardPage() {
             ))}
           </Select>
         </div>
-        <ErrorText error={dashboard.error} />
+        <div className="mt-3 flex flex-wrap gap-2 print:hidden">
+          <Button
+            variant="outline"
+            onClick={() => exportFile.mutate()}
+            disabled={exportFile.isPending}
+          >
+            ⬇ {t("portfolio.exportExcel")}
+          </Button>
+          <Button variant="outline" onClick={() => window.print()}>
+            {t("portfolio.print")}
+          </Button>
+        </div>
+        <ErrorText error={dashboard.error ?? exportFile.error} />
       </Card>
 
       {!data ? (
@@ -231,6 +249,16 @@ export function OrgDashboardPage() {
                 <p>{t("orgDashboard.disabilityMasked")}</p>
               ) : (
                 <p>{t("dashboard.disability", { count: data.people.with_disability })}</p>
+              )}
+              {data.unique_people != null && (
+                <p className="font-medium text-brand-800">
+                  {data.unique_masked
+                    ? t("portfolio.uniqueMasked")
+                    : t("portfolio.unique", {
+                        count: data.unique_people,
+                        listed: data.listed_participations,
+                      })}
+                </p>
               )}
               {data.people.masked.length > 0 && <p>{t("orgDashboard.maskedHint")}</p>}
             </Kpi>
@@ -275,6 +303,8 @@ export function OrgDashboardPage() {
             </Card>
           )}
 
+          <PortfolioIndicators data={data} />
+          <CommonIndicators data={data} />
           <BreakdownTable
             title={t("orgDashboard.byMonth")}
             rows={data.by_month}
@@ -285,6 +315,7 @@ export function OrgDashboardPage() {
             <BreakdownTable title={t("orgDashboard.byLocation")} rows={data.by_location} />
           </div>
           <BreakdownTable title={t("orgDashboard.byProject")} rows={data.by_project} />
+          <PlacesMap data={data} />
         </>
       )}
     </div>

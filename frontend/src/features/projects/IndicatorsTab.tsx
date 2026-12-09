@@ -330,11 +330,13 @@ function DetailsForm({
   const invalidate = useInvalidateProject(orgId, projectId);
   const [source, setSource] = useState(indicator.source_of_verification);
   const [disaggregations, setDisaggregations] = useState(indicator.disaggregations.join(", "));
+  const [common, setCommon] = useState(indicator.common_code ?? "");
   const save = useMutation({
     mutationFn: () =>
       projectsApi.updateIndicator(orgId, projectId, indicator.id, {
         source_of_verification: source,
         disaggregations: parseList(disaggregations),
+        common_code: common,
       }),
     onSuccess: async () => {
       await invalidate();
@@ -357,6 +359,13 @@ function DetailsForm({
         hint={t("indicators.disaggregationsHint")}
         value={disaggregations}
         onChange={(e) => setDisaggregations(e.target.value)}
+      />
+      <Field
+        label={t("indicators.commonCode")}
+        hint={t("indicators.commonCodeHint")}
+        maxLength={40}
+        value={common}
+        onChange={(e) => setCommon(e.target.value.toUpperCase())}
       />
       <div className="flex gap-2 sm:col-span-2">
         <Button type="submit" disabled={save.isPending}>
@@ -533,6 +542,12 @@ export function IndicatorsTab({ orgId, projectId }: Props) {
                         <dt className="inline font-medium">{t("indicators.source")} : </dt>
                         <dd className="inline">{indicator.source_of_verification || "–"}</dd>
                       </div>
+                      {indicator.common_code && (
+                        <div>
+                          <dt className="inline font-medium">{t("indicators.commonCode")} : </dt>
+                          <dd className="inline font-mono">{indicator.common_code}</dd>
+                        </div>
+                      )}
                       <div>
                         <dt className="inline font-medium">{t("indicators.disaggregations")} : </dt>
                         <dd className="inline">

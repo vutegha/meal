@@ -7,6 +7,7 @@ Les `{valeurs}` doivent être les mêmes des deux côtés (vérifié par tests/t
 
 # Messages d'erreur et d'état renvoyés par l'API.
 ERRORS: dict[str, str] = {
+    "Le code {code} figure deux fois dans la liste": "Code {code} appears twice in the list",
     "Expliquez pourquoi la réponse est rejetée": "Explain why the response is rejected",
     "Aucun calcul depuis un formulaire n'est défini pour cet indicateur": (
         "No calculation from a form is set for this indicator"
@@ -582,6 +583,33 @@ ERRORS: dict[str, str] = {
 
 # Documents produits (TdR, rapports, exports, reçus), e-mails et SMS.
 TEXTS: dict[str, str] = {
+    "Tableau de bord de l'organisation": "Organisation dashboard",
+    "Année": "Year",
+    "Toutes": "All",
+    "Mois": "Month",
+    "Tous": "All",
+    "Zone": "Zone",
+    "Bénéficiaires": "Beneficiaries",
+    "Projets": "Projects",
+    "Projets actifs": "Active projects",
+    "Activités réalisées": "Activities carried out",
+    "Activités terminées": "Activities completed",
+    "Participations": "Participations",
+    "Personnes uniques (listes de présence)": "Unique people (attendance lists)",
+    "Femmes": "Women",
+    "Hommes": "Men",
+    "Filles": "Girls",
+    "Garçons": "Boys",
+    "Personnes handicapées": "People with disabilities",
+    "Dépenses": "Expenses",
+    "Par mois": "By month",
+    "Par lieu": "By place",
+    "Par zone": "By zone",
+    "Par projet": "By project",
+    "Activités": "Activities",
+    "Indicateurs en retard ou à surveiller": "Indicators late or to watch",
+    "Indicateur": "Indicator",
+    "Indicateurs communs": "Common indicators",
     "Clé d'accès": "Passkey",
     "Voici votre code pour vous connecter à {app} :": "Here is your code to sign in to {app}:",
     "Voici votre code de vérification {app} :": "Here is your {app} verification code:",

@@ -173,3 +173,35 @@ class UploadProgress(BaseModel):
     """Octets déjà reçus d'un envoi par morceaux."""
 
     received: int
+
+
+ParticipantCategory = Literal["women", "men", "girls", "boys"]
+
+
+class AttendanceItem(BaseModel):
+    """Une ligne de la liste de présence : un code pseudonymisé, jamais le nom."""
+
+    code: str = Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9][A-Za-z0-9._/-]*$")
+    category: ParticipantCategory
+    with_disability: bool = False
+
+
+class AttendanceIn(BaseModel):
+    items: list[AttendanceItem] = Field(max_length=2000)
+    # Remplacer les effectifs de l'exécution par ceux de la liste.
+    update_counts: bool = True
+
+    @model_validator(mode="after")
+    def unique_codes(self) -> "AttendanceIn":
+        seen: set[str] = set()
+        for item in self.items:
+            item.code = item.code.upper()
+            if item.code in seen:
+                raise ValueError(f"Le code {item.code} figure deux fois dans la liste")
+            seen.add(item.code)
+        return self
+
+
+class AttendanceOut(BaseModel):
+    items: list[AttendanceItem]
+    participants: Participants

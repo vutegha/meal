@@ -1676,6 +1676,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/dashboard.xlsx": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Export Dashboard
+     * @description Le tableau de bord affiché, avec ses filtres, en Excel (effectifs masqués compris).
+     */
+    get: operations["export_dashboard_api_v1_orgs__org_id__dashboard_xlsx_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/dashboard/summary": {
     parameters: {
       query?: never;
@@ -2778,6 +2798,27 @@ export interface paths {
     head?: never;
     /** Update Execution */
     patch: operations["update_execution_api_v1_orgs__org_id__projects__project_id__executions__execution_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/executions/{execution_id}/attendance": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Attendance */
+    get: operations["get_attendance_api_v1_orgs__org_id__projects__project_id__executions__execution_id__attendance_get"];
+    /**
+     * Set Attendance
+     * @description Liste de présence pseudonymisée : compte les personnes uniques sur plusieurs séances.
+     */
+    put: operations["set_attendance_api_v1_orgs__org_id__projects__project_id__executions__execution_id__attendance_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/v1/orgs/{org_id}/projects/{project_id}/executions/{execution_id}/evidence": {
@@ -5338,6 +5379,40 @@ export interface components {
        */
       value?: number | string | null;
     };
+    /** AttendanceIn */
+    AttendanceIn: {
+      /** Items */
+      items: components["schemas"]["AttendanceItem"][];
+      /**
+       * Update Counts
+       * @default true
+       */
+      update_counts: boolean;
+    };
+    /**
+     * AttendanceItem
+     * @description Une ligne de la liste de présence : un code pseudonymisé, jamais le nom.
+     */
+    AttendanceItem: {
+      /**
+       * Category
+       * @enum {string}
+       */
+      category: "women" | "men" | "girls" | "boys";
+      /** Code */
+      code: string;
+      /**
+       * With Disability
+       * @default false
+       */
+      with_disability: boolean;
+    };
+    /** AttendanceOut */
+    AttendanceOut: {
+      /** Items */
+      items: components["schemas"]["AttendanceItem"][];
+      participants: components["schemas"]["Participants"];
+    };
     /** AuditLogOut */
     AuditLogOut: {
       /** Action */
@@ -5793,6 +5868,32 @@ export interface components {
        * Format: date
        */
       period_start: string;
+    };
+    /**
+     * CommonIndicator
+     * @description Indicateur commun de l'organisation : même code dans plusieurs projets, additionné quand
+     *     tous l'agrègent par somme et dans la même unité.
+     */
+    CommonIndicator: {
+      /** Achieved */
+      achieved?: string | null;
+      /** Achievement Rate */
+      achievement_rate?: number | null;
+      /**
+       * Additive
+       * @default true
+       */
+      additive: boolean;
+      /** Common Code */
+      common_code: string;
+      /** Name */
+      name: string;
+      /** Projects */
+      projects: string[];
+      /** Target */
+      target?: string | null;
+      /** Unit */
+      unit: string;
     };
     /**
      * Condition
@@ -7369,6 +7470,11 @@ export interface components {
        */
       collection_method: string;
       /**
+       * Common Code
+       * @default
+       */
+      common_code: string;
+      /**
        * Definition
        * @default
        */
@@ -7424,6 +7530,11 @@ export interface components {
       code: string;
       /** Collection Method */
       collection_method: string;
+      /**
+       * Common Code
+       * @default
+       */
+      common_code: string;
       /** Definition */
       definition: string;
       /** Disaggregations */
@@ -7496,6 +7607,8 @@ export interface components {
       code?: string | null;
       /** Collection Method */
       collection_method?: string | null;
+      /** Common Code */
+      common_code?: string | null;
       /** Definition */
       definition?: string | null;
       /** Disaggregations */
@@ -7980,6 +8093,35 @@ export interface components {
       /** Use As */
       use_as?: ("context" | "model") | null;
     };
+    /** LateIndicator */
+    LateIndicator: {
+      /** Achieved */
+      achieved?: string | null;
+      /** Code */
+      code: string;
+      /** Expected */
+      expected?: string | null;
+      /**
+       * Indicator Id
+       * Format: uuid
+       */
+      indicator_id: string;
+      /** Name */
+      name: string;
+      /** Project Code */
+      project_code: string;
+      /**
+       * Project Id
+       * Format: uuid
+       */
+      project_id: string;
+      /** Status */
+      status: string;
+      /** Target */
+      target?: string | null;
+      /** Unit */
+      unit: string;
+    };
     /** LearningIn */
     LearningIn: {
       /** Enabled */
@@ -8217,6 +8359,28 @@ export interface components {
       route: "organization" | "platform" | "none";
       /** To */
       to: string;
+    };
+    /**
+     * MapPoint
+     * @description Lieu arrondi à environ 1 km : nombre d'exécutions ou de réponses, jamais de personnes.
+     */
+    MapPoint: {
+      /** Count */
+      count: number;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "execution" | "response";
+      /**
+       * Label
+       * @default
+       */
+      label: string;
+      /** Latitude */
+      latitude: number;
+      /** Longitude */
+      longitude: number;
     };
     /** MeOut */
     MeOut: {
@@ -8794,16 +8958,48 @@ export interface components {
       by_project: components["schemas"]["Breakdown"][];
       /** By Zone */
       by_zone: components["schemas"]["Breakdown"][];
+      /**
+       * Common Indicators
+       * @default []
+       */
+      common_indicators: components["schemas"]["CommonIndicator"][];
       /** Completed Executions */
       completed_executions: number;
       /** Executions */
       executions: number;
+      /**
+       * Indicators
+       * @default []
+       */
+      indicators: components["schemas"]["ProjectIndicators"][];
+      /**
+       * Late Indicators
+       * @default []
+       */
+      late_indicators: components["schemas"]["LateIndicator"][];
+      /**
+       * Listed Participations
+       * @default 0
+       */
+      listed_participations: number;
       options: components["schemas"]["DashboardOptions"];
       people: components["schemas"]["People"];
+      /**
+       * Points
+       * @default []
+       */
+      points: components["schemas"]["MapPoint"][];
       /** Projects */
       projects: number;
       /** Spending */
       spending: components["schemas"]["Spending"][];
+      /**
+       * Unique Masked
+       * @default false
+       */
+      unique_masked: boolean;
+      /** Unique People */
+      unique_people?: number | null;
     };
     /** OrgInvoicingIn */
     OrgInvoicingIn: {
@@ -9714,6 +9910,46 @@ export interface components {
        * @default []
        */
       zones: string[];
+    };
+    /**
+     * ProjectIndicators
+     * @description État des indicateurs d'un projet, comparés à l'attendu à date.
+     */
+    ProjectIndicators: {
+      /** Code */
+      code: string;
+      /**
+       * Late
+       * @default 0
+       */
+      late: number;
+      /**
+       * No Data
+       * @default 0
+       */
+      no_data: number;
+      /**
+       * Not Due
+       * @default 0
+       */
+      not_due: number;
+      /**
+       * On Track
+       * @default 0
+       */
+      on_track: number;
+      /**
+       * Project Id
+       * Format: uuid
+       */
+      project_id: string;
+      /** Title */
+      title: string;
+      /**
+       * Watch
+       * @default 0
+       */
+      watch: number;
     };
     /** ProjectLogoOut */
     ProjectLogoOut: {
@@ -14558,6 +14794,44 @@ export interface operations {
       };
     };
   };
+  export_dashboard_api_v1_orgs__org_id__dashboard_xlsx_get: {
+    parameters: {
+      query?: {
+        year?: number | null;
+        month?: number | null;
+        zone?: string;
+        location?: string;
+        project_id?: string | null;
+        beneficiary?: ("women" | "men" | "girls" | "boys" | "with_disability") | null;
+      };
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   dashboard_summary_api_v1_orgs__org_id__dashboard_summary_post: {
     parameters: {
       query?: {
@@ -17259,6 +17533,76 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ExecutionDetail"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_attendance_api_v1_orgs__org_id__projects__project_id__executions__execution_id__attendance_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        execution_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  set_attendance_api_v1_orgs__org_id__projects__project_id__executions__execution_id__attendance_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        execution_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AttendanceIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AttendanceOut"];
         };
       };
       /** @description Validation Error */

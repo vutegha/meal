@@ -18,6 +18,7 @@ import { discard, type FileToSend, queueEvidence, syncOutbox, usePending } from 
 import { permissions } from "@/lib/permissions";
 import { budgetLinesQuery, executionQuery, logframeQuery } from "@/lib/queries";
 
+import { AttendanceCard } from "./AttendanceCard";
 import { FilePicker } from "./ExecutionForm";
 import { ExecutionBadge } from "./ExecutionBadge";
 import { ReportPanel } from "./ReportPanel";
@@ -421,6 +422,13 @@ export function ExecutionDetailView({
           </div>
         )}
       </Card>
+
+      <AttendanceCard
+        orgId={orgId}
+        projectId={project.id}
+        executionId={executionId}
+        canEdit={canCollect}
+      />
 
       <Card title={t("execution.evidence")}>
         {photos.length + documents.length === 0 && pending.length === 0 && (
