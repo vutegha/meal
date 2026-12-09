@@ -304,6 +304,8 @@ class PeriodicSummary(BaseModel):
     status: str
     version: int
     updated_at: datetime
+    reviewed_at: datetime | None = None
+    sent_at: datetime | None = None
 
 
 class PeriodicOut(PeriodicSummary):
@@ -317,6 +319,20 @@ class PeriodicOut(PeriodicSummary):
     submitted_at: datetime | None
     approved_at: datetime | None
     created_at: datetime
+    sent_version: int | None = None
+    sent_to: str = ""
+    sent_note: str = ""
+    donor_feedback: str = ""
+    donor_feedback_at: datetime | None = None
+
+
+class PeriodicSend(BaseModel):
+    to: str = Field(default="", max_length=300)
+    note: str = Field(default="", max_length=2000)
+
+
+class DonorFeedback(BaseModel):
+    comment: str = Field(min_length=1, max_length=4000)
 
 
 class PeriodicDraft(BaseModel):

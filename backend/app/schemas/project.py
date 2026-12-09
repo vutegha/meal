@@ -61,6 +61,23 @@ class ProjectUpdate(BaseModel):
     target_groups: list[str] | None = None
 
 
+class ReportingDeadline(BaseModel):
+    """Échéance d'un rapport au bailleur : période couverte et date limite d'envoi."""
+
+    kind: Literal["monthly", "quarterly", "annual", "donor"] = "quarterly"
+    period_start: date
+    period_end: date
+    due_date: date
+    label: str = Field(default="", max_length=200)
+
+    @model_validator(mode="after")
+    def dates(self) -> Self:
+        _check_dates(self.period_start, self.period_end)
+        if self.due_date < self.period_start:
+            raise ValueError("La date limite doit suivre le début de la période")
+        return self
+
+
 class ProjectOut(ORMModel):
     id: UUID
     code: str
@@ -75,6 +92,7 @@ class ProjectOut(ORMModel):
     zones: list[str]
     target_groups: list[str]
     exchange_rates: list[ExchangeRate] = []
+    reporting_schedule: list[ReportingDeadline] = []
     created_at: datetime
     # Archivé : lecture seule, hors des listes par défaut. Désarchivable.
     archived_at: datetime | None = None

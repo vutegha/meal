@@ -99,6 +99,8 @@ KINDS: dict[str, str] = {
     "tor_review_pending": "tor",
     "report_review_pending": "execution",
     "periodic_review_pending": "reports",
+    "donor_report_due": "reports",
+    "donor_report_overdue": "reports",
     # Génération longue terminée : onglet donné par la tâche (data["tab"]).
     "job_succeeded": "",
     "job_failed": "",
@@ -113,6 +115,7 @@ URGENT_KINDS = {
     "activity_upcoming",
     "activity_overdue",
     "activity_overdue_escalated",
+    "donor_report_overdue",
 }
 
 
@@ -579,6 +582,114 @@ async def _monthly_reports(
     return created
 
 
+# Rappels avant l'échéance d'un rapport au bailleur, puis après si rien n'est envoyé.
+DEADLINE_NOTICE_DAYS = (14, 7, 3, 0)
+DEADLINE_OVERDUE_DAYS = (1, 7, 14, 30)
+DEADLINE_DRAFT_DAYS = 14
+DEADLINE_KINDS = {
+    "monthly": "mensuel",
+    "quarterly": "trimestriel",
+    "annual": "annuel",
+    "donor": "bailleur",
+}
+
+
+async def _deadline_reminders(
+    session: AsyncSession, org: Organization, projects: dict[UUID, Project], today: date
+) -> int:
+    """Calendrier bailleur : prépare le brouillon 14 jours avant l'échéance, rappelle à J-14,
+    J-7, J-3 et le jour même, puis signale le retard tant que le rapport n'est pas envoyé."""
+    from app.services import billing
+    from app.services import periodic as periodic_svc
+
+    scheduled = {pid: p for pid, p in projects.items() if p.reporting_schedule}
+    if not scheduled:
+        return 0
+    sub = await billing.get_subscription(session, org.id)
+    can_draft = (
+        "periodic_reports" in billing.features_of(sub)
+        and billing.effective_status(sub) != "expired"
+    )
+    reports = list(
+        await session.scalars(
+            select(PeriodicReport).where(PeriodicReport.project_id.in_(scheduled))
+        )
+    )
+    planners = await members_with_roles(session, org.id, PLANNERS)
+    teams = await project_teams(session, scheduled)
+    created = 0
+    for project in scheduled.values():
+        people = in_team(planners, teams.get(project.id, set()))
+        for item in project.reporting_schedule:
+            try:
+                kind = PeriodicKind(item.get("kind", "quarterly"))
+                start = date.fromisoformat(item["period_start"])
+                end = date.fromisoformat(item["period_end"])
+                due = date.fromisoformat(item["due_date"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            left = (due - today).days
+            if left > DEADLINE_DRAFT_DAYS or -left > DEADLINE_OVERDUE_DAYS[-1]:
+                continue
+            same = [
+                r
+                for r in reports
+                if r.project_id == project.id
+                and r.kind == kind
+                and r.period_start == start
+                and r.period_end == end
+            ]
+            if any(r.sent_at is not None for r in same):
+                continue
+            report = same[0] if same else None
+            if report is None and can_draft and 0 <= left <= DEADLINE_DRAFT_DAYS:
+                report = await periodic_svc.create_report(
+                    session,
+                    project,
+                    kind=kind,
+                    start=start,
+                    end=end,
+                    created_by=None,
+                    note="Préparé automatiquement avant l'échéance du bailleur",
+                )
+                reports.append(report)
+                audit.record(
+                    session,
+                    organization_id=org.id,
+                    actor_id=None,
+                    action="periodic.created",
+                    entity_type="periodic_report",
+                    entity_id=report.id,
+                    data={"title": report.title, "automatic": True},
+                )
+            if left in DEADLINE_NOTICE_DAYS:
+                notice = "donor_report_due"
+            elif -left in DEADLINE_OVERDUE_DAYS:
+                notice = "donor_report_overdue"
+            else:
+                continue
+            created += await notify(
+                session,
+                organization_id=org.id,
+                user_ids=people,
+                kind=notice,
+                data={
+                    "project_code": project.code,
+                    "label": str(item.get("label") or "")[:200],
+                    "kind": kind.value,
+                    "period_start": start.isoformat(),
+                    "period_end": end.isoformat(),
+                    "due_on": due.isoformat(),
+                    "days": abs(left),
+                    "status": report.status if report else "",
+                },
+                dedup_key=f"{notice}:{project.id}:{start.isoformat()}:{end.isoformat()}:{left}",
+                project_id=project.id,
+                entity_id=report.id if report else None,
+            )
+    return created
+
+
 async def _review_reminders(
     session: AsyncSession, org: Organization, projects: dict[UUID, Project], now: datetime
 ) -> int:
@@ -653,6 +764,7 @@ async def run_reminders(
         created += await _indicator_reminders(session, org, projects, today)
         created += await _periodic_reminders(session, org, projects, today)
         created += await _monthly_reports(session, org, projects, today)
+        created += await _deadline_reminders(session, org, projects, today)
         created += await _review_reminders(session, org, projects, now)
     return created
 
@@ -844,6 +956,50 @@ def render(kind: str, data: dict[str, Any], language: str) -> str:
                 project=project,
                 start=d.get("period_start", ""),
                 end=d.get("period_end", ""),
+            )
+        case "donor_report_due" | "donor_report_overdue" if not d.get("label"):
+            return render(
+                kind,
+                {
+                    **data,
+                    "label": tr(DEADLINE_KINDS.get(str(data.get("kind")), "bailleur"), language),
+                },
+                language,
+            )
+        case "donor_report_due":
+            days = int(data.get("days") or 0)
+            if days == 0:
+                return tr(
+                    "{project} : le rapport {label} du {start} au {end} est à envoyer au "
+                    "bailleur aujourd'hui.",
+                    language,
+                    project=project,
+                    label=d.get("label", ""),
+                    start=d.get("period_start", ""),
+                    end=d.get("period_end", ""),
+                )
+            return tr(
+                "{project} : le rapport {label} du {start} au {end} est à envoyer au bailleur "
+                "le {due_on} (dans {days} jours).",
+                language,
+                project=project,
+                label=d.get("label", ""),
+                start=d.get("period_start", ""),
+                end=d.get("period_end", ""),
+                due_on=d.get("due_on", ""),
+                days=days,
+            )
+        case "donor_report_overdue":
+            return tr(
+                "{project} : le rapport {label} du {start} au {end} devait être envoyé au "
+                "bailleur le {due_on} ({days} jours de retard).",
+                language,
+                project=project,
+                label=d.get("label", ""),
+                start=d.get("period_start", ""),
+                end=d.get("period_end", ""),
+                due_on=d.get("due_on", ""),
+                days=d.get("days", 0),
             )
         case "monthly_report_ready":
             return tr(

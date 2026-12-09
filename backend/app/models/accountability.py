@@ -77,6 +77,21 @@ class PeriodicReport(IdMixin, TimestampMixin, Base):
         ForeignKey("users.id", ondelete="SET NULL"), index=True
     )
     approved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Revue technique du chargé MEAL (chiffres, indicateurs, preuves) avant l'approbation.
+    reviewed_by: Mapped[UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Envoi au bailleur : date, version envoyée, destinataire, note ; puis son retour.
+    sent_by: Mapped[UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    sent_version: Mapped[int | None]
+    sent_to: Mapped[str] = mapped_column(String(300), default="", server_default="")
+    sent_note: Mapped[str] = mapped_column(Text, default="", server_default="")
+    donor_feedback: Mapped[str] = mapped_column(Text, default="", server_default="")
+    donor_feedback_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )

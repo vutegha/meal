@@ -84,6 +84,10 @@ class Project(IdMixin, TimestampMixin, Base):
     )
     zones: Mapped[list[str]] = mapped_column(JSONB, default=list)
     target_groups: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    # Échéances de rapportage au bailleur : [{kind, period_start, period_end, due_date, label}].
+    reporting_schedule: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, default=list, server_default="[]"
+    )
     # Taux de change vers la devise du projet : [{currency, rate, valid_from}].
     exchange_rates: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
     # Trasséo désigne seul un responsable aux activités qui n'en ont pas, 14 jours avant leur début.

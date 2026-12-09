@@ -3,6 +3,7 @@
 import asyncio
 import re
 import unicodedata
+from datetime import UTC, datetime
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Response, status
@@ -15,13 +16,21 @@ from app.documents.render import to_docx, to_pdf
 from app.i18n import tr
 from app.models import (
     Job,
+    Organization,
     PeriodicKind,
     PeriodicReport,
     PeriodicReportVersion,
     Project,
     ReportStatus,
+    Role,
 )
-from app.schemas.accountability import PeriodicIn, PeriodicOut, PeriodicSummary
+from app.schemas.accountability import (
+    DonorFeedback,
+    PeriodicIn,
+    PeriodicOut,
+    PeriodicSend,
+    PeriodicSummary,
+)
 from app.schemas.ai import JobOut
 from app.schemas.tor import TorReview, TorUpdate, TorVersionOut
 from app.services import periodic as periodic_svc
@@ -185,6 +194,99 @@ async def refresh_tables(
 
 
 @router.post(
+    "/periodic-reports/{report_id}/check",
+    response_model=PeriodicOut,
+    dependencies=[plan_feature("periodic_reports")],
+)
+async def check_periodic(
+    org_id: UUID, project_id: UUID, report_id: UUID, member: Planner, session: SessionDep
+) -> PeriodicReport:
+    """Revue technique MEAL : chiffres, indicateurs et preuves vérifiés avant l'approbation."""
+    if member.role not in (Role.ADMIN, Role.MEAL_OFFICER):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Réservé au chargé MEAL")
+    project = await svc.get_project(session, org_id, project_id)
+    report = await periodic_svc.get_periodic(session, project, report_id, for_update=True)
+    if report.status != ReportStatus.SUBMITTED:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Seuls les rapports soumis peuvent être vérifiés"
+        )
+    if report.reviewed_at is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Ce rapport a déjà été vérifié")
+    await workflow.forbid_self_approval(session, report.submitted_by, member)
+    report.reviewed_by, report.reviewed_at = member.user_id, datetime.now(UTC)
+    _log(session, member, "periodic.checked", "periodic_report", report.id, {"title": report.title})
+    await session.commit()
+    await session.refresh(report)
+    return report
+
+
+@router.post(
+    "/periodic-reports/{report_id}/send",
+    response_model=PeriodicOut,
+    dependencies=[plan_feature("periodic_reports")],
+)
+async def send_periodic(
+    org_id: UUID,
+    project_id: UUID,
+    report_id: UUID,
+    body: PeriodicSend,
+    member: ProjectAdmin,
+    session: SessionDep,
+) -> PeriodicReport:
+    """Enregistre l'envoi au bailleur : date, version envoyée, destinataire."""
+    project = await svc.get_project(session, org_id, project_id)
+    report = await periodic_svc.get_periodic(session, project, report_id, for_update=True)
+    if report.status != ReportStatus.APPROVED:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Seuls les rapports approuvés peuvent être envoyés"
+        )
+    report.sent_by, report.sent_at = member.user_id, datetime.now(UTC)
+    report.sent_version = report.version
+    report.sent_to, report.sent_note = body.to.strip(), body.note.strip()
+    _log(
+        session,
+        member,
+        "periodic.sent",
+        "periodic_report",
+        report.id,
+        {"title": report.title, "to": report.sent_to, "version": report.version},
+    )
+    await session.commit()
+    await session.refresh(report)
+    return report
+
+
+@router.post(
+    "/periodic-reports/{report_id}/feedback",
+    response_model=PeriodicOut,
+    dependencies=[plan_feature("periodic_reports")],
+)
+async def donor_feedback(
+    org_id: UUID,
+    project_id: UUID,
+    report_id: UUID,
+    body: DonorFeedback,
+    member: Planner,
+    session: SessionDep,
+) -> PeriodicReport:
+    """Note le retour du bailleur sur le rapport envoyé."""
+    project = await svc.get_project(session, org_id, project_id)
+    report = await periodic_svc.get_periodic(session, project, report_id, for_update=True)
+    if report.sent_at is None:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Ce rapport n'a pas encore été envoyé au bailleur"
+        )
+    report.donor_feedback = body.comment.strip()
+    report.donor_feedback_at = datetime.now(UTC)
+    _log(
+        session, member, "periodic.feedback", "periodic_report", report.id, {"title": report.title}
+    )
+    await session.commit()
+    await session.refresh(report)
+    return report
+
+
+@router.post(
     "/periodic-reports/{report_id}/{action}",
     response_model=PeriodicOut,
     dependencies=[plan_feature("periodic_reports")],
@@ -202,7 +304,19 @@ async def transition_periodic(
     report = await periodic_svc.get_periodic(session, project, report_id, for_update=True)
     if action == "approve":
         await workflow.forbid_self_approval(session, report.submitted_by, member)
+        required = await session.scalar(
+            select(Organization.report_review_required).where(Organization.id == org_id)
+        )
+        if required and report.reviewed_at is None:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                "La revue technique MEAL doit être faite avant l'approbation",
+            )
     verb = workflow.transition(report, action, member, body.comment if body else "")
+    if action in ("submit", "return", "reopen"):
+        report.reviewed_by = report.reviewed_at = None
+    if action == "reopen":
+        report.sent_by = report.sent_at = report.sent_version = None
     _log(session, member, f"periodic.{verb}", "periodic_report", report.id, {"title": report.title})
     await session.commit()
     await session.refresh(report)

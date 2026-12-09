@@ -56,6 +56,7 @@ from app.schemas.project import (
     ProjectIn,
     ProjectOut,
     ProjectUpdate,
+    ReportingDeadline,
     TeamIn,
     TeamMemberOut,
     TeamOut,
@@ -749,6 +750,38 @@ async def set_exchange_rates(
         "project",
         project.id,
         {"rates": project.exchange_rates},
+    )
+    await session.commit()
+    await session.refresh(project)
+    return project
+
+
+@router.put("/{project_id}/reporting-schedule", response_model=ProjectOut)
+async def set_reporting_schedule(
+    org_id: UUID,
+    project_id: UUID,
+    body: list[ReportingDeadline],
+    member: Planner,
+    session: SessionDep,
+) -> Project:
+    """Calendrier des rapports dus au bailleur : Trasséo rappelle les échéances."""
+    project = await svc.get_project(session, org_id, project_id)
+    if len(body) > 120:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "120 échéances au plus")
+    keys = [(d.kind, d.period_start, d.period_end) for d in body]
+    if len(set(keys)) != len(keys):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "Deux échéances pour la même période"
+        )
+    rows = sorted(body, key=lambda d: (d.due_date, d.period_start))
+    project.reporting_schedule = [d.model_dump(mode="json") for d in rows]
+    _log(
+        session,
+        member,
+        "project.reporting_schedule_updated",
+        "project",
+        project.id,
+        {"deadlines": len(rows)},
     )
     await session.commit()
     await session.refresh(project)
