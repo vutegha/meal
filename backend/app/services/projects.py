@@ -34,7 +34,10 @@ from app.models import (
     IndicatorValue,
     LogframeNode,
     NodeLevel,
+    PeriodicReport,
     Project,
+    ReportStatus,
+    Role,
 )
 from app.schemas.project import (
     ActivityBudget,
@@ -45,6 +48,7 @@ from app.schemas.project import (
     NodeTree,
     PeriodProgress,
     PeriodTarget,
+    ProgressStatus,
 )
 
 ACTIVITY_LEVELS = (NodeLevel.ACTIVITY, NodeLevel.SUB_ACTIVITY)
@@ -228,8 +232,84 @@ def _latest_value() -> Any:
     return type_coerce(func.array_agg(ordered), ARRAY(Numeric))[1]
 
 
+def _elapsed(start: date, end: date, today: date) -> Decimal:
+    """Part écoulée d'une période, entre 0 et 1 (jour de fin compris)."""
+    if today < start:
+        return Decimal(0)
+    if today >= end:
+        return Decimal(1)
+    return Decimal((today - start).days + 1) / Decimal((end - start).days + 1)
+
+
+def expected_to_date(indicator: Indicator, project: Project | None, today: date) -> Decimal | None:
+    """Valeur qu'on devrait avoir atteinte aujourd'hui.
+
+    Avec des cibles par période : cumul des cibles échues et prorata de la période en cours
+    (agrégation `sum`), ou cible de la dernière période échue, la période en cours au prorata
+    depuis la précédente (agrégation `latest`). Sans cible par période : prorata de la durée du
+    projet entre la référence et la cible finale. None si rien n'est encore attendu.
+    """
+    if indicator.target is None:
+        return None
+    base = indicator.baseline or Decimal(0)
+    targets = sorted(
+        (PeriodTarget.model_validate(raw) for raw in indicator.period_targets or []),
+        key=lambda t: t.period_start,
+    )
+    if targets:
+        if today < targets[0].period_start:
+            return None
+        if indicator.aggregation == Aggregation.SUM:
+            return sum(
+                (t.target * _elapsed(t.period_start, t.period_end, today) for t in targets),
+                Decimal(0),
+            )
+        previous = base
+        for t in targets:
+            if today <= t.period_end:
+                if today < t.period_start:
+                    return previous
+                return previous + (t.target - previous) * _elapsed(
+                    t.period_start, t.period_end, today
+                )
+            previous = t.target
+        return previous
+    if project is None or project.start_date is None or project.end_date is None:
+        return None
+    if today < project.start_date:
+        return None
+    share = _elapsed(project.start_date, project.end_date, today)
+    if indicator.aggregation == Aggregation.SUM:
+        return indicator.target * share
+    return base + (indicator.target - base) * share
+
+
+def progress_status(
+    indicator: Indicator, achieved: Decimal | None, expected: Decimal | None
+) -> ProgressStatus:
+    """État d'un indicateur par rapport à ce qui est attendu à date (seuils 90 % et 70 %)."""
+    if expected is None:
+        return "not_due"
+    if indicator.aggregation == Aggregation.SUM:
+        done, due = achieved, expected
+    else:
+        base = indicator.baseline or Decimal(0)
+        done = None if achieved is None else achieved - base
+        due = expected - base
+    if due == 0:
+        return "not_due"
+    if done is None:
+        return "no_data"
+    ratio = done / due
+    if ratio >= Decimal("0.9"):
+        return "on_track"
+    if ratio >= Decimal("0.7"):
+        return "watch"
+    return "late"
+
+
 async def indicator_outs(
-    session: AsyncSession, indicators: Sequence[Indicator]
+    session: AsyncSession, indicators: Sequence[Indicator], today: date | None = None
 ) -> list[IndicatorOut]:
     """Indicateurs avec leur avancement, calculé par la base en deux requêtes.
 
@@ -295,11 +375,19 @@ async def indicator_outs(
             (row.indicator_id, row.idx): Totals(row.total, row.latest)
             for row in await session.execute(query)
         }
+    today = today or date.today()
+    projects = {
+        p.id: p
+        for p in await session.scalars(
+            select(Project).where(Project.id.in_({i.project_id for i in indicators}))
+        )
+    }
     outs = []
     for indicator in indicators:
         achieved, achievement_rate = _from_totals(
             indicator, overall.get(indicator.id), indicator.target
         )
+        expected = expected_to_date(indicator, projects.get(indicator.project_id), today)
         progress = []
         for index, target in enumerate(targets[indicator.id]):
             done, done_rate = _from_totals(
@@ -314,11 +402,20 @@ async def indicator_outs(
                     **{
                         k: getattr(indicator, k)
                         for k in IndicatorOut.model_fields
-                        if k not in ("achieved", "achievement_rate", "period_targets")
+                        if k
+                        not in (
+                            "achieved",
+                            "achievement_rate",
+                            "period_targets",
+                            "expected_to_date",
+                            "status",
+                        )
                     },
                     "achieved": achieved,
                     "achievement_rate": achievement_rate,
                     "period_targets": progress,
+                    "expected_to_date": expected,
+                    "status": progress_status(indicator, achieved, expected),
                 }
             )
         )
@@ -363,6 +460,40 @@ def convert_expense(
         "original_amount": amount,
         "exchange_rate": rate,
     }
+
+
+async def approved_report_covering(
+    session: AsyncSession, project_id: UUID, day: date
+) -> PeriodicReport | None:
+    """Rapport périodique approuvé dont la période contient `day` : ses chiffres sont figés."""
+    return await session.scalar(
+        select(PeriodicReport)
+        .where(
+            PeriodicReport.project_id == project_id,
+            PeriodicReport.status == ReportStatus.APPROVED,
+            PeriodicReport.period_start <= day,
+            PeriodicReport.period_end >= day,
+        )
+        .order_by(PeriodicReport.approved_at.desc())
+        .limit(1)
+    )
+
+
+async def check_value_unlocked(
+    session: AsyncSession, project_id: UUID, day: date, role: Role
+) -> PeriodicReport | None:
+    """Refuse de changer une valeur d'une période couverte par un rapport approuvé.
+
+    Seul l'administrateur le peut ; le rapport concerné est renvoyé pour le journal.
+    """
+    report = await approved_report_covering(session, project_id, day)
+    if report is not None and role != Role.ADMIN:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            f"Cette période figure dans le rapport approuvé « {report.title} » : "
+            "seul l'administrateur peut en modifier les valeurs",
+        )
+    return report
 
 
 async def list_indicators(

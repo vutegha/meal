@@ -1,6 +1,6 @@
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any, Self
+from typing import Any, Literal, Self
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -317,6 +317,12 @@ class PeriodTarget(BaseModel):
         return self
 
 
+# on_track : au moins 90 % de l'attendu à date ; watch : 70 à 90 % ; late : moins de 70 % ;
+# no_data : quelque chose est attendu mais aucune valeur saisie ; not_due : rien d'attendu encore
+# (pas de cible, projet sans dates ou pas commencé).
+ProgressStatus = Literal["on_track", "watch", "late", "no_data", "not_due"]
+
+
 class PeriodProgress(PeriodTarget):
     achieved: Decimal | None = None
     achievement_rate: float | None = None
@@ -389,6 +395,10 @@ class IndicatorOut(ORMModel):
     achievement_rate: float | None = None
     # Cibles intermédiaires avec la valeur atteinte sur chaque période.
     period_targets: list[PeriodProgress] = []
+    # Valeur attendue à la date du jour (cibles par période, sinon prorata de la durée du projet)
+    # et état comparé à elle : voir services/projects.py::progress_status.
+    expected_to_date: Decimal | None = None
+    status: ProgressStatus = "not_due"
 
 
 class IndicatorValueIn(BaseModel):
@@ -401,6 +411,33 @@ class IndicatorValueIn(BaseModel):
     @model_validator(mode="after")
     def dates(self) -> Self:
         _check_dates(self.period_start, self.period_end)
+        return self
+
+
+class IndicatorEntryIn(BaseModel):
+    """Valeur d'une période avec sa ventilation : {"Sexe": {"Femmes": 30, "Hommes": 20}}."""
+
+    period_start: date
+    period_end: date
+    value: Decimal
+    source: str = Field(default="", max_length=2000)
+    breakdown: dict[str, dict[str, Decimal]] = Field(default_factory=dict, max_length=10)
+
+    @model_validator(mode="after")
+    def check(self) -> Self:
+        _check_dates(self.period_start, self.period_end)
+        clean: dict[str, dict[str, Decimal]] = {}
+        for dimension, categories in self.breakdown.items():
+            dimension = dimension.strip()
+            items = {c.strip(): v for c, v in categories.items() if c.strip()}
+            if not dimension or not items:
+                continue
+            if len(items) > 30 or any(len(c) > 60 for c in items):
+                raise ValueError(f"« {dimension} » : 30 catégories de 60 caractères au plus")
+            if any(v < 0 for v in items.values()):
+                raise ValueError(f"« {dimension} » : valeurs négatives refusées")
+            clean[dimension] = items
+        self.breakdown = clean
         return self
 
 
@@ -421,3 +458,57 @@ class LogframeCheck(BaseModel):
     nodes_without_indicator: list[NodeOut]
     indicators_without_source: list[IndicatorOut]
     activities_without_budget: list[NodeOut]
+
+
+# --- Tableau de suivi des indicateurs (ITT) ---------------------------------
+
+IttStep = Literal["month", "quarter", "year"]
+
+
+class IttPeriod(BaseModel):
+    start: date
+    end: date
+    label: str
+
+
+class IttCell(BaseModel):
+    target: Decimal | None = None
+    actual: Decimal | None = None
+    rate: float | None = None
+    # Réalisé moins cible de la période (None sans cible ou sans valeur).
+    gap: Decimal | None = None
+
+
+class IttBreakdown(BaseModel):
+    dimension: str
+    category: str
+    cells: list[Decimal | None]
+    cumulative: Decimal | None = None
+
+
+class IttRow(BaseModel):
+    indicator_id: UUID
+    code: str
+    name: str
+    level: NodeLevel
+    node: str
+    unit: str
+    aggregation: Aggregation
+    baseline: Decimal | None
+    target: Decimal | None
+    cells: list[IttCell]
+    cumulative: Decimal | None = None
+    rate: float | None = None
+    expected_to_date: Decimal | None = None
+    status: ProgressStatus = "not_due"
+    breakdown: list[IttBreakdown] = []
+    # Ventilations prévues sans aucune valeur saisie : signalées au lecteur.
+    missing_breakdown: list[str] = []
+
+
+class IttOut(BaseModel):
+    step: IttStep
+    periods: list[IttPeriod]
+    rows: list[IttRow]
+    # Périodes coupées au-delà de MAX_PERIODS colonnes.
+    truncated: bool = False

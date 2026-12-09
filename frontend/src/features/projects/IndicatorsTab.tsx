@@ -6,10 +6,18 @@ import { Button, Card, ErrorText, Field, Select } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
 import { type Indicator, type PeriodTarget, projectsApi } from "@/lib/api";
 import { flattenTree, formatNumber, formatRate } from "@/lib/format";
-import { filterIndicators, parseList } from "@/lib/indicators";
+import {
+  type BreakdownRow,
+  breakdownBody,
+  breakdownMismatches,
+  filterIndicators,
+  parseList,
+} from "@/lib/indicators";
 import { permissions } from "@/lib/permissions";
 import { indicatorsQuery, logframeQuery } from "@/lib/queries";
 
+import { IttTable } from "./IttTable";
+import { ProgressBadge } from "./ProgressBadge";
 import { useInvalidateProject } from "./useInvalidateProject";
 
 interface Props {
@@ -34,8 +42,24 @@ function ValueForm({
     value: "",
     source: indicator.source_of_verification,
   });
+  const [rows, setRows] = useState<Record<string, BreakdownRow[]>>(() =>
+    Object.fromEntries(
+      indicator.disaggregations.map((d) => [
+        d,
+        [
+          { category: "", value: "" },
+          { category: "", value: "" },
+        ],
+      ]),
+    ),
+  );
+  const mismatches = indicator.aggregation === "sum" ? breakdownMismatches(form.value, rows) : [];
   const add = useMutation({
-    mutationFn: () => projectsApi.addValue(orgId, projectId, indicator.id, form),
+    mutationFn: () =>
+      projectsApi.addEntry(orgId, projectId, indicator.id, {
+        ...form,
+        breakdown: breakdownBody(rows),
+      }),
     onSuccess: async () => {
       await invalidate();
       onDone();
@@ -43,38 +67,104 @@ function ValueForm({
   });
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    add.mutate();
+    if (!mismatches.length) add.mutate();
   };
+  const setRow = (dimension: string, index: number, patch: Partial<BreakdownRow>) =>
+    setRows((current) => ({
+      ...current,
+      [dimension]: current[dimension].map((r, i) => (i === index ? { ...r, ...patch } : r)),
+    }));
   return (
-    <form onSubmit={submit} className="flex flex-wrap items-end gap-2 bg-slate-50 p-3">
-      <Field
-        label={t("indicators.periodStart")}
-        type="date"
-        required
-        value={form.period_start}
-        onChange={(e) => setForm({ ...form, period_start: e.target.value })}
-      />
-      <Field
-        label={t("indicators.periodEnd")}
-        type="date"
-        required
-        value={form.period_end}
-        onChange={(e) => setForm({ ...form, period_end: e.target.value })}
-      />
-      <Field
-        label={`${t("indicators.value")}${indicator.unit ? ` (${indicator.unit})` : ""}`}
-        type="number"
-        step="any"
-        required
-        value={form.value}
-        onChange={(e) => setForm({ ...form, value: e.target.value })}
-      />
-      <Button type="submit" disabled={add.isPending}>
-        {t("indicators.record")}
-      </Button>
-      <Button type="button" variant="ghost" onClick={onDone}>
-        {t("common.cancel")}
-      </Button>
+    <form onSubmit={submit} className="space-y-3 bg-slate-50 p-3">
+      <div className="flex flex-wrap items-end gap-2">
+        <Field
+          label={t("indicators.periodStart")}
+          type="date"
+          required
+          value={form.period_start}
+          onChange={(e) => setForm({ ...form, period_start: e.target.value })}
+        />
+        <Field
+          label={t("indicators.periodEnd")}
+          type="date"
+          required
+          min={form.period_start}
+          value={form.period_end}
+          onChange={(e) => setForm({ ...form, period_end: e.target.value })}
+        />
+        <Field
+          label={`${t("indicators.total")}${indicator.unit ? ` (${indicator.unit})` : ""}`}
+          type="number"
+          step="any"
+          required
+          value={form.value}
+          onChange={(e) => setForm({ ...form, value: e.target.value })}
+        />
+      </div>
+      {indicator.disaggregations.length > 0 && (
+        <fieldset className="space-y-2">
+          <legend className="text-xs font-medium text-slate-600">
+            {t("indicators.breakdown")}{" "}
+            <span className="font-normal text-slate-500">
+              {indicator.aggregation === "sum"
+                ? t("indicators.breakdownSumHint")
+                : t("indicators.breakdownLatestHint")}
+            </span>
+          </legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {indicator.disaggregations.map((dimension) => (
+              <div key={dimension} className="rounded border border-slate-200 bg-white p-2">
+                <p className="mb-1 text-xs font-semibold">{dimension}</p>
+                {rows[dimension].map((row, index) => (
+                  <div key={index} className="mb-1 grid grid-cols-[1fr_7rem] gap-2">
+                    <input
+                      aria-label={`${dimension} : ${t("indicators.category")} ${index + 1}`}
+                      placeholder={t("indicators.categoryPlaceholder")}
+                      className="rounded border border-slate-300 px-2 py-1 text-sm"
+                      value={row.category}
+                      onChange={(e) => setRow(dimension, index, { category: e.target.value })}
+                    />
+                    <input
+                      aria-label={`${dimension} : ${t("indicators.value")} ${index + 1}`}
+                      type="number"
+                      step="any"
+                      min={0}
+                      className="rounded border border-slate-300 px-2 py-1 text-right text-sm tabular-nums"
+                      value={row.value}
+                      onChange={(e) => setRow(dimension, index, { value: e.target.value })}
+                    />
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  className="text-xs text-brand-700 hover:underline"
+                  onClick={() =>
+                    setRows((current) => ({
+                      ...current,
+                      [dimension]: [...current[dimension], { category: "", value: "" }],
+                    }))
+                  }
+                >
+                  + {t("indicators.addCategory")}
+                </button>
+              </div>
+            ))}
+          </div>
+          {mismatches.map(({ dimension, sum }) => (
+            <p key={dimension} role="alert" className="text-xs text-amber-700">
+              {t("indicators.breakdownMismatch", { dimension, sum, total: form.value })}
+            </p>
+          ))}
+        </fieldset>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={add.isPending || mismatches.length > 0}>
+          {t("indicators.record")}
+        </Button>
+        <Button type="button" variant="ghost" onClick={onDone}>
+          {t("common.cancel")}
+        </Button>
+      </div>
       <ErrorText error={add.error} />
     </form>
   );
@@ -299,6 +389,7 @@ export function IndicatorsTab({ orgId, projectId }: Props) {
   const [detailsFor, setDetailsFor] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [nodeFilter, setNodeFilter] = useState("");
+  const [view, setView] = useState<"list" | "itt">("list");
 
   const nodes = flattenTree(logframe.data ?? []);
   const nodeName = new Map(nodes.map((n) => [n.id, `${n.code} ${n.title}`.trim()]));
@@ -330,8 +421,38 @@ export function IndicatorsTab({ orgId, projectId }: Props) {
   const set = (key: keyof typeof emptyForm) => (e: { target: { value: string } }) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
 
+  const tabs = !!indicators.data?.length && (
+    <div role="tablist" className="mb-3 flex gap-1 border-b border-slate-200">
+      {(["list", "itt"] as const).map((key) => (
+        <button
+          key={key}
+          role="tab"
+          type="button"
+          aria-selected={view === key}
+          onClick={() => setView(key)}
+          className={`-mb-px border-b-2 px-3 py-1.5 text-sm ${
+            view === key
+              ? "border-brand-600 font-medium text-brand-700"
+              : "border-transparent text-slate-500 hover:text-slate-800"
+          }`}
+        >
+          {t(key === "list" ? "indicators.viewList" : "indicators.viewItt")}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (view === "itt")
+    return (
+      <Card>
+        {tabs}
+        <IttTable orgId={orgId} projectId={projectId} />
+      </Card>
+    );
+
   return (
     <Card>
+      {tabs}
       {!!indicators.data?.length && (
         <div className="mb-3 grid gap-3 sm:grid-cols-2">
           <Field
@@ -396,6 +517,13 @@ export function IndicatorsTab({ orgId, projectId }: Props) {
                     <p className="text-sm font-medium text-slate-900">
                       {t("indicators.achieved")} {num(indicator.achieved)} ·{" "}
                       {formatRate(indicator.achievement_rate, i18n.language)}
+                    </p>
+                    <p className="mt-0.5">
+                      <ProgressBadge
+                        status={indicator.status}
+                        expected={indicator.expected_to_date}
+                        unit={indicator.unit}
+                      />
                     </p>
                     <div className="mt-1 h-1.5 rounded-full bg-slate-100" aria-hidden>
                       <div

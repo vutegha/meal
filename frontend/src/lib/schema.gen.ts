@@ -3178,6 +3178,30 @@ export interface paths {
     patch: operations["update_indicator_api_v1_orgs__org_id__projects__project_id__indicators__indicator_id__patch"];
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/indicators/{indicator_id}/entries": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Record Indicator Entry
+     * @description Valeur totale d'une période et sa ventilation, enregistrées ensemble.
+     *
+     *     Pour un indicateur cumulé (`sum`), chaque ventilation doit totaliser la valeur : 30 femmes
+     *     et 20 hommes pour 50 personnes. Une valeur en dernière mesure (taux, score) se ventile sans
+     *     contrôle de somme.
+     */
+    post: operations["record_indicator_entry_api_v1_orgs__org_id__projects__project_id__indicators__indicator_id__entries_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/indicators/{indicator_id}/values": {
     parameters: {
       query?: never;
@@ -3208,6 +3232,43 @@ export interface paths {
     post?: never;
     /** Delete Indicator Value */
     delete: operations["delete_indicator_value_api_v1_orgs__org_id__projects__project_id__indicators__indicator_id__values__value_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/itt": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Indicator Tracking Table
+     * @description Tableau de suivi des indicateurs : cible, réalisé, taux et écart par période.
+     */
+    get: operations["indicator_tracking_table_api_v1_orgs__org_id__projects__project_id__itt_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/itt.xlsx": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Export Indicator Tracking Table */
+    get: operations["export_indicator_tracking_table_api_v1_orgs__org_id__projects__project_id__itt_xlsx_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -7012,6 +7073,35 @@ export interface components {
       /** Entered */
       entered: number;
     };
+    /**
+     * IndicatorEntryIn
+     * @description Valeur d'une période avec sa ventilation : {"Sexe": {"Femmes": 30, "Hommes": 20}}.
+     */
+    IndicatorEntryIn: {
+      /** Breakdown */
+      breakdown?: {
+        [key: string]: {
+          [key: string]: number | string;
+        };
+      };
+      /**
+       * Period End
+       * Format: date
+       */
+      period_end: string;
+      /**
+       * Period Start
+       * Format: date
+       */
+      period_start: string;
+      /**
+       * Source
+       * @default
+       */
+      source: string;
+      /** Value */
+      value: number | string;
+    };
     /** IndicatorIn */
     IndicatorIn: {
       /** @default sum */
@@ -7087,6 +7177,8 @@ export interface components {
       definition: string;
       /** Disaggregations */
       disaggregations: string[];
+      /** Expected To Date */
+      expected_to_date?: string | null;
       /** Frequency */
       frequency: string;
       /**
@@ -7110,6 +7202,12 @@ export interface components {
       period_targets: components["schemas"]["PeriodProgress"][];
       /** Source Of Verification */
       source_of_verification: string;
+      /**
+       * Status
+       * @default not_due
+       * @enum {string}
+       */
+      status: "on_track" | "watch" | "late" | "no_data" | "not_due";
       /** Target */
       target: string | null;
       /** Unit */
@@ -7364,6 +7462,106 @@ export interface components {
       vat_rate?: string | null;
       /** Website */
       website?: string | null;
+    };
+    /** IttBreakdown */
+    IttBreakdown: {
+      /** Category */
+      category: string;
+      /** Cells */
+      cells: (string | null)[];
+      /** Cumulative */
+      cumulative?: string | null;
+      /** Dimension */
+      dimension: string;
+    };
+    /** IttCell */
+    IttCell: {
+      /** Actual */
+      actual?: string | null;
+      /** Gap */
+      gap?: string | null;
+      /** Rate */
+      rate?: number | null;
+      /** Target */
+      target?: string | null;
+    };
+    /** IttOut */
+    IttOut: {
+      /** Periods */
+      periods: components["schemas"]["IttPeriod"][];
+      /** Rows */
+      rows: components["schemas"]["IttRow"][];
+      /**
+       * Step
+       * @enum {string}
+       */
+      step: "month" | "quarter" | "year";
+      /**
+       * Truncated
+       * @default false
+       */
+      truncated: boolean;
+    };
+    /** IttPeriod */
+    IttPeriod: {
+      /**
+       * End
+       * Format: date
+       */
+      end: string;
+      /** Label */
+      label: string;
+      /**
+       * Start
+       * Format: date
+       */
+      start: string;
+    };
+    /** IttRow */
+    IttRow: {
+      aggregation: components["schemas"]["Aggregation"];
+      /** Baseline */
+      baseline: string | null;
+      /**
+       * Breakdown
+       * @default []
+       */
+      breakdown: components["schemas"]["IttBreakdown"][];
+      /** Cells */
+      cells: components["schemas"]["IttCell"][];
+      /** Code */
+      code: string;
+      /** Cumulative */
+      cumulative?: string | null;
+      /** Expected To Date */
+      expected_to_date?: string | null;
+      /**
+       * Indicator Id
+       * Format: uuid
+       */
+      indicator_id: string;
+      level: components["schemas"]["NodeLevel"];
+      /**
+       * Missing Breakdown
+       * @default []
+       */
+      missing_breakdown: string[];
+      /** Name */
+      name: string;
+      /** Node */
+      node: string;
+      /** Rate */
+      rate?: number | null;
+      /**
+       * Status
+       * @default not_due
+       * @enum {string}
+       */
+      status: "on_track" | "watch" | "late" | "no_data" | "not_due";
+      /** Target */
+      target: string | null;
+      /** Unit */
+      unit: string;
     };
     /** JobOut */
     JobOut: {
@@ -17803,6 +18001,43 @@ export interface operations {
       };
     };
   };
+  record_indicator_entry_api_v1_orgs__org_id__projects__project_id__indicators__indicator_id__entries_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        indicator_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["IndicatorEntryIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IndicatorValueOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   list_indicator_values_api_v1_orgs__org_id__projects__project_id__indicators__indicator_id__values_get: {
     parameters: {
       query?: never;
@@ -17889,6 +18124,72 @@ export interface operations {
     responses: {
       /** @description Successful Response */
       204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  indicator_tracking_table_api_v1_orgs__org_id__projects__project_id__itt_get: {
+    parameters: {
+      query?: {
+        step?: "month" | "quarter" | "year";
+      };
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IttOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  export_indicator_tracking_table_api_v1_orgs__org_id__projects__project_id__itt_xlsx_get: {
+    parameters: {
+      query?: {
+        step?: "month" | "quarter" | "year";
+      };
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
         headers: {
           [name: string]: unknown;
         };

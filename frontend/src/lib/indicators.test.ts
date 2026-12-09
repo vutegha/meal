@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Indicator } from "./api";
-import { filterIndicators, parseList } from "./indicators";
+import { breakdownBody, breakdownMismatches, filterIndicators, parseList } from "./indicators";
 
 const indicator = (id: string, nodeId: string, name: string, extra: Partial<Indicator> = {}) =>
   ({
@@ -49,5 +49,26 @@ describe("filterIndicators", () => {
 describe("parseList", () => {
   it("sépare sur les virgules et points-virgules", () => {
     expect(parseList("Sexe, Âge ; Province ,")).toEqual(["Sexe", "Âge", "Province"]);
+  });
+});
+
+describe("ventilation d'une valeur", () => {
+  const rows = {
+    Sexe: [
+      { category: "Femmes", value: "30" },
+      { category: "Hommes", value: "20,5" },
+      { category: "", value: "" },
+    ],
+    Âge: [{ category: "", value: "" }],
+  };
+
+  it("garde les lignes remplies et normalise les décimales", () => {
+    expect(breakdownBody(rows)).toEqual({ Sexe: { Femmes: "30", Hommes: "20.5" } });
+  });
+
+  it("signale une dimension qui ne retombe pas sur le total", () => {
+    expect(breakdownMismatches("50.5", rows)).toEqual([]);
+    expect(breakdownMismatches("50", rows)).toEqual([{ dimension: "Sexe", sum: 50.5 }]);
+    expect(breakdownMismatches("", rows)).toEqual([]);
   });
 });

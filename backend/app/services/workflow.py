@@ -5,6 +5,8 @@ from typing import Protocol
 from uuid import UUID
 
 from fastapi import HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Membership, ReportStatus, Role
 
@@ -18,6 +20,36 @@ class Reviewable(Protocol):
     submitted_at: datetime | None
     approved_by: UUID | None
     approved_at: datetime | None
+
+
+APPROVER_ROLES = (Role.ADMIN, Role.PROJECT_MANAGER)
+
+
+async def forbid_self_approval(
+    session: AsyncSession, submitted_by: UUID | None, member: Membership
+) -> None:
+    """Quatre yeux : on n'approuve pas ce qu'on a soumis soi-même.
+
+    Seule exception : personne d'autre ne peut approuver dans l'espace (pas d'autre
+    administrateur ni chef de projet actif), sinon le document resterait bloqué.
+    """
+    if submitted_by is None or submitted_by != member.user_id:
+        return
+    other = await session.scalar(
+        select(Membership.id)
+        .where(
+            Membership.organization_id == member.organization_id,
+            Membership.user_id != member.user_id,
+            Membership.role.in_(APPROVER_ROLES),
+            Membership.suspended_at.is_(None),
+        )
+        .limit(1)
+    )
+    if other is not None:
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Vous avez soumis ce document : un autre responsable doit l'approuver",
+        )
 
 
 def _require(doc: Reviewable, expected: ReportStatus, message: str) -> None:

@@ -22,6 +22,7 @@ from app.llm.client import LLMError
 from app.llm.prompts import periodic_report as prompt
 from app.models import (
     ActivityExecution,
+    Aggregation,
     BudgetLine,
     CollectionForm,
     Evidence,
@@ -44,7 +45,7 @@ from app.models import (
 )
 from app.schemas.accountability import PeriodicDraft
 from app.schemas.execution import Participants
-from app.schemas.project import NodeTree
+from app.schemas.project import NodeTree, PeriodTarget
 from app.services import audit, templates
 from app.services import feedback as fb
 from app.services import projects as svc
@@ -259,9 +260,14 @@ async def indicators_markdown(
     if not indicators:
         return tr("[À compléter : aucun indicateur n'est défini pour ce projet.]", lang)
     rows = [
-        tr("| Code | Indicateur | Référence | Cible | Sur la période | Cumul | Atteinte |", lang),
-        "|---|---|---|---|---|---|---|",
+        tr(
+            "| Code | Indicateur | Référence | Cible finale | Cible de la période "
+            "| Sur la période | Écart | Cumul | Atteinte |",
+            lang,
+        ),
+        "|---|---|---|---|---|---|---|---|---|",
     ]
+    notes: list[str] = []
 
     def show(value: Decimal | None) -> str:
         return fmt(value, language=lang) if value is not None else "–"
@@ -273,11 +279,40 @@ async def indicators_markdown(
         cumul, rate = svc.achievement(indicator, to_date)
         percent = f"{fmt(Decimal(str(rate)) * 100, 0, lang)} %" if rate is not None else "–"
         unit = indicator.unit or tr("unité ?", lang)
+        due = [
+            t
+            for t in (PeriodTarget.model_validate(raw) for raw in indicator.period_targets or [])
+            if start <= t.period_end <= end
+        ]
+        period_target: Decimal | None = None
+        if due:
+            period_target = (
+                sum((t.target for t in due), Decimal(0))
+                if indicator.aggregation == Aggregation.SUM
+                else max(due, key=lambda t: t.period_end).target
+            )
+        gap = (
+            period_value - period_target
+            if period_value is not None and period_target is not None
+            else None
+        )
         rows.append(
             f"| {indicator.code or '–'} | {indicator.name} ({unit}) "
-            f"| {show(indicator.baseline)} | {show(indicator.target)} | {show(period_value)} "
-            f"| {show(cumul)} | {percent} |"
+            f"| {show(indicator.baseline)} | {show(indicator.target)} | {show(period_target)} "
+            f"| {show(period_value)} | {show(gap)} | {show(cumul)} | {percent} |"
         )
+        parts: dict[str, list[str]] = {}
+        for v in sorted(in_period, key=lambda v: v.period_end):
+            if len(v.disaggregation) == 1:
+                ((dimension, category),) = v.disaggregation.items()
+                parts.setdefault(str(dimension), []).append(
+                    f"{category} {fmt(v.value, language=lang)}"
+                )
+        if parts:
+            detail = " ; ".join(f"{d} : {', '.join(items)}" for d, items in parts.items())
+            notes.append(f"- {indicator.code or indicator.name} — {detail}")
+    if notes:
+        rows += ["", tr("Ventilation sur la période :", lang), *notes]
     return "\n".join(rows)
 
 
