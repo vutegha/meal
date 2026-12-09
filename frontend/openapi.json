@@ -3741,6 +3741,34 @@
         "title": "DonorFeedback",
         "type": "object"
       },
+      "DonorFormat": {
+        "description": "Format de rapport d'un bailleur livré par Trasséo, à relire avant de l'enregistrer.",
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "template": {
+            "$ref": "#/components/schemas/TemplateIn"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "template"
+        ],
+        "title": "DonorFormat",
+        "type": "object"
+      },
       "DraftIn": {
         "properties": {
           "budget_indicative": {
@@ -37750,6 +37778,59 @@
           }
         ],
         "summary": "Builtin Templates",
+        "tags": [
+          "modèles"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/templates/donor-formats": {
+      "get": {
+        "description": "Formats de rapport des principaux bailleurs (UE, Nations unies, IPTT), à relire.",
+        "operationId": "donor_format_list_api_v1_orgs__org_id__templates_donor_formats_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DonorFormat"
+                  },
+                  "title": "Response Donor Format List Api V1 Orgs  Org Id  Templates Donor Formats Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Donor Format List",
         "tags": [
           "modèles"
         ]

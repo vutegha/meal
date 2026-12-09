@@ -1864,6 +1864,12 @@ export const en: Messages = {
     showMore: "Show more",
   },
   templates: {
+    donorFormats: "Donor formats provided by Trasséo",
+    donorFormatsHint:
+      "European Union (interim, final), United Nations (quarterly), report with IPTT. Activity, indicator and budget tables are computed by Trasséo. If the donor provides its Word template, import that instead.",
+    useFormat: "Start from this format",
+    formatProposal:
+      "“{{name}}” format provided by Trasséo, inspired by the structure the donor asks for. Adjust the sections to your agreement, then save.",
     title: "Document templates",
     sourceDocument:
       "Template document “{{name}}”: Trasséo follows its structure and its substance (typical content, approaches, policies, wording), adapted to each document.",

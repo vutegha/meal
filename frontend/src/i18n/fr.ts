@@ -1898,6 +1898,12 @@ export const fr = {
     showMore: "Afficher plus",
   },
   templates: {
+    donorFormats: "Formats bailleurs livrés par Trasséo",
+    donorFormatsHint:
+      "Union européenne (intermédiaire, final), Nations unies (trimestriel), rapport avec IPTT. Les tableaux d'activités, d'indicateurs et de budget sont calculés par Trasséo. Si le bailleur fournit son gabarit Word, importez-le plutôt.",
+    useFormat: "Partir de ce format",
+    formatProposal:
+      "Format « {{name}} » livré par Trasséo, inspiré de la structure demandée par le bailleur. Ajustez les sections à votre convention, puis enregistrez.",
     title: "Modèles de documents",
     sourceDocument:
       "Document modèle « {{name}} » : Trasséo en reprend la structure et le fond (contenus types, approches, politiques, formulations), adaptés à chaque document.",

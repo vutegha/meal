@@ -2062,8 +2062,17 @@ export interface BuiltinSection {
 
 export type BuiltinTemplates = Record<TemplateKind, BuiltinSection[]>;
 
+/** Format de rapport d'un bailleur livré par Trasséo, à relire avant de l'enregistrer. */
+export interface DonorFormat {
+  id: string;
+  name: string;
+  description: string;
+  template: TemplateIn;
+}
+
 export const templatesApi = {
   list: (orgId: string) => request<DocumentTemplate[]>(`/orgs/${orgId}/templates`),
+  donorFormats: (orgId: string) => request<DonorFormat[]>(`/orgs/${orgId}/templates/donor-formats`),
   builtin: (orgId: string) => request<BuiltinTemplates>(`/orgs/${orgId}/templates/builtin`),
   create: (orgId: string, body: TemplateIn) =>
     request<DocumentTemplate>(`/orgs/${orgId}/templates`, json("POST", body)),
