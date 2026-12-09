@@ -17,10 +17,12 @@ import {
   type FormInput,
   type FormStatus,
   type GeoPoint,
+  koboApi,
+  type KoboPull,
   type ReviewStatus,
   type Submission,
 } from "@/lib/api";
-import { flattenTree } from "@/lib/format";
+import { flattenTree, formatDateTime } from "@/lib/format";
 import {
   blankField,
   type Draft,
@@ -295,13 +297,16 @@ function FormBuilder({
   projectId,
   form,
   initial,
+  warnings,
   onDone,
 }: {
   orgId: string;
   projectId: string;
   form?: CollectionForm;
-  /** Proposition de l'IA, à relire avant enregistrement. */
+  /** Proposition de Trasséo ou formulaire importé, à relire avant enregistrement. */
   initial?: FormInput;
+  /** Formulaire importé : ce qui n'a pas pu être repris. */
+  warnings?: string[];
   onDone: (id: string | null) => void;
 }) {
   const { t } = useTranslation();
@@ -346,10 +351,27 @@ function FormBuilder({
 
   return (
     <form onSubmit={submit} className="space-y-4">
-      {initial && (
+      {initial && !warnings && (
         <p className="rounded-md bg-brand-50 px-3 py-2 text-sm text-brand-800">
           ✨ {t("forms.ai.review")}
         </p>
+      )}
+      {initial && warnings && (
+        <div className="rounded-md bg-brand-50 px-3 py-2 text-sm text-brand-800">
+          <p>{t("forms.import.review")}</p>
+          {warnings.length > 0 && (
+            <details className="mt-1">
+              <summary className="cursor-pointer text-amber-800">
+                {t("forms.import.warnings", { count: warnings.length })}
+              </summary>
+              <ul className="mt-1 list-disc space-y-0.5 pl-5 text-xs text-slate-700">
+                {warnings.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </div>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
         <Field
@@ -947,7 +969,7 @@ function FormView({
   formId: string;
   onBack: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { role } = useCurrentOrg();
   const canPlan = permissions.plan(role);
   const canCollect = permissions.recordValues(role);
@@ -965,6 +987,14 @@ function FormView({
     onSuccess: async () => {
       await invalidate();
       onBack();
+    },
+  });
+  const [pulled, setPulled] = useState<KoboPull | null>(null);
+  const pull = useMutation({
+    mutationFn: () => koboApi.pull(orgId, projectId, formId),
+    onSuccess: async (result) => {
+      setPulled(result);
+      await invalidate();
     },
   });
   const exportFile = useMutation({
@@ -998,6 +1028,44 @@ function FormView({
           <p role="status" className="mt-2 text-sm text-emerald-700">
             {saved === "sent" ? t("forms.sent") : t("execution.queued")}
           </p>
+        )}
+        {f.kobo_asset_uid && (
+          <div className="mt-3 rounded-md border border-slate-200 px-3 py-2 text-sm">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="flex-1 text-slate-600">
+                {t("forms.kobo.linked", { uid: f.kobo_asset_uid })}{" "}
+                {f.kobo_pulled_at
+                  ? t("forms.kobo.lastPull", {
+                      date: formatDateTime(f.kobo_pulled_at, i18n.language),
+                    })
+                  : t("forms.kobo.neverPulled")}
+              </p>
+              {canPlan && (
+                <Button variant="ghost" onClick={() => pull.mutate()} disabled={pull.isPending}>
+                  ⟳ {pull.isPending ? t("forms.kobo.pulling") : t("forms.kobo.pull")}
+                </Button>
+              )}
+            </div>
+            <ErrorText error={pull.error} />
+            {pulled && (
+              <div role="status" className="mt-1 text-sm">
+                <p className="text-emerald-700">
+                  {t("forms.kobo.result", {
+                    added: pulled.added,
+                    already: pulled.already,
+                    rejected: pulled.rejected,
+                  })}
+                </p>
+                {pulled.errors.length > 0 && (
+                  <ul className="mt-1 list-disc pl-5 text-xs text-red-700">
+                    {pulled.errors.map((e) => (
+                      <li key={e}>{e}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
         )}
         {mode === "view" && (
           <div className="mt-3 flex flex-wrap gap-2">
@@ -1199,6 +1267,96 @@ function FormAssistant({
   );
 }
 
+function FormImporter({
+  orgId,
+  projectId,
+  onImported,
+  onCancel,
+}: {
+  orgId: string;
+  projectId: string;
+  onImported: (form: FormInput, warnings: string[]) => void;
+  onCancel: () => void;
+}) {
+  const { t } = useTranslation();
+  const xls = useMutation({
+    mutationFn: (file: File) => koboApi.importXlsForm(orgId, projectId, file),
+    onSuccess: (result) => onImported(result.form, result.warnings),
+  });
+  const assets = useQuery({
+    queryKey: ["orgs", orgId, "projects", projectId, "kobo-assets"],
+    queryFn: () => koboApi.assets(orgId, projectId),
+    retry: false,
+  });
+  const [uid, setUid] = useState("");
+  const kobo = useMutation({
+    mutationFn: () => koboApi.importForm(orgId, projectId, uid),
+    onSuccess: (result) => onImported(result.form, result.warnings),
+  });
+  return (
+    <div className="space-y-4">
+      <div>
+        <h3 className="text-sm font-semibold text-slate-900">{t("forms.import.xlsTitle")}</h3>
+        <p className="mt-1 text-xs text-slate-500">{t("forms.import.xlsHint")}</p>
+        <label className="mt-2 inline-flex cursor-pointer items-center rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
+          {xls.isPending ? t("common.loading") : t("forms.import.chooseFile")}
+          <input
+            type="file"
+            accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            className="sr-only"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) xls.mutate(file);
+              e.target.value = "";
+            }}
+          />
+        </label>
+        <ErrorText error={xls.error} />
+      </div>
+      <div className="border-t border-slate-100 pt-4">
+        <h3 className="text-sm font-semibold text-slate-900">{t("forms.import.koboTitle")}</h3>
+        {assets.isPending && <p className="text-sm text-slate-500">{t("common.loading")}</p>}
+        {assets.isError && (
+          <p className="mt-1 text-sm text-slate-600">{t("forms.import.koboNotConnected")}</p>
+        )}
+        {assets.data && (
+          <form
+            className="mt-2 flex flex-wrap items-end gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              kobo.mutate();
+            }}
+          >
+            <div className="min-w-64 flex-1">
+              <Select
+                label={t("forms.import.koboForm")}
+                value={uid}
+                required
+                onChange={(e) => setUid(e.target.value)}
+              >
+                <option value="">–</option>
+                {assets.data.map((a) => (
+                  <option key={a.uid} value={a.uid}>
+                    {a.name} · {t("forms.submissions", { count: a.submissions })}
+                    {a.deployed ? "" : ` (${t("forms.import.notDeployed")})`}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <Button type="submit" disabled={!uid || kobo.isPending}>
+              {t("forms.import.koboRun")}
+            </Button>
+          </form>
+        )}
+        <ErrorText error={kobo.error} />
+      </div>
+      <Button type="button" variant="ghost" onClick={onCancel}>
+        {t("common.cancel")}
+      </Button>
+    </div>
+  );
+}
+
 export function FormsTab({ orgId, projectId }: { orgId: string; projectId: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -1211,7 +1369,9 @@ export function FormsTab({ orgId, projectId }: { orgId: string; projectId: strin
   const queryClient = useQueryClient();
   const [creating, setCreating] = useState(false);
   const [assisting, setAssisting] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [proposal, setProposal] = useState<FormInput | undefined>();
+  const [warnings, setWarnings] = useState<string[] | undefined>();
   const [syncing, setSyncing] = useState(false);
   const open = (id?: string) =>
     navigate({ to: ".", search: (prev) => ({ ...prev, tab: "forms" as const, form: id }) });
@@ -1274,11 +1434,14 @@ export function FormsTab({ orgId, projectId }: { orgId: string; projectId: strin
       <Card title={t("forms.title_plural")}>
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <p className="flex-1 text-sm text-slate-600">{t("forms.intro")}</p>
-          {canPlan && !creating && !assisting && (
+          {canPlan && !creating && !assisting && !importing && (
             <>
               <Button onClick={() => setCreating(true)}>+ {t("forms.new")}</Button>
               <Button variant="ghost" onClick={() => setAssisting(true)} disabled={!online}>
                 ✨ {t("forms.ai.open")}
+              </Button>
+              <Button variant="ghost" onClick={() => setImporting(true)} disabled={!online}>
+                ⬆ {t("forms.import.open")}
               </Button>
             </>
           )}
@@ -1297,15 +1460,32 @@ export function FormsTab({ orgId, projectId }: { orgId: string; projectId: strin
             />
           </div>
         )}
+        {importing && (
+          <div className="mb-4 rounded-md border border-slate-200 p-4">
+            <FormImporter
+              orgId={orgId}
+              projectId={projectId}
+              onCancel={() => setImporting(false)}
+              onImported={(form, notes) => {
+                setProposal(form);
+                setWarnings(notes);
+                setImporting(false);
+                setCreating(true);
+              }}
+            />
+          </div>
+        )}
         {creating && (
           <div className="mb-4 rounded-md border border-slate-200 p-4">
             <FormBuilder
               orgId={orgId}
               projectId={projectId}
               initial={proposal}
+              warnings={warnings}
               onDone={(id) => {
                 setCreating(false);
                 setProposal(undefined);
+                setWarnings(undefined);
                 if (id) void open(id);
               }}
             />

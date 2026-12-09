@@ -83,6 +83,9 @@ class Organization(IdMixin, TimestampMixin, Base):
     report_review_required: Mapped[bool] = mapped_column(default=False, server_default=false())
     # Trasséo retient les améliorations apportées aux TdR pour les prochains (voir TorKnowledge).
     tor_learning: Mapped[bool] = mapped_column(default=True, server_default=true())
+    # KoboToolbox : serveur et jeton personnel (chiffré) pour importer formulaires et réponses.
+    kobo_server: Mapped[str] = mapped_column(String(200), default="", server_default="")
+    kobo_token: Mapped[str] = mapped_column(EncryptedText, default="", server_default="")
 
     memberships: Mapped[list["Membership"]] = relationship(
         back_populates="organization", cascade="all, delete-orphan"

@@ -105,10 +105,15 @@ class FormGenerateIn(BaseModel):
     activity_id: UUID | None = None
 
 
+KoboUid = Field(default="", max_length=40, pattern=r"^[A-Za-z0-9]*$")
+
+
 class FormIn(BaseModel):
     title: str = Field(min_length=3, max_length=300)
     description: str = Field(default="", max_length=4000)
     activity_id: UUID | None = None
+    # Formulaire KoboToolbox d'origine, pour en récupérer les réponses.
+    kobo_asset_uid: str = KoboUid
     fields: list[FormField] = Field(min_length=1, max_length=100)
 
     _unique = field_validator("fields")(_unique)
@@ -120,6 +125,7 @@ class FormUpdate(BaseModel):
     activity_id: UUID | None = None
     fields: list[FormField] | None = Field(default=None, min_length=1, max_length=100)
     status: FormStatus | None = None
+    kobo_asset_uid: str | None = Field(default=None, max_length=40, pattern=r"^[A-Za-z0-9]*$")
 
     @field_validator("fields")
     @classmethod
@@ -140,6 +146,8 @@ class FormOut(BaseModel):
     created_at: datetime
     submissions: int = 0
     version: int = 1
+    kobo_asset_uid: str = ""
+    kobo_pulled_at: datetime | None = None
 
 
 class SubmissionIn(BaseModel):
@@ -198,3 +206,39 @@ class FieldSummary(BaseModel):
 class FormSummary(BaseModel):
     submissions: int
     fields: list[FieldSummary]
+
+
+class FormImport(BaseModel):
+    """Formulaire converti (XLSForm ou KoboToolbox), à relire avant de l'enregistrer."""
+
+    form: FormIn
+    warnings: list[str] = Field(default_factory=list)
+
+
+class KoboImportIn(BaseModel):
+    asset_uid: str = Field(min_length=1, max_length=40, pattern=r"^[A-Za-z0-9]+$")
+
+
+class KoboAsset(BaseModel):
+    uid: str
+    name: str
+    deployed: bool
+    submissions: int
+
+
+class KoboPullOut(BaseModel):
+    added: int
+    already: int
+    rejected: int
+    errors: list[str] = Field(default_factory=list)
+    pulled_at: datetime
+
+
+class KoboSettingsOut(BaseModel):
+    server: str = ""
+    token_set: bool = False
+
+
+class KoboSettingsIn(BaseModel):
+    server: str = Field(min_length=8, max_length=200)
+    token: str = Field(min_length=10, max_length=200)

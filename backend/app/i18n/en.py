@@ -7,6 +7,23 @@ Les `{valeurs}` doivent être les mêmes des deux côtés (vérifié par tests/t
 
 # Messages d'erreur et d'état renvoyés par l'API.
 ERRORS: dict[str, str] = {
+    "Connectez d'abord KoboToolbox (Organisation > Réglages de l'espace)": "Connect KoboToolbox first (Organisation > Space settings)",
+    "Ce formulaire n'est pas relié à KoboToolbox": "This form is not linked to KoboToolbox",
+    "Adresse du serveur attendue sous la forme https://kf.kobotoolbox.org": "Server address expected as https://kf.kobotoolbox.org",
+    "Adresse du serveur non autorisée": "Server address not allowed",
+    "Serveur KoboToolbox introuvable": "KoboToolbox server not found",
+    "Ce serveur pointe vers une adresse privée": "This server points to a private address",
+    "KoboToolbox ne répond pas, réessayez plus tard": "KoboToolbox is not responding, try again later",
+    "Jeton KoboToolbox refusé : vérifiez-le dans les réglages": "KoboToolbox token refused: check it in the settings",
+    "Formulaire KoboToolbox introuvable": "KoboToolbox form not found",
+    "KoboToolbox a répondu {status}": "KoboToolbox answered {status}",
+    "Réponse inattendue de KoboToolbox": "Unexpected answer from KoboToolbox",
+    "Identifiant de formulaire KoboToolbox invalide": "Invalid KoboToolbox form identifier",
+    "Fichier trop lourd (5 Mo au plus)": "File too large (5 MB at most)",
+    "Fichier XLSForm illisible : enregistrez-le au format .xlsx": "Unreadable XLSForm file: save it as .xlsx",
+    "Feuille « survey » introuvable ou vide": "« survey » sheet missing or empty",
+    "Aucune question reprise dans ce formulaire": "No question could be imported from this form",
+    "Réponse sans identifiant": "Response without an identifier",
     "Version du formulaire inconnue": "Unknown form version",
     "Des réponses ont déjà été reçues : le type de ces questions ne peut plus changer ({changed}). Ajoutez plutôt une nouvelle question.": "Responses have already been received: the type of these questions can no longer change ({changed}). Add a new question instead.",
     "Indiquez le numérateur et le dénominateur": "Give both the numerator and the denominator",

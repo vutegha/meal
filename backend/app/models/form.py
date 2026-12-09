@@ -50,6 +50,9 @@ class CollectionForm(IdMixin, TimestampMixin, Base):
     activity_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("logframe_nodes.id", ondelete="SET NULL"), index=True
     )
+    # Formulaire KoboToolbox d'origine : ses réponses peuvent être récupérées ici.
+    kobo_asset_uid: Mapped[str] = mapped_column(String(40), default="", server_default="")
+    kobo_pulled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_by: Mapped[UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"), index=True
     )

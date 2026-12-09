@@ -155,13 +155,6 @@ export const fr = {
     contact: "Contact pour exercer ses droits",
     contactHint: "Repris dans l'accusé de réception. Exemple : protection@ong.org ou +243…",
     saved: "Réglages enregistrés.",
-    access: "Accès aux projets",
-    projectScoping: "Limiter l'accès aux projets de leur équipe",
-    projectScopingHint:
-      "Les agents de terrain, lecteurs et la finance ne voient que les projets dont ils font partie de l'équipe ; les chefs de projet ne modifient que ceux-là. Un projet sans équipe reste ouvert à tous. L'administrateur et le chargé MEAL gardent tout l'espace.",
-    reportReview: "Exiger la revue technique MEAL des rapports périodiques",
-    reportReviewHint:
-      "Le chargé MEAL (ou l'administrateur) vérifie les chiffres, les indicateurs et les preuves d'un rapport soumis avant que le chef de projet puisse l'approuver. L'auteur du rapport ne fait pas sa propre revue.",
     person: "Demande d'une personne",
     personIntro:
       "Retrouvez tout ce qui concerne une personne (nom, numéro de téléphone, e-mail) pour lui en remettre une copie ou l'effacer. Le journal garde le nombre d'éléments, jamais ce que vous cherchez.",
@@ -565,6 +558,28 @@ export const fr = {
     },
   },
   orgSettings: {
+    access: "Accès aux projets",
+    projectScoping: "Limiter l'accès aux projets de leur équipe",
+    projectScopingHint:
+      "Les agents de terrain, lecteurs et la finance ne voient que les projets dont ils font partie de l'équipe ; les chefs de projet ne modifient que ceux-là. Un projet sans équipe reste ouvert à tous. L'administrateur et le chargé MEAL gardent tout l'espace.",
+    reportReview: "Exiger la revue technique MEAL des rapports périodiques",
+    reportReviewHint:
+      "Le chargé MEAL (ou l'administrateur) vérifie les chiffres, les indicateurs et les preuves d'un rapport soumis avant que le chef de projet puisse l'approuver. L'auteur du rapport ne fait pas sa propre revue.",
+    kobo: {
+      title: "KoboToolbox",
+      intro:
+        "Pour les équipes qui collectent encore sur KoboToolbox : importez vos formulaires et récupérez leurs réponses dans Trasséo, où elles alimentent la synthèse, la revue et les indicateurs.",
+      connected: "Connecté à {{server}}",
+      disconnect: "Déconnecter",
+      server: "Serveur",
+      other: "Autre serveur (installation propre)",
+      customServer: "Adresse du serveur",
+      token: "Jeton d'API",
+      tokenHint:
+        "Dans KoboToolbox : Paramètres du compte > Sécurité > Clé API. Le jeton est stocké chiffré et n'est jamais réaffiché.",
+      connect: "Tester et connecter",
+      replace: "Remplacer le jeton",
+    },
     title: "Réglages",
     intro: "Langue de l'espace et délais des rappels envoyés à l'équipe.",
     language: "Langue",
@@ -1756,6 +1771,31 @@ export const fr = {
     rich: "Éditeur",
   },
   forms: {
+    import: {
+      open: "Importer XLSForm / Kobo",
+      xlsTitle: "Depuis un fichier XLSForm",
+      xlsHint:
+        "Fichier .xlsx au format XLSForm (ODK, KoboToolbox) : feuilles « survey » et « choices ». Les conditions et contrôles simples sont repris ; le reste est signalé.",
+      chooseFile: "Choisir le fichier…",
+      koboTitle: "Depuis KoboToolbox",
+      koboNotConnected:
+        "KoboToolbox n'est pas connecté. Un administrateur peut le connecter dans Organisation > Réglages de l'espace.",
+      koboForm: "Formulaire KoboToolbox",
+      koboRun: "Importer ce formulaire",
+      notDeployed: "non déployé",
+      review: "Formulaire importé : relisez les questions, ajustez puis enregistrez.",
+      warnings_one: "{{count}} élément non repris",
+      warnings_other: "{{count}} éléments non repris",
+    },
+    kobo: {
+      linked: "Relié au formulaire KoboToolbox {{uid}}.",
+      lastPull: "Dernière récupération : {{date}}.",
+      neverPulled: "Réponses jamais récupérées.",
+      pull: "Récupérer les réponses Kobo",
+      pulling: "Récupération…",
+      result:
+        "{{added}} réponse(s) ajoutée(s), {{already}} déjà présente(s), {{rejected}} refusée(s) par les contrôles.",
+    },
     ai: {
       open: "Proposer avec Trasséo",
       request: "Que voulez-vous collecter ?",

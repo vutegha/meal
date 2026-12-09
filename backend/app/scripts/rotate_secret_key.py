@@ -33,6 +33,7 @@ feedback = table(
 # Numéros des échanges SMS et WhatsApp, et téléphone des utilisateurs (alertes).
 messages = table("sms_messages", column("id"), column("phone", Text), column("phone_index", Text))
 users = table("users", column("id"), column("phone", Text))
+organizations = table("organizations", column("id"), column("kobo_token", Text))
 # Mot de passe du serveur SMTP propre à une organisation.
 mail_settings = table(
     "org_mail_settings",
@@ -117,6 +118,7 @@ async def rotate(old_key: str) -> dict[str, int]:
         await _rotate_column(session, users, "phone", None, old_key, new_key, counts)
         for name in ("smtp_password", "oauth_refresh_token"):
             await _rotate_column(session, mail_settings, name, None, old_key, new_key, counts)
+        await _rotate_column(session, organizations, "kobo_token", None, old_key, new_key, counts)
         await session.commit()
     return counts
 

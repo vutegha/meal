@@ -150,13 +150,6 @@ export const en: Messages = {
     contact: "Contact for data requests",
     contactHint: "Included in the acknowledgement. Example: protection@ngo.org or +243…",
     saved: "Settings saved.",
-    access: "Project access",
-    projectScoping: "Limit access to each member's project teams",
-    projectScopingHint:
-      "Field agents, viewers and finance only see the projects whose team they belong to; project managers only edit those. A project without a team stays open to everyone. Admins and MEAL officers keep the whole space.",
-    reportReview: "Require the MEAL technical review of periodic reports",
-    reportReviewHint:
-      "The MEAL officer (or the administrator) checks the figures, indicators and evidence of a submitted report before the project manager can approve it. The author does not review their own report.",
     person: "Request from a person",
     personIntro:
       "Find everything about a person (name, phone number, email) to give them a copy or erase it. The log keeps the number of items, never what you searched for.",
@@ -549,6 +542,28 @@ export const en: Messages = {
     },
   },
   orgSettings: {
+    access: "Project access",
+    projectScoping: "Limit access to each member's project teams",
+    projectScopingHint:
+      "Field agents, viewers and finance only see the projects whose team they belong to; project managers only edit those. A project without a team stays open to everyone. Admins and MEAL officers keep the whole space.",
+    reportReview: "Require the MEAL technical review of periodic reports",
+    reportReviewHint:
+      "The MEAL officer (or the administrator) checks the figures, indicators and evidence of a submitted report before the project manager can approve it. The author does not review their own report.",
+    kobo: {
+      title: "KoboToolbox",
+      intro:
+        "For teams still collecting on KoboToolbox: import your forms and fetch their responses into Trasséo, where they feed the summary, review and indicators.",
+      connected: "Connected to {{server}}",
+      disconnect: "Disconnect",
+      server: "Server",
+      other: "Other server (self-hosted)",
+      customServer: "Server address",
+      token: "API token",
+      tokenHint:
+        "In KoboToolbox: Account settings > Security > API key. The token is stored encrypted and never shown again.",
+      connect: "Test and connect",
+      replace: "Replace the token",
+    },
     title: "Settings",
     intro: "Language of the space and timing of the reminders sent to the team.",
     language: "Language",
@@ -1722,6 +1737,31 @@ export const en: Messages = {
     rich: "Editor",
   },
   forms: {
+    import: {
+      open: "Import XLSForm / Kobo",
+      xlsTitle: "From an XLSForm file",
+      xlsHint:
+        "An .xlsx file in XLSForm format (ODK, KoboToolbox): « survey » and « choices » sheets. Simple conditions and constraints are kept; the rest is listed.",
+      chooseFile: "Choose the file…",
+      koboTitle: "From KoboToolbox",
+      koboNotConnected:
+        "KoboToolbox is not connected. An administrator can connect it in Organisation > Space settings.",
+      koboForm: "KoboToolbox form",
+      koboRun: "Import this form",
+      notDeployed: "not deployed",
+      review: "Imported form: review the questions, adjust, then save.",
+      warnings_one: "{{count}} item not imported",
+      warnings_other: "{{count}} items not imported",
+    },
+    kobo: {
+      linked: "Linked to KoboToolbox form {{uid}}.",
+      lastPull: "Last fetch: {{date}}.",
+      neverPulled: "Responses never fetched.",
+      pull: "Fetch Kobo responses",
+      pulling: "Fetching…",
+      result:
+        "{{added}} response(s) added, {{already}} already there, {{rejected}} rejected by the checks.",
+    },
     ai: {
       open: "Suggest with Trasséo",
       request: "What do you want to collect?",
