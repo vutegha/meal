@@ -1589,7 +1589,9 @@
       "Aggregation": {
         "enum": [
           "sum",
-          "latest"
+          "latest",
+          "mean",
+          "percent"
         ],
         "title": "Aggregation",
         "type": "string"
@@ -6869,6 +6871,11 @@
           "title": {
             "title": "Title",
             "type": "string"
+          },
+          "version": {
+            "default": 1,
+            "title": "Version",
+            "type": "integer"
           }
         },
         "required": [
@@ -7361,6 +7368,38 @@
             "title": "Breakdown",
             "type": "object"
           },
+          "denominator": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Denominator"
+          },
+          "numerator": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numerator"
+          },
           "period_end": {
             "format": "date",
             "title": "Period End",
@@ -7419,6 +7458,30 @@
             ],
             "title": "Baseline"
           },
+          "baseline_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Date"
+          },
+          "baseline_source": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Baseline Source",
+            "type": "string"
+          },
+          "calculation": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Calculation",
+            "type": "string"
+          },
           "code": {
             "default": "",
             "maxLength": 40,
@@ -7439,6 +7502,15 @@
           "definition": {
             "default": "",
             "title": "Definition",
+            "type": "string"
+          },
+          "direction": {
+            "default": "increase",
+            "enum": [
+              "increase",
+              "decrease"
+            ],
+            "title": "Direction",
             "type": "string"
           },
           "disaggregations": {
@@ -7463,6 +7535,12 @@
             "default": "",
             "maxLength": 40,
             "title": "Frequency",
+            "type": "string"
+          },
+          "limitations": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Limitations",
             "type": "string"
           },
           "name": {
@@ -7515,6 +7593,12 @@
               }
             ],
             "title": "Target"
+          },
+          "target_justification": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Target Justification",
+            "type": "string"
           },
           "unit": {
             "default": "",
@@ -7570,6 +7654,28 @@
             ],
             "title": "Baseline"
           },
+          "baseline_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Date"
+          },
+          "baseline_source": {
+            "default": "",
+            "title": "Baseline Source",
+            "type": "string"
+          },
+          "calculation": {
+            "default": "",
+            "title": "Calculation",
+            "type": "string"
+          },
           "code": {
             "title": "Code",
             "type": "string"
@@ -7585,6 +7691,15 @@
           },
           "definition": {
             "title": "Definition",
+            "type": "string"
+          },
+          "direction": {
+            "default": "increase",
+            "enum": [
+              "increase",
+              "decrease"
+            ],
+            "title": "Direction",
             "type": "string"
           },
           "disaggregations": {
@@ -7623,6 +7738,11 @@
           "id": {
             "format": "uuid",
             "title": "Id",
+            "type": "string"
+          },
+          "limitations": {
+            "default": "",
+            "title": "Limitations",
             "type": "string"
           },
           "name": {
@@ -7681,6 +7801,11 @@
               }
             ],
             "title": "Target"
+          },
+          "target_justification": {
+            "default": "",
+            "title": "Target Justification",
+            "type": "string"
           },
           "unit": {
             "title": "Unit",
@@ -7790,6 +7915,42 @@
             ],
             "title": "Baseline"
           },
+          "baseline_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Date"
+          },
+          "baseline_source": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Source"
+          },
+          "calculation": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calculation"
+          },
           "code": {
             "anyOf": [
               {
@@ -7836,6 +7997,21 @@
             ],
             "title": "Definition"
           },
+          "direction": {
+            "anyOf": [
+              {
+                "enum": [
+                  "increase",
+                  "decrease"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
           "disaggregations": {
             "anyOf": [
               {
@@ -7871,6 +8047,18 @@
               }
             ],
             "title": "Frequency"
+          },
+          "limitations": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limitations"
           },
           "name": {
             "anyOf": [
@@ -7949,6 +8137,18 @@
             ],
             "title": "Target"
           },
+          "target_justification": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Justification"
+          },
           "unit": {
             "anyOf": [
               {
@@ -7967,11 +8167,43 @@
       },
       "IndicatorValueIn": {
         "properties": {
+          "denominator": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Denominator"
+          },
           "disaggregation": {
             "additionalProperties": true,
             "default": {},
             "title": "Disaggregation",
             "type": "object"
+          },
+          "numerator": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numerator"
           },
           "period_end": {
             "format": "date",
@@ -8011,6 +8243,18 @@
       },
       "IndicatorValueOut": {
         "properties": {
+          "denominator": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Denominator"
+          },
           "disaggregation": {
             "additionalProperties": true,
             "title": "Disaggregation",
@@ -8025,6 +8269,18 @@
             "format": "uuid",
             "title": "Indicator Id",
             "type": "string"
+          },
+          "numerator": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Numerator"
           },
           "period_end": {
             "format": "date",
@@ -16189,6 +16445,18 @@
             ],
             "title": "Collected At"
           },
+          "form_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Form Version"
+          },
           "latitude": {
             "anyOf": [
               {
@@ -16285,6 +16553,11 @@
             "format": "uuid",
             "title": "Form Id",
             "type": "string"
+          },
+          "form_version": {
+            "default": 1,
+            "title": "Form Version",
+            "type": "integer"
           },
           "id": {
             "format": "uuid",

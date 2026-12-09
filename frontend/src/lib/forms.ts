@@ -19,11 +19,18 @@ export function blankField(taken: string[], label = ""): FormField {
 }
 
 /** Clés stables pour les questions : dérivées du libellé, sans doublon. */
-export function withKeys(fields: FormField[], locked: boolean): FormField[] {
-  if (locked) return fields;
-  const taken: string[] = [];
+/**
+ * Clés des questions dérivées des libellés. `keep` : clés des questions qui ont déjà des
+ * réponses (formulaire versionné) ; elles ne changent plus, les nouvelles questions en reçoivent
+ * une libre.
+ */
+export function withKeys(fields: FormField[], keep: Set<string> = new Set()): FormField[] {
+  const taken: string[] = fields.filter((f) => keep.has(f.key)).map((f) => f.key);
   const renamed = new Map<string, string>();
   const keyed = fields.map((field) => {
+    if (keep.has(field.key)) {
+      return { ...field, options: withOptions(field.type) ? field.options : [] };
+    }
     const key = sectionKey(field.label || "question", taken);
     taken.push(key);
     renamed.set(field.key, key);

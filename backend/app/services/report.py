@@ -88,6 +88,14 @@ async def get_report(
     return report
 
 
+CALCULATION = {
+    "sum": "somme des valeurs",
+    "latest": "dernière valeur",
+    "mean": "moyenne des valeurs",
+    "percent": "pourcentage (numérateurs / dénominateurs)",
+}
+
+
 def snapshot(
     session: AsyncSession, report: NarrativeReport, user_id: UUID | None, note: str
 ) -> None:
@@ -276,7 +284,7 @@ async def build_context(
         *[
             f"- code {i.code} ({nodes[i.node_id].code}) : {i.name} ; unité {i.unit or '?'} ; "
             f"cible {i.target if i.target is not None else 'inconnue'} ; "
-            f"calcul {'somme des valeurs' if i.aggregation == 'sum' else 'dernière valeur'}"
+            f"calcul {CALCULATION.get(i.aggregation, 'dernière valeur')}"
             for i in indicators
         ],
         "</indicateurs>",

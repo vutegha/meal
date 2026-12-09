@@ -180,12 +180,58 @@ async def budget_summary(session: AsyncSession, project: Project) -> BudgetSumma
 # --- Indicateurs -----------------------------------------------------------
 
 
+CENT = Decimal("0.01")
+
+
 @dataclass(frozen=True)
 class Totals:
-    """Valeurs totales (sans désagrégation) d'un indicateur : somme et dernière valeur."""
+    """Valeurs totales (sans désagrégation) d'un indicateur : somme, dernière valeur, moyenne,
+    et sommes des numérateurs et dénominateurs (indicateur en pourcentage)."""
 
     total: Decimal
     latest: Decimal
+    mean: Decimal | None = None
+    numerator: Decimal | None = None
+    denominator: Decimal | None = None
+
+    def level(self, aggregation: Aggregation) -> Decimal:
+        """Valeur atteinte selon le mode de calcul (hors somme)."""
+        if aggregation == Aggregation.MEAN and self.mean is not None:
+            return self.mean.quantize(CENT)
+        if aggregation == Aggregation.PERCENT and self.denominator:
+            return ((self.numerator or Decimal(0)) * 100 / self.denominator).quantize(CENT)
+        return self.latest
+
+
+def totals_of(values: Sequence[IndicatorValue]) -> Totals | None:
+    """Mêmes totaux que la base, calculés en Python sur des valeurs déjà chargées."""
+    if not values:
+        return None
+    latest = max(values, key=lambda v: (v.period_end, v.created_at)).value
+    total = sum((v.value for v in values), Decimal(0))
+    nums = [v.numerator for v in values if v.numerator is not None]
+    dens = [v.denominator for v in values if v.denominator is not None]
+    return Totals(
+        total,
+        latest,
+        total / len(values),
+        sum(nums, Decimal(0)) if nums else None,
+        sum(dens, Decimal(0)) if dens else None,
+    )
+
+
+def _totals_columns() -> list[Any]:
+    return [
+        func.sum(IndicatorValue.value).label("total"),
+        _latest_value().label("latest"),
+        func.avg(IndicatorValue.value).label("mean"),
+        func.sum(IndicatorValue.numerator).label("numerator"),
+        func.sum(IndicatorValue.denominator).label("denominator"),
+    ]
+
+
+def _totals_row(row: Any) -> Totals:
+    return Totals(row.total, row.latest, row.mean, row.numerator, row.denominator)
 
 
 def _from_totals(
@@ -195,10 +241,11 @@ def _from_totals(
         return None, None
     if indicator.aggregation == Aggregation.SUM:
         return totals.total, rate(totals.total, target) if target else None
+    level = totals.level(indicator.aggregation)
     if target is None:
-        return totals.latest, None
+        return level, None
     base = indicator.baseline or Decimal(0)
-    return totals.latest, rate(totals.latest - base, target - base)
+    return level, rate(level - base, target - base)
 
 
 def achievement(
@@ -212,13 +259,7 @@ def achievement(
     `target` remplace la cible finale (cible d'une période).
     """
     target = indicator.target if target is None else target
-    totals = [v for v in values if not v.disaggregation]
-    if not totals:
-        return _from_totals(indicator, None, target)
-    latest = max(totals, key=lambda v: (v.period_end, v.created_at)).value
-    return _from_totals(
-        indicator, Totals(sum((v.value for v in totals), Decimal(0)), latest), target
-    )
+    return _from_totals(indicator, totals_of([v for v in values if not v.disaggregation]), target)
 
 
 # Valeur totale : saisie sans désagrégation (`{}`).
@@ -290,6 +331,14 @@ def progress_status(
     """État d'un indicateur par rapport à ce qui est attendu à date (seuils 90 % et 70 %)."""
     if expected is None:
         return "not_due"
+    if indicator.aggregation == Aggregation.SUM and indicator.direction == "decrease":
+        # Cumul à contenir (ex. cas de malnutrition) : en avance tant qu'on reste sous l'attendu.
+        if achieved is None:
+            return "no_data"
+        if achieved <= expected:
+            return "on_track"
+        ratio = expected / achieved
+        return "watch" if ratio >= Decimal("0.7") else "late"
     if indicator.aggregation == Aggregation.SUM:
         done, due = achieved, expected
     else:
@@ -320,13 +369,9 @@ async def indicator_outs(
         return []
     ids = [i.id for i in indicators]
     overall = {
-        row.indicator_id: Totals(row.total, row.latest)
+        row.indicator_id: _totals_row(row)
         for row in await session.execute(
-            select(
-                IndicatorValue.indicator_id,
-                func.sum(IndicatorValue.value).label("total"),
-                _latest_value().label("latest"),
-            )
+            select(IndicatorValue.indicator_id, *_totals_columns())
             .where(IndicatorValue.indicator_id.in_(ids), _IS_TOTAL)
             .group_by(IndicatorValue.indicator_id)
         )
@@ -357,8 +402,7 @@ async def indicator_outs(
             select(
                 window.c.indicator_id,
                 window.c.idx,
-                func.sum(IndicatorValue.value).label("total"),
-                _latest_value().label("latest"),
+                *_totals_columns(),
             )
             .join(
                 IndicatorValue,
@@ -372,8 +416,7 @@ async def indicator_outs(
             .group_by(window.c.indicator_id, window.c.idx)
         )
         by_period = {
-            (row.indicator_id, row.idx): Totals(row.total, row.latest)
-            for row in await session.execute(query)
+            (row.indicator_id, row.idx): _totals_row(row) for row in await session.execute(query)
         }
     today = today or date.today()
     projects = {

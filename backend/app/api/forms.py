@@ -61,8 +61,36 @@ def _out(form: CollectionForm, submissions: int) -> FormOut:
     return FormOut.model_validate(form).model_copy(update={"submissions": submissions})
 
 
-def _fields(form: CollectionForm) -> list[FormField]:
-    return [FormField.model_validate(f) for f in form.fields]
+def _fields(form: CollectionForm, version: int | None = None) -> list[FormField]:
+    """Questions de la version courante, ou d'une version précédente."""
+    raw = form.fields
+    if version is not None and version != form.version:
+        snapshot = next((v for v in form.previous_fields or [] if v["version"] == version), None)
+        if snapshot is None:
+            raise HTTPException(status.HTTP_409_CONFLICT, "Version du formulaire inconnue")
+        raw = snapshot["fields"]
+    return [FormField.model_validate(f) for f in raw]
+
+
+def all_fields(form: CollectionForm) -> list[FormField]:
+    """Questions de la version courante, puis celles retirées depuis (série complète)."""
+    fields = _fields(form)
+    seen = {f.key for f in fields}
+    for snapshot in sorted(form.previous_fields or [], key=lambda v: -v["version"]):
+        for raw in snapshot["fields"]:
+            field = FormField.model_validate(raw)
+            if field.key not in seen:
+                seen.add(field.key)
+                fields.append(
+                    field.model_copy(update={"label": f"{field.label} (v{snapshot['version']})"})
+                )
+    return fields
+
+
+def _changed_types(old: list[FormField], new: list[FormField]) -> list[str]:
+    """Questions gardées sous la même clé mais dont le type change : leur sens changerait."""
+    before = {f.key: f.type for f in old}
+    return [f.label for f in new if f.key in before and before[f.key] != f.type]
 
 
 async def _check_activity(session: SessionDep, project: Project, activity_id: UUID | None) -> None:
@@ -161,14 +189,27 @@ async def update_form(
     form = await _get(session, project, form_id)
     submissions = await _count(session, form)
     data = body.model_dump(exclude_unset=True)
+    new_version = False
     if "fields" in data and submissions and not _only_personal_changed(form, body.fields or []):
-        # Les réponses déjà reçues doivent garder leur sens. Marquer une question comme
-        # personnelle reste possible : cela ne change que qui la voit.
-        raise HTTPException(
-            status.HTTP_409_CONFLICT,
-            "Des réponses ont déjà été reçues : les questions ne peuvent plus changer. "
-            "Dupliquez le formulaire pour en créer une nouvelle version.",
-        )
+        # Les réponses déjà reçues gardent leur sens : une question gardée ne change pas de
+        # type. Le reste (ajout, retrait, libellé, choix) crée une nouvelle version, et la série
+        # de réponses continue.
+        if changed := _changed_types(_fields(form), body.fields or []):
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                "Des réponses ont déjà été reçues : le type de ces questions ne peut plus "
+                f"changer ({', '.join(changed)}). Ajoutez plutôt une nouvelle question.",
+            )
+        form.previous_fields = [
+            *(form.previous_fields or []),
+            {
+                "version": form.version,
+                "fields": form.fields,
+                "changed_at": datetime.now(UTC).isoformat(),
+            },
+        ]
+        form.version += 1
+        new_version = True
     if "activity_id" in data:
         await _check_activity(session, project, body.activity_id)
     for key, value in data.items():
@@ -179,7 +220,11 @@ async def update_form(
         "form.updated",
         "form",
         form.id,
-        {"title": form.title, **({"status": body.status} if body.status else {})},
+        {
+            "title": form.title,
+            **({"status": body.status} if body.status else {}),
+            **({"version": form.version} if new_version else {}),
+        },
     )
     await session.commit()
     await session.refresh(form)
@@ -240,10 +285,11 @@ async def submit(
             "Ce formulaire n'accepte pas de réponses (brouillon ou clos)",
         )
     try:
-        answers = forms_svc.validate_answers(_fields(form), body.answers)
+        answers = forms_svc.validate_answers(_fields(form, body.form_version), body.answers)
     except forms_svc.InvalidAnswers as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
     data = body.model_dump(exclude={"answers"}, exclude_none=True)
+    data["form_version"] = body.form_version or form.version
     submission = FormSubmission(
         **data,
         answers=answers,
@@ -441,7 +487,7 @@ def _workbook(
     personal: bool,
     language: str = "fr",
 ) -> bytes:
-    fields = [f for f in _fields(form) if (personal or not f.personal) and f.type != "note"]
+    fields = [f for f in all_fields(form) if (personal or not f.personal) and f.type != "note"]
     wb = Workbook()
     ws = wb.active
     assert ws is not None

@@ -5,6 +5,7 @@ from typing import Any
 from uuid import UUID
 
 from sqlalchemy import (
+    Date,
     DateTime,
     Enum,
     ForeignKey,
@@ -62,6 +63,10 @@ class TaskStatus(enum.StrEnum):
 class Aggregation(enum.StrEnum):
     SUM = "sum"
     LATEST = "latest"
+    # Moyenne des valeurs saisies (score moyen, revenu moyen par enquête).
+    MEAN = "mean"
+    # Pourcentage calculé : somme des numérateurs / somme des dénominateurs × 100.
+    PERCENT = "percent"
 
 
 class Project(IdMixin, TimestampMixin, Base):
@@ -256,6 +261,16 @@ class Indicator(IdMixin, TimestampMixin, Base):
     # Indicateur commun de l'organisation (même code dans plusieurs projets) : additionné au
     # niveau du portefeuille dans le tableau de bord de l'organisation.
     common_code: Mapped[str] = mapped_column(String(40), default="", server_default="", index=True)
+    # Sens attendu : « increase » (hausse) ou « decrease » (baisse, ex. taux de malnutrition).
+    direction: Mapped[str] = mapped_column(
+        String(10), default="increase", server_default="increase"
+    )
+    # Fiche de référence (PIRS) : formule, justification de la cible, limites, référence.
+    calculation: Mapped[str] = mapped_column(Text, default="", server_default="")
+    target_justification: Mapped[str] = mapped_column(Text, default="", server_default="")
+    limitations: Mapped[str] = mapped_column(Text, default="", server_default="")
+    baseline_date: Mapped[date | None] = mapped_column(Date)
+    baseline_source: Mapped[str] = mapped_column(Text, default="", server_default="")
     owner_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"), index=True
     )
@@ -288,6 +303,9 @@ class IndicatorValue(IdMixin, TimestampMixin, Base):
     period_start: Mapped[date]
     period_end: Mapped[date]
     value: Mapped[Decimal] = mapped_column(Numeric(18, 4))
+    # Indicateur en pourcentage : numérateur et dénominateur de la valeur totale.
+    numerator: Mapped[Decimal | None] = mapped_column(Numeric(18, 4))
+    denominator: Mapped[Decimal | None] = mapped_column(Numeric(18, 4))
     disaggregation: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     source: Mapped[str] = mapped_column(Text, default="")
     recorded_by: Mapped[UUID | None] = mapped_column(
