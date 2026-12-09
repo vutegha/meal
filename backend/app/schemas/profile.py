@@ -143,6 +143,7 @@ class OrgSettingsOut(BaseModel):
     reminder_escalation_days: int = 7
     auto_assign_days: int = 14
     project_scoping: bool = False
+    report_review_required: bool = False
 
 
 class OrgSettingsUpdate(BaseModel):
@@ -151,6 +152,7 @@ class OrgSettingsUpdate(BaseModel):
     reminder_escalation_days: int | None = Field(default=None, ge=1, le=60)
     auto_assign_days: int | None = Field(default=None, ge=1, le=60)
     project_scoping: bool | None = None
+    report_review_required: bool | None = None
 
 
 class ImportRow(BaseModel):

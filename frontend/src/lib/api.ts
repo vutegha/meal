@@ -512,9 +512,20 @@ export interface Project {
   zones: string[];
   target_groups: string[];
   exchange_rates: ExchangeRate[];
+  /** Échéances des rapports dus au bailleur. */
+  reporting_schedule: ReportingDeadline[];
   created_at: string;
   /** Archivé : lecture seule, hors de la liste des projets. Un projet ne se supprime pas. */
   archived_at?: string | null;
+}
+
+/** Échéance d'un rapport au bailleur : période couverte et date limite d'envoi. */
+export interface ReportingDeadline {
+  kind: PeriodicKind;
+  period_start: string;
+  period_end: string;
+  due_date: string;
+  label: string;
 }
 
 /** 1 unité de `currency` vaut `rate` unités de la devise du projet, à partir de `valid_from`. */
@@ -525,7 +536,7 @@ export interface ExchangeRate {
 }
 
 export type ProjectInput = Pick<Project, "code" | "title"> &
-  Partial<Omit<Project, "id" | "created_at" | "exchange_rates">>;
+  Partial<Omit<Project, "id" | "created_at" | "exchange_rates" | "reporting_schedule">>;
 
 export interface ExpenseInput {
   amount: string;
@@ -793,6 +804,8 @@ export const projectsApi = {
     request<void>(`${project(orgId, projectId)}/budget/lines/${lineId}`, { method: "DELETE" }),
   setExchangeRates: (orgId: string, projectId: string, rates: ExchangeRate[]) =>
     request<Project>(`${project(orgId, projectId)}/exchange-rates`, json("PUT", rates)),
+  setReportingSchedule: (orgId: string, projectId: string, deadlines: ReportingDeadline[]) =>
+    request<Project>(`${project(orgId, projectId)}/reporting-schedule`, json("PUT", deadlines)),
   documentPath: (orgId: string, projectId: string, format: "pdf" | "docx") =>
     `${project(orgId, projectId)}/export.${format}`,
   addExpense: (orgId: string, projectId: string, lineId: string, body: ExpenseInput) =>
@@ -1583,6 +1596,10 @@ export interface PeriodicSummary {
   status: TorStatus;
   version: number;
   updated_at: string;
+  /** Revue technique du chargé MEAL faite (chiffres, indicateurs, preuves). */
+  reviewed_at?: string | null;
+  /** Envoyé au bailleur. */
+  sent_at?: string | null;
 }
 
 export interface Periodic extends PeriodicSummary {
@@ -1595,6 +1612,11 @@ export interface Periodic extends PeriodicSummary {
   submitted_at: string | null;
   approved_at: string | null;
   created_at: string;
+  sent_version?: number | null;
+  sent_to?: string;
+  sent_note?: string;
+  donor_feedback?: string;
+  donor_feedback_at?: string | null;
 }
 
 const periodicPath = (orgId: string, projectId: string, reportId = "") =>
@@ -1636,6 +1658,16 @@ export const periodicApi = {
     request<Periodic>(
       `${periodicPath(orgId, projectId, reportId)}/${action}`,
       action === "approve" || action === "return" ? json("POST", { comment }) : { method: "POST" },
+    ),
+  /** Revue technique MEAL (chargé MEAL ou administrateur, pas l'auteur). */
+  check: (orgId: string, projectId: string, reportId: string) =>
+    request<Periodic>(`${periodicPath(orgId, projectId, reportId)}/check`, { method: "POST" }),
+  send: (orgId: string, projectId: string, reportId: string, body: { to: string; note: string }) =>
+    request<Periodic>(`${periodicPath(orgId, projectId, reportId)}/send`, json("POST", body)),
+  feedback: (orgId: string, projectId: string, reportId: string, comment: string) =>
+    request<Periodic>(
+      `${periodicPath(orgId, projectId, reportId)}/feedback`,
+      json("POST", { comment }),
     ),
   remove: (orgId: string, projectId: string, reportId: string) =>
     request<void>(periodicPath(orgId, projectId, reportId), { method: "DELETE" }),
@@ -2460,6 +2492,8 @@ export interface OrgSettings {
   auto_assign_days: number;
   /** Agent de terrain, lecteur et finance limités aux projets de leur équipe. */
   project_scoping: boolean;
+  /** Rapports périodiques : revue technique MEAL obligatoire avant l'approbation. */
+  report_review_required: boolean;
 }
 
 export interface ImportRow {

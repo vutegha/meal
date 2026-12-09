@@ -14,6 +14,7 @@ import { DocumentEditor } from "./DocumentEditor";
 import { TorBadge } from "./TorTab";
 import { useInvalidateProject } from "./useInvalidateProject";
 import { JobProgress } from "./JobProgress";
+import { CircuitBadges, CircuitCard, DeadlinesCard } from "./ReportCircuit";
 import { TranslateButton } from "./TranslateButton";
 import { useJob } from "./useJob";
 
@@ -245,6 +246,7 @@ function PeriodicList({ project, tracker }: { project: Project; tracker: Tracker
                   {dates.format(new Date(report.period_end))}
                 </span>
                 <TorBadge status={report.status} />
+                <CircuitBadges report={report} />
               </button>
             </li>
           ))}
@@ -330,6 +332,15 @@ function PeriodicView({
           }
         />
       )}
+      {doc && doc.status !== "draft" && (
+        <div className="mt-4">
+          <CircuitCard
+            key={`${doc.id}-${doc.version}-${doc.sent_at ?? ""}`}
+            project={project}
+            doc={doc}
+          />
+        </div>
+      )}
     </>
   );
 }
@@ -359,11 +370,17 @@ export function PeriodicTab({ project }: { project: Project }) {
   const { orgId } = useCurrentOrg();
   // Suivi de la rédaction IA, partagé entre la liste (création) et le rapport ouvert.
   const tracker = useJob(orgId, useInvalidateProject(orgId, project.id));
+  const reports = useQuery(periodicListQuery(orgId, project.id));
   return periodic ? (
     <PeriodicView project={project} reportId={periodic} tracker={tracker} />
   ) : (
     <div className="space-y-4">
       <MonthlyCard project={project} tracker={tracker} />
+      <DeadlinesCard
+        key={JSON.stringify(project.reporting_schedule ?? [])}
+        project={project}
+        reports={reports.data ?? []}
+      />
       <PeriodicList project={project} tracker={tracker} />
     </div>
   );

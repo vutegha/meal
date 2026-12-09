@@ -3518,6 +3518,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/periodic-reports/{report_id}/check": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Check Periodic
+     * @description Revue technique MEAL : chiffres, indicateurs et preuves vérifiés avant l'approbation.
+     */
+    post: operations["check_periodic_api_v1_orgs__org_id__projects__project_id__periodic_reports__report_id__check_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/periodic-reports/{report_id}/evidence.zip": {
     parameters: {
       query?: never;
@@ -3555,6 +3575,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/periodic-reports/{report_id}/feedback": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Donor Feedback
+     * @description Note le retour du bailleur sur le rapport envoyé.
+     */
+    post: operations["donor_feedback_api_v1_orgs__org_id__projects__project_id__periodic_reports__report_id__feedback_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/periodic-reports/{report_id}/generate": {
     parameters: {
       query?: never;
@@ -3586,6 +3626,26 @@ export interface paths {
      * @description Recalcule les tableaux (activités, indicateurs, budget) avec les données actuelles.
      */
     post: operations["refresh_tables_api_v1_orgs__org_id__projects__project_id__periodic_reports__report_id__refresh_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/periodic-reports/{report_id}/send": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Send Periodic
+     * @description Enregistre l'envoi au bailleur : date, version envoyée, destinataire.
+     */
+    post: operations["send_periodic_api_v1_orgs__org_id__projects__project_id__periodic_reports__report_id__send_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -3688,6 +3748,26 @@ export interface paths {
     put?: never;
     /** Reject Proposal */
     post: operations["reject_proposal_api_v1_orgs__org_id__projects__project_id__proposals__proposal_id__reject_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/reporting-schedule": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Set Reporting Schedule
+     * @description Calendrier des rapports dus au bailleur : Trasséo rappelle les échéances.
+     */
+    put: operations["set_reporting_schedule_api_v1_orgs__org_id__projects__project_id__reporting_schedule_put"];
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -5838,6 +5918,11 @@ export interface components {
      * @enum {string}
      */
     DocumentStatus: "uploaded" | "ocr" | "extracted" | "failed";
+    /** DonorFeedback */
+    DonorFeedback: {
+      /** Comment */
+      comment: string;
+    };
     /** DraftIn */
     DraftIn: {
       /** Budget Indicative */
@@ -8845,6 +8930,11 @@ export interface components {
        * @default 3
        */
       reminder_upcoming_days: number;
+      /**
+       * Report Review Required
+       * @default false
+       */
+      report_review_required: boolean;
     };
     /** OrgSettingsUpdate */
     OrgSettingsUpdate: {
@@ -8858,6 +8948,8 @@ export interface components {
       reminder_escalation_days?: number | null;
       /** Reminder Upcoming Days */
       reminder_upcoming_days?: number | null;
+      /** Report Review Required */
+      report_review_required?: boolean | null;
     };
     /** OrganizationCloseIn */
     OrganizationCloseIn: {
@@ -9205,6 +9297,13 @@ export interface components {
        */
       created_at: string;
       /**
+       * Donor Feedback
+       * @default
+       */
+      donor_feedback: string;
+      /** Donor Feedback At */
+      donor_feedback_at?: string | null;
+      /**
        * Id
        * Format: uuid
        */
@@ -9231,8 +9330,24 @@ export interface components {
       project_id: string;
       /** Review Comment */
       review_comment: string;
+      /** Reviewed At */
+      reviewed_at?: string | null;
       /** Sections */
       sections: components["schemas"]["TorSection"][];
+      /** Sent At */
+      sent_at?: string | null;
+      /**
+       * Sent Note
+       * @default
+       */
+      sent_note: string;
+      /**
+       * Sent To
+       * @default
+       */
+      sent_to: string;
+      /** Sent Version */
+      sent_version?: number | null;
       /** Sources */
       sources: components["schemas"]["ReportSource"][];
       /** Status */
@@ -9250,6 +9365,19 @@ export interface components {
       updated_at: string;
       /** Version */
       version: number;
+    };
+    /** PeriodicSend */
+    PeriodicSend: {
+      /**
+       * Note
+       * @default
+       */
+      note: string;
+      /**
+       * To
+       * @default
+       */
+      to: string;
     };
     /** PeriodicSummary */
     PeriodicSummary: {
@@ -9269,6 +9397,10 @@ export interface components {
        * Format: date
        */
       period_start: string;
+      /** Reviewed At */
+      reviewed_at?: string | null;
+      /** Sent At */
+      sent_at?: string | null;
       /** Status */
       status: string;
       /** Title */
@@ -9628,6 +9760,11 @@ export interface components {
       id: string;
       /** Language */
       language: string;
+      /**
+       * Reporting Schedule
+       * @default []
+       */
+      reporting_schedule: components["schemas"]["ReportingDeadline"][];
       /** Start Date */
       start_date: string | null;
       status: components["schemas"]["ProjectStatus"];
@@ -9973,6 +10110,38 @@ export interface components {
       updated_at: string;
       /** Version */
       version: number;
+    };
+    /**
+     * ReportingDeadline
+     * @description Échéance d'un rapport au bailleur : période couverte et date limite d'envoi.
+     */
+    ReportingDeadline: {
+      /**
+       * Due Date
+       * Format: date
+       */
+      due_date: string;
+      /**
+       * Kind
+       * @default quarterly
+       * @enum {string}
+       */
+      kind: "monthly" | "quarterly" | "annual" | "donor";
+      /**
+       * Label
+       * @default
+       */
+      label: string;
+      /**
+       * Period End
+       * Format: date
+       */
+      period_end: string;
+      /**
+       * Period Start
+       * Format: date
+       */
+      period_start: string;
     };
     /** ResetLinkOut */
     ResetLinkOut: {
@@ -19127,6 +19296,39 @@ export interface operations {
       };
     };
   };
+  check_periodic_api_v1_orgs__org_id__projects__project_id__periodic_reports__report_id__check_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        report_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PeriodicOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   export_evidence_api_v1_orgs__org_id__projects__project_id__periodic_reports__report_id__evidence_zip_get: {
     parameters: {
       query?: never;
@@ -19194,6 +19396,43 @@ export interface operations {
       };
     };
   };
+  donor_feedback_api_v1_orgs__org_id__projects__project_id__periodic_reports__report_id__feedback_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        report_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DonorFeedback"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PeriodicOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   generate_periodic_api_v1_orgs__org_id__projects__project_id__periodic_reports__report_id__generate_post: {
     parameters: {
       query?: never;
@@ -19239,6 +19478,43 @@ export interface operations {
       cookie?: never;
     };
     requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PeriodicOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  send_periodic_api_v1_orgs__org_id__projects__project_id__periodic_reports__report_id__send_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        report_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PeriodicSend"];
+      };
+    };
     responses: {
       /** @description Successful Response */
       200: {
@@ -19453,6 +19729,42 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ProposalOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  set_reporting_schedule_api_v1_orgs__org_id__projects__project_id__reporting_schedule_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReportingDeadline"][];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProjectOut"];
         };
       };
       /** @description Validation Error */

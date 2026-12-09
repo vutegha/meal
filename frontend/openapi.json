@@ -3563,6 +3563,21 @@
         "title": "DocumentStatus",
         "type": "string"
       },
+      "DonorFeedback": {
+        "properties": {
+          "comment": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Comment",
+            "type": "string"
+          }
+        },
+        "required": [
+          "comment"
+        ],
+        "title": "DonorFeedback",
+        "type": "object"
+      },
       "DraftIn": {
         "properties": {
           "budget_indicative": {
@@ -11841,6 +11856,11 @@
             "default": 3,
             "title": "Reminder Upcoming Days",
             "type": "integer"
+          },
+          "report_review_required": {
+            "default": false,
+            "title": "Report Review Required",
+            "type": "boolean"
           }
         },
         "title": "OrgSettingsOut",
@@ -11912,6 +11932,17 @@
               }
             ],
             "title": "Reminder Upcoming Days"
+          },
+          "report_review_required": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Review Required"
           }
         },
         "title": "OrgSettingsUpdate",
@@ -12654,6 +12685,23 @@
             "title": "Created At",
             "type": "string"
           },
+          "donor_feedback": {
+            "default": "",
+            "title": "Donor Feedback",
+            "type": "string"
+          },
+          "donor_feedback_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Donor Feedback At"
+          },
           "id": {
             "format": "uuid",
             "title": "Id",
@@ -12692,12 +12740,57 @@
             "title": "Review Comment",
             "type": "string"
           },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
           "sections": {
             "items": {
               "$ref": "#/components/schemas/TorSection"
             },
             "title": "Sections",
             "type": "array"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "sent_note": {
+            "default": "",
+            "title": "Sent Note",
+            "type": "string"
+          },
+          "sent_to": {
+            "default": "",
+            "title": "Sent To",
+            "type": "string"
+          },
+          "sent_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent Version"
           },
           "sources": {
             "items": {
@@ -12770,6 +12863,24 @@
         "title": "PeriodicOut",
         "type": "object"
       },
+      "PeriodicSend": {
+        "properties": {
+          "note": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Note",
+            "type": "string"
+          },
+          "to": {
+            "default": "",
+            "maxLength": 300,
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "title": "PeriodicSend",
+        "type": "object"
+      },
       "PeriodicSummary": {
         "properties": {
           "id": {
@@ -12789,6 +12900,30 @@
             "format": "date",
             "title": "Period Start",
             "type": "string"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
           },
           "status": {
             "title": "Status",
@@ -13766,6 +13901,14 @@
           "language": {
             "title": "Language",
             "type": "string"
+          },
+          "reporting_schedule": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ReportingDeadline"
+            },
+            "title": "Reporting Schedule",
+            "type": "array"
           },
           "start_date": {
             "anyOf": [
@@ -14787,6 +14930,50 @@
           "updated_at"
         ],
         "title": "ReportSummary",
+        "type": "object"
+      },
+      "ReportingDeadline": {
+        "description": "Échéance d'un rapport au bailleur : période couverte et date limite d'envoi.",
+        "properties": {
+          "due_date": {
+            "format": "date",
+            "title": "Due Date",
+            "type": "string"
+          },
+          "kind": {
+            "default": "quarterly",
+            "enum": [
+              "monthly",
+              "quarterly",
+              "annual",
+              "donor"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Label",
+            "type": "string"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "format": "date",
+            "title": "Period Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "period_start",
+          "period_end",
+          "due_date"
+        ],
+        "title": "ReportingDeadline",
         "type": "object"
       },
       "ResetLinkOut": {
@@ -32325,6 +32512,75 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/periodic-reports/{report_id}/check": {
+      "post": {
+        "description": "Revue technique MEAL : chiffres, indicateurs et preuves vérifiés avant l'approbation.",
+        "operationId": "check_periodic_api_v1_orgs__org_id__projects__project_id__periodic_reports__report_id__check_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodicOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Check Periodic",
+        "tags": [
+          "rapports périodiques"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/projects/{project_id}/periodic-reports/{report_id}/evidence.zip": {
       "get": {
         "description": "Le rapport en PDF et toutes ses pièces justificatives (photos avec consentement).",
@@ -32467,6 +32723,85 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/periodic-reports/{report_id}/feedback": {
+      "post": {
+        "description": "Note le retour du bailleur sur le rapport envoyé.",
+        "operationId": "donor_feedback_api_v1_orgs__org_id__projects__project_id__periodic_reports__report_id__feedback_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DonorFeedback"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodicOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Donor Feedback",
+        "tags": [
+          "rapports périodiques"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/projects/{project_id}/periodic-reports/{report_id}/generate": {
       "post": {
         "operationId": "generate_periodic_api_v1_orgs__org_id__projects__project_id__periodic_reports__report_id__generate_post",
@@ -32599,6 +32934,85 @@
           }
         ],
         "summary": "Refresh Tables",
+        "tags": [
+          "rapports périodiques"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/periodic-reports/{report_id}/send": {
+      "post": {
+        "description": "Enregistre l'envoi au bailleur : date, version envoyée, destinataire.",
+        "operationId": "send_periodic_api_v1_orgs__org_id__projects__project_id__periodic_reports__report_id__send_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeriodicSend"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodicOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send Periodic",
         "tags": [
           "rapports périodiques"
         ]
@@ -33043,6 +33457,79 @@
         "summary": "Reject Proposal",
         "tags": [
           "documents et IA"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/reporting-schedule": {
+      "put": {
+        "description": "Calendrier des rapports dus au bailleur : Trasséo rappelle les échéances.",
+        "operationId": "set_reporting_schedule_api_v1_orgs__org_id__projects__project_id__reporting_schedule_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "$ref": "#/components/schemas/ReportingDeadline"
+                },
+                "title": "Body",
+                "type": "array"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Reporting Schedule",
+        "tags": [
+          "projets"
         ]
       }
     },

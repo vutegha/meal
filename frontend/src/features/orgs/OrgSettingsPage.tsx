@@ -92,6 +92,20 @@ export function OrgSettingsPage() {
               </span>
             </span>
           </label>
+          <label className="mt-4 flex items-start gap-3 text-sm text-slate-700">
+            <input
+              type="checkbox"
+              className="mt-1 h-4 w-4 rounded border-slate-300"
+              checked={value.report_review_required}
+              onChange={(e) => set({ report_review_required: e.target.checked })}
+            />
+            <span>
+              <span className="font-medium text-slate-900">{t("orgSettings.reportReview")}</span>
+              <span className="mt-1 block text-xs text-slate-500">
+                {t("orgSettings.reportReviewHint")}
+              </span>
+            </span>
+          </label>
         </Card>
         <ErrorText error={save.error} />
         {saved && (
