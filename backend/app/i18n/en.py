@@ -9,7 +9,7 @@ Les `{valeurs}` doivent être les mêmes des deux côtés (vérifié par tests/t
 ERRORS: dict[str, str] = {
     "Ce lien de consultation n'existe pas, a expiré ou a été retiré": "This view link does not exist, has expired or was withdrawn",
     "Jeton d'accès inconnu, expiré ou retiré": "Unknown, expired or revoked access token",
-    "Jeton d'accès manquant : en-tête « Authorization: Bearer trs_… »": "Missing access token: header \"Authorization: Bearer trs_…\"",
+    "Jeton d'accès manquant : en-tête « Authorization: Bearer trs_… »": 'Missing access token: header "Authorization: Bearer trs_…"',
     "Trop de requêtes avec ce jeton, réessayer dans une heure": "Too many requests with this token, try again in an hour",
     "Ce jeton ne donne pas accès aux réponses aux formulaires": "This token does not give access to form responses",
     "Projet introuvable pour ce jeton": "Project not found for this token",
