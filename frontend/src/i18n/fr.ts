@@ -2732,7 +2732,7 @@ export const fr = {
         hosting: {
           title: "Où sont vos données",
           items: [
-            "Serveur [À COMPLÉTER : hébergeur et pays du centre de données].",
+            "Serveur hébergé et administré par LED Initiatives SARL.",
             "Chaque organisation est cloisonnée dans la base de données (Row Level Security) : un espace ne peut pas lire les données d'un autre, même en cas d'erreur dans l'application.",
             "Échanges chiffrés en HTTPS, avec HSTS.",
             "Contacts des plaignants chiffrés dans la base.",
@@ -2770,8 +2770,7 @@ export const fr = {
         service: {
           title: "Engagement de service",
           items: [
-            "Disponibilité visée : [À COMPLÉTER : pourcentage, par exemple 99,5 %] par mois, hors maintenance annoncée.",
-            "Délai de restauration après incident : [À COMPLÉTER].",
+            "Disponibilité visée : 99,5 % par mois, hors maintenance annoncée.",
             "En cas de violation de données, information des organisations concernées sans délai excessif, et dans les 72 heures quand la loi l'exige.",
             "Export complet de vos données à tout moment (Excel, CSV, API pour la formule Institution).",
           ],
@@ -2779,10 +2778,10 @@ export const fr = {
         partners: {
           title: "Sous-traitants",
           items: [
-            "Hébergement : [À COMPLÉTER].",
+            "Hébergement : LED Initiatives SARL.",
             "Trasséo IA : Anthropic (États-Unis) ; recherche : Voyage AI (États-Unis).",
             "Messages aux communautés : WhatsApp Business (Meta), Twilio ou Africa's Talking, selon le canal choisi.",
-            "E-mails : [À COMPLÉTER : fournisseur SMTP] ou le serveur de messagerie de votre organisation (formule Institution).",
+            "E-mails : serveur de messagerie de LED Initiatives (ledinitiatives.com) ou le serveur de messagerie de votre organisation (formule Institution).",
           ],
         },
       },

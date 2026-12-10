@@ -2693,7 +2693,7 @@ export const en: Messages = {
         hosting: {
           title: "Where your data lives",
           items: [
-            "Server [TO COMPLETE: host and data-centre country].",
+            "Server hosted and administered by LED Initiatives SARL.",
             "Each organisation is isolated in the database (Row Level Security): one workspace cannot read another's data, even if the application has a bug.",
             "Encrypted HTTPS connections with HSTS.",
             "Complainants' contact details encrypted in the database.",
@@ -2731,8 +2731,7 @@ export const en: Messages = {
         service: {
           title: "Service commitment",
           items: [
-            "Target availability: [TO COMPLETE: percentage, e.g. 99.5%] per month, excluding announced maintenance.",
-            "Recovery time after an incident: [TO COMPLETE].",
+            "Target availability: 99.5% per month, excluding announced maintenance.",
             "In case of a data breach, affected organisations are informed without undue delay, and within 72 hours where the law requires it.",
             "Full export of your data at any time (Excel, CSV, API with the Institution plan).",
           ],
@@ -2740,10 +2739,10 @@ export const en: Messages = {
         partners: {
           title: "Sub-processors",
           items: [
-            "Hosting: [TO COMPLETE].",
+            "Hosting: LED Initiatives SARL.",
             "Trasséo AI: Anthropic (United States); search: Voyage AI (United States).",
             "Messages to communities: WhatsApp Business (Meta), Twilio or Africa's Talking, depending on the channel.",
-            "E-mail: [TO COMPLETE: SMTP provider] or your organisation's own mail server (Institution plan).",
+            "E-mail: LED Initiatives mail server (ledinitiatives.com) or your organisation's own mail server (Institution plan).",
           ],
         },
       },
