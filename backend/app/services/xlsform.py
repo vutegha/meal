@@ -52,7 +52,8 @@ SILENT = {
 }
 GROUPS = {"begin_group", "begin group"}
 REPEATS = {"begin_repeat", "begin repeat"}
-MEDIA = {"image", "photo", "audio", "video", "file", "barcode", "signature"}
+MEDIA = {"audio", "video", "file", "barcode", "signature"}
+PHOTOS = {"image", "photo"}
 YES = {"yes", "true", "1", "oui", "true()"}
 LABEL_LANGS = ("french", "français", "francais", "fr")
 
@@ -75,6 +76,9 @@ class Imported:
     # Pour chaque question : nom XLSForm d'origine et, pour un choix, nom → libellé.
     names: dict[str, str] = field(default_factory=dict)
     choices: dict[str, dict[str, str]] = field(default_factory=dict)
+    # Groupes répétés : clé du groupe → (clé de la question → nom XLSForm d'origine) ; les choix
+    # de ses questions sont dans `choices` sous « groupe.question ».
+    repeat_names: dict[str, dict[str, str]] = field(default_factory=dict)
 
 
 def _text(value: Any) -> str:
@@ -237,8 +241,14 @@ def convert(
     keys: dict[str, str] = {}  # nom XLSForm → clé Trasséo
     names: dict[str, str] = {}
     choice_maps: dict[str, dict[str, str]] = {}
+    repeat_names: dict[str, dict[str, str]] = {}
     taken: set[str] = set()
     groups: list[str] = []
+    # Groupe répété en cours : ses questions sont rangées à part, puis forment une question
+    # « repeat ». Un groupe répété dans un groupe répété est aplati dans le premier.
+    repeat: dict[str, Any] | None = None
+    depth = 0
+    top = (fields, keys, names, choice_maps, taken)
 
     for line, row in enumerate(survey, start=2):
         raw_type = _text(row.get("type"))
@@ -254,10 +264,23 @@ def convert(
             groups.append(label or name)
             continue
         if base in REPEATS:
-            warnings.append(
-                f"{where} : groupe répété « {label or name} » aplati "
-                "(une seule série de réponses par formulaire)"
-            )
+            if repeat is not None:
+                depth += 1
+                warnings.append(
+                    f"{where} : groupe répété « {label or name} » dans un autre groupe répété, "
+                    "aplati dans le premier"
+                )
+                continue
+            repeat = {
+                "line": where,
+                "label": (label or name or "Groupe")[:300],
+                "key": field_key(name or label or "groupe", taken),
+                "name": name,
+                "required": _text(row.get("required")).lower() in YES,
+                "count": _text(row.get("repeat_count")),
+            }
+            fields, keys, names, choice_maps = {}, {}, {}, {}
+            taken = set()
             continue
         normalized = raw_type.lower().replace(" ", "_")
         if normalized == "end_group":
@@ -265,11 +288,48 @@ def convert(
                 groups.pop()
             continue
         if normalized == "end_repeat":
+            if repeat is None:
+                continue
+            if depth:
+                depth -= 1
+                continue
+            inner, inner_names, inner_choices = fields, names, choice_maps
+            fields, keys, names, choice_maps, taken = top
+            group, repeat = repeat, None
+            if not inner:
+                warnings.append(f"{group['line']} : groupe répété vide, ignoré")
+                continue
+            if group["count"]:
+                warnings.append(
+                    f"{group['line']} : nombre d'entrées « {group['count']} » non repris, "
+                    "l'enquêteur ajoute les entrées une à une"
+                )
+            try:
+                item = FormField(
+                    key=group["key"],
+                    label=group["label"],
+                    type="repeat",
+                    required=group["required"],
+                    fields=list(inner.values())[:30],
+                )
+            except ValidationError as exc:
+                warnings.append(f"{group['line']} : groupe écarté ({exc.errors()[0]['msg']})")
+                continue
+            if len(inner) > 30:
+                warnings.append(f"{group['line']} : plus de 30 questions, la suite est ignorée")
+            fields[item.key] = item
+            if group["name"]:
+                keys[group["name"]] = item.key
+                names[item.key] = group["name"]
+            repeat_names[item.key] = inner_names
+            for sub, mapping in inner_choices.items():
+                choice_maps[f"{item.key}.{sub}"] = mapping
             continue
         if base in SILENT:
             if base == "calculate":
                 warnings.append(f"{where} : calcul non repris")
             continue
+        photo = base in PHOTOS
         if base in MEDIA:
             warnings.append(
                 f"{where} : question « {base} » non reprise (ajoutez les photos à l'activité)"
@@ -293,6 +353,8 @@ def convert(
                 if len(labels) < len(pairs):
                     warnings.append(f"{where} : choix en double ou au-delà de 50 retirés")
                 options = labels
+        elif photo:
+            kind = "photo"
         elif base in TYPES:
             kind = TYPES[base]
         else:
@@ -346,7 +408,7 @@ def convert(
                 key=key,
                 label=label[:300],
                 type=kind,
-                required=_text(row.get("required")).lower() in YES,
+                required=_text(row.get("required")).lower() in YES and not photo,
                 options=options,
                 hint=hint[:300],
                 min=low,
@@ -363,17 +425,31 @@ def convert(
         if options:
             list_name = rest.split()[0]
             choice_maps[key] = {n: lbl[:200] for n, lbl in lists.get(list_name, [])}
+        if photo:
+            warnings.append(
+                f"{where} : photo reprise comme facultative (les photos déjà prises dans "
+                "KoboToolbox ne sont pas récupérées)"
+            )
         if len(fields) >= MAX_FIELDS:
             warnings.append(f"Plus de {MAX_FIELDS} questions : la suite n'est pas reprise")
             break
 
+    if repeat is not None:
+        warnings.append(f"{repeat['line']} : groupe répété sans « end_repeat », ignoré")
+        fields, keys, names, choice_maps, taken = top
     if not fields:
         raise XlsFormError("Aucune question reprise dans ce formulaire")
     form_title = (title or fallback_title).strip()[:300]
     if len(form_title) < 3:
         form_title = "Formulaire importé"
     form = FormIn(title=form_title, fields=list(fields.values()))
-    return Imported(form=form, warnings=warnings, names=names, choices=choice_maps)
+    return Imported(
+        form=form,
+        warnings=warnings,
+        names=names,
+        choices=choice_maps,
+        repeat_names=repeat_names,
+    )
 
 
 def from_xlsx(data: bytes, filename: str = "") -> Imported:

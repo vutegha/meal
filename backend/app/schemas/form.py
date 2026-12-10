@@ -15,6 +15,8 @@ FieldType = Literal[
     "time",
     "geopoint",
     "note",
+    "photo",
+    "repeat",
 ]
 ConditionOp = Literal["equals", "not_equals", "includes", "gt", "lt", "answered"]
 ReviewStatus = Literal["pending", "validated", "rejected"]
@@ -46,12 +48,25 @@ class FormField(BaseModel):
     max: float | None = None
     # Toutes les conditions doivent être remplies pour que la question s'affiche.
     show_if: list[Condition] = Field(default_factory=list, max_length=5)
+    # Groupe répété (membres du ménage, parcelles…) : ses questions, posées pour chaque entrée.
+    # Les bornes min / max comptent alors les entrées.
+    fields: list["FormField"] = Field(default_factory=list, max_length=30)
 
     @model_validator(mode="after")
     def _options(self) -> "FormField":
         if self.min is not None and self.max is not None and self.min > self.max:
             raise ValueError(f"« {self.label} » : le minimum dépasse le maximum")
-        if self.type not in ("number", "integer", "text"):
+        if self.type == "repeat":
+            if not self.fields:
+                raise ValueError(f"« {self.label} » : au moins une question dans le groupe")
+            if any(f.type == "repeat" for f in self.fields):
+                raise ValueError(f"« {self.label} » : pas de groupe répété dans un groupe répété")
+            _unique(self.fields)
+            if self.min is not None and (self.min < 0 or not float(self.min).is_integer()):
+                raise ValueError(f"« {self.label} » : nombre d'entrées entier attendu")
+        else:
+            self.fields = []
+        if self.type not in ("number", "integer", "text", "repeat"):
             self.min = self.max = None
         if self.type == "note":
             self.required = False
@@ -81,6 +96,9 @@ def _unique(fields: list[FormField]) -> list[FormField]:
                 )
         earlier[field.key] = field
     return fields
+
+
+FormField.model_rebuild()
 
 
 class DraftField(BaseModel):
@@ -181,6 +199,15 @@ class SubmissionOut(BaseModel):
     possible_duplicate: bool = False
 
 
+class FormPhotoOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    faces: int
+    consent_given: bool
+    has_thumbnail: bool = True
+
+
 class SubmissionReview(BaseModel):
     status: ReviewStatus
     comment: str = Field(default="", max_length=1000)
@@ -194,6 +221,8 @@ class FieldSummary(BaseModel):
     personal: bool = False
     # Choix : effectif par option ; oui/non : effectif de chaque réponse.
     counts: dict[str, int] = Field(default_factory=dict)
+    # Groupe répété : nombre total d'entrées.
+    entries: int | None = None
     # Nombres : total, moyenne, minimum, maximum.
     total: float | None = None
     mean: float | None = None

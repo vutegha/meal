@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import {
   accountabilityApi,
+  type AnswerValue,
   ApiError,
   type EvidenceInput,
   type ExecutionInput,
@@ -10,6 +11,7 @@ import {
   type FeedbackIn,
   type SubmissionInput,
 } from "./api";
+import type { PhotoDraft } from "./forms";
 import { formsApi } from "./formsApi";
 import { tokenStore } from "./tokens";
 
@@ -72,8 +74,28 @@ export interface PendingSubmission {
   projectId: string;
   formId: string;
   body: SubmissionInput;
+  /** Photos des questions « photo », déposées avant la réponse. */
+  photos?: PhotoDraft[];
   createdAt: number;
   error?: string;
+}
+
+/** Remplace, dans les réponses, chaque photo en attente par l'identifiant reçu du serveur. */
+function withPhotoIds(value: AnswerValue, ids: Map<string, string>): AnswerValue {
+  if (Array.isArray(value) && value.length && typeof value[0] === "object")
+    return (value as Record<string, AnswerValue>[]).map((entry) => withPhotoIdsIn(entry, ids));
+  if (value && typeof value === "object" && "photo_client_uuid" in value)
+    return { photo_id: ids.get(value.photo_client_uuid) ?? value.photo_client_uuid };
+  return value;
+}
+
+function withPhotoIdsIn(
+  answers: Record<string, AnswerValue>,
+  ids: Map<string, string>,
+): Record<string, AnswerValue> {
+  return Object.fromEntries(
+    Object.entries(answers).map(([key, value]) => [key, withPhotoIds(value, ids)]),
+  );
 }
 
 class OutboxDb extends Dexie {
@@ -220,6 +242,7 @@ export async function queueSubmission(
   projectId: string,
   formId: string,
   body: SubmissionInput,
+  photos: PhotoDraft[] = [],
 ) {
   await outbox.submissions.put({
     client_uuid: body.client_uuid,
@@ -228,6 +251,7 @@ export async function queueSubmission(
     projectId,
     formId,
     body,
+    photos,
     createdAt: Date.now(),
   });
 }
@@ -285,7 +309,15 @@ async function runSync(): Promise<SyncResult> {
     if (item.error || !isMine(item)) continue;
     const ok = await attempt(
       async () => {
-        await formsApi.submit(item.orgId, item.projectId, item.formId, item.body);
+        const ids = new Map<string, string>();
+        for (const photo of item.photos ?? []) {
+          const sent = await formsApi.uploadPhoto(item.orgId, item.projectId, item.formId, photo);
+          ids.set(photo.client_uuid, sent.id);
+        }
+        const body = ids.size
+          ? { ...item.body, answers: withPhotoIdsIn(item.body.answers, ids) }
+          : item.body;
+        await formsApi.submit(item.orgId, item.projectId, item.formId, body);
         await outbox.submissions.delete(item.client_uuid);
       },
       (message) => outbox.submissions.update(item.client_uuid, { error: message }),

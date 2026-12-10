@@ -36,6 +36,38 @@ describe("toAnswers", () => {
       toAnswers(fields, { n: "4", m: "2,5", c: ["Sel", "Riz"], y: false, t: "  ", vide: [] }),
     ).toEqual({ n: 4, m: 2.5, c: ["Riz", "Sel"], y: false });
   });
+
+  it("envoie les groupes répétés entrée par entrée et la photo par son identifiant local", () => {
+    const fields = [
+      field({
+        key: "membres",
+        type: "repeat",
+        fields: [field({ key: "age", type: "integer" }), field({ key: "nom", type: "text" })],
+      }),
+      field({ key: "photo", type: "photo" }),
+    ];
+    const photo = {
+      client_uuid: "p-1",
+      data: new ArrayBuffer(1),
+      type: "image/jpeg",
+      filename: "a.jpg",
+      consent: true,
+    };
+    expect(
+      toAnswers(fields, {
+        membres: {
+          entries: [
+            { age: "12", nom: "Awa" },
+            { age: "40", nom: " " },
+          ],
+        },
+        photo,
+      }),
+    ).toEqual({
+      membres: [{ age: 12, nom: "Awa" }, { age: 40 }],
+      photo: { photo_client_uuid: "p-1" },
+    });
+  });
 });
 
 describe("formatAnswer", () => {

@@ -140,8 +140,29 @@ class Converted:
     longitude: float | None
 
 
+def _entries(field: FormField, raw: Any, imported: xlsform.Imported) -> list[dict[str, Any]] | None:
+    """Groupe répété Kobo : une liste d'objets aux clés « groupe/question »."""
+    if not isinstance(raw, list):
+        return None
+    subs = {f.key: f for f in field.fields}
+    out = []
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        by_name = {str(path).rsplit("/", 1)[-1]: value for path, value in item.items()}
+        entry: dict[str, Any] = {}
+        for key, name in imported.repeat_names.get(field.key, {}).items():
+            sub = subs.get(key)
+            if sub is None or name not in by_name:
+                continue
+            entry[key] = _value(sub, by_name[name], imported.choices.get(f"{field.key}.{key}", {}))
+        out.append(entry)
+    return out
+
+
 def _value(field: FormField, raw: Any, choices: dict[str, str]) -> Any:
-    if raw is None or raw == "":
+    if raw is None or raw == "" or field.type == "photo":
+        # Les photos restent dans KoboToolbox (pièces jointes non récupérées).
         return None
     text = str(raw).strip()
     if field.type == "select":
@@ -185,7 +206,10 @@ def convert_record(
         field = known.get(key)
         if field is None or name not in by_name:
             continue
-        answers[key] = _value(field, by_name[name], imported.choices.get(key, {}))
+        if field.type == "repeat":
+            answers[key] = _entries(field, by_name[name], imported)
+        else:
+            answers[key] = _value(field, by_name[name], imported.choices.get(key, {}))
     clean = validate_answers(fields, answers)
     ident = str(record.get("_uuid") or record.get("meta/instanceID") or record.get("_id") or "")
     if not ident:

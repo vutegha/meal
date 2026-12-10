@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Badge, Button, Card, ErrorText, Field, Select } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
 import {
+  type AnswerValue,
   type CollectionForm,
   type Condition,
   type ConditionOp,
@@ -25,14 +26,21 @@ import {
 import { flattenTree, formatDateTime } from "@/lib/format";
 import {
   blankField,
+  collectPhotos,
   type Draft,
   emptyDraft,
+  emptyEntry,
   formatAnswer,
+  isPhotoDraft,
+  isRepeatDraft,
   isVisible,
+  missingRequired,
+  type PhotoDraft,
   toAnswers,
   withKeys,
   withOptions,
 } from "@/lib/forms";
+import { preparePhoto } from "@/lib/media";
 import { discard, newId, queueSubmission, syncOutbox, usePending } from "@/lib/outbox";
 import { permissions } from "@/lib/permissions";
 import {
@@ -45,6 +53,7 @@ import {
 import { move } from "@/lib/templates";
 import { useOnline } from "@/lib/useOnline";
 
+import { FormPhotoThumb } from "./FormPhotoThumb";
 import { useInvalidateProject } from "./useInvalidateProject";
 import { formsApi } from "@/lib/formsApi";
 
@@ -171,6 +180,7 @@ function FieldEditor({
   count,
   locked,
   earlier,
+  nested = false,
   onChange,
   onMove,
   onRemove,
@@ -180,6 +190,8 @@ function FieldEditor({
   index: number;
   count: number;
   locked: boolean;
+  /** Question d'un groupe répété : pas de groupe dans le groupe. */
+  nested?: boolean;
   onChange: (patch: Partial<FormField>) => void;
   onMove: (delta: -1 | 1) => void;
   onRemove: () => void;
@@ -202,9 +214,16 @@ function FieldEditor({
           label={t("forms.type")}
           value={field.type}
           disabled={locked}
-          onChange={(e) => onChange({ type: e.target.value as FieldType })}
+          onChange={(e) => {
+            const type = e.target.value as FieldType;
+            onChange(
+              type === "repeat" && !field.fields?.length
+                ? { type, fields: [blankField([])] }
+                : { type },
+            );
+          }}
         >
-          {FIELD_TYPES.map((type) => (
+          {FIELD_TYPES.filter((type) => !nested || type !== "repeat").map((type) => (
             <option key={type} value={type}>
               {t(`forms.types.${type}`)}
             </option>
@@ -231,12 +250,18 @@ function FieldEditor({
         value={field.hint}
         onChange={(e) => onChange({ hint: e.target.value })}
       />
-      {(NUMERIC.has(field.type) || field.type === "text") && (
+      {(NUMERIC.has(field.type) || field.type === "text" || field.type === "repeat") && (
         <div className="grid grid-cols-2 gap-2 sm:w-80">
           {(["min", "max"] as const).map((bound) => (
             <Field
               key={bound}
-              label={t(field.type === "text" ? `forms.${bound}Length` : `forms.${bound}Value`)}
+              label={t(
+                field.type === "text"
+                  ? `forms.${bound}Length`
+                  : field.type === "repeat"
+                    ? `forms.${bound}Entries`
+                    : `forms.${bound}Value`,
+              )}
               type="number"
               step="any"
               value={field[bound] ?? ""}
@@ -246,6 +271,13 @@ function FieldEditor({
             />
           ))}
         </div>
+      )}
+      {field.type === "repeat" && (
+        <SubFieldsEditor
+          fields={field.fields ?? []}
+          locked={locked}
+          onChange={(fields) => onChange({ fields })}
+        />
       )}
       <ConditionEditor field={field} earlier={earlier} onChange={onChange} />
       <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -289,6 +321,61 @@ function FieldEditor({
         </Button>
       </div>
     </fieldset>
+  );
+}
+
+/** Questions d'un groupe répété, posées pour chaque entrée (membre du ménage, parcelle…). */
+function SubFieldsEditor({
+  fields,
+  locked,
+  onChange,
+}: {
+  fields: FormField[];
+  locked: boolean;
+  onChange: (fields: FormField[]) => void;
+}) {
+  const { t } = useTranslation();
+  const [ids, setIds] = useState<string[]>(() => fields.map(() => newId()));
+  const kept = new Set(locked ? fields.map((f) => f.key) : []);
+  const set = (next: FormField[], nextIds: string[]) => {
+    setIds(nextIds);
+    onChange(next);
+  };
+  return (
+    <div className="space-y-2 rounded-md border-l-4 border-brand-200 bg-brand-50/40 p-2">
+      <p className="text-xs font-medium text-brand-800">{t("forms.groupQuestions")}</p>
+      {fields.map((sub, index) => (
+        <FieldEditor
+          key={ids[index] ?? index}
+          nested
+          field={sub}
+          index={index}
+          count={fields.length}
+          earlier={fields.slice(0, index)}
+          locked={kept.has(sub.key)}
+          onChange={(patch) =>
+            set(
+              fields.map((f, i) => (i === index ? { ...f, ...patch } : f)),
+              ids,
+            )
+          }
+          onMove={(delta) => set(move(fields, index, delta), move(ids, index, delta))}
+          onRemove={() =>
+            set(
+              fields.filter((_, i) => i !== index),
+              ids.filter((_, i) => i !== index),
+            )
+          }
+        />
+      ))}
+      <Button
+        type="button"
+        variant="ghost"
+        onClick={() => set([...fields, blankField(fields.map((f) => f.key))], [...ids, newId()])}
+      >
+        + {t("forms.addGroupQuestion")}
+      </Button>
+    </div>
   );
 }
 
@@ -462,10 +549,13 @@ function AnswerInput({
   field,
   value,
   onChange,
+  scope = "",
 }: {
   field: FormField;
   value: Draft;
   onChange: (value: Draft) => void;
+  // Préfixe des boutons radio : chaque entrée d'un groupe répété a les siens.
+  scope?: string;
 }) {
   const { t } = useTranslation();
   const legend = (
@@ -482,6 +572,72 @@ function AnswerInput({
         {field.hint && <p className="whitespace-pre-line text-slate-600">{field.hint}</p>}
       </div>
     );
+  if (field.type === "photo")
+    return (
+      <PhotoInput
+        field={field}
+        value={isPhotoDraft(value) ? value : null}
+        onChange={onChange}
+        legend={legend}
+        hint={hint}
+      />
+    );
+  if (field.type === "repeat") {
+    const entries = isRepeatDraft(value) ? value.entries : [];
+    const max = field.max ?? Infinity;
+    const setEntries = (next: Record<string, Draft>[]) => onChange({ entries: next });
+    return (
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium text-slate-700">{legend}</legend>
+        {hint}
+        {entries.map((entry, index) => {
+          const sub = field.fields ?? [];
+          const so_far = toAnswers(sub, entry);
+          return (
+            <div
+              key={index}
+              className="space-y-3 rounded-md border border-slate-200 bg-slate-50/60 p-3"
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold text-slate-600">
+                  {field.label} · {t("forms.entry", { n: index + 1 })}
+                </p>
+                <button
+                  type="button"
+                  className="text-xs text-slate-500 hover:text-red-700"
+                  onClick={() => setEntries(entries.filter((_, i) => i !== index))}
+                >
+                  {t("common.remove")}
+                </button>
+              </div>
+              {sub
+                .filter((f) => isVisible(f, so_far))
+                .map((f) => (
+                  <AnswerInput
+                    key={f.key}
+                    field={f}
+                    scope={`${field.key}.${index}.`}
+                    value={entry[f.key]}
+                    onChange={(v) =>
+                      setEntries(entries.map((e, i) => (i === index ? { ...e, [f.key]: v } : e)))
+                    }
+                  />
+                ))}
+            </div>
+          );
+        })}
+        {entries.length < max && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setEntries([...entries, emptyEntry(field)])}
+          >
+            + {t("forms.addEntry", { label: field.label })}
+          </Button>
+        )}
+      </fieldset>
+    );
+  }
   if (field.type === "geopoint") {
     const point = value as GeoPoint | null;
     return (
@@ -539,7 +695,7 @@ function AnswerInput({
             <label key={label} className="flex items-center gap-2 text-sm">
               <input
                 type={multiple ? "checkbox" : "radio"}
-                name={field.key}
+                name={scope + field.key}
                 required={field.required && !multiple}
                 checked={selected(choice)}
                 onChange={(e) => {
@@ -579,6 +735,80 @@ function AnswerInput({
         onChange={(e) => onChange(e.target.value)}
       />
     </label>
+  );
+}
+
+/** Photo d'une question « photo » : prise ou choisie, réduite, gardée sur l'appareil jusqu'à
+ * l'envoi (hors ligne compris), avec le consentement de la personne photographiée. */
+function PhotoInput({
+  field,
+  value,
+  onChange,
+  legend,
+  hint,
+}: {
+  field: FormField;
+  value: PhotoDraft | null;
+  onChange: (value: Draft) => void;
+  legend: ReactNode;
+  hint: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const preview = useMemo(
+    () => (value ? URL.createObjectURL(new Blob([value.data], { type: value.type })) : null),
+    [value],
+  );
+  useEffect(() => () => (preview ? URL.revokeObjectURL(preview) : undefined), [preview]);
+  const pick = async (file: File | undefined) => {
+    if (!file) return;
+    const prepared = await preparePhoto(file);
+    onChange({
+      client_uuid: newId(),
+      data: await prepared.blob.arrayBuffer(),
+      type: prepared.blob.type || file.type,
+      filename: prepared.filename,
+      consent: value?.consent ?? false,
+    });
+  };
+  return (
+    <fieldset className="space-y-1">
+      <legend className="text-sm font-medium text-slate-700">{legend}</legend>
+      {hint}
+      <div className="flex flex-wrap items-center gap-3">
+        {preview && (
+          <img src={preview} alt={field.label} className="h-20 w-20 rounded-md object-cover" />
+        )}
+        <label className="inline-flex cursor-pointer items-center rounded-md border border-slate-300 bg-white px-3 py-2 text-sm hover:bg-slate-50">
+          📷 {value ? t("forms.photoReplace") : t("forms.photoTake")}
+          <input
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="sr-only"
+            onChange={(e) => void pick(e.target.files?.[0])}
+          />
+        </label>
+        {value && (
+          <button
+            type="button"
+            className="text-xs text-slate-500 hover:underline"
+            onClick={() => onChange(null)}
+          >
+            {t("common.remove")}
+          </button>
+        )}
+      </div>
+      {value && (
+        <label className="flex items-center gap-2 text-xs text-slate-700">
+          <input
+            type="checkbox"
+            checked={value.consent}
+            onChange={(e) => onChange({ ...value, consent: e.target.checked })}
+          />
+          {t("forms.photoConsent")}
+        </label>
+      )}
+    </fieldset>
   );
 }
 
@@ -622,15 +852,21 @@ function FillForm({
     // La réponse va d'abord dans la file locale : elle doit fonctionner sans réseau.
     networkMode: "always",
     mutationFn: async () => {
-      await queueSubmission(orgId, projectId, form.id, {
-        answers: toAnswers(form.fields, drafts),
-        location,
-        latitude: position?.latitude ?? null,
-        longitude: position?.longitude ?? null,
-        collected_at: new Date().toISOString(),
-        client_uuid: newId(),
-        form_version: form.version,
-      });
+      await queueSubmission(
+        orgId,
+        projectId,
+        form.id,
+        {
+          answers: toAnswers(form.fields, drafts),
+          location,
+          latitude: position?.latitude ?? null,
+          longitude: position?.longitude ?? null,
+          collected_at: new Date().toISOString(),
+          client_uuid: newId(),
+          form_version: form.version,
+        },
+        collectPhotos(form.fields, drafts),
+      );
       return navigator.onLine ? syncOutbox() : { offline: true, sent: 0, rejected: 0 };
     },
     onSuccess: (result) => {
@@ -642,14 +878,8 @@ function FillForm({
   const answersSoFar = toAnswers(form.fields, drafts);
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const missing = form.fields.find(
-      (f) =>
-        isVisible(f, answersSoFar) &&
-        f.required &&
-        ((f.type === "multiselect" && !(drafts[f.key] as string[]).length) ||
-          (f.type === "geopoint" && !drafts[f.key])),
-    );
-    if (missing) return setError(t("forms.requiredMissing", { label: missing.label }));
+    const missing = missingRequired(form.fields, drafts);
+    if (missing) return setError(t("forms.requiredMissing", { label: missing }));
     setError("");
     save.mutate();
   };
@@ -719,6 +949,11 @@ function SummaryItem({ field, total }: { field: FieldSummary; total: number }) {
       {field.personal && (
         <p className="mt-1 text-xs text-slate-500">{t("forms.personalSummary")}</p>
       )}
+      {field.entries != null && (
+        <p className="mt-1 text-xs text-slate-600">
+          {t("forms.entriesTotal", { count: field.entries })}
+        </p>
+      )}
       {counts.length > 0 && (
         <ul className="mt-1 space-y-1">
           {counts.map(([label, count]) => (
@@ -754,6 +989,57 @@ function SummaryItem({ field, total }: { field: FieldSummary; total: number }) {
       )}
     </li>
   );
+}
+
+/** Réponse affichée dans la liste : vignette d'une photo, entrées d'un groupe répété. */
+function AnswerCell({
+  orgId,
+  projectId,
+  formId,
+  field,
+  value,
+}: {
+  orgId: string;
+  projectId: string;
+  formId: string;
+  field: FormField;
+  value: AnswerValue | undefined;
+}) {
+  const { t, i18n } = useTranslation();
+  const yesNo = { yes: t("forms.yes"), no: t("forms.no") };
+  if (value && typeof value === "object" && !Array.isArray(value) && "photo_id" in value)
+    return (
+      <FormPhotoThumb
+        path={formsApi.photoPath(orgId, projectId, formId, value.photo_id)}
+        label={field.label}
+      />
+    );
+  if (field.type === "repeat" && Array.isArray(value)) {
+    const sub = (field.fields ?? []).filter((f) => f.type !== "note");
+    return (
+      <ol className="min-w-48 list-decimal space-y-0.5 pl-4">
+        {(value as Record<string, AnswerValue>[]).map((entry, index) => {
+          const shown = sub.filter((f) => entry[f.key] !== undefined);
+          // Valeurs seules pour rester lisible ; libellés complets au survol. Les oui/non
+          // gardent leur libellé, sinon « Non » seul ne dit rien.
+          const full = (f: FormField) =>
+            `${f.label} : ${f.type === "photo" ? "📷" : formatAnswer(entry[f.key], yesNo, i18n.language)}`;
+          return (
+            <li key={index} title={shown.map(full).join("\n")}>
+              {shown
+                .map((f) =>
+                  f.type === "yesno" || f.type === "photo"
+                    ? full(f)
+                    : formatAnswer(entry[f.key], yesNo, i18n.language),
+                )
+                .join(" · ")}
+            </li>
+          );
+        })}
+      </ol>
+    );
+  }
+  return <>{formatAnswer(value, yesNo, i18n.language)}</>;
 }
 
 const REVIEW_TONES = { pending: "neutral", validated: "success", rejected: "danger" } as const;
@@ -868,7 +1154,6 @@ function Submissions({
     dateStyle: "short",
     timeStyle: "short",
   });
-  const yesNo = { yes: t("forms.yes"), no: t("forms.no") };
   const fields = form.fields.filter((f) => f.type !== "note");
   const items = submissions.data?.items ?? [];
   const total = submissions.data?.total ?? 0;
@@ -927,7 +1212,13 @@ function Submissions({
                   <td className="py-1 pr-3">{submission.location}</td>
                   {fields.map((field) => (
                     <td key={field.key} className="py-1 pr-3">
-                      {formatAnswer(submission.answers[field.key], yesNo, i18n.language)}
+                      <AnswerCell
+                        orgId={orgId}
+                        projectId={projectId}
+                        formId={form.id}
+                        field={field}
+                        value={submission.answers[field.key]}
+                      />
                     </td>
                   ))}
                   <td className="py-1">

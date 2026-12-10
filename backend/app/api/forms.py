@@ -7,25 +7,29 @@ coupure réseau n'est enregistrée qu'une fois.
 import asyncio
 from datetime import UTC, date, datetime
 from typing import Annotated, Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
-from fastapi import APIRouter, HTTPException, Query, Response, UploadFile, status
+from fastapi import APIRouter, Form, HTTPException, Query, Response, UploadFile, status
 from openpyxl import Workbook
 from sqlalchemy import func, select
 
 from app import i18n
 from app.api.deps import SessionDep, plan_feature
+from app.api.executions import FACE_ROLES
 from app.api.projects import Collector, Planner, ProjectAdmin, _log
+from app.core.config import get_settings
 from app.documents.spreadsheet import save_as_text
+from app.documents.storage import get_storage
 from app.i18n import tr
 from app.llm.client import LLMError
-from app.models import CollectionForm, FormSubmission, Organization, Project, User
+from app.models import CollectionForm, FormPhoto, FormSubmission, Organization, Project, User
 from app.schemas.form import (
     FormField,
     FormGenerateIn,
     FormImport,
     FormIn,
     FormOut,
+    FormPhotoOut,
     FormSummary,
     FormUpdate,
     KoboAsset,
@@ -39,6 +43,8 @@ from app.schemas.form import (
 from app.services import form_generation, kobo, xlsform
 from app.services import forms as forms_svc
 from app.services import projects as svc
+from app.services.audit import record_access
+from app.services.evidence import IMAGE_TYPES, UnsupportedFile, process
 from app.services.export import _sheet, _wrap
 
 router = APIRouter(prefix="/orgs/{org_id}/projects/{project_id}/forms", tags=["formulaires"])
@@ -394,8 +400,184 @@ async def delete_form(
             "Ce formulaire a des réponses : seul un responsable peut le supprimer",
         )
     _log(session, member, "form.deleted", "form", form.id, {"title": form.title})
+    keys = await _photo_keys(session, FormPhoto.form_id == form.id)
     await session.delete(form)
     await session.commit()
+    await _delete_files(keys)
+
+
+# --- Photos des questions « photo » ------------------------------------------------------
+
+PHOTO_NOT_FOUND = "Photo introuvable : renvoyez-la avant la réponse"
+
+
+async def _photo_keys(session: SessionDep, condition: Any) -> list[str]:
+    rows = await session.execute(
+        select(FormPhoto.storage_key, FormPhoto.thumbnail_key).where(condition)
+    )
+    return [key for row in rows for key in row if key]
+
+
+async def _delete_files(keys: list[str]) -> None:
+    storage = get_storage()
+    for key in keys:
+        await storage.delete(key)
+
+
+async def _claimable_photos(
+    session: SessionDep, form: CollectionForm, ids: list[UUID]
+) -> list[FormPhoto]:
+    """Photos citées par une réponse : déposées pour ce formulaire et pas encore rattachées."""
+    if not ids:
+        return []
+    if len(set(ids)) != len(ids):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "La même photo est citée deux fois"
+        )
+    photos = list(
+        await session.scalars(
+            select(FormPhoto).where(
+                FormPhoto.id.in_(ids),
+                FormPhoto.form_id == form.id,
+                FormPhoto.submission_id.is_(None),
+            )
+        )
+    )
+    if len(photos) != len(ids):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, PHOTO_NOT_FOUND)
+    return photos
+
+
+@router.post(
+    "/{form_id}/photos",
+    response_model=FormPhotoOut,
+    status_code=201,
+    dependencies=[plan_feature("forms")],
+)
+async def upload_photo(
+    org_id: UUID,
+    project_id: UUID,
+    form_id: UUID,
+    file: UploadFile,
+    member: Collector,
+    session: SessionDep,
+    response: Response,
+    client_uuid: Annotated[UUID | None, Form()] = None,
+    consent_given: Annotated[bool, Form()] = False,
+) -> FormPhoto:
+    """Photo d'une question « photo », déposée avant la réponse qui la cite (hors ligne, la file
+    d'envoi la dépose d'abord). EXIF retiré, visages floutés dans la vignette."""
+    project = await svc.get_project(session, org_id, project_id)
+    form = await _get(session, project, form_id)
+    if client_uuid:
+        existing = await session.scalar(
+            select(FormPhoto).where(
+                FormPhoto.client_uuid == client_uuid, FormPhoto.form_id == form.id
+            )
+        )
+        if existing is not None:
+            response.status_code = status.HTTP_200_OK
+            return existing
+    if form.status != "published":
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            "Ce formulaire n'accepte pas de réponses (brouillon ou clos)",
+        )
+    limit = get_settings().max_upload_mb
+    data = await file.read(limit * 1024 * 1024 + 1)
+    if len(data) > limit * 1024 * 1024:
+        raise HTTPException(
+            status.HTTP_413_CONTENT_TOO_LARGE, f"Fichier trop volumineux (maximum {limit} Mo)"
+        )
+    try:
+        processed = await process(data, file.filename or "photo", file.content_type)
+    except UnsupportedFile:
+        processed = None
+    if processed is None or not processed.is_image:
+        raise HTTPException(
+            status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "Photo attendue (JPEG, PNG ou WebP)"
+        )
+    storage = get_storage()
+    photo_id = uuid4()
+    prefix = f"{org_id}/{project.id}/forms/{form.id}/{photo_id}"
+    key = f"{prefix}.{IMAGE_TYPES[processed.content_type]}"
+    stored = processed.stored or data
+    await storage.put(key, stored, processed.content_type)
+    thumbnail_key = ""
+    if processed.thumbnail:
+        thumbnail_key = f"{prefix}-vignette.webp"
+        await storage.put(thumbnail_key, processed.thumbnail, "image/webp")
+    photo = FormPhoto(
+        id=photo_id,
+        organization_id=org_id,
+        project_id=project.id,
+        form_id=form.id,
+        client_uuid=client_uuid,
+        content_type=processed.content_type,
+        size_bytes=len(stored),
+        sha256=processed.sha256,
+        storage_key=key,
+        thumbnail_key=thumbnail_key,
+        faces=int(processed.extra.get("faces") or 0),
+        consent_given=consent_given,
+        uploaded_by=member.user_id,
+    )
+    session.add(photo)
+    await session.commit()
+    await session.refresh(photo)
+    return photo
+
+
+@router.get("/{form_id}/photos/{photo_id}/{variant}")
+async def photo_file(
+    org_id: UUID,
+    project_id: UUID,
+    form_id: UUID,
+    photo_id: UUID,
+    variant: str,
+    member: Planner,
+    session: SessionDep,
+) -> Response:
+    """Vignette (visages floutés) ou original : l'original d'une photo avec visages est réservé
+    aux responsables et à son auteur, et sa consultation est journalisée."""
+    if variant not in ("file", "thumbnail"):
+        raise svc.not_found("Fichier")
+    project = await svc.get_project(session, org_id, project_id)
+    form = await _get(session, project, form_id)
+    photo = await session.scalar(
+        select(FormPhoto).where(FormPhoto.id == photo_id, FormPhoto.form_id == form.id)
+    )
+    if photo is None:
+        raise svc.not_found("Photo")
+    if variant == "file" and photo.faces:
+        if member.role not in FACE_ROLES and photo.uploaded_by != member.user_id:
+            raise HTTPException(
+                status.HTTP_403_FORBIDDEN,
+                "Photo avec visages : l'original est réservé aux responsables",
+            )
+        await record_access(
+            session,
+            organization_id=org_id,
+            actor_id=member.user_id,
+            action="form.photo_original_viewed",
+            entity_type="form",
+            entity_id=form.id,
+            data={"photo": str(photo.id)},
+        )
+        await session.commit()
+    key = photo.storage_key if variant == "file" else photo.thumbnail_key
+    if not key:
+        raise svc.not_found("Vignette")
+    content = await get_storage().get(key)
+    return Response(
+        content,
+        media_type=photo.content_type if variant == "file" else "image/webp",
+        headers={
+            "Cache-Control": "private, max-age=3600",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": "default-src 'none'; sandbox",
+        },
+    )
 
 
 # --- Réponses ---------------------------------------------------------------------------
@@ -437,6 +619,9 @@ async def submit(
         answers = forms_svc.validate_answers(_fields(form, body.form_version), body.answers)
     except forms_svc.InvalidAnswers as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+    photos = await _claimable_photos(
+        session, form, forms_svc.photo_ids(_fields(form, body.form_version), answers)
+    )
     data = body.model_dump(exclude={"answers"}, exclude_none=True)
     data["form_version"] = body.form_version or form.version
     submission = FormSubmission(
@@ -448,6 +633,9 @@ async def submit(
         submitted_by=member.user_id,
     )
     session.add(submission)
+    await session.flush()
+    for photo in photos:
+        photo.submission_id = submission.id
     await session.commit()
     await session.refresh(submission)
     return submission
@@ -601,8 +789,10 @@ async def delete_submission(
     if submission is None:
         raise svc.not_found("Réponse")
     _log(session, member, "form.submission_deleted", "form", form.id, {"title": form.title})
+    keys = await _photo_keys(session, FormPhoto.submission_id == submission.id)
     await session.delete(submission)
     await session.commit()
+    await _delete_files(keys)
 
 
 @router.get("/{form_id}/summary", response_model=FormSummary)
@@ -623,6 +813,11 @@ async def summary(
 def _cell(value: Any, language: str = "fr") -> Any:
     if isinstance(value, bool):
         return tr("Oui" if value else "Non", language)
+    if isinstance(value, dict) and "photo_id" in value:
+        return f"photo {value['photo_id']}"
+    if isinstance(value, list) and value and isinstance(value[0], dict):
+        # Groupe répété : le détail est dans sa feuille.
+        return len(value)
     if isinstance(value, list):
         return ", ".join(str(v) for v in value)
     if isinstance(value, dict) and "latitude" in value:
@@ -659,6 +854,23 @@ def _workbook(
             ]
         )
     _wrap(ws)
+    # Une feuille par groupe répété : une ligne par entrée, reliée à sa réponse par son numéro.
+    for number, group in enumerate((f for f in fields if f.type == "repeat"), start=1):
+        sub = [f for f in group.fields if (personal or not f.personal) and f.type != "note"]
+        sheet = wb.create_sheet(f"{number}. {group.label}"[:31].replace("/", "-"))
+        heads = [tr(h, language) for h in ("Réponse n°", "Date de collecte", "Entrée n°")]
+        _sheet(sheet, heads + [f.label for f in sub], [11, 18, 10] + [24] * len(sub))
+        for index, (submission, _) in enumerate(rows, start=1):
+            for position, entry in enumerate(submission.answers.get(group.key) or [], start=1):
+                sheet.append(
+                    [
+                        index,
+                        submission.collected_at.strftime("%d/%m/%Y %H:%M"),
+                        position,
+                        *(_cell(entry.get(f.key), language) for f in sub),
+                    ]
+                )
+        _wrap(sheet)
     return save_as_text(wb)
 
 

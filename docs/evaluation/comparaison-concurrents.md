@@ -6,6 +6,7 @@
 
 * **10 décembre 2026, « applique ces recommandations » de Serge** : les recommandations sont appliquées une par une, chacune dans sa PR.
 * **C1 appliquée** : onglet Rapports > « Partager avec le bailleur ou un partenaire » (administrateur, chef de projet). Le lien (30, 90, 180 ou 365 jours) ouvre sans compte `/partage/<jeton>` : fiche du projet, ITT par mois, trimestre ou année avec export Excel, rapports périodiques approuvés en PDF et, si coché, budget par activité. Jamais de plaintes, de réponses ni de données personnelles. Jeton montré une seule fois (empreinte seule en base), lien retirable, consultations comptées et inscrites au journal, essais de jetons limités par adresse IP, page non indexée. Migration 0064. Les données de la démonstration ventilent désormais les indicateurs comme une vraie saisie (total + femmes / hommes).
+* **C2 appliquée** : deux nouveaux types de question. **Groupe répété** (membres d'un ménage, articles d'un kit…) : jusqu'à 30 questions par entrée, nombre d'entrées minimum et maximum, conditions entre questions de l'entrée, une feuille Excel par groupe à l'export (une ligne par entrée), synthèse du nombre total d'entrées. **Photo** : prise avec l'appareil ou choisie, réduite et nettoyée de ses métadonnées sur le téléphone, envoyée avant la réponse (aussi depuis la file hors ligne), visages floutés dans la vignette, accord des personnes visibles enregistré, original réservé aux rôles autorisés. L'import XLSForm/Kobo reprend désormais `begin_repeat` et les questions `image`. Migration 0065.
 
 ## 1. En bref
 

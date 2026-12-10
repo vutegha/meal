@@ -2102,11 +2102,16 @@ export const FIELD_TYPES = [
   "time",
   "geopoint",
   "note",
+  "photo",
+  "repeat",
 ] as const;
 export type FieldType = (typeof FIELD_TYPES)[number];
 export type FormStatus = "draft" | "published" | "closed";
 export type GeoPoint = { latitude: number; longitude: number };
-export type AnswerValue = string | number | boolean | string[] | GeoPoint;
+/** Photo déposée (photo_id) ou encore dans la file d'envoi (photo_client_uuid). */
+export type PhotoAnswer = { photo_id: string } | { photo_client_uuid: string };
+export type AnswerValue =
+  string | number | boolean | string[] | GeoPoint | PhotoAnswer | Record<string, AnswerValue>[];
 export type ConditionOp = "equals" | "not_equals" | "includes" | "gt" | "lt" | "answered";
 export interface Condition {
   key: string;
@@ -2129,6 +2134,8 @@ export interface FormField {
   max?: number | null;
   /** La question ne s'affiche que si toutes ces conditions sont remplies. */
   show_if?: Condition[];
+  /** Groupe répété : questions posées pour chaque entrée (min / max comptent les entrées). */
+  fields?: FormField[];
 }
 
 export interface CollectionForm {
@@ -2241,6 +2248,8 @@ export interface FieldSummary {
   type: FieldType;
   answered: number;
   personal: boolean;
+  /** Groupe répété : nombre total d'entrées. */
+  entries?: number | null;
   counts: Record<string, number>;
   total: number | null;
   mean: number | null;

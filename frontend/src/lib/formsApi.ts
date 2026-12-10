@@ -8,7 +8,7 @@ import type {
   SubmissionFilters,
   SubmissionInput,
 } from "./api";
-import { formExportPath } from "./api";
+import { formExportPath, request } from "./api";
 import { client, unwrap } from "./client";
 
 /** Formulaires de collecte, par le client généré depuis l'OpenAPI. */
@@ -112,4 +112,33 @@ export const formsApi = {
       client.GET(`${FORM}/summary`, { params: { path: atForm(orgId, projectId, formId) } }),
     ) as Promise<FormSummary>,
   exportPath: formExportPath,
+  /** Photo d'une question « photo » ; renvoyée sans doublon grâce à son client_uuid. */
+  uploadPhoto: (
+    orgId: string,
+    projectId: string,
+    formId: string,
+    photo: {
+      client_uuid: string;
+      data: ArrayBuffer;
+      type: string;
+      filename: string;
+      consent: boolean;
+    },
+  ) => {
+    const body = new FormData();
+    body.append("file", new Blob([photo.data], { type: photo.type }), photo.filename);
+    body.append("client_uuid", photo.client_uuid);
+    body.append("consent_given", String(photo.consent));
+    return request<{ id: string; faces: number }>(
+      `/orgs/${orgId}/projects/${projectId}/forms/${formId}/photos`,
+      { method: "POST", body },
+    );
+  },
+  photoPath: (
+    orgId: string,
+    projectId: string,
+    formId: string,
+    photoId: string,
+    variant: "thumbnail" | "file" = "thumbnail",
+  ) => `/orgs/${orgId}/projects/${projectId}/forms/${formId}/photos/${photoId}/${variant}`,
 };
