@@ -115,11 +115,19 @@ premier portefeuille de clients.
   2,54 milliards $ pour 11 millions de personnes ; le plan 2026, réduit faute de financements,
   demande 1,4 milliard $ pour 7,3 millions de personnes, avec des ONG nationales et
   internationales comme partenaires de mise en œuvre (OCHA, ReliefWeb).
-- **Hypothèse de travail [À vérifier]** : plusieurs centaines d'organisations actives en RDC
-  (ONG nationales, internationales, agences, entreprises avec programmes sociaux), et plusieurs
-  milliers en Afrique francophone.
-- **Marché servable visé à 5 ans** : ~1 000 comptes payants et ~18 contrats partenaires, soit
-  moins de 5 % des organisations de la zone. Le plan ne dépend pas de gagner une part dominante.
+- **Organisations en RDC (sources vérifiées le 10 décembre 2026)** : le CNONGD fédère
+  **565 ONG de développement** dans 26 provinces ; la Commission nationale des droits de l'homme
+  recense **plus de 2 000 ONG de droits humains** (juillet 2024) ; le Ministère du Plan a délivré
+  **242 certificats d'enregistrement** à des ONG de janvier à août 2023 (193 nationales,
+  49 internationales). Soit **plus de 2 500 ONG en RDC seule**, sans compter les agences, les
+  entreprises et les consultants. Aucun chiffre public fiable n'a été trouvé pour l'Afrique
+  francophone.
+- **Objectif à 5 ans (scénario Moyen)** : ~450 organisations clientes (Équipe et Institution),
+  ~540 consultants Solo et ~18 contrats partenaires, en RDC et en Afrique francophone. L'ancienne
+  affirmation « moins de 5 % des organisations de la zone » est retirée : elle n'est pas étayée.
+
+*Sources : cnongdrdc.org ; Africa-Infos, 4 juillet 2024 (CNDH) ; Ministère du Plan, rapport des
+activités des ASBL et EUP, octobre 2023.*
 
 ### 4.3 Tendances favorables
 
