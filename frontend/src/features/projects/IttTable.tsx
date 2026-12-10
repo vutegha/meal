@@ -3,7 +3,7 @@ import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button, ErrorText, Select } from "@/components/ui";
-import { download, type IttStep, projectsApi } from "@/lib/api";
+import { download, type Itt, type IttStep, projectsApi } from "@/lib/api";
 import { formatNumber, formatRate } from "@/lib/format";
 import { ittQuery } from "@/lib/queries";
 
@@ -14,15 +14,44 @@ import { TrendChart } from "./TrendChart";
  * Tableau de suivi des indicateurs (ITT) : pour chaque période, cible, réalisé, taux et écart,
  * puis la ventilation saisie (sexe, âge…). Le même tableau s'exporte en Excel pour le bailleur.
  */
-export function IttTable({ orgId, projectId }: { orgId: string; projectId: string }) {
-  const { t, i18n } = useTranslation();
-  const [step, setStep] = useState<IttStep>("quarter");
-  const itt = useQuery(ittQuery(orgId, projectId, step));
-  const num = (value: string | null | undefined) => formatNumber(value ?? null, i18n.language);
-  const exportFile = useMutation({
-    mutationFn: () =>
+/** Où lire l'ITT : le projet (membre connecté) ou un lien de consultation (bailleur). */
+export interface IttSource {
+  queryKey: readonly unknown[];
+  load: (step: IttStep) => Promise<Itt>;
+  exportFile: (step: IttStep) => Promise<void>;
+}
+
+function projectIttSource(orgId: string, projectId: string): IttSource {
+  return {
+    queryKey: ittQuery(orgId, projectId, "quarter").queryKey.slice(0, -1),
+    load: (step) => projectsApi.itt(orgId, projectId, step),
+    exportFile: (step) =>
       download(projectsApi.ittExportPath(orgId, projectId, step), `itt-${step}.xlsx`),
+  };
+}
+
+export function IttTable({
+  orgId,
+  projectId,
+  source,
+  initial,
+}: {
+  orgId?: string;
+  projectId?: string;
+  source?: IttSource;
+  /** Tableau déjà chargé pour l'étape par défaut (page de consultation). */
+  initial?: Itt;
+}) {
+  const { t, i18n } = useTranslation();
+  const from = source ?? projectIttSource(orgId ?? "", projectId ?? "");
+  const [step, setStep] = useState<IttStep>("quarter");
+  const itt = useQuery({
+    queryKey: [...from.queryKey, step],
+    queryFn: () => from.load(step),
+    initialData: step === "quarter" ? initial : undefined,
   });
+  const num = (value: string | null | undefined) => formatNumber(value ?? null, i18n.language);
+  const exportFile = useMutation({ mutationFn: () => from.exportFile(step) });
   const data = itt.data;
   const [curveId, setCurveId] = useState("");
   const curve = data?.rows.find((r) => r.indicator_id === curveId) ?? data?.rows[0];

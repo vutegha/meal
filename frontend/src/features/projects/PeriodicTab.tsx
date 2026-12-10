@@ -14,6 +14,7 @@ import { DocumentEditor } from "./DocumentEditor";
 import { TorBadge } from "./TorTab";
 import { useInvalidateProject } from "./useInvalidateProject";
 import { JobProgress } from "./JobProgress";
+import { ShareLinksCard } from "./ShareLinksCard";
 import { CircuitBadges, CircuitCard, DeadlinesCard } from "./ReportCircuit";
 import { TranslateButton } from "./TranslateButton";
 import { useJob } from "./useJob";
@@ -367,7 +368,7 @@ function EvidenceButton({ project, reportId }: { project: Project; reportId: str
 
 export function PeriodicTab({ project }: { project: Project }) {
   const { periodic } = useSearch({ from: "/orgs/$orgId/projects/$projectId" });
-  const { orgId } = useCurrentOrg();
+  const { orgId, role } = useCurrentOrg();
   // Suivi de la rédaction IA, partagé entre la liste (création) et le rapport ouvert.
   const tracker = useJob(orgId, useInvalidateProject(orgId, project.id));
   const reports = useQuery(periodicListQuery(orgId, project.id));
@@ -382,6 +383,7 @@ export function PeriodicTab({ project }: { project: Project }) {
         reports={reports.data ?? []}
       />
       <PeriodicList project={project} tracker={tracker} />
+      {permissions.manageProjects(role) && <ShareLinksCard orgId={orgId} projectId={project.id} />}
     </div>
   );
 }

@@ -2,6 +2,11 @@
 
 *Étude comparative du 10 décembre 2026, sur `main` après la PR #111 (commit `f840345`). Demandée par Serge : « compare Trasséo à ActivityInfo, TolaData, LogAlto ou DevResults ». Rapport seulement : aucune modification de code ; les améliorations proposées attendent son « go ».*
 
+## Suivi des décisions
+
+* **10 décembre 2026, « applique ces recommandations » de Serge** : les recommandations sont appliquées une par une, chacune dans sa PR.
+* **C1 appliquée** : onglet Rapports > « Partager avec le bailleur ou un partenaire » (administrateur, chef de projet). Le lien (30, 90, 180 ou 365 jours) ouvre sans compte `/partage/<jeton>` : fiche du projet, ITT par mois, trimestre ou année avec export Excel, rapports périodiques approuvés en PDF et, si coché, budget par activité. Jamais de plaintes, de réponses ni de données personnelles. Jeton montré une seule fois (empreinte seule en base), lien retirable, consultations comptées et inscrites au journal, essais de jetons limités par adresse IP, page non indexée. Migration 0064. Les données de la démonstration ventilent désormais les indicateurs comme une vraie saisie (total + femmes / hommes).
+
 ## 1. En bref
 
 * **Trasséo n'a pas d'équivalent direct.** Les quatre outils sont d'abord des **bases de suivi d'indicateurs** (ActivityInfo, TolaData) ou des **plateformes de portefeuille pour grands programmes** (LogAlto, DevResults). Aucun ne réunit, comme Trasséo, cadre logique, ITT, collecte hors ligne, mécanisme de plaintes, planning et timesheet de l'équipe, rapports bailleurs et rédaction proposée par Trasséo IA, en français, pour moins de 60 $ par mois pour 15 personnes.

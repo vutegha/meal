@@ -171,6 +171,7 @@ await writeFile(
     "Disallow: /orgs/",
     "Disallow: /back-office",
     "Disallow: /admin",
+    "Disallow: /partage/",
     "Disallow: /reset-password",
     "Disallow: /forgot-password",
     "",

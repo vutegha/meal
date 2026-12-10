@@ -70,6 +70,7 @@ from app.models.project import (
     Project,
     ProjectLogo,
     ProjectMember,
+    ProjectShareLink,
     ProjectStatus,
     TaskStatus,
 )
@@ -156,6 +157,7 @@ __all__ = [
     "Project",
     "ProjectLogo",
     "ProjectMember",
+    "ProjectShareLink",
     "ProjectStatus",
     "Role",
     "User",
