@@ -431,7 +431,10 @@ export function BillingPage() {
   const checkout = useMutation({
     mutationFn: (body: CheckoutInput) => billingApi.checkout(orgId, body),
     onSuccess: async (out) => {
-      if (out.payment.provider === "pawapay" && out.payment.status === "pending") {
+      if (
+        ["flexpay", "pawapay"].includes(out.payment.provider ?? "") &&
+        out.payment.status === "pending"
+      ) {
         setWaiting(out.payment.id);
         setMessage(t("billing.momo.confirm"));
         return;

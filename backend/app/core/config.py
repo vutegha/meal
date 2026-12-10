@@ -134,6 +134,15 @@ class Settings(BaseSettings):
     # Paiement mobile money en ligne par pawaPay (M-Pesa, Airtel Money, Orange Money en RDC).
     # Vide : le mobile money reste annoncé puis confirmé à la main depuis le back-office.
     # Bac à sable par défaut ; en production : https://api.pawapay.io
+    # Prestataire du mobile money en ligne : "flexpay" (choix de Serge, 10 décembre 2026) ou
+    # "pawapay". Sans jeton pour le prestataire choisi, le mobile money se confirme à la main.
+    mobile_money_provider: str = "flexpay"
+    # FlexPay (RDC) : jeton et code marchand donnés par FlexPay ; adresses de leur documentation
+    # marchande (à confirmer avec FlexPay à l'ouverture du compte).
+    flexpay_token: str = ""
+    flexpay_merchant: str = ""
+    flexpay_payment_url: str = "https://backend.flexpay.cd/api/rest/v1/paymentService"
+    flexpay_check_url: str = "https://apicheck.flexpaie.com/api/rest/v1/check"
     pawapay_api_token: str = ""
     pawapay_base_url: str = "https://api.sandbox.pawapay.io"
     # Application Android (Trusted Web Activity, voir docs/android) : nom du paquet et
