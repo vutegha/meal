@@ -64,6 +64,7 @@ from app.models import (
     User,
 )
 from app.scripts.demo_data import COMMON_FEEDBACK, PROJECTS, TEAM, Outcome, Spec
+from app.scripts.demo_maps import seed_maps
 from app.services import billing, documents, evidence
 from app.services.organizations import create_organization
 from app.services.proposals import month_end, month_start
@@ -1202,6 +1203,11 @@ async def seed_demo(
 
     for spec in PROJECTS:
         await Builder(session, org, spec, people, demo, today).build()
+    ruzizi = await session.scalar(
+        select(Project.id).where(Project.organization_id == org.id, Project.code == "PRO-UV-07")
+    )
+    if ruzizi:
+        await seed_maps(session, org.id, ruzizi, people[3].id, [people[5].id, people[6].id], today)
     await session.commit()
     return True
 

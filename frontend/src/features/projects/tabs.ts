@@ -10,6 +10,7 @@ export const PROJECT_TABS = [
   "tor",
   "execution",
   "forms",
+  "maps",
   "reports",
   "feedback",
   "lessons",
@@ -22,7 +23,7 @@ export type ProjectTab = (typeof PROJECT_TABS)[number];
 export const TAB_GROUPS: { key: string; tabs: ProjectTab[] }[] = [
   { key: "overview", tabs: ["dashboard", "tasks"] },
   { key: "plan", tabs: ["logframe", "schedule", "budget", "tor"] },
-  { key: "follow", tabs: ["execution", "indicators", "forms"] },
+  { key: "follow", tabs: ["execution", "indicators", "forms", "maps"] },
   { key: "account", tabs: ["reports", "timesheet", "feedback", "lessons"] },
   { key: "sources", tabs: ["documents"] },
 ];
@@ -31,5 +32,6 @@ export const TAB_GROUPS: { key: string; tabs: ProjectTab[] }[] = [
  * changer de formule à la place du contenu. */
 export const TAB_FEATURES: Partial<Record<ProjectTab, Feature>> = {
   forms: "forms",
+  maps: "forms",
   reports: "periodic_reports",
 };

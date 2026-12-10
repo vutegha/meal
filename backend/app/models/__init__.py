@@ -51,6 +51,7 @@ from app.models.form import (
     FormSubmission,
 )
 from app.models.invoicing import InvoiceSettings
+from app.models.map import MapBoundary, ProjectMap
 from app.models.notification import DaySnooze, Notification
 from app.models.organization import (
     AuditLog,
@@ -115,6 +116,8 @@ __all__ = [
     "FORM_STATUSES",
     "CollectionForm",
     "FormPhoto",
+    "MapBoundary",
+    "ProjectMap",
     "FormSubmission",
     "TEMPLATE_KINDS",
     "DocumentTemplate",

@@ -61,6 +61,12 @@ liste des [sous-traitants](sous-traitants.md). En résumé :
   accord » est enregistrée avec la photo. Les fichiers sont effacés avec la réponse, le
   formulaire ou à la demande d'effacement. Les groupes répétés (membres d'un ménage) peuvent
   contenir des prénoms : marquer ces questions « Donnée personnelle » et préférer un code.
+- **Cartes multicouches** : dessinées dans Trasséo sans fond de carte externe (aucune position
+  envoyée à un service tiers). Réservées à l'administrateur, au chef de projet et au chargé
+  MEAL ; positions des points arrondies à environ 100 m ou 1 km (au choix, 1 km pour des
+  ménages) ; une zone sous le seuil de réponses choisi n'affiche pas sa valeur ; les points ne
+  montrent que la catégorie, la zone et la date (jamais le nom ni les autres réponses). Les
+  réponses rejetées sont exclues.
 - **Durées limitées** : retours clôturés anonymisés après `[36]` mois, SMS non rattachés effacés
   après 30 jours, journal des consultations après 365 jours, purge automatique chaque nuit.
 - **Information des personnes** : accusé de réception par SMS avec la phrase d'information et
