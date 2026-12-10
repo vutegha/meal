@@ -10,6 +10,7 @@ from app.core.db import system_session
 from app.models import ApiToken, AuditLog
 from app.services import ratelimit
 from tests.conftest import register
+from tests.test_billing import set_subscription
 from tests.test_data_protection import FORM
 from tests.test_organizations import add_member, login
 from tests.test_projects import create_project
@@ -26,6 +27,9 @@ async def test_token_reads_flat_tables_without_personal_data(client: AsyncClient
     ctx = await register(client, "api@ong.org", "ONG API")
     h = ctx["headers"]
     org = f"/api/v1/orgs/{ctx['org_id']}"
+    # Formule Équipe (essai) : l'accès API est réservé à la formule Institution.
+    assert (await client.get(f"{org}/api-tokens", headers=h)).status_code == 402
+    await set_subscription(ctx["org_id"], plan="institution")
     p1 = await create_project(client, ctx, "P1")
     p2 = await create_project(client, ctx, "P2")
     project = f"{org}/projects/{p1}"
@@ -118,6 +122,7 @@ async def test_token_for_another_org_project_refused(client: AsyncClient) -> Non
     a = await register(client, "a-api@ong.org", "ONG A")
     b = await register(client, "b-api@ong.org", "ONG B")
     other = await create_project(client, b, "B1")
+    await set_subscription(a["org_id"], plan="institution")
     r = await client.post(
         f"/api/v1/orgs/{a['org_id']}/api-tokens",
         headers=a["headers"],
