@@ -51,6 +51,7 @@ from app.models.form import (
     FormPhoto,
     FormSubmission,
 )
+from app.models.indicator_library import OrgIndicator
 from app.models.invoicing import InvoiceSettings
 from app.models.map import MapBoundary, ProjectMap
 from app.models.notification import DaySnooze, Notification
@@ -91,6 +92,7 @@ from app.models.tor import TermsOfReference, TorKnowledge, TorStatus, TorVersion
 
 __all__ = [
     "AccountEvent",
+    "OrgIndicator",
     "ApiToken",
     "PlatformAuditLog",
     "PlatformSetting",

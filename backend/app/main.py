@@ -26,6 +26,7 @@ from app.api import (
     drafting,
     executions,
     forms,
+    indicator_library,
     invoicing,
     maps,
     messaging_admin,
@@ -160,6 +161,7 @@ api.include_router(data_api.data_router)
 api.include_router(share_links.public_router)
 api.include_router(templates.router)
 api.include_router(forms.router)
+api.include_router(indicator_library.router)
 api.include_router(sms.router)
 api.include_router(admin.router)
 api.include_router(admin_platform.router)

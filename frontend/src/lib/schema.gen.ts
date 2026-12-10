@@ -2023,6 +2023,41 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/indicator-library": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Library */
+    get: operations["library_api_v1_orgs__org_id__indicator_library_get"];
+    put?: never;
+    /** Add Own */
+    post: operations["add_own_api_v1_orgs__org_id__indicator_library_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/indicator-library/{item_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Remove Own */
+    delete: operations["remove_own_api_v1_orgs__org_id__indicator_library__item_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/jobs/{job_id}": {
     parameters: {
       query?: never;
@@ -9183,6 +9218,79 @@ export interface components {
       /** Title */
       title?: string | null;
     };
+    /** LibraryIndicator */
+    LibraryIndicator: {
+      aggregation: components["schemas"]["Aggregation"];
+      /**
+       * Calculation
+       * @default
+       */
+      calculation: string;
+      /** Code */
+      code: string;
+      /**
+       * Definition
+       * @default
+       */
+      definition: string;
+      /**
+       * Direction
+       * @default increase
+       * @enum {string}
+       */
+      direction: "increase" | "decrease";
+      /**
+       * Disaggregations
+       * @default []
+       */
+      disaggregations: string[];
+      /**
+       * Frequency
+       * @default
+       */
+      frequency: string;
+      /** Id */
+      id: string;
+      /** Level */
+      level: string;
+      /** Name */
+      name: string;
+      /**
+       * Origin
+       * @enum {string}
+       */
+      origin: "standard" | "organization";
+      /**
+       * Reference
+       * @default
+       */
+      reference: string;
+      /** Sector */
+      sector: string;
+      /** Source */
+      source: string;
+      /** Unit */
+      unit: string;
+      /**
+       * Used In
+       * @default 0
+       */
+      used_in: number;
+    };
+    /** LibraryOut */
+    LibraryOut: {
+      /** Items */
+      items: components["schemas"]["LibraryIndicator"][];
+      /** Sectors */
+      sectors: components["schemas"]["LibrarySector"][];
+    };
+    /** LibrarySector */
+    LibrarySector: {
+      /** Key */
+      key: string;
+      /** Label */
+      label: string;
+    };
     /**
      * LogframeCheck
      * @description Contrôles de cohérence du cadre logique.
@@ -10035,6 +10143,62 @@ export interface components {
       unique_masked: boolean;
       /** Unique People */
       unique_people?: number | null;
+    };
+    /** OrgIndicatorIn */
+    OrgIndicatorIn: {
+      /** @default sum */
+      aggregation: components["schemas"]["Aggregation"];
+      /**
+       * Calculation
+       * @default
+       */
+      calculation: string;
+      /** Code */
+      code: string;
+      /**
+       * Definition
+       * @default
+       */
+      definition: string;
+      /**
+       * Direction
+       * @default increase
+       * @enum {string}
+       */
+      direction: "increase" | "decrease";
+      /**
+       * Disaggregations
+       * @default []
+       */
+      disaggregations: string[];
+      /**
+       * Frequency
+       * @default
+       */
+      frequency: string;
+      /**
+       * Level
+       * @default output
+       * @enum {string}
+       */
+      level: "outcome" | "output";
+      /** Name */
+      name: string;
+      /**
+       * Sector
+       * @default
+       */
+      sector: string;
+      /**
+       * Source
+       * @default
+       */
+      source: string;
+      /**
+       * Unit
+       * @default
+       */
+      unit: string;
     };
     /** OrgInvoicingIn */
     OrgInvoicingIn: {
@@ -16881,6 +17045,106 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["JobOut"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  library_api_v1_orgs__org_id__indicator_library_get: {
+    parameters: {
+      query?: {
+        q?: string;
+        sector?: string;
+        lang?: string;
+      };
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LibraryOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  add_own_api_v1_orgs__org_id__indicator_library_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OrgIndicatorIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LibraryIndicator"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  remove_own_api_v1_orgs__org_id__indicator_library__item_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

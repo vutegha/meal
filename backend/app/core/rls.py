@@ -58,6 +58,7 @@ TENANT_TABLES = (
     "map_boundaries",
     "project_maps",
     "api_tokens",
+    "org_indicators",
 )
 
 POLICY = (

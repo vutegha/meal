@@ -11079,6 +11079,146 @@
         "title": "LessonUpdate",
         "type": "object"
       },
+      "LibraryIndicator": {
+        "properties": {
+          "aggregation": {
+            "$ref": "#/components/schemas/Aggregation"
+          },
+          "calculation": {
+            "default": "",
+            "title": "Calculation",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "definition": {
+            "default": "",
+            "title": "Definition",
+            "type": "string"
+          },
+          "direction": {
+            "default": "increase",
+            "enum": [
+              "increase",
+              "decrease"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "disaggregations": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Disaggregations",
+            "type": "array"
+          },
+          "frequency": {
+            "default": "",
+            "title": "Frequency",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "origin": {
+            "enum": [
+              "standard",
+              "organization"
+            ],
+            "title": "Origin",
+            "type": "string"
+          },
+          "reference": {
+            "default": "",
+            "title": "Reference",
+            "type": "string"
+          },
+          "sector": {
+            "title": "Sector",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "used_in": {
+            "default": 0,
+            "title": "Used In",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "origin",
+          "code",
+          "sector",
+          "source",
+          "level",
+          "name",
+          "unit",
+          "aggregation"
+        ],
+        "title": "LibraryIndicator",
+        "type": "object"
+      },
+      "LibraryOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LibraryIndicator"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "sectors": {
+            "items": {
+              "$ref": "#/components/schemas/LibrarySector"
+            },
+            "title": "Sectors",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sectors",
+          "items"
+        ],
+        "title": "LibraryOut",
+        "type": "object"
+      },
+      "LibrarySector": {
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "LibrarySector",
+        "type": "object"
+      },
       "LogframeCheck": {
         "description": "Contrôles de cohérence du cadre logique.",
         "properties": {
@@ -13249,6 +13389,95 @@
           "by_project"
         ],
         "title": "OrgDashboard",
+        "type": "object"
+      },
+      "OrgIndicatorIn": {
+        "properties": {
+          "aggregation": {
+            "$ref": "#/components/schemas/Aggregation",
+            "default": "sum"
+          },
+          "calculation": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Calculation",
+            "type": "string"
+          },
+          "code": {
+            "maxLength": 40,
+            "minLength": 2,
+            "title": "Code",
+            "type": "string"
+          },
+          "definition": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Definition",
+            "type": "string"
+          },
+          "direction": {
+            "default": "increase",
+            "enum": [
+              "increase",
+              "decrease"
+            ],
+            "title": "Direction",
+            "type": "string"
+          },
+          "disaggregations": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Disaggregations",
+            "type": "array"
+          },
+          "frequency": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Frequency",
+            "type": "string"
+          },
+          "level": {
+            "default": "output",
+            "enum": [
+              "outcome",
+              "output"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 1000,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "sector": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Sector",
+            "type": "string"
+          },
+          "source": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Source",
+            "type": "string"
+          },
+          "unit": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "OrgIndicatorIn",
         "type": "object"
       },
       "OrgInvoicingIn": {
@@ -27213,6 +27442,191 @@
         "summary": "Write Section",
         "tags": [
           "rédaction de projets"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/indicator-library": {
+      "get": {
+        "operationId": "library_api_v1_orgs__org_id__indicator_library_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sector",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Sector",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "fr",
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Library",
+        "tags": [
+          "bibliothèque d'indicateurs"
+        ]
+      },
+      "post": {
+        "operationId": "add_own_api_v1_orgs__org_id__indicator_library_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrgIndicatorIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryIndicator"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Own",
+        "tags": [
+          "bibliothèque d'indicateurs"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/indicator-library/{item_id}": {
+      "delete": {
+        "operationId": "remove_own_api_v1_orgs__org_id__indicator_library__item_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove Own",
+        "tags": [
+          "bibliothèque d'indicateurs"
         ]
       }
     },
