@@ -444,6 +444,61 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/admin/showcase/case-studies": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Case Studies */
+    get: operations["list_case_studies_api_v1_admin_showcase_case_studies_get"];
+    put?: never;
+    /** Create Case Study */
+    post: operations["create_case_study_api_v1_admin_showcase_case_studies_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/showcase/case-studies/{case_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update Case Study */
+    put: operations["update_case_study_api_v1_admin_showcase_case_studies__case_id__put"];
+    post?: never;
+    /** Delete Case Study */
+    delete: operations["delete_case_study_api_v1_admin_showcase_case_studies__case_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/showcase/case-studies/{case_id}/logo": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Admin Case Logo */
+    get: operations["admin_case_logo_api_v1_admin_showcase_case_studies__case_id__logo_get"];
+    /** Upload Case Logo */
+    put: operations["upload_case_logo_api_v1_admin_showcase_case_studies__case_id__logo_put"];
+    post?: never;
+    /** Delete Case Logo */
+    delete: operations["delete_case_logo_api_v1_admin_showcase_case_studies__case_id__logo_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/admin/showcase/references": {
     parameters: {
       query?: never;
@@ -5191,6 +5246,57 @@ export interface paths {
     patch: operations["update_knowledge_api_v1_orgs__org_id__tor_knowledge__item_id__patch"];
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/usage-report": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Org Usage Report */
+    get: operations["org_usage_report_api_v1_orgs__org_id__usage_report_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public/case-studies": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Public Case Studies */
+    get: operations["public_case_studies_api_v1_public_case_studies_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public/case-studies/{case_id}/logo": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Public Case Logo */
+    get: operations["public_case_logo_api_v1_public_case_studies__case_id__logo_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/public/demo": {
     parameters: {
       query?: never;
@@ -6334,6 +6440,11 @@ export interface components {
        */
       source: string;
     };
+    /** Body_upload_case_logo_api_v1_admin_showcase_case_studies__case_id__logo_put */
+    Body_upload_case_logo_api_v1_admin_showcase_case_studies__case_id__logo_put: {
+      /** File */
+      file: string;
+    };
     /** Body_upload_document_api_v1_orgs__org_id__projects__project_id__documents_post */
     Body_upload_document_api_v1_orgs__org_id__projects__project_id__documents_post: {
       /** File */
@@ -6657,6 +6768,232 @@ export interface components {
       report: components["schemas"]["BuiltinSection"][];
       /** Tor */
       tor: components["schemas"]["BuiltinSection"][];
+    };
+    /**
+     * CaseMetric
+     * @description Résultat chiffré : « Délai de l'ITT trimestriel », 3 jours → 2 heures.
+     */
+    CaseMetric: {
+      /** After */
+      after: string;
+      /**
+       * Before
+       * @default
+       */
+      before: string;
+      /**
+       * Label En
+       * @default
+       */
+      label_en: string;
+      /** Label Fr */
+      label_fr: string;
+    };
+    /** CaseStudyIn */
+    CaseStudyIn: {
+      /**
+       * Challenge En
+       * @default
+       */
+      challenge_en: string;
+      /**
+       * Challenge Fr
+       * @default
+       */
+      challenge_fr: string;
+      /**
+       * Consent
+       * @default false
+       */
+      consent: boolean;
+      /**
+       * Location
+       * @default
+       */
+      location: string;
+      /** Metrics */
+      metrics?: components["schemas"]["CaseMetric"][];
+      /** Organization */
+      organization: string;
+      /**
+       * Position
+       * @default 0
+       */
+      position: number;
+      /**
+       * Published
+       * @default false
+       */
+      published: boolean;
+      /**
+       * Quote Author
+       * @default
+       */
+      quote_author: string;
+      /**
+       * Quote En
+       * @default
+       */
+      quote_en: string;
+      /**
+       * Quote Fr
+       * @default
+       */
+      quote_fr: string;
+      /**
+       * Results En
+       * @default
+       */
+      results_en: string;
+      /**
+       * Results Fr
+       * @default
+       */
+      results_fr: string;
+      /**
+       * Sector En
+       * @default
+       */
+      sector_en: string;
+      /**
+       * Sector Fr
+       * @default
+       */
+      sector_fr: string;
+      /**
+       * Solution En
+       * @default
+       */
+      solution_en: string;
+      /**
+       * Solution Fr
+       * @default
+       */
+      solution_fr: string;
+      /**
+       * Title En
+       * @default
+       */
+      title_en: string;
+      /**
+       * Title Fr
+       * @default
+       */
+      title_fr: string;
+      /**
+       * Website
+       * @default
+       */
+      website: string;
+    };
+    /** CaseStudyOut */
+    CaseStudyOut: {
+      /**
+       * Challenge En
+       * @default
+       */
+      challenge_en: string;
+      /**
+       * Challenge Fr
+       * @default
+       */
+      challenge_fr: string;
+      /**
+       * Consent
+       * @default false
+       */
+      consent: boolean;
+      /** Has Logo */
+      has_logo: boolean;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Location
+       * @default
+       */
+      location: string;
+      /** Metrics */
+      metrics?: components["schemas"]["CaseMetric"][];
+      /** Organization */
+      organization: string;
+      /**
+       * Position
+       * @default 0
+       */
+      position: number;
+      /**
+       * Published
+       * @default false
+       */
+      published: boolean;
+      /**
+       * Quote Author
+       * @default
+       */
+      quote_author: string;
+      /**
+       * Quote En
+       * @default
+       */
+      quote_en: string;
+      /**
+       * Quote Fr
+       * @default
+       */
+      quote_fr: string;
+      /**
+       * Results En
+       * @default
+       */
+      results_en: string;
+      /**
+       * Results Fr
+       * @default
+       */
+      results_fr: string;
+      /**
+       * Sector En
+       * @default
+       */
+      sector_en: string;
+      /**
+       * Sector Fr
+       * @default
+       */
+      sector_fr: string;
+      /**
+       * Solution En
+       * @default
+       */
+      solution_en: string;
+      /**
+       * Solution Fr
+       * @default
+       */
+      solution_fr: string;
+      /**
+       * Title En
+       * @default
+       */
+      title_en: string;
+      /**
+       * Title Fr
+       * @default
+       */
+      title_fr: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /**
+       * Website
+       * @default
+       */
+      website: string;
     };
     /** Catalog */
     Catalog: {
@@ -11674,6 +12011,50 @@ export interface components {
      * @enum {string}
      */
     ProposalStatus: "pending" | "applied" | "rejected";
+    /** PublicCaseStudy */
+    PublicCaseStudy: {
+      /** Challenge En */
+      challenge_en: string;
+      /** Challenge Fr */
+      challenge_fr: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Location */
+      location: string;
+      /** Logo Url */
+      logo_url: string | null;
+      /** Metrics */
+      metrics: components["schemas"]["CaseMetric"][];
+      /** Organization */
+      organization: string;
+      /** Quote Author */
+      quote_author: string;
+      /** Quote En */
+      quote_en: string;
+      /** Quote Fr */
+      quote_fr: string;
+      /** Results En */
+      results_en: string;
+      /** Results Fr */
+      results_fr: string;
+      /** Sector En */
+      sector_en: string;
+      /** Sector Fr */
+      sector_fr: string;
+      /** Solution En */
+      solution_en: string;
+      /** Solution Fr */
+      solution_fr: string;
+      /** Title En */
+      title_en: string;
+      /** Title Fr */
+      title_fr: string;
+      /** Website */
+      website: string;
+    };
     /** PublicReference */
     PublicReference: {
       /**
@@ -13324,6 +13705,51 @@ export interface components {
       /** Received */
       received: number;
     };
+    /**
+     * UsageReportOut
+     * @description Bilan d'utilisation d'un espace sur une période (chiffres mesurés, sans données
+     *     personnelles). Délais : médianes en jours ; None quand rien n'a été mesuré.
+     */
+    UsageReportOut: {
+      /** Active Projects */
+      active_projects: number;
+      /** Days Period End To Approval */
+      days_period_end_to_approval: number | null;
+      /** Days Period End To Sent */
+      days_period_end_to_sent: number | null;
+      /** Days To Feedback Response */
+      days_to_feedback_response: number | null;
+      /** Feedback Answered Percent */
+      feedback_answered_percent: number | null;
+      /** Feedback Received */
+      feedback_received: number;
+      /** Form Submissions */
+      form_submissions: number;
+      /** Indicator Values */
+      indicator_values: number;
+      /** Indicators */
+      indicators: number;
+      /** Months */
+      months: number;
+      /** Reports Approved */
+      reports_approved: number;
+      /** Reports Sent */
+      reports_sent: number;
+      /**
+       * Since
+       * Format: date
+       */
+      since: string;
+      /** Tasks Done */
+      tasks_done: number;
+      /** Trasseo Proposals */
+      trasseo_proposals: number;
+      /**
+       * Until
+       * Format: date
+       */
+      until: string;
+    };
     /** ValidationError */
     ValidationError: {
       /** Context */
@@ -14385,6 +14811,220 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ShowcaseAdminOut"];
+        };
+      };
+    };
+  };
+  list_case_studies_api_v1_admin_showcase_case_studies_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CaseStudyOut"][];
+        };
+      };
+    };
+  };
+  create_case_study_api_v1_admin_showcase_case_studies_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CaseStudyIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CaseStudyOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_case_study_api_v1_admin_showcase_case_studies__case_id__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CaseStudyIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CaseStudyOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_case_study_api_v1_admin_showcase_case_studies__case_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  admin_case_logo_api_v1_admin_showcase_case_studies__case_id__logo_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  upload_case_logo_api_v1_admin_showcase_case_studies__case_id__logo_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_upload_case_logo_api_v1_admin_showcase_case_studies__case_id__logo_put"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CaseStudyOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_case_logo_api_v1_admin_showcase_case_studies__case_id__logo_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CaseStudyOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
         };
       };
     };
@@ -25270,6 +25910,90 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["KnowledgeOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  org_usage_report_api_v1_orgs__org_id__usage_report_get: {
+    parameters: {
+      query?: {
+        months?: number;
+      };
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UsageReportOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  public_case_studies_api_v1_public_case_studies_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PublicCaseStudy"][];
+        };
+      };
+    };
+  };
+  public_case_logo_api_v1_public_case_studies__case_id__logo_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        case_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
         };
       };
       /** @description Validation Error */

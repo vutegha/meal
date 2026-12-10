@@ -666,6 +666,12 @@ ERRORS: dict[str, str] = {
     "Opérateur inconnu : M-Pesa, Airtel Money ou Orange Money": (
         "Unknown operator: M-Pesa, Airtel Money or Orange Money"
     ),
+    "Une étude de cas ne peut être publiée qu'avec l'accord écrit de l'organisation.": (
+        "A case study can only be published with the organisation's written consent."
+    ),
+    "Saisissez le titre et au moins un résultat avant de publier.": (
+        "Enter the title and at least one result before publishing."
+    ),
 }
 
 # Documents produits (TdR, rapports, exports, reçus), e-mails et SMS.

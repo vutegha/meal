@@ -20,6 +20,7 @@ from app.api import (
     ai,
     auth,
     billing,
+    case_studies,
     dashboard,
     data_api,
     demo,
@@ -181,6 +182,9 @@ api.include_router(services.admin_router)
 api.include_router(showcase.public_router)
 api.include_router(demo.router)
 api.include_router(showcase.admin_router)
+api.include_router(case_studies.public_router)
+api.include_router(case_studies.admin_router)
+api.include_router(case_studies.org_router)
 app.include_router(api)
 
 

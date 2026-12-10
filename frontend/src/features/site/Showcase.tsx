@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
-import { publicImage, showcaseQuery } from "@/lib/showcase";
+import { caseStudiesQuery, publicImage, showcaseQuery } from "@/lib/showcase";
 
 import { SectionTitle } from "./SiteLayout";
 
@@ -10,6 +11,7 @@ import { SectionTitle } from "./SiteLayout";
 export function TrustedBy() {
   const { t } = useTranslation();
   const { data } = useQuery(showcaseQuery);
+  const cases = useQuery(caseStudiesQuery).data ?? [];
   const references = data?.references ?? [];
   if (references.length === 0) return null;
   return (
@@ -51,6 +53,16 @@ export function TrustedBy() {
           );
         })}
       </ul>
+      {cases.length > 0 && (
+        <p className="mt-6 text-center">
+          <Link
+            to="/etudes-de-cas"
+            className="text-sm font-semibold text-brand-700 hover:underline"
+          >
+            {t("site.cases.readThem", { count: cases.length })} →
+          </Link>
+        </p>
+      )}
     </section>
   );
 }

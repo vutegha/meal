@@ -33,6 +33,7 @@ import { catalogQuery, paymentsQuery, subscriptionQuery } from "@/lib/queries";
 import { CustomerFields } from "../admin/InvoicingPage";
 import { CycleToggle, PlanCard } from "../site/plans";
 import { AiUsagePanel } from "./AiUsagePanel";
+import { UsageReportCard } from "./UsageReportCard";
 import { useCurrentOrg } from "./useCurrentOrg";
 
 const STATUS_TONE = {
@@ -504,6 +505,7 @@ export function BillingPage() {
   return (
     <>
       <CurrentPlan sub={sub} />
+      {isAdmin && <UsageReportCard orgId={orgId} />}
       {message && (
         <p role="status" className="rounded-md bg-emerald-50 p-3 text-sm text-emerald-800">
           {message}

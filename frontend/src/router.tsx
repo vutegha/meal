@@ -93,6 +93,10 @@ const FieldHomePage = lazyRouteComponent(
   () => import("@/features/orgs/FieldHomePage"),
   "FieldHomePage",
 );
+const CaseStudiesPage = lazyRouteComponent(
+  () => import("@/features/site/CaseStudiesPage"),
+  "CaseStudiesPage",
+);
 const AudiencePage = lazyRouteComponent(
   () => import("@/features/site/AudiencePage"),
   "AudiencePage",
@@ -235,6 +239,12 @@ const servicesRoute = createRoute({
     service: isService(search.service) ? search.service : undefined,
   }),
   component: ServicesPage,
+});
+
+const caseStudiesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/etudes-de-cas",
+  component: CaseStudiesPage,
 });
 
 const audienceRoute = createRoute({
@@ -664,6 +674,7 @@ const routeTree = rootRoute.addChildren([
   featuresRoute,
   pricingRoute,
   audienceRoute,
+  caseStudiesRoute,
   servicesRoute,
   privacyPolicyRoute,
   legalNoticeRoute,
