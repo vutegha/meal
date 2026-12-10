@@ -146,6 +146,7 @@ const OrgLessonsPage = lazyRouteComponent(
   "OrgLessonsPage",
 );
 const PrivacyPage = lazyRouteComponent(() => import("@/features/orgs/PrivacyPage"), "PrivacyPage");
+const DataApiPage = lazyRouteComponent(() => import("@/features/orgs/DataApiPage"), "DataApiPage");
 const TemplatesPage = lazyRouteComponent(
   () => import("@/features/orgs/TemplatesPage"),
   "TemplatesPage",
@@ -569,6 +570,18 @@ const privacyRoute = createRoute({
   ),
 });
 
+const dataApiRoute = createRoute({
+  getParentRoute: () => orgRoute,
+  path: "/acces-api",
+  component: () => (
+    <RoleGate page="dataApi">
+      <FeatureGate feature="data_api">
+        <DataApiPage />
+      </FeatureGate>
+    </RoleGate>
+  ),
+});
+
 const notificationsRoute = createRoute({
   getParentRoute: () => orgRoute,
   path: "/notifications",
@@ -682,6 +695,7 @@ const routeTree = rootRoute.addChildren([
     accountRoute,
     notificationsRoute,
     privacyRoute,
+    dataApiRoute,
     draftingRoute,
     draftRoute,
     projectRoute,

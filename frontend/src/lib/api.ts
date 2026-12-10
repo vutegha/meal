@@ -2893,6 +2893,20 @@ export const tasksApi = {
     request<void>(`${project(orgId, projectId)}/comments/${commentId}`, { method: "DELETE" }),
 };
 
+// --- Accès API en lecture (Power BI, Excel) ----------------------------------------------------
+
+export type ApiToken = components["schemas"]["ApiTokenOut"];
+export type ApiTokenCreated = components["schemas"]["ApiTokenCreated"];
+export type ApiTokenInput = components["schemas"]["ApiTokenCreate"];
+
+export const apiTokensApi = {
+  list: (orgId: string) => request<ApiToken[]>(`/orgs/${orgId}/api-tokens`),
+  create: (orgId: string, body: ApiTokenInput) =>
+    request<ApiTokenCreated>(`/orgs/${orgId}/api-tokens`, json("POST", body)),
+  revoke: (orgId: string, tokenId: string) =>
+    request<void>(`/orgs/${orgId}/api-tokens/${tokenId}`, { method: "DELETE" }),
+};
+
 // --- Liens de consultation pour bailleurs et partenaires ---------------------------------------
 
 export type ShareLink = components["schemas"]["ShareLinkOut"];

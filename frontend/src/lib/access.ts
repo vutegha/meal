@@ -82,6 +82,7 @@ export const ORG_PAGES = {
   settings: { admin: "edit" },
   billing: { admin: "edit" },
   privacy: { admin: "edit" },
+  dataApi: { admin: "edit" },
   audit: { admin: "read" },
 } satisfies Record<string, Matrix>;
 
@@ -107,6 +108,7 @@ export const ORG_SECTION: OrgPage[] = [
   "settings",
   "billing",
   "privacy",
+  "dataApi",
   "audit",
 ];
 

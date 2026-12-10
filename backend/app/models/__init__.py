@@ -20,6 +20,7 @@ from app.models.ai import (
     ProposalStatus,
     SourceDocument,
 )
+from app.models.api_token import ApiToken
 from app.models.billing import (
     CYCLES,
     PAYMENT_METHODS,
@@ -90,6 +91,7 @@ from app.models.tor import TermsOfReference, TorKnowledge, TorStatus, TorVersion
 
 __all__ = [
     "AccountEvent",
+    "ApiToken",
     "PlatformAuditLog",
     "PlatformSetting",
     "DaySnooze",

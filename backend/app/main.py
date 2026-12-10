@@ -21,6 +21,7 @@ from app.api import (
     auth,
     billing,
     dashboard,
+    data_api,
     demo,
     drafting,
     executions,
@@ -154,6 +155,8 @@ api.include_router(periodic.router)
 api.include_router(maps.boundaries)
 api.include_router(maps.router)
 api.include_router(share_links.router)
+api.include_router(data_api.router)
+api.include_router(data_api.data_router)
 api.include_router(share_links.public_router)
 api.include_router(templates.router)
 api.include_router(forms.router)

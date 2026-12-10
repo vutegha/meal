@@ -101,7 +101,9 @@ résiduel est évalué avec les mesures en place.
   listes et du cache hors ligne des téléphones ; double authentification, sessions révocables,
   connexions limitées ; journal des consultations (fiche d'un retour, originaux de photos,
   exports) ; HTTPS et HSTS ; sauvegardes chiffrées ; journaux et suivi des erreurs sans
-  données personnelles ; changement de `SECRET_KEY` sans perte (`rotate_secret_key`).
+  données personnelles ; changement de `SECRET_KEY` sans perte (`rotate_secret_key`) ;
+  jetons d'accès API en lecture seule, sans aucune donnée personnelle (questions personnelles,
+  photos, plaintes, noms et positions exactes exclus), révocables et journalisés.
 - **Gravité** 4, **vraisemblance résiduelle** 2 : risque **à surveiller**. Il dépend surtout de
   l'hébergement (pays, accès physique) et de la discipline de l'équipe (double authentification
   des responsables, téléphones verrouillés).

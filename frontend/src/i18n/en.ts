@@ -435,6 +435,57 @@ export const en: Messages = {
     audit: "Audit log",
     noAudit: "No activity recorded.",
   },
+  dataApi: {
+    intro:
+      "Connect Power BI, Excel or another tool to your projects' data, read-only. Personal data never leaves through these feeds.",
+    newToken: "New access token",
+    name: "Name",
+    namePlaceholder: "Head office Power BI",
+    duration: "Duration",
+    days_one: "{{count}} day",
+    days_other: "{{count}} days",
+    noExpiry: "No expiry",
+    projects: "Projects covered",
+    allProjects: "All projects",
+    submissions: "Include form responses",
+    submissionsHint:
+      'Without questions marked "Personal data" or photos; positions rounded to about 1 km.',
+    withSubmissions: "with responses",
+    create: "Create token",
+    created: "Token created: copy it now.",
+    onlyOnce:
+      "It will not be shown again. Keep it like a password: anyone who has it can read this data.",
+    copy: "Copy",
+    copied: "Copied",
+    copyQuery: "Copy the query",
+    scope: "Data",
+    state: "Status",
+    uses: "Uses",
+    lastUse: "last on {{date}}",
+    revoke: "Revoke",
+    revoked: "Revoked",
+    expired: "Expired",
+    activeUntil: "Active until {{date}}",
+    powerBi: "Connect Power BI or Excel",
+    step1:
+      "In Power BI: Get data > Blank query, then Advanced editor (in Excel: Data > Get data > Blank query).",
+    step2: 'Create a parameter "JetonTrasseo" holding your token, then paste the query below.',
+    step3:
+      'In the "Access web content" box, choose Anonymous: the token is already in the header. Refresh whenever you like.',
+    tables: "Available tables",
+    table: {
+      projects: "Projects: code, title, donor, dates, areas, target groups.",
+      indicators: "Indicators: level, baseline, target, achieved, rate, expected to date, status.",
+      itt: "ITT in long format: one row per indicator and period (target, actual, gap). Add ?step=month, quarter or year.",
+      indicator_values: "Recorded values, disaggregated or not (dimension and category).",
+      forms: "Each project's data collection forms.",
+      submissions:
+        "A form's responses, one column per question (token with responses only). In batches of 5,000: add ?skip=5000…",
+    },
+    csvHint: "Add ?format=csv to an address for a CSV file Excel can open.",
+    privacy:
+      "Every use of a token is recorded in the organisation's log. At most 1,000 requests per hour per token.",
+  },
   orgSection: {
     label: "Organisation {{name}}",
     tabs: {
@@ -445,6 +496,7 @@ export const en: Messages = {
       settings: "Settings",
       billing: "Subscription",
       privacy: "Personal data",
+      dataApi: "API access",
       audit: "Log",
     },
   },
@@ -616,6 +668,7 @@ export const en: Messages = {
       organization: "Organisation",
     },
     privacy: "Personal data",
+    dataApi: "API access",
     projects: "Projects",
     dashboard: "Dashboard",
     lessons: "Lessons learned",
@@ -2737,6 +2790,7 @@ export const en: Messages = {
       templates: "Organisation document templates",
       org_lessons: "Organisation lessons learned",
       audit: "Audit log",
+      data_api: "API access for Power BI and Excel",
       messaging: "SMS and WhatsApp with communities",
       own_smtp: "E-mails sent from your organisation's own mail server",
       project_drafting: "Project drafting with the Trasséo assistant (add-on)",
@@ -2854,6 +2908,8 @@ export const en: Messages = {
         templates: "Share your organisation's and donors' document templates.",
         org_lessons: "Find lessons learned from all your projects.",
         audit: "Follow every change made in the workspace.",
+        data_api:
+          "Connect Power BI or Excel to your indicators, ITT and responses, without personal data.",
         messaging: "Reply by SMS or WhatsApp to the people who sent feedback.",
         own_smtp:
           "Invitations and alerts are sent from your organisation's address, through your own server.",

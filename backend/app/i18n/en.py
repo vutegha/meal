@@ -8,6 +8,11 @@ Les `{valeurs}` doivent être les mêmes des deux côtés (vérifié par tests/t
 # Messages d'erreur et d'état renvoyés par l'API.
 ERRORS: dict[str, str] = {
     "Ce lien de consultation n'existe pas, a expiré ou a été retiré": "This view link does not exist, has expired or was withdrawn",
+    "Jeton d'accès inconnu, expiré ou retiré": "Unknown, expired or revoked access token",
+    "Jeton d'accès manquant : en-tête « Authorization: Bearer trs_… »": "Missing access token: header \"Authorization: Bearer trs_…\"",
+    "Trop de requêtes avec ce jeton, réessayer dans une heure": "Too many requests with this token, try again in an hour",
+    "Ce jeton ne donne pas accès aux réponses aux formulaires": "This token does not give access to form responses",
+    "Projet introuvable pour ce jeton": "Project not found for this token",
     "Connectez d'abord KoboToolbox (Organisation > Réglages de l'espace)": "Connect KoboToolbox first (Organisation > Space settings)",
     "Ce formulaire n'est pas relié à KoboToolbox": "This form is not linked to KoboToolbox",
     "Adresse du serveur attendue sous la forme https://kf.kobotoolbox.org": "Server address expected as https://kf.kobotoolbox.org",
@@ -664,6 +669,7 @@ TEXTS: dict[str, str] = {
     "Activités": "Activities",
     "Indicateurs en retard ou à surveiller": "Indicators late or to watch",
     "Indicateur": "Indicator",
+    "Jeton": "Token",
     "Indicateurs communs": "Common indicators",
     "Clé d'accès": "Passkey",
     "Voici votre code pour vous connecter à {app} :": "Here is your code to sign in to {app}:",
