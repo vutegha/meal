@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import DateTime, ForeignKey, String, Text, UniqueConstraint, func
+from sqlalchemy import BigInteger, DateTime, ForeignKey, String, Text, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -23,6 +23,8 @@ FIELD_TYPES = (
     "time",
     "geopoint",
     "note",
+    "photo",
+    "repeat",
 )
 REVIEW_STATUSES = ("pending", "validated", "rejected")
 
@@ -93,3 +95,36 @@ class FormSubmission(IdMixin, TimestampMixin, Base):
         ForeignKey("users.id", ondelete="SET NULL"), index=True
     )
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class FormPhoto(IdMixin, TimestampMixin, Base):
+    """Photo prise pour une question « photo » d'un formulaire. Déposée avant la réponse (hors
+    ligne, elle attend dans la file d'envoi), puis rattachée à celle-ci. EXIF retiré, visages
+    floutés dans la vignette ; sans consentement, elle ne sort pas de Trasséo."""
+
+    __tablename__ = "form_photos"
+    __table_args__ = (UniqueConstraint("client_uuid"),)
+
+    organization_id: Mapped[UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), index=True
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        ForeignKey("projects.id", ondelete="CASCADE"), index=True
+    )
+    form_id: Mapped[UUID] = mapped_column(
+        ForeignKey("collection_forms.id", ondelete="CASCADE"), index=True
+    )
+    submission_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("form_submissions.id", ondelete="CASCADE"), index=True
+    )
+    client_uuid: Mapped[UUID | None]
+    content_type: Mapped[str] = mapped_column(String(100))
+    size_bytes: Mapped[int] = mapped_column(BigInteger)
+    sha256: Mapped[str] = mapped_column(String(64))
+    storage_key: Mapped[str] = mapped_column(String(500))
+    thumbnail_key: Mapped[str] = mapped_column(String(500), default="")
+    faces: Mapped[int] = mapped_column(default=0)
+    consent_given: Mapped[bool] = mapped_column(default=False)
+    uploaded_by: Mapped[UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )

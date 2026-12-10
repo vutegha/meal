@@ -2539,6 +2539,37 @@
         "title": "Body_upload_photo_api_v1_admin_showcase_testimonials__testimonial_id__photo_put",
         "type": "object"
       },
+      "Body_upload_photo_api_v1_orgs__org_id__projects__project_id__forms__form_id__photos_post": {
+        "properties": {
+          "client_uuid": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Uuid"
+          },
+          "consent_given": {
+            "default": false,
+            "title": "Consent Given",
+            "type": "boolean"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_photo_api_v1_orgs__org_id__projects__project_id__forms__form_id__photos_post",
+        "type": "object"
+      },
       "Body_upload_platform_logo_api_v1_admin_invoicing_logo_put": {
         "properties": {
           "file": {
@@ -6604,6 +6635,17 @@
             "title": "Counts",
             "type": "object"
           },
+          "entries": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entries"
+          },
           "key": {
             "title": "Key",
             "type": "string"
@@ -6679,7 +6721,9 @@
               "date",
               "time",
               "geopoint",
-              "note"
+              "note",
+              "photo",
+              "repeat"
             ],
             "title": "Type",
             "type": "string"
@@ -6694,8 +6738,16 @@
         "title": "FieldSummary",
         "type": "object"
       },
-      "FormField": {
+      "FormField-Input": {
         "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FormField-Input"
+            },
+            "maxItems": 30,
+            "title": "Fields",
+            "type": "array"
+          },
           "hint": {
             "default": "",
             "maxLength": 300,
@@ -6772,7 +6824,111 @@
               "date",
               "time",
               "geopoint",
-              "note"
+              "note",
+              "photo",
+              "repeat"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "type"
+        ],
+        "title": "FormField",
+        "type": "object"
+      },
+      "FormField-Output": {
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FormField-Output"
+            },
+            "maxItems": 30,
+            "title": "Fields",
+            "type": "array"
+          },
+          "hint": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Hint",
+            "type": "string"
+          },
+          "key": {
+            "pattern": "^[a-z0-9_]{1,40}$",
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max"
+          },
+          "min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Options",
+            "type": "array"
+          },
+          "personal": {
+            "default": false,
+            "title": "Personal",
+            "type": "boolean"
+          },
+          "required": {
+            "default": false,
+            "title": "Required",
+            "type": "boolean"
+          },
+          "show_if": {
+            "items": {
+              "$ref": "#/components/schemas/Condition"
+            },
+            "maxItems": 5,
+            "title": "Show If",
+            "type": "array"
+          },
+          "type": {
+            "enum": [
+              "text",
+              "number",
+              "integer",
+              "select",
+              "multiselect",
+              "yesno",
+              "date",
+              "time",
+              "geopoint",
+              "note",
+              "photo",
+              "repeat"
             ],
             "title": "Type",
             "type": "string"
@@ -6817,7 +6973,7 @@
         "description": "Formulaire converti (XLSForm ou KoboToolbox), à relire avant de l'enregistrer.",
         "properties": {
           "form": {
-            "$ref": "#/components/schemas/FormIn"
+            "$ref": "#/components/schemas/FormIn-Output"
           },
           "warnings": {
             "items": {
@@ -6833,7 +6989,7 @@
         "title": "FormImport",
         "type": "object"
       },
-      "FormIn": {
+      "FormIn-Input": {
         "properties": {
           "activity_id": {
             "anyOf": [
@@ -6855,7 +7011,57 @@
           },
           "fields": {
             "items": {
-              "$ref": "#/components/schemas/FormField"
+              "$ref": "#/components/schemas/FormField-Input"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Fields",
+            "type": "array"
+          },
+          "kobo_asset_uid": {
+            "default": "",
+            "maxLength": 40,
+            "pattern": "^[A-Za-z0-9]*$",
+            "title": "Kobo Asset Uid",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "fields"
+        ],
+        "title": "FormIn",
+        "type": "object"
+      },
+      "FormIn-Output": {
+        "properties": {
+          "activity_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activity Id"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 4000,
+            "title": "Description",
+            "type": "string"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FormField-Output"
             },
             "maxItems": 100,
             "minItems": 1,
@@ -6908,7 +7114,7 @@
           },
           "fields": {
             "items": {
-              "$ref": "#/components/schemas/FormField"
+              "$ref": "#/components/schemas/FormField-Output"
             },
             "title": "Fields",
             "type": "array"
@@ -6975,6 +7181,35 @@
           "created_at"
         ],
         "title": "FormOut",
+        "type": "object"
+      },
+      "FormPhotoOut": {
+        "properties": {
+          "consent_given": {
+            "title": "Consent Given",
+            "type": "boolean"
+          },
+          "faces": {
+            "title": "Faces",
+            "type": "integer"
+          },
+          "has_thumbnail": {
+            "default": true,
+            "title": "Has Thumbnail",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "faces",
+          "consent_given"
+        ],
+        "title": "FormPhotoOut",
         "type": "object"
       },
       "FormProposal": {
@@ -7198,7 +7433,7 @@
             "anyOf": [
               {
                 "items": {
-                  "$ref": "#/components/schemas/FormField"
+                  "$ref": "#/components/schemas/FormField-Input"
                 },
                 "maxItems": 100,
                 "minItems": 1,
@@ -31278,7 +31513,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/FormIn"
+                "$ref": "#/components/schemas/FormIn-Input"
               }
             }
           },
@@ -31358,7 +31593,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/FormIn"
+                  "$ref": "#/components/schemas/FormIn-Output"
                 }
               }
             },
@@ -31925,6 +32160,171 @@
           }
         ],
         "summary": "Kobo Pull",
+        "tags": [
+          "formulaires"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/forms/{form_id}/photos": {
+      "post": {
+        "description": "Photo d'une question « photo », déposée avant la réponse qui la cite (hors ligne, la file\nd'envoi la dépose d'abord). EXIF retiré, visages floutés dans la vignette.",
+        "operationId": "upload_photo_api_v1_orgs__org_id__projects__project_id__forms__form_id__photos_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "form_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Form Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_photo_api_v1_orgs__org_id__projects__project_id__forms__form_id__photos_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormPhotoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload Photo",
+        "tags": [
+          "formulaires"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/forms/{form_id}/photos/{photo_id}/{variant}": {
+      "get": {
+        "description": "Vignette (visages floutés) ou original : l'original d'une photo avec visages est réservé\naux responsables et à son auteur, et sa consultation est journalisée.",
+        "operationId": "photo_file_api_v1_orgs__org_id__projects__project_id__forms__form_id__photos__photo_id___variant__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "form_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Form Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "photo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Photo Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "variant",
+            "required": true,
+            "schema": {
+              "title": "Variant",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Photo File",
         "tags": [
           "formulaires"
         ]

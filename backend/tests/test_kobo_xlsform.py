@@ -84,9 +84,11 @@ def test_convert_xlsform() -> None:
         "epargne",
         "activites",
         "nb_enfants",
+        "photo",
         "remarque",
         "gps",
     ]
+    assert by_key["photo"].type == "photo" and not by_key["photo"].required
     assert by_key["sexe"].label == "Sexe du membre" and by_key["sexe"].required
     assert by_key["sexe"].options == ["Femme", "Homme"]
     assert by_key["membre"].type == "yesno" and by_key["membre"].hint == "Économie"
@@ -175,7 +177,7 @@ async def test_kobo_flow(client: AsyncClient, monkeypatch: pytest.MonkeyPatch) -
         files={"file": ("enquete.xlsx", _xlsx(), "application/octet-stream")},
     )
     assert r.status_code == 200, r.text
-    assert len(r.json()["form"]["fields"]) == 8 and r.json()["warnings"]
+    assert len(r.json()["form"]["fields"]) == 9 and r.json()["warnings"]
     r = await client.post(
         f"{base}/import/xlsform", headers=h, files={"file": ("x.xlsx", b"nope", "text/plain")}
     )

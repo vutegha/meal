@@ -43,7 +43,13 @@ from app.models.execution import (
     EvidenceKind,
     ExecutionStatus,
 )
-from app.models.form import FIELD_TYPES, FORM_STATUSES, CollectionForm, FormSubmission
+from app.models.form import (
+    FIELD_TYPES,
+    FORM_STATUSES,
+    CollectionForm,
+    FormPhoto,
+    FormSubmission,
+)
 from app.models.invoicing import InvoiceSettings
 from app.models.notification import DaySnooze, Notification
 from app.models.organization import (
@@ -108,6 +114,7 @@ __all__ = [
     "FIELD_TYPES",
     "FORM_STATUSES",
     "CollectionForm",
+    "FormPhoto",
     "FormSubmission",
     "TEMPLATE_KINDS",
     "DocumentTemplate",

@@ -54,6 +54,13 @@ liste des [sous-traitants](sous-traitants.md). En résumé :
   donnée d'équipe. Créé par un administrateur ou un chef de projet, limité dans le temps,
   retirable, chaque consultation journalisée ; le rapport partagé doit lui-même respecter la
   minimisation (photos floutées et consenties).
+- **Photos des formulaires et groupes répétés** : la photo est réduite, débarrassée de ses
+  métadonnées (position GPS de l'appareil comprise) et les visages détectés sont floutés dans la
+  vignette ; l'original avec visages n'est ouvert qu'aux rôles autorisés ou à l'agent qui l'a
+  prise, chaque ouverture étant journalisée. Une case « les personnes visibles ont donné leur
+  accord » est enregistrée avec la photo. Les fichiers sont effacés avec la réponse, le
+  formulaire ou à la demande d'effacement. Les groupes répétés (membres d'un ménage) peuvent
+  contenir des prénoms : marquer ces questions « Donnée personnelle » et préférer un code.
 - **Durées limitées** : retours clôturés anonymisés après `[36]` mois, SMS non rattachés effacés
   après 30 jours, journal des consultations après 365 jours, purge automatique chaque nuit.
 - **Information des personnes** : accusé de réception par SMS avec la phrase d'information et

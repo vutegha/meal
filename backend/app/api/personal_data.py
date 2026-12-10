@@ -12,10 +12,12 @@ from sqlalchemy import ColumnElement, String, cast, delete, or_, select
 
 from app.api.deps import OrgAdmin, SessionDep
 from app.core.crypto import phone_index
+from app.documents.storage import get_storage
 from app.models import (
     CollectionForm,
     Evidence,
     FeedbackEntry,
+    FormPhoto,
     FormSubmission,
     Project,
     SmsMessage,
@@ -212,7 +214,18 @@ async def erase_person(
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Retour introuvable")
     await anonymize_feedback(session, entries)
     removed = 0
+    photo_keys: list[str] = []
     if body.submission_ids:
+        photo_keys = [
+            key
+            for row in await session.execute(
+                select(FormPhoto.storage_key, FormPhoto.thumbnail_key).where(
+                    FormPhoto.submission_id.in_(body.submission_ids)
+                )
+            )
+            for key in row
+            if key
+        ]
         result = await session.execute(
             delete(FormSubmission).where(FormSubmission.id.in_(body.submission_ids))
         )
@@ -234,4 +247,7 @@ async def erase_person(
         },
     )
     await session.commit()
+    storage = get_storage()
+    for key in photo_keys:
+        await storage.delete(key)
     return ErasureOut(feedback=len(entries), submissions=removed)

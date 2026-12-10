@@ -3,6 +3,7 @@
 import re
 from datetime import date
 from typing import Any
+from uuid import UUID
 
 from app.models import FormSubmission
 from app.schemas.form import Condition, FieldSummary, FormField, FormSummary
@@ -27,6 +28,28 @@ def _bounds(field: FormField, measure: float, text: bool = False) -> None:
         if text:
             raise InvalidAnswers(f"« {label} » : au plus {field.max:g} caractères")
         raise InvalidAnswers(f"« {label} » : valeur maximale {field.max:g}")
+
+
+def _bounds_entries(field: FormField, count: int) -> None:
+    if field.min is not None and count < field.min:
+        raise InvalidAnswers(f"« {field.label} » : au moins {field.min:g} entrées")
+    if field.max is not None and count > field.max:
+        raise InvalidAnswers(f"« {field.label} » : au plus {field.max:g} entrées")
+
+
+def photo_ids(fields: list[FormField], answers: dict[str, Any]) -> list[UUID]:
+    """Photos citées par des réponses déjà contrôlées, y compris dans les groupes répétés."""
+    found: list[UUID] = []
+    for field in fields:
+        value = answers.get(field.key)
+        if value is None:
+            continue
+        if field.type == "photo":
+            found.append(UUID(value["photo_id"]))
+        elif field.type == "repeat":
+            for entry in value:
+                found.extend(photo_ids(field.fields, entry))
+    return found
 
 
 def _clean(field: FormField, value: Any) -> Any:
@@ -63,6 +86,23 @@ def _clean(field: FormField, value: Any) -> Any:
         if not (-90 <= lat <= 90 and -180 <= lon <= 180):
             raise InvalidAnswers(f"« {label} » : position hors limites")
         return {"latitude": round(lat, 6), "longitude": round(lon, 6)}
+    if field.type == "photo":
+        try:
+            photo = UUID(str(value["photo_id"]))
+        except (TypeError, KeyError, ValueError):
+            raise InvalidAnswers(f"« {label} » : photo attendue") from None
+        return {"photo_id": str(photo)}
+    if field.type == "repeat":
+        if not isinstance(value, list) or not all(isinstance(v, dict) for v in value):
+            raise InvalidAnswers(f"« {label} » : liste d'entrées attendue")
+        _bounds_entries(field, len(value))
+        entries = []
+        for number, entry in enumerate(value, start=1):
+            try:
+                entries.append(validate_answers(field.fields, entry))
+            except InvalidAnswers as exc:
+                raise InvalidAnswers(f"« {label} » n° {number} : {exc}") from None
+        return entries or None
     if field.type == "yesno":
         if isinstance(value, bool):
             return value
@@ -157,6 +197,8 @@ def summarize(fields: list[FormField], submissions: list[FormSubmission]) -> For
             summary.total = sum(numbers)
             summary.mean = round(summary.total / len(numbers), 2)
             summary.min, summary.max = min(numbers), max(numbers)
+        elif field.type == "repeat":
+            summary.entries = sum(len(v) for v in values)
         elif field.type in ("text", "time"):
             summary.samples = [str(v) for v in values[-5:]][::-1]
         summaries.append(summary)

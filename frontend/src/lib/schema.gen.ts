@@ -3229,6 +3229,48 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/forms/{form_id}/photos": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Upload Photo
+     * @description Photo d'une question « photo », déposée avant la réponse qui la cite (hors ligne, la file
+     *     d'envoi la dépose d'abord). EXIF retiré, visages floutés dans la vignette.
+     */
+    post: operations["upload_photo_api_v1_orgs__org_id__projects__project_id__forms__form_id__photos_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/forms/{form_id}/photos/{photo_id}/{variant}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Photo File
+     * @description Vignette (visages floutés) ou original : l'original d'une photo avec visages est réservé
+     *     aux responsables et à son auteur, et sa consultation est journalisée.
+     */
+    get: operations["photo_file_api_v1_orgs__org_id__projects__project_id__forms__form_id__photos__photo_id___variant__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/forms/{form_id}/submissions": {
     parameters: {
       query?: never;
@@ -5789,6 +5831,18 @@ export interface components {
       /** File */
       file: string;
     };
+    /** Body_upload_photo_api_v1_orgs__org_id__projects__project_id__forms__form_id__photos_post */
+    Body_upload_photo_api_v1_orgs__org_id__projects__project_id__forms__form_id__photos_post: {
+      /** Client Uuid */
+      client_uuid?: string | null;
+      /**
+       * Consent Given
+       * @default false
+       */
+      consent_given: boolean;
+      /** File */
+      file: string;
+    };
     /** Body_upload_platform_logo_api_v1_admin_invoicing_logo_put */
     Body_upload_platform_logo_api_v1_admin_invoicing_logo_put: {
       /** File */
@@ -7311,6 +7365,8 @@ export interface components {
       counts?: {
         [key: string]: number;
       };
+      /** Entries */
+      entries?: number | null;
       /** Key */
       key: string;
       /** Label */
@@ -7344,10 +7400,14 @@ export interface components {
         | "date"
         | "time"
         | "geopoint"
-        | "note";
+        | "note"
+        | "photo"
+        | "repeat";
     };
     /** FormField */
-    FormField: {
+    "FormField-Input": {
+      /** Fields */
+      fields?: components["schemas"]["FormField-Input"][];
       /**
        * Hint
        * @default
@@ -7389,7 +7449,58 @@ export interface components {
         | "date"
         | "time"
         | "geopoint"
-        | "note";
+        | "note"
+        | "photo"
+        | "repeat";
+    };
+    /** FormField */
+    "FormField-Output": {
+      /** Fields */
+      fields?: components["schemas"]["FormField-Output"][];
+      /**
+       * Hint
+       * @default
+       */
+      hint: string;
+      /** Key */
+      key: string;
+      /** Label */
+      label: string;
+      /** Max */
+      max?: number | null;
+      /** Min */
+      min?: number | null;
+      /** Options */
+      options?: string[];
+      /**
+       * Personal
+       * @default false
+       */
+      personal: boolean;
+      /**
+       * Required
+       * @default false
+       */
+      required: boolean;
+      /** Show If */
+      show_if?: components["schemas"]["Condition"][];
+      /**
+       * Type
+       * @enum {string}
+       */
+      type:
+        | "text"
+        | "number"
+        | "integer"
+        | "select"
+        | "multiselect"
+        | "yesno"
+        | "date"
+        | "time"
+        | "geopoint"
+        | "note"
+        | "photo"
+        | "repeat";
     };
     /** FormGenerateIn */
     FormGenerateIn: {
@@ -7403,12 +7514,12 @@ export interface components {
      * @description Formulaire converti (XLSForm ou KoboToolbox), à relire avant de l'enregistrer.
      */
     FormImport: {
-      form: components["schemas"]["FormIn"];
+      form: components["schemas"]["FormIn-Output"];
       /** Warnings */
       warnings?: string[];
     };
     /** FormIn */
-    FormIn: {
+    "FormIn-Input": {
       /** Activity Id */
       activity_id?: string | null;
       /**
@@ -7417,7 +7528,26 @@ export interface components {
        */
       description: string;
       /** Fields */
-      fields: components["schemas"]["FormField"][];
+      fields: components["schemas"]["FormField-Input"][];
+      /**
+       * Kobo Asset Uid
+       * @default
+       */
+      kobo_asset_uid: string;
+      /** Title */
+      title: string;
+    };
+    /** FormIn */
+    "FormIn-Output": {
+      /** Activity Id */
+      activity_id?: string | null;
+      /**
+       * Description
+       * @default
+       */
+      description: string;
+      /** Fields */
+      fields: components["schemas"]["FormField-Output"][];
       /**
        * Kobo Asset Uid
        * @default
@@ -7438,7 +7568,7 @@ export interface components {
       /** Description */
       description: string;
       /** Fields */
-      fields: components["schemas"]["FormField"][];
+      fields: components["schemas"]["FormField-Output"][];
       /**
        * Id
        * Format: uuid
@@ -7473,6 +7603,23 @@ export interface components {
        * @default 1
        */
       version: number;
+    };
+    /** FormPhotoOut */
+    FormPhotoOut: {
+      /** Consent Given */
+      consent_given: boolean;
+      /** Faces */
+      faces: number;
+      /**
+       * Has Thumbnail
+       * @default true
+       */
+      has_thumbnail: boolean;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
     };
     /**
      * FormProposal
@@ -7568,7 +7715,7 @@ export interface components {
       /** Description */
       description?: string | null;
       /** Fields */
-      fields?: components["schemas"]["FormField"][] | null;
+      fields?: components["schemas"]["FormField-Input"][] | null;
       /** Kobo Asset Uid */
       kobo_asset_uid?: string | null;
       /** Status */
@@ -18876,7 +19023,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["FormIn"];
+        "application/json": components["schemas"]["FormIn-Input"];
       };
     };
     responses: {
@@ -18922,7 +19069,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["FormIn"];
+          "application/json": components["schemas"]["FormIn-Output"];
         };
       };
       /** @description Validation Error */
@@ -19195,6 +19342,78 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["KoboPullOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  upload_photo_api_v1_orgs__org_id__projects__project_id__forms__form_id__photos_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        form_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_upload_photo_api_v1_orgs__org_id__projects__project_id__forms__form_id__photos_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FormPhotoOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  photo_file_api_v1_orgs__org_id__projects__project_id__forms__form_id__photos__photo_id___variant__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        form_id: string;
+        photo_id: string;
+        variant: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
         };
       };
       /** @description Validation Error */
