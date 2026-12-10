@@ -1,9 +1,13 @@
+import contextlib
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Response, status
+import httpx
+from fastapi import APIRouter, HTTPException, Request, Response, status
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import OrgAdmin, SessionDep
+from app.core.db import system_session
 from app.models import Organization, Payment, PaymentStatus, Subscription
 from app.schemas.billing import (
     AddonCheckoutIn,
@@ -20,7 +24,7 @@ from app.schemas.billing import (
     SubscriptionAddonOut,
     SubscriptionOut,
 )
-from app.services import audit, invoicing
+from app.services import audit, invoicing, mobile_money
 from app.services import billing as svc
 
 router = APIRouter(tags=["abonnements"])
@@ -44,6 +48,7 @@ async def catalog(session: SessionDep) -> Catalog:
         welcome_credits=svc.WELCOME_CREDITS,
         credit_packs=list(svc.CREDIT_PACKS),
         payment_instructions=svc.payment_instructions(),
+        mobile_money_online=mobile_money.enabled(),
         plans=[
             PlanOut(
                 id=plan.id,
@@ -122,10 +127,113 @@ async def get_billing(org_id: UUID, _: OrgAdmin, session: SessionDep) -> Subscri
     return out
 
 
+# --- Mobile money en ligne (pawaPay, C9) ---------------------------------------------------
+
+
+def _mobile_phone(body: CheckoutIn | AddonCheckoutIn) -> str | None:
+    """Numéro normalisé si le paiement part en ligne vers le téléphone, sinon None."""
+    if body.method != "mobile_money" or not body.operator or not mobile_money.enabled():
+        return None
+    phone = mobile_money.normalize_phone(body.phone or "")
+    if phone is None:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "Numéro de téléphone invalide : indiquez-le avec l'indicatif du pays "
+            "(ex. +243990000000)",
+        )
+    return phone
+
+
+async def _start_mobile_money(
+    payment: Payment, body: CheckoutIn | AddonCheckoutIn, phone: str | None
+) -> None:
+    if phone is None or body.operator is None:
+        return
+    try:
+        deposit_id = await mobile_money.initiate(
+            amount=payment.amount,
+            currency=payment.currency,
+            phone=phone,
+            operator=body.operator,
+            reference=payment.reference,
+        )
+    except (mobile_money.MobileMoneyError, httpx.HTTPError, ValueError) as exc:
+        message = (
+            str(exc)
+            if isinstance(exc, mobile_money.MobileMoneyError)
+            else "Le service de paiement ne répond pas : réessayez plus tard"
+        )
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, message) from exc
+    payment.provider = mobile_money.PROVIDER
+    payment.reference = deposit_id
+    payment.note = f"{body.operator} {phone[:5]}…{phone[-2:]}"
+
+
+async def refresh_mobile_money(session: AsyncSession, payment: Payment) -> None:
+    """Redemande à pawaPay l'état du dépôt ; encaisse ou marque l'échec."""
+    if payment.provider != mobile_money.PROVIDER or payment.status != PaymentStatus.PENDING:
+        return
+    state = await mobile_money.deposit_status(payment.reference)
+    if state == "COMPLETED":
+        sub = await svc.get_subscription(session, payment.organization_id, for_update=True)
+        await svc.mark_paid(session, sub, payment)
+        audit.record(
+            session,
+            organization_id=payment.organization_id,
+            actor_id=payment.paid_by,
+            action="addon.paid" if payment.addon else "subscription.paid",
+            entity_type="payment",
+            entity_id=payment.id,
+            data={"amount": str(payment.amount), "method": "mobile_money", "provider": "pawapay"},
+        )
+    elif state == "FAILED":
+        payment.status = PaymentStatus.FAILED
+
+
+@router.post("/orgs/{org_id}/billing/payments/{payment_id}/refresh", response_model=CheckoutOut)
+async def refresh_payment(
+    org_id: UUID, payment_id: UUID, _: OrgAdmin, session: SessionDep
+) -> CheckoutOut:
+    """État d'un paiement mobile money en ligne (après confirmation sur le téléphone)."""
+    payment = await _payment(session, org_id, payment_id, for_update=True)
+    with contextlib.suppress(httpx.HTTPError):
+        await refresh_mobile_money(session, payment)
+    sub = await svc.get_subscription(session, org_id)
+    out = CheckoutOut(
+        payment=PaymentOut.model_validate(payment), subscription=await _out(session, sub)
+    )
+    await session.commit()
+    return out
+
+
+@router.post("/billing/pawapay/callback", status_code=status.HTTP_200_OK)
+async def pawapay_callback(request: Request) -> dict[str, str]:
+    """Notification de pawaPay : seul l'identifiant du dépôt est lu, l'état est redemandé."""
+    try:
+        body = await request.json()
+        deposit_id = str(UUID(str(body.get("depositId"))))
+    except (ValueError, AttributeError, TypeError):
+        return {"status": "ignored"}
+    async with system_session() as system:
+        payment = await system.scalar(
+            select(Payment)
+            .where(Payment.provider == mobile_money.PROVIDER, Payment.reference == deposit_id)
+            .with_for_update()
+        )
+        if payment is not None:
+            try:
+                await refresh_mobile_money(system, payment)
+            except httpx.HTTPError:
+                return {"status": "retry"}
+            await system.commit()
+    return {"status": "ok"}
+
+
 @router.post("/orgs/{org_id}/billing/checkout", response_model=CheckoutOut)
 async def checkout(
     org_id: UUID, body: CheckoutIn, admin: OrgAdmin, session: SessionDep
 ) -> CheckoutOut:
+    phone = _mobile_phone(body)
     sub = await svc.get_subscription(session, org_id, for_update=True)
     payment = await svc.checkout(
         session,
@@ -136,6 +244,7 @@ async def checkout(
         user_id=admin.user_id,
         method=body.method,
     )
+    await _start_mobile_money(payment, body, phone)
     audit.record(
         session,
         organization_id=org_id,
@@ -183,6 +292,7 @@ async def cancel(org_id: UUID, admin: OrgAdmin, session: SessionDep) -> Subscrip
 async def checkout_addon(
     org_id: UUID, addon_id: str, body: AddonCheckoutIn, admin: OrgAdmin, session: SessionDep
 ) -> CheckoutOut:
+    phone = _mobile_phone(body)
     sub = await svc.get_subscription(session, org_id, for_update=True)
     payment = await svc.checkout_addon(
         session,
@@ -192,6 +302,7 @@ async def checkout_addon(
         user_id=admin.user_id,
         method=body.method,
     )
+    await _start_mobile_money(payment, body, phone)
     audit.record(
         session,
         organization_id=org_id,

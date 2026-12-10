@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Badge, Button, Card, ErrorText, Select } from "@/components/ui";
+import { Badge, Button, Card, ErrorText, Field, Select } from "@/components/ui";
 import { download } from "@/lib/api";
 import {
   type Addon,
@@ -11,9 +11,11 @@ import {
   billingApi,
   type Catalog,
   CHECKOUT_METHODS,
+  type CheckoutInput,
   type CheckoutMethod,
   type Cycle,
   formatPrice,
+  type MobileOperator,
   PAYMENT_STATUS_TONE,
   type Payment,
   type Subscription,
@@ -412,6 +414,10 @@ export function BillingPage() {
   const [pack, setPack] = useState<number | null>(null);
   const [method, setMethod] = useState<CheckoutMethod>("online");
   const [message, setMessage] = useState("");
+  // Mobile money en ligne : opérateur, numéro, puis paiement en attente de confirmation.
+  const [operator, setOperator] = useState<MobileOperator>("mpesa");
+  const [phone, setPhone] = useState("");
+  const [waiting, setWaiting] = useState<string | null>(null);
   const { data: payments, error: paymentsError } = useQuery({
     ...paymentsQuery(orgId),
     enabled: isAdmin,
@@ -422,9 +428,13 @@ export function BillingPage() {
     await queryClient.invalidateQueries({ queryKey: ["me"] });
   };
   const checkout = useMutation({
-    mutationFn: (body: { plan: string; cycle: Cycle; pack?: number; method: CheckoutMethod }) =>
-      billingApi.checkout(orgId, body),
+    mutationFn: (body: CheckoutInput) => billingApi.checkout(orgId, body),
     onSuccess: async (out) => {
+      if (out.payment.provider === "pawapay" && out.payment.status === "pending") {
+        setWaiting(out.payment.id);
+        setMessage(t("billing.momo.confirm"));
+        return;
+      }
       setMessage(
         out.payment.status === "paid"
           ? t("billing.paid", {
@@ -437,6 +447,31 @@ export function BillingPage() {
     },
   });
   const cancel = useMutation({ mutationFn: () => billingApi.cancel(orgId), onSuccess: refresh });
+  // Toutes les 5 secondes pendant 3 minutes : la personne valide sur son téléphone.
+  useEffect(() => {
+    if (!waiting) return;
+    let tries = 0;
+    const timer = window.setInterval(async () => {
+      tries += 1;
+      const out = await billingApi.refreshPayment(orgId, waiting).catch(() => null);
+      const state = out?.payment.status;
+      if (state === "paid" && out) {
+        setMessage(
+          t("billing.paid", {
+            reference: out.payment.receipt_number ?? out.payment.reference,
+            plan: t(`billing.plans.${out.subscription.plan}`),
+          }),
+        );
+      } else if (state === "failed") setMessage(t("billing.momo.failed"));
+      else if (tries < 36) return;
+      else setMessage(t("billing.momo.later"));
+      window.clearInterval(timer);
+      setWaiting(null);
+      await refresh();
+    }, 5000);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waiting, orgId]);
 
   if (!sub || !catalog) return error ? <ErrorText error={error} /> : <p>{t("common.loading")}</p>;
 
@@ -452,6 +487,7 @@ export function BillingPage() {
   const isCurrent = (planId: string) =>
     planId === sub.plan && chosenCycle === sub.cycle && sub.status === "active";
   const renewing = chosenCycle !== "usage" && isCurrent(chosenPlan.id);
+  const momoOnline = method === "mobile_money" && catalog.mobile_money_online;
 
   const pay = (event: FormEvent) => {
     event.preventDefault();
@@ -461,6 +497,7 @@ export function BillingPage() {
       cycle: chosenCycle,
       method,
       ...(chosenCycle === "usage" ? { pack: chosenPack } : {}),
+      ...(momoOnline ? { operator, phone } : {}),
     });
   };
 
@@ -562,12 +599,38 @@ export function BillingPage() {
                     </label>
                   ))}
                 </div>
+                {momoOnline && (
+                  <div className="mt-3 flex flex-wrap items-end gap-3">
+                    <div className="w-52">
+                      <Select
+                        label={t("billing.momo.operator")}
+                        value={operator}
+                        onChange={(e) => setOperator(e.target.value as MobileOperator)}
+                      >
+                        <option value="mpesa">M-Pesa (Vodacom)</option>
+                        <option value="airtel">Airtel Money</option>
+                        <option value="orange">Orange Money</option>
+                      </Select>
+                    </div>
+                    <div className="w-56">
+                      <Field
+                        label={t("billing.momo.phone")}
+                        type="tel"
+                        inputMode="tel"
+                        placeholder="+243 81 234 5678"
+                        value={phone}
+                        required
+                        onChange={(e) => setPhone(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                )}
               </fieldset>
-              <Button type="submit" disabled={checkout.isPending}>
+              <Button type="submit" disabled={checkout.isPending || !!waiting}>
                 {t(
                   renewing
                     ? "billing.renewEarly"
-                    : method === "online"
+                    : method === "online" || momoOnline
                       ? "billing.pay"
                       : "billing.announce",
                   { amount: formatPrice(amount, catalog.currency, i18n.language) },
@@ -575,7 +638,11 @@ export function BillingPage() {
               </Button>
               <p className="flex-1 text-xs text-slate-500">
                 {renewing && `${t("billing.renewEarlyHint")} `}
-                {method === "online" ? t("billing.simulated") : t("billing.offlineHint")}
+                {method === "online"
+                  ? t("billing.simulated")
+                  : momoOnline
+                    ? t("billing.momo.hint")
+                    : t("billing.offlineHint")}
               </p>
             </div>
             <div className="mt-3">

@@ -17,6 +17,8 @@ export type AddonCycle = S["AddonCheckoutIn"]["cycle"];
 export const ADDON_CYCLES: AddonCycle[] = ["monthly", "annual"];
 export type Cycle = S["CheckoutIn"]["cycle"];
 export type CheckoutMethod = S["CheckoutIn"]["method"];
+export type CheckoutInput = S["CheckoutIn"];
+export type MobileOperator = NonNullable<S["CheckoutIn"]["operator"]>;
 export type PaymentStatus = S["PaymentOut"]["status"];
 export type PaymentMethod = S["PaymentOut"]["method"];
 export const CHECKOUT_METHODS: CheckoutMethod[] = ["online", "mobile_money", "bank_transfer"];
@@ -82,6 +84,13 @@ export const billingApi = {
     unwrap(client.POST(`${ORG}/checkout`, { params: { path: { org_id: orgId } }, body })),
   cancel: (orgId: string) =>
     unwrap(client.POST(`${ORG}/cancel`, { params: { path: { org_id: orgId } } })),
+  /** Mobile money en ligne : état redemandé au prestataire (confirmation sur le téléphone). */
+  refreshPayment: (orgId: string, paymentId: string) =>
+    unwrap(
+      client.POST(`${ORG}/payments/{payment_id}/refresh`, {
+        params: { path: { org_id: orgId, payment_id: paymentId } },
+      }),
+    ),
   /** Achat ou renouvellement d'une option, vendue à part de la formule. */
   addonCheckout: (orgId: string, addonId: string, body: S["AddonCheckoutIn"]) =>
     unwrap(

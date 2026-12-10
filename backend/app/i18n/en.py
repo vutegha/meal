@@ -656,6 +656,16 @@ ERRORS: dict[str, str] = {
     "Votre organisation demande la connexion par son annuaire : utilisez « Continuer avec "
     "l'annuaire de mon organisation ».": "Your organisation requires sign-in through its "
     "directory: use “Continue with my organisation's directory”.",
+    # Mobile money en ligne (C9).
+    "Le service de paiement ne répond pas : réessayez plus tard": (
+        "The payment service is not responding: try again later"
+    ),
+    "Paiement refusé par l'opérateur : vérifiez le numéro et l'opérateur choisis": (
+        "Payment refused by the operator: check the number and operator chosen"
+    ),
+    "Opérateur inconnu : M-Pesa, Airtel Money ou Orange Money": (
+        "Unknown operator: M-Pesa, Airtel Money or Orange Money"
+    ),
 }
 
 # Documents produits (TdR, rapports, exports, reçus), e-mails et SMS.

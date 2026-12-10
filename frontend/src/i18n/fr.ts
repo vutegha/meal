@@ -2974,6 +2974,17 @@ export const fr = {
     simulated: "Mode démonstration : le paiement est simulé et aucun montant n'est prélevé.",
     paid: "Paiement reçu (reçu {{reference}}). La formule {{plan}} est active.",
     method: "Moyen de paiement",
+    momo: {
+      operator: "Opérateur",
+      phone: "Numéro mobile money",
+      hint: "Une demande de paiement arrive sur ce téléphone : validez-la avec votre code secret. L'abonnement s'active dès la confirmation.",
+      confirm:
+        "Demande envoyée : validez le paiement sur votre téléphone avec votre code secret. Cette page se met à jour toute seule.",
+      failed:
+        "Le paiement n'a pas abouti (refusé, solde insuffisant ou délai dépassé). Vous pouvez réessayer.",
+      later:
+        "Pas encore de confirmation de l'opérateur. Le paiement s'appliquera dès sa réception ; vous le verrez dans la liste des paiements.",
+    },
     methods: {
       online: "En ligne",
       mobile_money: "Mobile money",
