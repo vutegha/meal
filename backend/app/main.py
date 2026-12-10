@@ -30,6 +30,7 @@ from app.api import (
     indicator_library,
     invoicing,
     maps,
+    mcp,
     messaging_admin,
     my_day,
     notifications,
@@ -160,6 +161,7 @@ api.include_router(maps.router)
 api.include_router(share_links.router)
 api.include_router(data_api.router)
 api.include_router(data_api.data_router)
+api.include_router(mcp.router)
 api.include_router(share_links.public_router)
 api.include_router(templates.router)
 api.include_router(forms.router)
