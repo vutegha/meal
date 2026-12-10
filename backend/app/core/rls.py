@@ -55,6 +55,8 @@ TENANT_TABLES = (
     "execution_attendances",
     "project_share_links",
     "form_photos",
+    "map_boundaries",
+    "project_maps",
 )
 
 POLICY = (

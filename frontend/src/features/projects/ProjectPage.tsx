@@ -32,6 +32,7 @@ const ExecutionTab = lazy(() =>
 );
 const FeedbackTab = lazy(() => import("./FeedbackTab").then((m) => ({ default: m.FeedbackTab })));
 const FormsTab = lazy(() => import("./FormsTab").then((m) => ({ default: m.FormsTab })));
+const MapsTab = lazy(() => import("./MapsTab").then((m) => ({ default: m.MapsTab })));
 const IndicatorsTab = lazy(() =>
   import("./IndicatorsTab").then((m) => ({ default: m.IndicatorsTab })),
 );
@@ -257,6 +258,11 @@ export function ProjectPage() {
                 {tab === "forms" && (
                   <FeatureGate feature="forms">
                     <FormsTab orgId={orgId} projectId={projectId} />
+                  </FeatureGate>
+                )}
+                {tab === "maps" && (
+                  <FeatureGate feature="forms">
+                    <MapsTab orgId={orgId} project={p} />
                   </FeatureGate>
                 )}
                 {tab === "reports" && (

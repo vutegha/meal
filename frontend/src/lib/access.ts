@@ -155,6 +155,7 @@ export const PROJECT_TAB_ACCESS: Record<ProjectTab, Matrix> = {
     viewer: "read",
   },
   forms: { admin: "edit", project_manager: "edit", meal_officer: "edit", field_agent: "entry" },
+  maps: { admin: "edit", project_manager: "edit", meal_officer: "edit" },
   reports: {
     admin: "edit",
     project_manager: "edit",

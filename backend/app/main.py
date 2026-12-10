@@ -26,6 +26,7 @@ from app.api import (
     executions,
     forms,
     invoicing,
+    maps,
     messaging_admin,
     my_day,
     notifications,
@@ -150,6 +151,8 @@ api.include_router(executions.router)
 api.include_router(reports.router)
 api.include_router(accountability.router)
 api.include_router(periodic.router)
+api.include_router(maps.boundaries)
+api.include_router(maps.router)
 api.include_router(share_links.router)
 api.include_router(share_links.public_router)
 api.include_router(templates.router)

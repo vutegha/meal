@@ -2337,6 +2337,33 @@
         "title": "Body_import_xlsform_api_v1_orgs__org_id__projects__project_id__forms_import_xlsform_post",
         "type": "object"
       },
+      "Body_upload_boundaries_api_v1_orgs__org_id__map_boundaries_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "source": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "name"
+        ],
+        "title": "Body_upload_boundaries_api_v1_orgs__org_id__map_boundaries_post",
+        "type": "object"
+      },
       "Body_upload_document_api_v1_orgs__org_id__projects__project_id__documents_post": {
         "properties": {
           "file": {
@@ -2611,6 +2638,170 @@
           "file"
         ],
         "title": "Body_upload_reference_api_v1_orgs__org_id__tor_knowledge_upload_post",
+        "type": "object"
+      },
+      "BoundaryDetail": {
+        "properties": {
+          "bbox": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Bbox",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "feature_count": {
+            "title": "Feature Count",
+            "type": "integer"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/BoundaryFeature"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "source",
+          "feature_count",
+          "bbox",
+          "created_at",
+          "features"
+        ],
+        "title": "BoundaryDetail",
+        "type": "object"
+      },
+      "BoundaryFeature": {
+        "properties": {
+          "geometry": {
+            "additionalProperties": true,
+            "title": "Geometry",
+            "type": "object"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "geometry"
+        ],
+        "title": "BoundaryFeature",
+        "type": "object"
+      },
+      "BoundaryOut": {
+        "properties": {
+          "bbox": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Bbox",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "feature_count": {
+            "title": "Feature Count",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "source",
+          "feature_count",
+          "bbox",
+          "created_at"
+        ],
+        "title": "BoundaryOut",
+        "type": "object"
+      },
+      "BoundaryUpload": {
+        "properties": {
+          "bbox": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Bbox",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "feature_count": {
+            "title": "Feature Count",
+            "type": "integer"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "warnings": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "source",
+          "feature_count",
+          "bbox",
+          "created_at"
+        ],
+        "title": "BoundaryUpload",
         "type": "object"
       },
       "Breakdown": {
@@ -3102,6 +3293,24 @@
           "payment_instructions"
         ],
         "title": "Catalog",
+        "type": "object"
+      },
+      "CategoryCount": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "count"
+        ],
+        "title": "CategoryCount",
         "type": "object"
       },
       "ChannelConfig": {
@@ -6736,6 +6945,53 @@
           "answered"
         ],
         "title": "FieldSummary",
+        "type": "object"
+      },
+      "FilterField": {
+        "properties": {
+          "form_id": {
+            "format": "uuid",
+            "title": "Form Id",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "form_id",
+          "key"
+        ],
+        "title": "FilterField",
+        "type": "object"
+      },
+      "FilterOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Options",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "options"
+        ],
+        "title": "FilterOut",
         "type": "object"
       },
       "FormField-Input": {
@@ -10979,42 +11235,215 @@
         "title": "MailTestOut",
         "type": "object"
       },
-      "MapPoint": {
-        "description": "Lieu arrondi à environ 1 km : nombre d'exécutions ou de réponses, jamais de personnes.",
+      "MapConfig": {
         "properties": {
-          "count": {
-            "title": "Count",
+          "boundary_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Boundary Id"
+          },
+          "filters": {
+            "items": {
+              "$ref": "#/components/schemas/FilterField"
+            },
+            "maxItems": 4,
+            "title": "Filters",
+            "type": "array"
+          },
+          "min_count": {
+            "default": 1,
+            "maximum": 50.0,
+            "minimum": 1.0,
+            "title": "Min Count",
             "type": "integer"
           },
-          "kind": {
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/PointLayer"
+            },
+            "maxItems": 4,
+            "title": "Points",
+            "type": "array"
+          },
+          "precision": {
+            "default": "100m",
             "enum": [
-              "execution",
-              "response"
+              "100m",
+              "1km"
             ],
-            "title": "Kind",
+            "title": "Precision",
             "type": "string"
           },
-          "label": {
+          "zones": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ZoneLayer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "MapConfig",
+        "type": "object"
+      },
+      "MapIn": {
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/MapConfig"
+          },
+          "description": {
             "default": "",
-            "title": "Label",
+            "maxLength": 2000,
+            "title": "Description",
             "type": "string"
           },
-          "latitude": {
-            "title": "Latitude",
-            "type": "number"
-          },
-          "longitude": {
-            "title": "Longitude",
-            "type": "number"
+          "title": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Title",
+            "type": "string"
           }
         },
         "required": [
-          "latitude",
-          "longitude",
-          "kind",
-          "count"
+          "title",
+          "config"
         ],
-        "title": "MapPoint",
+        "title": "MapIn",
+        "type": "object"
+      },
+      "MapOut": {
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/MapConfig"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "config",
+          "id",
+          "created_at"
+        ],
+        "title": "MapOut",
+        "type": "object"
+      },
+      "MapRender": {
+        "properties": {
+          "boundary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BoundaryDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "breaks": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Breaks",
+            "type": "array"
+          },
+          "filters": {
+            "items": {
+              "$ref": "#/components/schemas/FilterOut"
+            },
+            "title": "Filters",
+            "type": "array"
+          },
+          "layers": {
+            "items": {
+              "$ref": "#/components/schemas/PointLayerOut"
+            },
+            "title": "Layers",
+            "type": "array"
+          },
+          "measure": {
+            "anyOf": [
+              {
+                "enum": [
+                  "count",
+                  "sum",
+                  "mean",
+                  "percent"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measure"
+          },
+          "responses": {
+            "title": "Responses",
+            "type": "integer"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "zone_title": {
+            "title": "Zone Title",
+            "type": "string"
+          },
+          "zones": {
+            "items": {
+              "$ref": "#/components/schemas/ZoneValue"
+            },
+            "title": "Zones",
+            "type": "array"
+          },
+          "zones_covered": {
+            "title": "Zones Covered",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "boundary",
+          "zones",
+          "zone_title",
+          "measure",
+          "unit",
+          "breaks",
+          "layers",
+          "filters",
+          "responses",
+          "zones_covered"
+        ],
+        "title": "MapRender",
         "type": "object"
       },
       "MeOut": {
@@ -12556,7 +12985,7 @@
           "points": {
             "default": [],
             "items": {
-              "$ref": "#/components/schemas/MapPoint"
+              "$ref": "#/components/schemas/app__schemas__dashboard__MapPoint"
             },
             "title": "Points",
             "type": "array"
@@ -14582,6 +15011,85 @@
         "title": "PlatformInvoicingOut",
         "type": "object"
       },
+      "PointLayer": {
+        "description": "Un point par réponse, coloré selon une question à choix.",
+        "properties": {
+          "category_key": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Key"
+          },
+          "form_id": {
+            "format": "uuid",
+            "title": "Form Id",
+            "type": "string"
+          },
+          "position_key": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position Key"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "form_id"
+        ],
+        "title": "PointLayer",
+        "type": "object"
+      },
+      "PointLayerOut": {
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryCount"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/app__schemas__map__MapPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "truncated": {
+            "default": false,
+            "title": "Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title",
+          "categories",
+          "points"
+        ],
+        "title": "PointLayerOut",
+        "type": "object"
+      },
       "PrivacySettings": {
         "description": "Réglages de protection des données de l'espace.",
         "properties": {
@@ -15824,6 +16332,70 @@
           "created"
         ],
         "title": "RemindersRun",
+        "type": "object"
+      },
+      "RenderFilters": {
+        "properties": {
+          "date_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date From"
+          },
+          "date_to": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date To"
+          },
+          "values": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "maxProperties": 4,
+            "title": "Values",
+            "type": "object"
+          },
+          "zones": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Zones",
+            "type": "array"
+          }
+        },
+        "title": "RenderFilters",
+        "type": "object"
+      },
+      "RenderIn": {
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/MapConfig"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/RenderFilters"
+          }
+        },
+        "required": [
+          "config"
+        ],
+        "title": "RenderIn",
         "type": "object"
       },
       "ReportOut": {
@@ -19399,6 +19971,241 @@
           }
         },
         "title": "WriteSectionIn",
+        "type": "object"
+      },
+      "ZoneLayer": {
+        "description": "Zones colorées par une valeur calculée sur les réponses d'un formulaire.",
+        "properties": {
+          "breaks": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 6,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Breaks"
+          },
+          "classes": {
+            "default": 5,
+            "maximum": 7.0,
+            "minimum": 2.0,
+            "title": "Classes",
+            "type": "integer"
+          },
+          "form_id": {
+            "format": "uuid",
+            "title": "Form Id",
+            "type": "string"
+          },
+          "join": {
+            "default": "position",
+            "enum": [
+              "position",
+              "field"
+            ],
+            "title": "Join",
+            "type": "string"
+          },
+          "join_key": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Join Key"
+          },
+          "measure": {
+            "default": "count",
+            "enum": [
+              "count",
+              "sum",
+              "mean",
+              "percent"
+            ],
+            "title": "Measure",
+            "type": "string"
+          },
+          "position_key": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position Key"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Title",
+            "type": "string"
+          },
+          "value_key": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Key"
+          },
+          "value_option": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Option"
+          }
+        },
+        "required": [
+          "form_id"
+        ],
+        "title": "ZoneLayer",
+        "type": "object"
+      },
+      "ZoneValue": {
+        "properties": {
+          "cls": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cls"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "hidden": {
+            "default": false,
+            "title": "Hidden",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "name",
+          "count",
+          "value"
+        ],
+        "title": "ZoneValue",
+        "type": "object"
+      },
+      "app__schemas__dashboard__MapPoint": {
+        "description": "Lieu arrondi à environ 1 km : nombre d'exécutions ou de réponses, jamais de personnes.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "execution",
+              "response"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "title": "Label",
+            "type": "string"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude",
+          "kind",
+          "count"
+        ],
+        "title": "MapPoint",
+        "type": "object"
+      },
+      "app__schemas__map__MapPoint": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "zone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone"
+          }
+        },
+        "required": [
+          "lat",
+          "lon",
+          "category",
+          "date"
+        ],
+        "title": "MapPoint",
         "type": "object"
       }
     },
@@ -26206,6 +27013,221 @@
         "summary": "Test Mail",
         "tags": [
           "organizations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/map-boundaries": {
+      "get": {
+        "operationId": "list_boundaries_api_v1_orgs__org_id__map_boundaries_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BoundaryOut"
+                  },
+                  "title": "Response List Boundaries Api V1 Orgs  Org Id  Map Boundaries Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Boundaries",
+        "tags": [
+          "cartes"
+        ]
+      },
+      "post": {
+        "operationId": "upload_boundaries_api_v1_orgs__org_id__map_boundaries_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_boundaries_api_v1_orgs__org_id__map_boundaries_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoundaryUpload"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload Boundaries",
+        "tags": [
+          "cartes"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/map-boundaries/{boundary_id}": {
+      "delete": {
+        "operationId": "delete_boundaries_api_v1_orgs__org_id__map_boundaries__boundary_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "boundary_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Boundary Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Boundaries",
+        "tags": [
+          "cartes"
+        ]
+      },
+      "get": {
+        "operationId": "get_boundaries_api_v1_orgs__org_id__map_boundaries__boundary_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "boundary_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Boundary Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoundaryDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Boundaries",
+        "tags": [
+          "cartes"
         ]
       }
     },
@@ -34468,6 +35490,339 @@
         "summary": "Get Logo",
         "tags": [
           "projets"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/maps": {
+      "get": {
+        "operationId": "list_maps_api_v1_orgs__org_id__projects__project_id__maps_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MapOut"
+                  },
+                  "title": "Response List Maps Api V1 Orgs  Org Id  Projects  Project Id  Maps Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Maps",
+        "tags": [
+          "cartes"
+        ]
+      },
+      "post": {
+        "operationId": "create_map_api_v1_orgs__org_id__projects__project_id__maps_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Map",
+        "tags": [
+          "cartes"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/maps/render": {
+      "post": {
+        "operationId": "render_map_api_v1_orgs__org_id__projects__project_id__maps_render_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenderIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapRender"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Render Map",
+        "tags": [
+          "cartes"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/maps/{map_id}": {
+      "delete": {
+        "operationId": "delete_map_api_v1_orgs__org_id__projects__project_id__maps__map_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "map_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Map Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Map",
+        "tags": [
+          "cartes"
+        ]
+      },
+      "put": {
+        "operationId": "update_map_api_v1_orgs__org_id__projects__project_id__maps__map_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "map_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Map Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Map",
+        "tags": [
+          "cartes"
         ]
       }
     },

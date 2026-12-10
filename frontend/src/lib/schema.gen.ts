@@ -2010,6 +2010,42 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/map-boundaries": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Boundaries */
+    get: operations["list_boundaries_api_v1_orgs__org_id__map_boundaries_get"];
+    put?: never;
+    /** Upload Boundaries */
+    post: operations["upload_boundaries_api_v1_orgs__org_id__map_boundaries_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/map-boundaries/{boundary_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Boundaries */
+    get: operations["get_boundaries_api_v1_orgs__org_id__map_boundaries__boundary_id__get"];
+    put?: never;
+    post?: never;
+    /** Delete Boundaries */
+    delete: operations["delete_boundaries_api_v1_orgs__org_id__map_boundaries__boundary_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/members": {
     parameters: {
       query?: never;
@@ -3634,6 +3670,59 @@ export interface paths {
     post?: never;
     /** Delete Logo */
     delete: operations["delete_logo_api_v1_orgs__org_id__projects__project_id__logos__logo_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/maps": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Maps */
+    get: operations["list_maps_api_v1_orgs__org_id__projects__project_id__maps_get"];
+    put?: never;
+    /** Create Map */
+    post: operations["create_map_api_v1_orgs__org_id__projects__project_id__maps_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/maps/render": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Render Map */
+    post: operations["render_map_api_v1_orgs__org_id__projects__project_id__maps_render_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/maps/{map_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Update Map */
+    put: operations["update_map_api_v1_orgs__org_id__projects__project_id__maps__map_id__put"];
+    post?: never;
+    /** Delete Map */
+    delete: operations["delete_map_api_v1_orgs__org_id__projects__project_id__maps__map_id__delete"];
     options?: never;
     head?: never;
     patch?: never;
@@ -5767,6 +5856,18 @@ export interface components {
       /** File */
       file: string;
     };
+    /** Body_upload_boundaries_api_v1_orgs__org_id__map_boundaries_post */
+    Body_upload_boundaries_api_v1_orgs__org_id__map_boundaries_post: {
+      /** File */
+      file: string;
+      /** Name */
+      name: string;
+      /**
+       * Source
+       * @default
+       */
+      source: string;
+    };
     /** Body_upload_document_api_v1_orgs__org_id__projects__project_id__documents_post */
     Body_upload_document_api_v1_orgs__org_id__projects__project_id__documents_post: {
       /** File */
@@ -5863,6 +5964,85 @@ export interface components {
        * @enum {string}
        */
       use_as: "context" | "model";
+    };
+    /** BoundaryDetail */
+    BoundaryDetail: {
+      /** Bbox */
+      bbox: number[];
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Feature Count */
+      feature_count: number;
+      /** Features */
+      features: components["schemas"]["BoundaryFeature"][];
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Source */
+      source: string;
+    };
+    /** BoundaryFeature */
+    BoundaryFeature: {
+      /** Geometry */
+      geometry: {
+        [key: string]: unknown;
+      };
+      /** Name */
+      name: string;
+    };
+    /** BoundaryOut */
+    BoundaryOut: {
+      /** Bbox */
+      bbox: number[];
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Feature Count */
+      feature_count: number;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Source */
+      source: string;
+    };
+    /** BoundaryUpload */
+    BoundaryUpload: {
+      /** Bbox */
+      bbox: number[];
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Feature Count */
+      feature_count: number;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Source */
+      source: string;
+      /**
+       * Warnings
+       * @default []
+       */
+      warnings: string[];
     };
     /**
      * Breakdown
@@ -6028,6 +6208,13 @@ export interface components {
       trial_days: number;
       /** Welcome Credits */
       welcome_credits: number;
+    };
+    /** CategoryCount */
+    CategoryCount: {
+      /** Count */
+      count: number;
+      /** Label */
+      label: string;
     };
     /** ChannelConfig */
     ChannelConfig: {
@@ -7403,6 +7590,25 @@ export interface components {
         | "note"
         | "photo"
         | "repeat";
+    };
+    /** FilterField */
+    FilterField: {
+      /**
+       * Form Id
+       * Format: uuid
+       */
+      form_id: string;
+      /** Key */
+      key: string;
+    };
+    /** FilterOut */
+    FilterOut: {
+      /** Id */
+      id: string;
+      /** Label */
+      label: string;
+      /** Options */
+      options: string[];
     };
     /** FormField */
     "FormField-Input": {
@@ -8889,27 +9095,80 @@ export interface components {
       /** To */
       to: string;
     };
-    /**
-     * MapPoint
-     * @description Lieu arrondi à environ 1 km : nombre d'exécutions ou de réponses, jamais de personnes.
-     */
-    MapPoint: {
-      /** Count */
-      count: number;
+    /** MapConfig */
+    MapConfig: {
+      /** Boundary Id */
+      boundary_id?: string | null;
+      /** Filters */
+      filters?: components["schemas"]["FilterField"][];
       /**
-       * Kind
+       * Min Count
+       * @default 1
+       */
+      min_count: number;
+      /** Points */
+      points?: components["schemas"]["PointLayer"][];
+      /**
+       * Precision
+       * @default 100m
        * @enum {string}
        */
-      kind: "execution" | "response";
+      precision: "100m" | "1km";
+      zones?: components["schemas"]["ZoneLayer"] | null;
+    };
+    /** MapIn */
+    MapIn: {
+      config: components["schemas"]["MapConfig"];
       /**
-       * Label
+       * Description
        * @default
        */
-      label: string;
-      /** Latitude */
-      latitude: number;
-      /** Longitude */
-      longitude: number;
+      description: string;
+      /** Title */
+      title: string;
+    };
+    /** MapOut */
+    MapOut: {
+      config: components["schemas"]["MapConfig"];
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Description
+       * @default
+       */
+      description: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Title */
+      title: string;
+    };
+    /** MapRender */
+    MapRender: {
+      boundary: components["schemas"]["BoundaryDetail"] | null;
+      /** Breaks */
+      breaks: number[];
+      /** Filters */
+      filters: components["schemas"]["FilterOut"][];
+      /** Layers */
+      layers: components["schemas"]["PointLayerOut"][];
+      /** Measure */
+      measure: ("count" | "sum" | "mean" | "percent") | null;
+      /** Responses */
+      responses: number;
+      /** Unit */
+      unit: string;
+      /** Zone Title */
+      zone_title: string;
+      /** Zones */
+      zones: components["schemas"]["ZoneValue"][];
+      /** Zones Covered */
+      zones_covered: number;
     };
     /** MeOut */
     MeOut: {
@@ -9517,7 +9776,7 @@ export interface components {
        * Points
        * @default []
        */
-      points: components["schemas"]["MapPoint"][];
+      points: components["schemas"]["app__schemas__dashboard__MapPoint"][];
       /** Projects */
       projects: number;
       /** Spending */
@@ -10337,6 +10596,40 @@ export interface components {
       issuer: components["schemas"]["InvoiceIssuer-Output"];
     };
     /**
+     * PointLayer
+     * @description Un point par réponse, coloré selon une question à choix.
+     */
+    PointLayer: {
+      /** Category Key */
+      category_key?: string | null;
+      /**
+       * Form Id
+       * Format: uuid
+       */
+      form_id: string;
+      /** Position Key */
+      position_key?: string | null;
+      /**
+       * Title
+       * @default
+       */
+      title: string;
+    };
+    /** PointLayerOut */
+    PointLayerOut: {
+      /** Categories */
+      categories: components["schemas"]["CategoryCount"][];
+      /** Points */
+      points: components["schemas"]["app__schemas__map__MapPoint"][];
+      /** Title */
+      title: string;
+      /**
+       * Truncated
+       * @default false
+       */
+      truncated: boolean;
+    };
+    /**
      * PrivacySettings
      * @description Réglages de protection des données de l'espace.
      */
@@ -10789,6 +11082,24 @@ export interface components {
     RemindersRun: {
       /** Created */
       created: number;
+    };
+    /** RenderFilters */
+    RenderFilters: {
+      /** Date From */
+      date_from?: string | null;
+      /** Date To */
+      date_to?: string | null;
+      /** Values */
+      values?: {
+        [key: string]: string[];
+      };
+      /** Zones */
+      zones?: string[];
+    };
+    /** RenderIn */
+    RenderIn: {
+      config: components["schemas"]["MapConfig"];
+      filters?: components["schemas"]["RenderFilters"];
     };
     /** ReportOut */
     ReportOut: {
@@ -12260,6 +12571,103 @@ export interface components {
        * @default
        */
       instructions: string;
+    };
+    /**
+     * ZoneLayer
+     * @description Zones colorées par une valeur calculée sur les réponses d'un formulaire.
+     */
+    ZoneLayer: {
+      /** Breaks */
+      breaks?: number[] | null;
+      /**
+       * Classes
+       * @default 5
+       */
+      classes: number;
+      /**
+       * Form Id
+       * Format: uuid
+       */
+      form_id: string;
+      /**
+       * Join
+       * @default position
+       * @enum {string}
+       */
+      join: "position" | "field";
+      /** Join Key */
+      join_key?: string | null;
+      /**
+       * Measure
+       * @default count
+       * @enum {string}
+       */
+      measure: "count" | "sum" | "mean" | "percent";
+      /** Position Key */
+      position_key?: string | null;
+      /**
+       * Title
+       * @default
+       */
+      title: string;
+      /** Value Key */
+      value_key?: string | null;
+      /** Value Option */
+      value_option?: string | null;
+    };
+    /** ZoneValue */
+    ZoneValue: {
+      /** Cls */
+      cls?: number | null;
+      /** Count */
+      count: number;
+      /**
+       * Hidden
+       * @default false
+       */
+      hidden: boolean;
+      /** Name */
+      name: string;
+      /** Value */
+      value: number | null;
+    };
+    /**
+     * MapPoint
+     * @description Lieu arrondi à environ 1 km : nombre d'exécutions ou de réponses, jamais de personnes.
+     */
+    app__schemas__dashboard__MapPoint: {
+      /** Count */
+      count: number;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "execution" | "response";
+      /**
+       * Label
+       * @default
+       */
+      label: string;
+      /** Latitude */
+      latitude: number;
+      /** Longitude */
+      longitude: number;
+    };
+    /** MapPoint */
+    app__schemas__map__MapPoint: {
+      /** Category */
+      category: string;
+      /**
+       * Date
+       * Format: date
+       */
+      date: string;
+      /** Lat */
+      lat: number;
+      /** Lon */
+      lon: number;
+      /** Zone */
+      zone?: string | null;
     };
   };
   responses: never;
@@ -16296,6 +16704,134 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["MailTestOut"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_boundaries_api_v1_orgs__org_id__map_boundaries_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BoundaryOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  upload_boundaries_api_v1_orgs__org_id__map_boundaries_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_upload_boundaries_api_v1_orgs__org_id__map_boundaries_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BoundaryUpload"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_boundaries_api_v1_orgs__org_id__map_boundaries__boundary_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        boundary_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BoundaryDetail"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_boundaries_api_v1_orgs__org_id__map_boundaries__boundary_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        boundary_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {
@@ -20401,6 +20937,178 @@ export interface operations {
         org_id: string;
         project_id: string;
         logo_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_maps_api_v1_orgs__org_id__projects__project_id__maps_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MapOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_map_api_v1_orgs__org_id__projects__project_id__maps_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MapIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MapOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  render_map_api_v1_orgs__org_id__projects__project_id__maps_render_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RenderIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MapRender"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_map_api_v1_orgs__org_id__projects__project_id__maps__map_id__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        map_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MapIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MapOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_map_api_v1_orgs__org_id__projects__project_id__maps__map_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        map_id: string;
       };
       cookie?: never;
     };
