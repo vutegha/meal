@@ -122,6 +122,10 @@ const VerifyEmailPage = lazyRouteComponent(
   () => import("@/features/auth/VerifyEmailPage"),
   "VerifyEmailPage",
 );
+const SharedProjectPage = lazyRouteComponent(
+  () => import("@/features/share/SharedProjectPage"),
+  "SharedProjectPage",
+);
 const ResetPasswordPage = lazyRouteComponent(
   () => import("@/features/auth/ResetPasswordPage"),
   "ResetPasswordPage",
@@ -293,6 +297,13 @@ const resetPasswordRoute = createRoute({
     token: typeof search.token === "string" ? search.token : undefined,
   }),
   component: ResetPasswordPage,
+});
+
+// Consultation d'un projet par un bailleur ou un partenaire, sans compte.
+const sharedProjectRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/partage/$token",
+  component: SharedProjectPage,
 });
 
 const registerRoute = createRoute({
@@ -635,6 +646,7 @@ const routeTree = rootRoute.addChildren([
   loginRoute,
   forgotPasswordRoute,
   resetPasswordRoute,
+  sharedProjectRoute,
   registerRoute,
   verifyEmailRoute,
   adminRoute,

@@ -49,6 +49,11 @@ liste des [sous-traitants](sous-traitants.md). En résumé :
   (pseudonymisée) : il est effacé avec l'activité ou en modifiant la liste.
 - **Carte des lieux** : positions arrondies à environ 1 km, nombre d'activités ou de réponses
   seulement, sans fond de carte externe (aucune position envoyée à un service tiers).
+- **Lien de consultation pour un bailleur** : lecture seule de l'ITT (nombres agrégés), des
+  rapports approuvés et, si coché, du budget ; aucune plainte, réponse, liste de présence ni
+  donnée d'équipe. Créé par un administrateur ou un chef de projet, limité dans le temps,
+  retirable, chaque consultation journalisée ; le rapport partagé doit lui-même respecter la
+  minimisation (photos floutées et consenties).
 - **Durées limitées** : retours clôturés anonymisés après `[36]` mois, SMS non rattachés effacés
   après 30 jours, journal des consultations après 365 jours, purge automatique chaque nuit.
 - **Information des personnes** : accusé de réception par SMS avec la phrase d'information et

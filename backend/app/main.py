@@ -39,6 +39,7 @@ from app.api import (
     projects,
     reports,
     services,
+    share_links,
     showcase,
     sms,
     tasks,
@@ -149,6 +150,8 @@ api.include_router(executions.router)
 api.include_router(reports.router)
 api.include_router(accountability.router)
 api.include_router(periodic.router)
+api.include_router(share_links.router)
+api.include_router(share_links.public_router)
 api.include_router(templates.router)
 api.include_router(forms.router)
 api.include_router(sms.router)

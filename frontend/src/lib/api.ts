@@ -2877,3 +2877,29 @@ export const tasksApi = {
   removeComment: (orgId: string, projectId: string, commentId: string) =>
     request<void>(`${project(orgId, projectId)}/comments/${commentId}`, { method: "DELETE" }),
 };
+
+// --- Liens de consultation pour bailleurs et partenaires ---------------------------------------
+
+export type ShareLink = components["schemas"]["ShareLinkOut"];
+export type ShareLinkCreated = components["schemas"]["ShareLinkCreated"];
+export type ShareLinkInput = components["schemas"]["ShareLinkCreate"];
+export type SharedView = components["schemas"]["SharedView"];
+
+export const shareLinksApi = {
+  list: (orgId: string, projectId: string) =>
+    request<ShareLink[]>(`${project(orgId, projectId)}/share-links`),
+  create: (orgId: string, projectId: string, body: ShareLinkInput) =>
+    request<ShareLinkCreated>(`${project(orgId, projectId)}/share-links`, json("POST", body)),
+  revoke: (orgId: string, projectId: string, linkId: string) =>
+    request<void>(`${project(orgId, projectId)}/share-links/${linkId}`, { method: "DELETE" }),
+};
+
+/** Consultation sans compte, par le jeton du lien. */
+export const sharedApi = {
+  view: (token: string, step: IttStep) =>
+    request<SharedView>(`/public/share/${encodeURIComponent(token)}?step=${step}`),
+  ittPath: (token: string, step: IttStep) =>
+    `/public/share/${encodeURIComponent(token)}/itt.xlsx?step=${step}`,
+  reportPath: (token: string, reportId: string) =>
+    `/public/share/${encodeURIComponent(token)}/reports/${reportId}.pdf`,
+};

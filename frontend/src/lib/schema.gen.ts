@@ -4023,6 +4023,41 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/share-links": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Links */
+    get: operations["list_links_api_v1_orgs__org_id__projects__project_id__share_links_get"];
+    put?: never;
+    /** Create Link */
+    post: operations["create_link_api_v1_orgs__org_id__projects__project_id__share_links_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/share-links/{link_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Revoke Link */
+    delete: operations["revoke_link_api_v1_orgs__org_id__projects__project_id__share_links__link_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/tasks": {
     parameters: {
       query?: never;
@@ -4685,6 +4720,57 @@ export interface paths {
     put?: never;
     /** Create Service Request */
     post: operations["create_service_request_api_v1_public_service_requests_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public/share/{token}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Shared View */
+    get: operations["shared_view_api_v1_public_share__token__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public/share/{token}/itt.xlsx": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Shared Itt */
+    get: operations["shared_itt_api_v1_public_share__token__itt_xlsx_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/public/share/{token}/reports/{report_id}.pdf": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Shared Report */
+    get: operations["shared_report_api_v1_public_share__token__reports__report_id__pdf_get"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -10902,6 +10988,151 @@ export interface components {
       rotated_at: string | null;
       /** User Agent */
       user_agent: string;
+    };
+    /** ShareLinkCreate */
+    ShareLinkCreate: {
+      /**
+       * Days
+       * @default 90
+       */
+      days: number;
+      /** Label */
+      label: string;
+      /**
+       * Show Budget
+       * @default false
+       */
+      show_budget: boolean;
+      /**
+       * Show Reports
+       * @default true
+       */
+      show_reports: boolean;
+    };
+    /** ShareLinkCreated */
+    ShareLinkCreated: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Label */
+      label: string;
+      /** Last Viewed At */
+      last_viewed_at: string | null;
+      /** Revoked At */
+      revoked_at: string | null;
+      /** Show Budget */
+      show_budget: boolean;
+      /** Show Reports */
+      show_reports: boolean;
+      /** Token */
+      token: string;
+      /** View Count */
+      view_count: number;
+    };
+    /** ShareLinkOut */
+    ShareLinkOut: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Label */
+      label: string;
+      /** Last Viewed At */
+      last_viewed_at: string | null;
+      /** Revoked At */
+      revoked_at: string | null;
+      /** Show Budget */
+      show_budget: boolean;
+      /** Show Reports */
+      show_reports: boolean;
+      /** View Count */
+      view_count: number;
+    };
+    /** SharedProject */
+    SharedProject: {
+      /** Code */
+      code: string;
+      /** Currency */
+      currency: string;
+      /** Description */
+      description: string;
+      /** Donor */
+      donor: string;
+      /** End Date */
+      end_date: string | null;
+      /** Language */
+      language: string;
+      /** Organization */
+      organization: string;
+      /** Start Date */
+      start_date: string | null;
+      /** Title */
+      title: string;
+      /** Zones */
+      zones: string[];
+    };
+    /** SharedReport */
+    SharedReport: {
+      /** Approved At */
+      approved_at: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      kind: components["schemas"]["PeriodicKind"];
+      /**
+       * Period End
+       * Format: date
+       */
+      period_end: string;
+      /**
+       * Period Start
+       * Format: date
+       */
+      period_start: string;
+      /** Sent At */
+      sent_at: string | null;
+      /** Title */
+      title: string;
+    };
+    /** SharedView */
+    SharedView: {
+      budget: components["schemas"]["BudgetSummary"] | null;
+      /**
+       * Expires At
+       * Format: date-time
+       */
+      expires_at: string;
+      itt: components["schemas"]["IttOut"];
+      /** Label */
+      label: string;
+      project: components["schemas"]["SharedProject"];
+      /** Reports */
+      reports: components["schemas"]["SharedReport"][] | null;
     };
     /** ShowcaseAdminOut */
     ShowcaseAdminOut: {
@@ -20935,6 +21166,105 @@ export interface operations {
       };
     };
   };
+  list_links_api_v1_orgs__org_id__projects__project_id__share_links_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ShareLinkOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_link_api_v1_orgs__org_id__projects__project_id__share_links_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ShareLinkCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ShareLinkCreated"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  revoke_link_api_v1_orgs__org_id__projects__project_id__share_links__link_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        link_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   list_tasks_api_v1_orgs__org_id__projects__project_id__tasks_get: {
     parameters: {
       query?: never;
@@ -22492,6 +22822,100 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["ServiceRequestCreated"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  shared_view_api_v1_public_share__token__get: {
+    parameters: {
+      query?: {
+        step?: "month" | "quarter" | "year";
+      };
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SharedView"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  shared_itt_api_v1_public_share__token__itt_xlsx_get: {
+    parameters: {
+      query?: {
+        step?: "month" | "quarter" | "year";
+      };
+      header?: never;
+      path: {
+        token: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  shared_report_api_v1_public_share__token__reports__report_id__pdf_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        token: string;
+        report_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

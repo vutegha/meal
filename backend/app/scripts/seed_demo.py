@@ -839,22 +839,27 @@ class Builder:
                         continue
                     value = round(base + (target - base) * share * factor, 1)
                 women = round(value * 0.58)
-                self.session.add(
-                    IndicatorValue(
-                        organization_id=self.org.id,
-                        indicator_id=indicator.id,
-                        period_start=first,
-                        period_end=last,
-                        value=Decimal(str(value)),
-                        disaggregation=(
-                            {"sexe": {"F": women, "M": round(value) - women}}
-                            if indicator.aggregation == Aggregation.SUM
-                            else {}
-                        ),
-                        source=indicator.source_of_verification,
-                        recorded_by=self.meal.id,
+                # Total, puis sa ventilation par sexe (une ligne par catégorie), comme la saisie
+                # « Saisir une valeur » : seules les valeurs totales comptent pour l'atteinte.
+                parts: list[tuple[dict[str, str], Decimal]] = [({}, Decimal(str(value)))]
+                if indicator.aggregation == Aggregation.SUM:
+                    parts += [
+                        ({"sexe": "Femmes"}, Decimal(women)),
+                        ({"sexe": "Hommes"}, Decimal(round(value) - women)),
+                    ]
+                for disaggregation, amount in parts:
+                    self.session.add(
+                        IndicatorValue(
+                            organization_id=self.org.id,
+                            indicator_id=indicator.id,
+                            period_start=first,
+                            period_end=last,
+                            value=amount,
+                            disaggregation=disaggregation,
+                            source=indicator.source_of_verification,
+                            recorded_by=self.meal.id,
+                        )
                     )
-                )
 
     async def _expenses(self) -> None:
         number = 0

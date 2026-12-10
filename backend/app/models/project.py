@@ -157,6 +157,30 @@ class ProjectLogo(IdMixin, TimestampMixin, Base):
     image: Mapped[bytes] = mapped_column(LargeBinary, deferred=True)
 
 
+class ProjectShareLink(IdMixin, TimestampMixin, Base):
+    """Lien de consultation d'un projet pour un bailleur ou un partenaire, sans compte : ITT,
+    rapports approuvés et, si coché, budget. Seule l'empreinte du jeton est gardée ; le lien
+    expire et peut être révoqué. Chaque consultation est inscrite au journal."""
+
+    __tablename__ = "project_share_links"
+
+    organization_id: Mapped[UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), index=True
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        ForeignKey("projects.id", ondelete="CASCADE"), index=True
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    label: Mapped[str] = mapped_column(String(200))
+    show_budget: Mapped[bool] = mapped_column(default=False)
+    show_reports: Mapped[bool] = mapped_column(default=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_by: Mapped[UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    last_viewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    view_count: Mapped[int] = mapped_column(default=0)
+
+
 class ProjectMember(IdMixin, TimestampMixin, Base):
     """Équipe d'un projet : les membres de l'organisation qui y travaillent. Sans équipe
     définie, tous les membres comptent."""
