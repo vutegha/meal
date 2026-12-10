@@ -449,6 +449,15 @@ export const fr = {
     audit: "Journal d'audit",
     noAudit: "Aucune activité enregistrée.",
   },
+  exports: {
+    fiveW: "Tableau 5W (clusters)",
+    iati: "Export IATI",
+    orgRef: "Identifiant IATI de l'organisation",
+    orgRefHint:
+      "Celui déclaré au registre IATI (préfixe trouvé sur org-id.guide, puis numéro d'enregistrement).",
+    download: "Télécharger le fichier IATI",
+    help: "5W : qui, quoi, où, quand et pour qui, une ligne par activité, lieu et mois (effectifs additionnés, positions à environ 1 km), au format attendu par les clusters et OCHA. IATI : projets, budget, dépenses mensuelles et résultats au format IATI 2.03, à publier sur le registre IATI ou à remettre au bailleur. Le 5W suit l'année et le projet choisis, l'IATI le projet choisi.",
+  },
   library: {
     title: "Bibliothèque d'indicateurs",
     help: "Indicateurs standards (Sphère, ODD, Norme humanitaire fondamentale, clusters, PAM) et ceux de votre organisation. Le code commun est gardé : le tableau de bord du portefeuille additionne les projets qui suivent le même indicateur.",

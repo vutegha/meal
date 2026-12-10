@@ -3,7 +3,7 @@ import { useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Button, Card, ErrorText, Select, PageHeader } from "@/components/ui";
+import { Button, Card, ErrorText, Field, Select, PageHeader } from "@/components/ui";
 import { Kpi } from "@/features/projects/DashboardTab";
 import {
   BENEFICIARIES,
@@ -134,6 +134,21 @@ export function OrgDashboardPage() {
   const exportFile = useMutation({
     mutationFn: () => download(dashboardApi.exportPath(orgId, filters), "tableau-de-bord.xlsx"),
   });
+  const refKey = `trasseo.iatiRef.${orgId}`;
+  const [iatiOpen, setIatiOpen] = useState(false);
+  const [iatiRef, setIatiRef] = useState(() => localStorage.getItem(refKey) ?? "");
+  const fiveW = useMutation({
+    mutationFn: () => download(dashboardApi.fiveWPath(orgId, filters), "5W.xlsx"),
+  });
+  const iati = useMutation({
+    mutationFn: () => {
+      localStorage.setItem(refKey, iatiRef.trim());
+      return download(
+        dashboardApi.iatiPath(orgId, iatiRef.trim(), filters.project_id),
+        "iati-activites.xml",
+      );
+    },
+  });
   const set = (key: keyof DashboardFilters) => (e: { target: { value: string } }) =>
     setFilters((f) => ({ ...f, [key]: e.target.value || undefined }));
   const monthName = (month: number) =>
@@ -222,8 +237,38 @@ export function OrgDashboardPage() {
           <Button variant="outline" onClick={() => window.print()}>
             {t("portfolio.print")}
           </Button>
+          <Button variant="outline" onClick={() => fiveW.mutate()} disabled={fiveW.isPending}>
+            ⬇ {t("exports.fiveW")}
+          </Button>
+          <Button variant="outline" onClick={() => setIatiOpen((open) => !open)}>
+            ⬇ {t("exports.iati")}
+          </Button>
         </div>
-        <ErrorText error={dashboard.error ?? exportFile.error} />
+        {iatiOpen && (
+          <form
+            className="mt-3 flex flex-wrap items-end gap-3 print:hidden"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (iatiRef.trim()) iati.mutate();
+            }}
+          >
+            <div className="w-72">
+              <Field
+                label={t("exports.orgRef")}
+                hint={t("exports.orgRefHint")}
+                value={iatiRef}
+                placeholder="CD-RCCM-20-B-00343"
+                pattern="[A-Za-z0-9][A-Za-z0-9._\-]{2,59}"
+                onChange={(e) => setIatiRef(e.target.value)}
+              />
+            </div>
+            <Button type="submit" disabled={!iatiRef.trim() || iati.isPending}>
+              {t("exports.download")}
+            </Button>
+          </form>
+        )}
+        <p className="mt-2 text-xs text-slate-500 print:hidden">{t("exports.help")}</p>
+        <ErrorText error={dashboard.error ?? exportFile.error ?? fiveW.error ?? iati.error} />
       </Card>
 
       {!data ? (

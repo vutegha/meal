@@ -435,6 +435,15 @@ export const en: Messages = {
     audit: "Audit log",
     noAudit: "No activity recorded.",
   },
+  exports: {
+    fiveW: "5W table (clusters)",
+    iati: "IATI export",
+    orgRef: "Organisation IATI identifier",
+    orgRefHint:
+      "The one declared on the IATI Registry (prefix from org-id.guide, then registration number).",
+    download: "Download the IATI file",
+    help: "5W: who, what, where, when and for whom, one row per activity, location and month (people added up, positions to about 1 km), in the format clusters and OCHA expect. IATI: projects, budget, monthly spending and results in IATI 2.03, to publish on the IATI Registry or hand to the donor. The 5W follows the selected year and project, IATI the selected project.",
+  },
   library: {
     title: "Indicator library",
     help: "Standard indicators (Sphere, SDGs, Core Humanitarian Standard, clusters, WFP) and your organisation's own. The common code is kept: the portfolio dashboard adds up projects that track the same indicator.",
