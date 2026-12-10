@@ -16,6 +16,7 @@ import {
   type FieldType,
   type FormField,
   type FormInput,
+  type FormLanguage,
   type FormStatus,
   type GeoPoint,
   koboApi,
@@ -30,12 +31,15 @@ import {
   type Draft,
   emptyDraft,
   emptyEntry,
+  FORM_LANGUAGES,
   formatAnswer,
+  formLanguages,
   isPhotoDraft,
   isRepeatDraft,
   isVisible,
   missingRequired,
   type PhotoDraft,
+  shownText,
   toAnswers,
   withKeys,
   withOptions,
@@ -54,6 +58,7 @@ import { move } from "@/lib/templates";
 import { useOnline } from "@/lib/useOnline";
 
 import { FormPhotoThumb } from "./FormPhotoThumb";
+import { FormTranslations } from "./FormTranslations";
 import { useInvalidateProject } from "./useInvalidateProject";
 import { formsApi } from "@/lib/formsApi";
 
@@ -550,26 +555,30 @@ function AnswerInput({
   value,
   onChange,
   scope = "",
+  lang = null,
 }: {
   field: FormField;
   value: Draft;
   onChange: (value: Draft) => void;
   // Préfixe des boutons radio : chaque entrée d'un groupe répété a les siens.
   scope?: string;
+  // Langue du questionnaire choisie par l'enquêteur (null = langue d'origine).
+  lang?: FormLanguage | null;
 }) {
   const { t } = useTranslation();
+  const shown = shownText(field, lang);
   const legend = (
     <>
-      {field.label}
+      {shown.label}
       {field.required && <span className="text-red-700"> *</span>}
     </>
   );
-  const hint = field.hint && <p className="text-xs font-normal text-slate-500">{field.hint}</p>;
+  const hint = shown.hint && <p className="text-xs font-normal text-slate-500">{shown.hint}</p>;
   if (field.type === "note")
     return (
       <div className="rounded-md border-l-4 border-brand-300 bg-brand-50 px-3 py-2 text-sm">
-        <p className="font-medium">{field.label}</p>
-        {field.hint && <p className="whitespace-pre-line text-slate-600">{field.hint}</p>}
+        <p className="font-medium">{shown.label}</p>
+        {shown.hint && <p className="whitespace-pre-line text-slate-600">{shown.hint}</p>}
       </div>
     );
   if (field.type === "photo")
@@ -600,7 +609,7 @@ function AnswerInput({
             >
               <div className="flex items-center justify-between">
                 <p className="text-xs font-semibold text-slate-600">
-                  {field.label} · {t("forms.entry", { n: index + 1 })}
+                  {shown.label} · {t("forms.entry", { n: index + 1 })}
                 </p>
                 <button
                   type="button"
@@ -616,6 +625,7 @@ function AnswerInput({
                   <AnswerInput
                     key={f.key}
                     field={f}
+                    lang={lang}
                     scope={`${field.key}.${index}.`}
                     value={entry[f.key]}
                     onChange={(v) =>
@@ -632,7 +642,7 @@ function AnswerInput({
             variant="outline"
             onClick={() => setEntries([...entries, emptyEntry(field)])}
           >
-            + {t("forms.addEntry", { label: field.label })}
+            + {t("forms.addEntry", { label: shown.label })}
           </Button>
         )}
       </fieldset>
@@ -682,7 +692,7 @@ function AnswerInput({
             [t("forms.yes"), true],
             [t("forms.no"), false],
           ]
-        : field.options.map((o) => [o, o]);
+        : field.options.map((o, index) => [shown.option(index), o]);
     const multiple = field.type === "multiselect";
     const selected = (choice: Draft) =>
       multiple ? (value as string[]).includes(choice as string) : value === choice;
@@ -823,7 +833,7 @@ function FillForm({
   form: CollectionForm;
   onDone: (result: "sent" | "queued" | null) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const initial = () => Object.fromEntries(form.fields.map((f) => [f.key, emptyDraft(f)]));
   const [drafts, setDrafts] = useState<Record<string, Draft>>(initial);
@@ -831,6 +841,12 @@ function FillForm({
   const [position, setPosition] = useState<{ latitude: number; longitude: number } | null>(null);
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState("");
+  // Questionnaire multilingue : la langue de l'interface si le formulaire y est traduit.
+  const languages = formLanguages(form.fields);
+  const [lang, setLang] = useState<FormLanguage | null>(() => {
+    const ui = i18n.language as FormLanguage;
+    return languages.includes(ui) ? ui : null;
+  });
   const locate = () => {
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
@@ -886,6 +902,23 @@ function FillForm({
 
   return (
     <form onSubmit={submit} className="space-y-4" aria-label={form.title}>
+      {languages.length > 0 && (
+        <label className="flex flex-wrap items-center gap-2 text-sm text-slate-700">
+          {t("forms.translations.fillIn")}
+          <select
+            className="rounded-md border border-slate-300 px-2 py-1 text-sm"
+            value={lang ?? ""}
+            onChange={(e) => setLang((e.target.value || null) as FormLanguage | null)}
+          >
+            <option value="">{t("forms.translations.original")}</option>
+            {FORM_LANGUAGES.filter((l) => languages.includes(l.code)).map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {form.description && (
         <p className="text-sm whitespace-pre-line text-slate-600">{form.description}</p>
       )}
@@ -895,6 +928,7 @@ function FillForm({
           <AnswerInput
             key={field.key}
             field={field}
+            lang={lang}
             value={drafts[field.key]}
             onChange={(value) => setDrafts({ ...drafts, [field.key]: value })}
           />
@@ -1278,7 +1312,7 @@ function FormView({
   const invalidate = useInvalidateProject(orgId, projectId);
   const form = useQuery(formQuery(orgId, projectId, formId));
   const summary = useQuery({ ...formSummaryQuery(orgId, projectId, formId), enabled: canPlan });
-  const [mode, setMode] = useState<"view" | "edit" | "fill">("view");
+  const [mode, setMode] = useState<"view" | "edit" | "fill" | "translate">("view");
   const [saved, setSaved] = useState<"sent" | "queued" | null>(null);
   const setStatus = useMutation({
     mutationFn: (status: FormStatus) => formsApi.update(orgId, projectId, formId, { status }),
@@ -1399,6 +1433,11 @@ function FormView({
                 {t("report.edit")}
               </Button>
             )}
+            {canPlan && (
+              <Button variant="ghost" onClick={() => setMode("translate")}>
+                🌐 {t("forms.translations.button")}
+              </Button>
+            )}
             {canPlan && f.submissions > 0 && (
               <Button
                 variant="ghost"
@@ -1437,6 +1476,16 @@ function FormView({
       {mode === "edit" && (
         <Card title={t("forms.editTitle")}>
           <FormBuilder
+            orgId={orgId}
+            projectId={projectId}
+            form={f}
+            onDone={() => setMode("view")}
+          />
+        </Card>
+      )}
+      {mode === "translate" && (
+        <Card title={t("forms.translations.title")}>
+          <FormTranslations
             orgId={orgId}
             projectId={projectId}
             form={f}

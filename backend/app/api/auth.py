@@ -98,7 +98,9 @@ async def register(body: RegisterIn, request: Request, session: SessionDep) -> R
         email=email,
         full_name=body.full_name,
         password_hash=hash_password(body.password),
-        language=language,
+        # Langue de l'interface telle que choisie (swahili compris) ; e-mails et espace dans la
+        # langue la plus proche que le serveur connaît.
+        language=body.language or language,
     )
     must_verify = verification.required()
     session.add(user)

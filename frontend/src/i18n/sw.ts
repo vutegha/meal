@@ -1,0 +1,148 @@
+import type { PartialMessages } from "./partial";
+
+/**
+ * Kiswahili : écrans des agents de terrain (connexion, Ma journée, Mes saisies, saisie des
+ * formulaires). Le reste de l'interface s'affiche en français. À faire relire par un locuteur.
+ */
+export const sw: PartialMessages = {
+  errors: {
+    invalid: "Baadhi ya taarifa si sahihi: kagua fomu.",
+    invalidField: "Kagua sehemu « {{field}} ».",
+    unauthorized: "Muda wako wa kuingia umeisha: ingia tena.",
+    forbidden: "Huna ruhusa ya kufanya kitendo hiki.",
+    notFound: "Kipengele hakipatikani: huenda kimefutwa.",
+    tooLarge: "Faili ni kubwa mno.",
+    tooMany: "Majaribio mengi mno: jaribu tena baada ya dakika chache.",
+    server: "Huduma haijibu kwa sasa: jaribu tena baada ya muda mfupi.",
+  },
+  notFound: {
+    title: "Ukurasa haupatikani",
+    text: "Anwani hii hailingani na ukurasa wowote wa Trasséo. Huenda kiungo ni cha zamani au kimenakiliwa vibaya.",
+    home: "Rudi mwanzo",
+  },
+  common: {
+    email: "Barua pepe",
+    password: "Nenosiri",
+    fullName: "Jina kamili",
+    save: "Hifadhi",
+    cancel: "Ghairi",
+    remove: "Ondoa",
+    loading: "Inapakia…",
+    logout: "Toka",
+    error: "Hitilafu imetokea. Jaribu tena.",
+    pageRange: "{{from}}–{{to}} kati ya {{total}}",
+    previous: "Iliyotangulia",
+    next: "Inayofuata",
+    search: "Tafuta",
+  },
+  language: {
+    label: "Lugha",
+    title: "Lugha",
+    intro:
+      "Lugha ya skrini, inayokumbukwa kwenye vifaa vyako vyote. Skrini za kazi ya uwandani ziko kwa Kiswahili; sehemu nyingine zinaonekana kwa Kifaransa. Barua pepe na nyaraka zinatumwa kwa Kifaransa.",
+  },
+  auth: {
+    loginTitle: "Kuingia",
+    loginSubmit: "Ingia",
+    forgotLink: "Umesahau nenosiri?",
+    forgotTitle: "Umesahau nenosiri",
+    forgotIntro:
+      "Andika barua pepe yako: ikiwa inalingana na akaunti, utapokea kiungo. Bila barua pepe, omba kiungo kwa msimamizi wa shirika lako.",
+    forgotSubmit: "Pokea kiungo",
+    forgotSent:
+      "Ikiwa barua pepe hii inalingana na akaunti, kiungo kimetumwa. Kinafanya kazi kwa saa 24. Usipopokea, omba kiungo kwa msimamizi wa shirika lako.",
+    backToLogin: "Rudi kwenye kuingia",
+    resetTitle: "Chagua nenosiri jipya",
+    resetSubmit: "Hifadhi na uingie",
+    resetGoToLogin: "Nenda kwenye kuingia",
+    secondStep: "Uthibitisho wa hatua mbili",
+    otpCode: "Msimbo wa uthibitisho",
+    otpHint: "Tarakimu 6 zinazoonyeshwa na programu yako ya uthibitisho, au msimbo wa akiba.",
+    or: "au",
+    passkeyLogin: "Tumia ufunguo wa kuingia",
+    noAccount: "Bado huna akaunti?",
+    createAccount: "Fungua akaunti",
+    logoutPending_one:
+      "Ingizo {{count}} bado halijatumwa. Litafutwa kwenye simu hii ukitoka. Utoke hata hivyo?",
+    logoutPending_other:
+      "Maingizo {{count}} bado hayajatumwa. Yatafutwa kwenye simu hii ukitoka. Utoke hata hivyo?",
+  },
+  nav: {
+    settings: "Mipangilio",
+    myDay: "Siku yangu",
+    fieldHome: "Maingizo yangu",
+    main: "Menyu kuu",
+    bottom: "Ufikiaji wa haraka",
+    groups: { work: "Kazi yangu" },
+    projects: "Miradi",
+  },
+  topbar: { myProfile: "Wasifu wangu", account: "Akaunti yangu", userMenu: "Menyu ya akaunti" },
+  offline: { badge: "Nje ya mtandao" },
+  myDay: {
+    title: "Habari {{name}}",
+    intro_one: "Trasséo inakupendekezea kitendo kimoja cha kusonga mbele leo.",
+    intro_other: "Trasséo inakupendekezea vitendo {{count}} vya kusonga mbele leo.",
+    introEmpty: "Hapa, kila siku, Trasséo inakupendekezea kinachohitaji umakini wako.",
+    empty:
+      "Hakuna haraka: hakuna shughuli, thamani au maoni yanayokusubiri. Mapendekezo yanaonekana shughuli uliyokabidhiwa inapokaribia au inapochelewa.",
+    toFieldHome: "Fanya ingizo",
+    open: "Fungua",
+    snooze: "Ahirisha kwa wiki moja",
+    summary: { overdue: "Imechelewa", today: "Leo", soon: "Hivi karibuni" },
+    groups: {
+      overdue_one: "Imechelewa ({{count}})",
+      overdue_other: "Zimechelewa ({{count}})",
+      today_one: "Leo ({{count}})",
+      today_other: "Leo ({{count}})",
+      soon_one: "Hivi karibuni ({{count}})",
+      soon_other: "Hivi karibuni ({{count}})",
+    },
+    quick: {
+      activity_start: "Anza",
+      activity_finish: "Weka imekamilika",
+      activity_overdue: "Weka imekamilika",
+    },
+  },
+  fieldHome: {
+    eyebrow: "Maingizo yangu",
+    title: "Habari {{name}}",
+    intro:
+      "Chagua mradi kisha unachotaka kuingiza. Bila mtandao, maingizo yako yanabaki kwenye simu na yanatumwa yenyewe mtandao unaporudi.",
+    allSent: "Yote yametumwa",
+    pendingUnknown: "Foleni ya kutuma haipatikani kwenye kifaa hiki",
+    pendingOnline_one: "Ingizo {{count}} linatumwa",
+    pendingOnline_other: "Maingizo {{count}} yanatumwa",
+    pendingOffline_one: "Ingizo {{count}} linasubiri mtandao",
+    pendingOffline_other: "Maingizo {{count}} yanasubiri mtandao",
+    noProject: "Hakuna mradi unaoendelea kwa sasa.",
+    shortcuts: {
+      execution: "Utekelezaji na matumizi",
+      forms: "Fomu",
+      indicators: "Thamani za viashiria",
+      feedback: "Sajili lalamiko",
+    },
+  },
+  forms: {
+    fill: "Ingiza jibu",
+    back: "Fomu zote",
+    entry: "Kipengele {{n}}",
+    addEntry: "Ongeza: {{label}}",
+    capturePosition: "Chukua mahali",
+    yes: "Ndiyo",
+    no: "Hapana",
+    photoReplace: "Badilisha picha",
+    photoTake: "Piga au chagua picha",
+    photoConsent: "Watu wanaoonekana kwenye picha wamekubali",
+    send: "Hifadhi jibu",
+    sent: "Jibu limehifadhiwa na kutumwa.",
+    requiredMissing: "« {{label}} »: jibu ni la lazima",
+    translations: { fillIn: "Lugha ya dodoso", original: "Lugha ya asili" },
+  },
+  execution: {
+    location: "Mahali",
+    locating: "Inatafuta mahali…",
+    usePosition: "Tumia mahali nilipo",
+    noPosition: "Mahali hapapatikani: ruhusu utambuzi wa mahali au andika mahali.",
+    queued: "Imehifadhiwa kwenye kifaa hiki: itatumwa mtandao ukirudi.",
+  },
+};

@@ -145,6 +145,12 @@ async def test_language_preference(client: AsyncClient) -> None:
     assert r.status_code == 200 and r.json()["language"] == "en"
     r = await client.patch("/api/v1/auth/me", json={"language": "de"}, headers=ctx["headers"])
     assert r.status_code == 422
+    # C11 : swahili, lingala, portugais pour l'interface ; le serveur répond en français
+    # (swahili, lingala) ou en anglais (portugais).
+    r = await client.patch("/api/v1/auth/me", json={"language": "sw"}, headers=ctx["headers"])
+    assert r.status_code == 200 and r.json()["language"] == "sw"
+    assert from_accept_language("sw-CD") == "fr" and from_accept_language("pt-AO") == "en"
+    assert tr("Projet", "pt") == EN["Projet"] and tr("Projet", "ln") == "Projet"
     r = await client.patch("/api/v1/auth/me", json={"language": None}, headers=ctx["headers"])
     assert r.json()["language"] is None
 

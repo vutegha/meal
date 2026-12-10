@@ -1,4 +1,4 @@
-import type { AnswerValue, Condition, FieldType, FormField, GeoPoint } from "./api";
+import type { AnswerValue, Condition, FieldType, FormField, FormLanguage, GeoPoint } from "./api";
 import { sectionKey } from "./templates";
 
 /** Photo prise pour une question « photo », gardée sur l'appareil jusqu'à l'envoi. */
@@ -207,4 +207,36 @@ function holds(condition: Condition, answer: AnswerValue | undefined): boolean {
 /** La question s'affiche-t-elle, vu les réponses déjà données ? */
 export function isVisible(field: FormField, answers: Record<string, AnswerValue>): boolean {
   return (field.show_if ?? []).every((c) => holds(c, answers[c.key]));
+}
+
+/** Langues proposées pour traduire un questionnaire, avec leur nom dans leur langue. */
+export const FORM_LANGUAGES: { code: FormLanguage; name: string }[] = [
+  { code: "fr", name: "Français" },
+  { code: "en", name: "English" },
+  { code: "sw", name: "Kiswahili" },
+  { code: "ln", name: "Lingála" },
+  { code: "pt", name: "Português" },
+];
+
+/** Langues dans lesquelles au moins une question du formulaire est traduite. */
+export function formLanguages(fields: FormField[]): FormLanguage[] {
+  const found = new Set<FormLanguage>();
+  const visit = (list: FormField[]) =>
+    list.forEach((f) => {
+      Object.keys(f.translations ?? {}).forEach((l) => found.add(l as FormLanguage));
+      visit(f.fields ?? []);
+    });
+  visit(fields);
+  return FORM_LANGUAGES.map((l) => l.code).filter((code) => found.has(code));
+}
+
+/** Ce qui est affiché à l'enquêteur dans la langue choisie, avec repli sur l'original. Les
+ * valeurs enregistrées restent les choix d'origine. */
+export function shownText(field: FormField, lang: FormLanguage | null) {
+  const tr = lang ? field.translations?.[lang] : undefined;
+  return {
+    label: tr?.label || field.label,
+    hint: tr?.hint || field.hint,
+    option: (index: number) => tr?.options?.[index] || field.options[index],
+  };
 }

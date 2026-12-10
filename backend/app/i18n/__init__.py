@@ -26,6 +26,11 @@ from app.i18n.en import EN
 
 LANGUAGES = ("fr", "en")
 DEFAULT_LANGUAGE = "fr"
+# Langues de l'interface en plus du français et de l'anglais (agents de terrain, saisie) : les
+# textes produits par le serveur (e-mails, documents, erreurs) passent dans la langue la plus
+# proche que le serveur connaît.
+UI_LANGUAGES = ("fr", "en", "sw", "ln", "pt")
+SERVER_FALLBACK = {"sw": "fr", "ln": "fr", "pt": "en"}
 
 _current: ContextVar[str] = ContextVar("language", default=DEFAULT_LANGUAGE)
 
@@ -35,6 +40,7 @@ def normalize(value: str | None) -> str | None:
     if not value:
         return None
     code = value.strip().lower().replace("_", "-").split("-")[0]
+    code = SERVER_FALLBACK.get(code, code)
     return code if code in LANGUAGES else None
 
 

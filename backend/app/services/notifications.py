@@ -24,7 +24,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.i18n import tr
+from app.i18n import normalize, tr
 from app.models import (
     FeedbackEntry,
     Indicator,
@@ -1061,7 +1061,7 @@ async def _email(
     digest: bool,
     profile: mailer.Profile | None,
 ) -> bool:
-    language = user.language or org.default_language or "fr"
+    language = normalize(user.language) or org.default_language or "fr"
     app = get_settings().app_name
     lines = "\n".join(f"- {render(n.kind, n.data, language)}" for n in items)
     if digest:
@@ -1144,7 +1144,7 @@ async def send_alert_emails(session: AsyncSession) -> int:
 async def _alert_by_phone(
     session: AsyncSession, user: User, org: Organization, items: list[Notification]
 ) -> str | None:
-    language = user.language or org.default_language or "fr"
+    language = normalize(user.language) or org.default_language or "fr"
     text = render(items[0].kind, items[0].data, language)
     if len(items) > 1:
         text += tr(" (+{count} autres alertes)", language, count=len(items) - 1)

@@ -9,12 +9,12 @@ import io
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, cast
 
 from openpyxl import load_workbook
 from pydantic import ValidationError
 
-from app.schemas.form import Condition, FormField, FormIn
+from app.schemas.form import Condition, FieldTranslation, FormField, FormIn, FormLanguage
 from app.services.form_generation import field_key
 
 MAX_FIELDS = 100
@@ -56,6 +56,14 @@ MEDIA = {"audio", "video", "file", "barcode", "signature"}
 PHOTOS = {"image", "photo"}
 YES = {"yes", "true", "1", "oui", "true()"}
 LABEL_LANGS = ("french", "français", "francais", "fr")
+# Colonnes « label::Langue » reprises comme traductions de la question.
+LANG_CODES = {
+    "fr": ("french", "français", "francais", "fr"),
+    "en": ("english", "anglais", "en"),
+    "sw": ("swahili", "kiswahili", "sw"),
+    "ln": ("lingala", "ln"),
+    "pt": ("portuguese", "português", "portugues", "portugais", "pt"),
+}
 
 _REF = r"\$\{([A-Za-z0-9_\-.]+)\}"
 _VAL = r"(?:'([^']*)'|\"([^\"]*)\"|(-?\d+(?:\.\d+)?))"
@@ -100,6 +108,48 @@ def _label(row: dict[str, Any], prefix: str = "label") -> str:
     if plain:
         return plain
     return next((_text(row[c]) for c in columns if _text(row[c])), "")
+
+
+def _lang_code(column_lang: str) -> str | None:
+    lang = column_lang.strip().lower()
+    lang = lang.split("(")[-1].rstrip(")").strip() if "(" in lang else lang
+    for code, names in LANG_CODES.items():
+        if lang in names or any(lang.startswith(n) for n in names if len(n) > 2):
+            return code
+    return None
+
+
+def _translations(row: dict[str, Any], prefix: str = "label") -> dict[str, str]:
+    """Textes des colonnes « label::Langue » reconnues, par code de langue."""
+    out: dict[str, str] = {}
+    for column in row:
+        if not column.lower().startswith(prefix + "::"):
+            continue
+        code = _lang_code(column.split("::", 1)[1])
+        text = _text(row[column])
+        if code and text and code not in out:
+            out[code] = text
+    return out
+
+
+def _field_translations(
+    row: dict[str, Any], label: str, options: list[str], option_texts: list[dict[str, str]]
+) -> dict[FormLanguage, FieldTranslation]:
+    """Traductions d'une question : libellé, aide et choix, sauf la langue retenue d'origine."""
+    labels, hints = _translations(row), _translations(row, "hint")
+    langs = set(labels) | set(hints) | {lang for texts in option_texts for lang in texts}
+    out: dict[FormLanguage, FieldTranslation] = {}
+    for lang in sorted(langs):
+        item_label = labels.get(lang, "")
+        opts = [texts.get(lang, "") for texts in option_texts]
+        if item_label == label and opts == options:
+            continue  # la langue d'origine elle-même
+        out[cast(FormLanguage, lang)] = FieldTranslation(
+            label="" if item_label == label else item_label[:300],
+            hint=hints.get(lang, "")[:300],
+            options=[o[:200] for o in opts] if options else [],
+        )
+    return out
 
 
 def _lower_keys(rows: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -230,11 +280,14 @@ def convert(
 ) -> Imported:
     survey, choices_rows = _lower_keys(survey), _lower_keys(choices_rows)
     lists: dict[str, list[tuple[str, str]]] = {}
+    # Libellés des choix dans les autres langues : liste → nom du choix → langue → texte.
+    list_translations: dict[str, dict[str, dict[str, str]]] = {}
     for row in choices_rows:
         list_name = _text(row.get("list_name") or row.get("list name"))
         name = _text(row.get("name") or row.get("$autovalue"))
         if list_name and name:
             lists.setdefault(list_name, []).append((name, _label(row) or name))
+            list_translations.setdefault(list_name, {})[name] = _translations(row)
 
     warnings: list[str] = []
     fields: dict[str, FormField] = {}
@@ -337,6 +390,7 @@ def convert(
             continue
 
         options: list[str] = []
+        option_texts: list[dict[str, str]] = []
         if base in ("select_one", "select1", "select_multiple"):
             list_name = rest.split()[0] if rest else ""
             if " or_other" in f" {rest}":
@@ -353,6 +407,12 @@ def convert(
                 if len(labels) < len(pairs):
                     warnings.append(f"{where} : choix en double ou au-delà de 50 retirés")
                 options = labels
+                first: dict[str, str] = {}
+                for choice_name, lbl in pairs:
+                    first.setdefault(lbl[:200], choice_name)
+                option_texts = [
+                    list_translations.get(list_name, {}).get(first[lbl], {}) for lbl in labels
+                ]
         elif photo:
             kind = "photo"
         elif base in TYPES:
@@ -363,6 +423,7 @@ def convert(
 
         if not label:
             label = name or "Question"
+        translations = _field_translations(row, label, options, option_texts)
         hint_prefix = " / ".join(g for g in groups if g) if kind != "note" else ""
         hint = _label(row, "hint")
         if hint_prefix:
@@ -414,6 +475,7 @@ def convert(
                 min=low,
                 max=high,
                 show_if=conditions,
+                translations=translations,
             )
         except ValidationError as exc:
             warnings.append(f"{where} : question écartée ({exc.errors()[0]['msg']})")

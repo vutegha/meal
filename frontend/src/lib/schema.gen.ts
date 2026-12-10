@@ -7981,6 +7981,25 @@ export interface components {
         | "photo"
         | "repeat";
     };
+    /**
+     * FieldTranslation
+     * @description Une question dans une autre langue. Les réponses gardent les choix de la langue
+     *     d'origine : la traduction ne change que ce qui est affiché à l'enquêteur.
+     */
+    FieldTranslation: {
+      /**
+       * Hint
+       * @default
+       */
+      hint: string;
+      /**
+       * Label
+       * @default
+       */
+      label: string;
+      /** Options */
+      options?: string[];
+    };
     /** FilterField */
     FilterField: {
       /**
@@ -8031,6 +8050,10 @@ export interface components {
       required: boolean;
       /** Show If */
       show_if?: components["schemas"]["Condition"][];
+      /** Translations */
+      translations?: {
+        [key: string]: components["schemas"]["FieldTranslation"];
+      };
       /**
        * Type
        * @enum {string}
@@ -8080,6 +8103,10 @@ export interface components {
       required: boolean;
       /** Show If */
       show_if?: components["schemas"]["Condition"][];
+      /** Translations */
+      translations?: {
+        [key: string]: components["schemas"]["FieldTranslation"];
+      };
       /**
        * Type
        * @enum {string}
@@ -9730,7 +9757,7 @@ export interface components {
       /** Email Planning */
       email_planning?: boolean | null;
       /** Language */
-      language?: ("fr" | "en") | null;
+      language?: ("fr" | "en" | "sw" | "ln" | "pt") | null;
       /** Phone */
       phone?: string | null;
       /** Phone Alerts */
@@ -11576,7 +11603,7 @@ export interface components {
       /** Full Name */
       full_name: string;
       /** Language */
-      language?: ("fr" | "en") | null;
+      language?: ("fr" | "en" | "sw" | "ln" | "pt") | null;
       /** Organization Name */
       organization_name?: string | null;
       /** Password */

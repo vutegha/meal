@@ -1,0 +1,148 @@
+import type { PartialMessages } from "./partial";
+
+/**
+ * Lingála : écrans des agents de terrain (connexion, Ma journée, Mes saisies, saisie des
+ * formulaires). Le reste de l'interface s'affiche en français. À faire relire par un locuteur.
+ */
+export const ln: PartialMessages = {
+  errors: {
+    invalid: "Bansango mosusu ezali malamu te: tala lisusu formilɛrɛ.",
+    invalidField: "Tala lisusu esika « {{field}} ».",
+    unauthorized: "Ntango na yo ya kokɔta esili: kɔta lisusu.",
+    forbidden: "Ozali na lotomo ya kosala yango te.",
+    notFound: "Eloko emonani te: mbele balongoli yango.",
+    tooLarge: "Fisyé eleki monene.",
+    tooMany: "Bomeki mingi koleka: meka lisusu nsima ya miniti moke.",
+    server: "Mosala ezali koyanola te sikawa: meka lisusu nsima ya mwa ntango.",
+  },
+  notFound: {
+    title: "Lokasa emonani te",
+    text: "Adrɛsi oyo ekokani na lokasa moko te ya Trasséo. Mbele lyɛ́ni ezali ya kala to bakomaki yango mabe.",
+    home: "Zonga na ebandeli",
+  },
+  common: {
+    email: "Adrɛsi ya e-mail",
+    password: "Liloba ya sekele",
+    fullName: "Nkombo mobimba",
+    save: "Bomba",
+    cancel: "Tika",
+    remove: "Longola",
+    loading: "Ezali koya…",
+    logout: "Bima",
+    error: "Libunga moko esalemi. Meka lisusu.",
+    pageRange: "{{from}}–{{to}} na kati ya {{total}}",
+    previous: "Oyo eleki",
+    next: "Oyo elandi",
+    search: "Luka",
+  },
+  language: {
+    label: "Lokótá",
+    title: "Lokótá",
+    intro:
+      "Lokótá ya ekrá, ebatelami na bisaleli na yo nyonso. Ekrá ya mosala ya libándá ezali na Lingála; bisika mosusu ezali na Lifalanse. Ba e-mail mpe mikanda etindamaka na Lifalanse.",
+  },
+  auth: {
+    loginTitle: "Kokɔta",
+    loginSubmit: "Kɔta",
+    forgotLink: "Obosani liloba ya sekele?",
+    forgotTitle: "Obosani liloba ya sekele",
+    forgotIntro:
+      "Koma adrɛsi na yo: soki ekokani na kɔnti moko, okozwa lyɛ́ni na e-mail. Soki e-mail ezali te, senga lyɛ́ni epai ya mokambi ya ebongiseli na yo.",
+    forgotSubmit: "Zwa lyɛ́ni",
+    forgotSent:
+      "Soki adrɛsi oyo ekokani na kɔnti moko, lyɛ́ni etindami. Esalaka ngonga 24. Soki ozwi te, senga lyɛ́ni epai ya mokambi ya ebongiseli na yo.",
+    backToLogin: "Zonga na kokɔta",
+    resetTitle: "Pona liloba ya sekele ya sika",
+    resetSubmit: "Bomba mpe kɔta",
+    resetGoToLogin: "Kende na kokɔta",
+    secondStep: "Bondimisi na matambe mibale",
+    otpCode: "Kode ya bondimisi",
+    otpHint: "Mituya 6 oyo aplikasyo na yo ya bondimisi emonisi, to kode ya libateli.",
+    or: "to",
+    passkeyLogin: "Salela fungola ya kokɔta",
+    noAccount: "Ozali naino na kɔnti te?",
+    createAccount: "Fungola kɔnti",
+    logoutPending_one:
+      "Bokomi {{count}} etindami naino te. Ekolongwa na telefone oyo soki obimi. Obima kaka?",
+    logoutPending_other:
+      "Bokomi {{count}} etindami naino te. Ekolongwa na telefone oyo soki obimi. Obima kaka?",
+  },
+  nav: {
+    settings: "Bibongiseli",
+    myDay: "Mokolo na ngai",
+    fieldHome: "Bokomi na ngai",
+    main: "Menyu monene",
+    bottom: "Bokɔti ya noki",
+    groups: { work: "Mosala na ngai" },
+    projects: "Misala",
+  },
+  topbar: { myProfile: "Profíle na ngai", account: "Kɔnti na ngai", userMenu: "Menyu ya kɔnti" },
+  offline: { badge: "Libándá ya rezo" },
+  myDay: {
+    title: "Mbote {{name}}",
+    intro_one: "Trasséo ezali kopesa yo likambo moko ya kosala lelo.",
+    intro_other: "Trasséo ezali kopesa yo makambo {{count}} ya kosala lelo.",
+    introEmpty: "Awa, mokolo na mokolo, Trasséo ekopesa yo makambo oyo esengeli kotala.",
+    empty:
+      "Eloko moko te ya noki: mosala, motuya to likanisi moko te ezali kozela yo. Batoli ekobima ntango mosala oyo bapesi yo ekomi pene to ezali na retare.",
+    toFieldHome: "Koma bokomi",
+    open: "Fungola",
+    snooze: "Tika mpo na pɔsɔ moko",
+    summary: { overdue: "Na retare", today: "Lelo", soon: "Mbala moko" },
+    groups: {
+      overdue_one: "Na retare ({{count}})",
+      overdue_other: "Na retare ({{count}})",
+      today_one: "Lelo ({{count}})",
+      today_other: "Lelo ({{count}})",
+      soon_one: "Mbala moko ({{count}})",
+      soon_other: "Mbala moko ({{count}})",
+    },
+    quick: {
+      activity_start: "Banda",
+      activity_finish: "Tia esili",
+      activity_overdue: "Tia esili",
+    },
+  },
+  fieldHome: {
+    eyebrow: "Bokomi na ngai",
+    title: "Mbote {{name}}",
+    intro:
+      "Pona mosala, sima oyo olingi kokoma. Soki rezo ezali te, bokomi na yo etikalaka na telefone mpe ekotindama yango moko ntango rezo ekozonga.",
+    allSent: "Nyonso etindami",
+    pendingUnknown: "Molɔngɔ ya kotinda ezali te na esaleli oyo",
+    pendingOnline_one: "Bokomi {{count}} ezali kotindama",
+    pendingOnline_other: "Bokomi {{count}} ezali kotindama",
+    pendingOffline_one: "Bokomi {{count}} ezali kozela rezo",
+    pendingOffline_other: "Bokomi {{count}} ezali kozela rezo",
+    noProject: "Mosala moko te ezali kotambola sikawa.",
+    shortcuts: {
+      execution: "Bosali mpe mbongo ebimi",
+      forms: "Formilɛrɛ",
+      indicators: "Mituya ya bilembeteli",
+      feedback: "Koma likambo ya komilela",
+    },
+  },
+  forms: {
+    fill: "Koma eyano",
+    back: "Formilɛrɛ nyonso",
+    entry: "Eteni {{n}}",
+    addEntry: "Bakisa: {{label}}",
+    capturePosition: "Zwa esika",
+    yes: "Ɛɛ",
+    no: "Te",
+    photoReplace: "Bongola foto",
+    photoTake: "Benda to pona foto",
+    photoConsent: "Bato oyo bamonani na foto bandimi",
+    send: "Bomba eyano",
+    sent: "Eyano ebombami mpe etindami.",
+    requiredMissing: "« {{label}} »: eyano esengeli",
+    translations: { fillIn: "Lokótá ya mituna", original: "Lokótá ya ebandeli" },
+  },
+  execution: {
+    location: "Esika",
+    locating: "Ezali koluka esika…",
+    usePosition: "Salela esika nazali",
+    noPosition: "Esika emonani te: pesa nzela ya koluka esika to koma esika.",
+    queued: "Ebombami na esaleli oyo: ekotindama ntango rezo ekozonga.",
+  },
+};
