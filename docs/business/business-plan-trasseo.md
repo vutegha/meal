@@ -32,16 +32,20 @@ premier portefeuille de clients.
 | Comptes payants (fin d'année) | 76 | 238 | 451 | 987 |
 | Revenu récurrent annuel (ARR) | 44 k$ | 150 k$ | 307 k$ | 745 k$ |
 | Chiffre d'affaires total | 58 k$ | 177 k$ | 353 k$ | 834 k$ |
-| EBITDA | −65 k$ | −41 k$ | +49 k$ | +269 k$ |
-| Résultat net | −67 k$ | −45 k$ | +32 k$ | +186 k$ |
+| EBITDA | −71 k$ | −53 k$ | +34 k$ | +248 k$ |
+| Résultat net | −73 k$ | −57 k$ | +21 k$ | +172 k$ |
 | Effectif (ETP) | 4 | 7 | 8 | 13 |
 
-- **Point mort** (EBITDA durablement positif) : **février 2029**, vers 280 comptes payants.
-- **Besoin de financement** : creux de trésorerie de **130 k$** au 26e mois sans apport.
+- **Point mort** (EBITDA durablement positif) : **avril 2029**, vers 320 comptes payants.
+- **Besoin de financement** : creux de trésorerie de **152 k$** au 28e mois sans apport.
   Le plan prévoit **30 k$ d'apport des associés** et **150 k$ de levée ou de subvention
   d'innovation** au 3e mois **[À valider]**, soit 180 k$, qui couvrent aussi le scénario Haut.
-- **Scénario Bas** (moitié des ventes, résiliations plus fortes, embauches freinées) : point
-  mort fin 2031 et besoin de ~300 k$ ; le plan prévoit donc des points de décision (section 11).
+- **Utilisation des fonds sur 24 mois** : l'essentiel (81 %) va aux salaires de l'équipe, à la
+  commercialisation, au support et aux partenariats, au marketing, aux webinaires et aux
+  conférences régionales (section 10).
+- **Scénario Bas** (moitié des ventes, résiliations plus fortes, embauches freinées) : pas de
+  point mort avant fin 2031 et besoin de ~355 k$ ; le plan prévoit donc des points de décision
+  (section 11).
 
 ## 2. Le problème
 
@@ -229,6 +233,8 @@ Le coût IA représente ~19 % du chiffre d'affaires logiciel. C'est une **estima
   annuel, accompagnement à la mise en place, témoignages pour le site (« Ils nous font confiance »).
 - **Démo publique** (organisation LEDINX, 10 projets) et vidéo FR/EN sur le site ;
   référencement Google ; webinaires mensuels « MEAL en 1 heure ».
+- **Conférences régionales** : une en 2027 (Goma), deux en 2028 (Kinshasa, Lubumbashi), puis dans
+  les pays voisins ; démonstrations, ateliers MEAL et signature de pilotes sur place.
 - **Présence dans les réseaux** : clusters et groupes de travail MEAL/redevabilité, forums des
   ONG nationales, universités (UCBC, ISDR…), réseaux d'évaluateurs.
 
@@ -282,11 +288,12 @@ fournisseurs SMS (Africa's Talking, Twilio), prestataire de paiement mobile mone
 | Taux de marge brute | 57 % | 63 % | 66 % | 68 % | 69 % |
 | Salaires et charges | 67,1 | 112,3 | 129,5 | 179,6 | 220,9 |
 | Marketing | 9,6 | 18,0 | 30,0 | 42,0 | 54,0 |
+| Webinaires et conférences régionales | 6,0 | 12,0 | 15,0 | 18,0 | 21,0 |
 | Hébergement et frais généraux | 21,0 | 23,1 | 25,9 | 28,7 | 32,2 |
-| **EBITDA** | **−65,0** | **−40,8** | **+48,8** | **+139,4** | **+268,6** |
-| Impôt sur les sociétés | 0,6 | 1,8 | 13,7 | 41,0 | 79,9 |
-| **Résultat net** | **−67,2** | **−45,4** | **+31,9** | **+95,6** | **+186,4** |
-| Trésorerie de fin d'année (avec 180 k$ de financement) | 104,9 | 55,9 | 97,7 | 217,1 | 439,7 |
+| **EBITDA** | **−71,0** | **−52,8** | **+33,8** | **+121,4** | **+247,6** |
+| Impôt sur les sociétés | 0,6 | 1,8 | 9,2 | 35,6 | 73,6 |
+| **Résultat net** | **−73,2** | **−57,4** | **+21,4** | **+83,0** | **+171,7** |
+| Trésorerie de fin d'année (avec 180 k$ de financement) | 98,9 | 37,9 | 64,7 | 170,6 | 377,6 |
 
 L'impôt suit le régime RDC : 30 % du bénéfice, minimum 1 % du chiffre d'affaires, payé l'année
 suivante. Le taux de marge brute est tiré vers le bas au début par les missions de conseil
@@ -299,16 +306,16 @@ suivante. Le taux de marge brute est tiré vers le bas au début par les mission
 | Hypothèses | ventes × 0,5 ; résiliations plus fortes ; embauches × 0,7 dès l'an 2 | tableau de base | ventes × 1,6 ; partenaires × 1,4 ; embauches × 1,15 |
 | Comptes payants an 5 | 401 | 987 | 1 799 |
 | Chiffre d'affaires an 5 | 303 k$ | 834 k$ | 1 626 k$ |
-| EBITDA an 3 | −52 k$ | +49 k$ | +235 k$ |
-| Point mort | nov. 2031 | févr. 2029 | avr. 2028 |
-| Besoin de financement (creux sans apport) | 303 k$ | 130 k$ | 72 k$ |
+| EBITDA an 3 | −63 k$ | +34 k$ | +218 k$ |
+| Point mort | après 2031 | avr. 2029 | mai 2028 |
+| Besoin de financement (creux sans apport) | 355 k$ | 152 k$ | 82 k$ |
 
 ### 9.3 Point mort
 
-Avec les charges fixes de l'an 2 (12 800 $/mois) et 63 % de marge brute, il faut **environ
-20 000 $ de chiffre d'affaires par mois** (240 000 $/an), soit l'équivalent de **305 comptes
-Équipe** ou **84 comptes Institution**. Le scénario Moyen l'atteint en février 2029 avec
-~280 comptes payants et une dizaine de contrats partenaires.
+Avec les charges fixes de l'an 2 (13 800 $/mois, webinaires et conférences compris) et 63 % de
+marge brute, il faut **environ 21 700 $ de chiffre d'affaires par mois** (260 000 $/an), soit
+l'équivalent de **330 comptes Équipe** ou **90 comptes Institution**. Le scénario Moyen
+l'atteint en avril 2029 avec ~320 comptes payants et cinq contrats partenaires.
 
 ## 10. Besoins de financement et utilisation des fonds
 
@@ -318,8 +325,27 @@ Avec les charges fixes de l'an 2 (12 800 $/mois) et 63 % de marge brute, il faut
 | Levée d'amorçage ou subvention d'innovation | 150 000 $ **[À valider]** | Mois 3 |
 | **Total** | **180 000 $** | |
 
-**Utilisation (24 premiers mois)** : équipe produit et technique (~55 %), commercial,
-support et marketing (~30 %), hébergement, IA et frais généraux (~15 %).
+**Utilisation sur les 24 premiers mois** (feuille « Utilisation des fonds » du modèle). Les
+dépenses des années 1 et 2, hors coûts variables couverts par les ventes (IA, messagerie, frais
+de paiement, coûts des missions), s'élèvent à 282 k$ : les 180 k$ d'apport et de levée en
+financent 64 %, les ventes le reste. L'essentiel va aux salaires, à la commercialisation, au
+support et aux partenariats, au marketing, aux webinaires et aux conférences régionales.
+
+| Poste (24 mois, scénario Moyen) | Dépenses | Part | Sur les 180 k$ |
+|---|---:|---:|---:|
+| Salaires — produit, technique et MEAL | 83,7 k$ | 30 % | 53,5 k$ |
+| Salaires — direction et administration | 53,0 k$ | 19 % | 33,9 k$ |
+| Commercialisation et partenariats (commercial·e, commissions) | 25,7 k$ | 9 % | 16,4 k$ |
+| Support et réussite client | 15,2 k$ | 5 % | 9,7 k$ |
+| Marketing (chargé·e de communication, campagnes, contenus) | 33,5 k$ | 12 % | 21,4 k$ |
+| Webinaires et conférences régionales | 18,0 k$ | 6 % | 11,5 k$ |
+| **Sous-total postes prioritaires** | **229,0 k$** | **81 %** | **146,4 k$** |
+| Hébergement, frais généraux et matériel | 52,5 k$ | 19 % | 33,6 k$ |
+| **Total** | **281,5 k$** | **100 %** | **180,0 k$** |
+
+Les webinaires et conférences régionales (500 $/mois en moyenne en 2027, 1 000 $ en 2028)
+sont une nouvelle ligne du modèle : ils repoussent le point mort de deux mois (avril 2029) et
+portent le besoin de financement de 130 à 152 k$, toujours couvert par les 180 k$ prévus.
 
 **Pistes de financement** : fonds d'amorçage et business angels de la diaspora ; programmes
 d'innovation des bailleurs et fondations (tech humanitaire, localisation) ; concours de
@@ -357,6 +383,7 @@ conseil, et levée complémentaire.
 8. **TVA** : rester à 0 % ou appliquer 16 % (avis du conseil fiscal) ; régime fiscal de la SARL.
 9. **Charges sociales** (16,5 %) et frais généraux (bureaux Kinshasa et Goma).
 10. **Coût IA par génération** (0,20 $) — à remplacer par la mesure réelle.
+11. **Budget des webinaires et conférences régionales** (6 000 $ en 2027, 12 000 $ en 2028).
 
 ## 13. Annexes
 

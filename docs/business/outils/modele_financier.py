@@ -317,6 +317,10 @@ yinp("capex", "Achats de matériel (nouveaux postes)",
 ysection("Frais fixes mensuels")
 yinp("mkt", "Marketing (campagnes, salons, contenus, déplacements commerciaux)",
      [800, 1500, 2500, 3500, 4500], "$/mois", USD, "", True)
+yinp("events", "Webinaires et conférences régionales",
+     [500, 1000, 1250, 1500, 1750], "$/mois", USD,
+     "Moyenne mensuelle. An 1 : un webinaire par mois et une conférence régionale (Goma) ; an 2 : webinaires "
+     "et deux conférences (Kinshasa, Lubumbashi) ; ensuite pays voisins (Burundi, Rwanda, Congo).", True)
 yinp("host_fix", "Hébergement de base (serveurs, sauvegardes, base démo)",
      [200, 300, 450, 600, 800], "$/mois", USD)
 OVERHEADS = [
@@ -472,6 +476,8 @@ def build_calc(s: str):
     adj = lambda j: f"IF({c('y', j)}=1,1,{h('fix_adj', s)})"  # noqa: E731
     line("f_pay", "Salaires et charges sociales", lambda j: f"=INDEX({yr('payroll')},{c('y', j)})*{adj(j)}")
     line("f_mkt", "Marketing", lambda j: f"=INDEX({yr('mkt')},{c('y', j)})*{adj(j)}")
+    line("f_evt", "Webinaires et conférences régionales",
+         lambda j: f"=INDEX({yr('events')},{c('y', j)})*{adj(j)}")
     line("f_host", "Hébergement de base", lambda j: f"=INDEX({yr('host_fix')},{c('y', j)})")
     line("f_oh", "Frais généraux", lambda j: f"=INDEX({yr('overheads')},{c('y', j)})")
     line("cf", "Total charges fixes", lambda j: f"=SUM({col(j)}{R['f_pay']}:{col(j)}{R['f_oh']})", USD, True)
@@ -558,6 +564,7 @@ def build_calc(s: str):
     ann("gm_pct", "Taux de marge brute", lambda k: f"=IF({a('rev', k)}=0,0,{a('gm', k)}/{a('rev', k)})", PCT)
     ann("f_pay", "Salaires et charges sociales", total("f_pay"))
     ann("f_mkt", "Marketing", total("f_mkt"))
+    ann("f_evt", "Webinaires et conférences régionales", total("f_evt"))
     ann("f_host", "Hébergement de base", total("f_host"))
     ann("f_oh", "Frais généraux", total("f_oh"))
     ann("cf", "Total charges fixes", total("cf"), USD, True)
@@ -659,7 +666,7 @@ PL_LINES = [
     ("rev_credits", USD, False), ("rev_saas", USD, True), ("rev_partner", USD, False),
     ("rev_consult", USD, False), ("rev", USD, True), ("growth", PCT, False), None,
     ("c_ai", USD, False), ("c_other", USD, False), ("cv", USD, True), ("gm", USD, True), ("gm_pct", PCT, False),
-    None, ("f_pay", USD, False), ("f_mkt", USD, False), ("f_host", USD, False), ("f_oh", USD, False),
+    None, ("f_pay", USD, False), ("f_mkt", USD, False), ("f_evt", USD, False), ("f_host", USD, False), ("f_oh", USD, False),
     ("cf", USD, True), ("ebitda", USD, True), ("ebitda_pct", PCT, False), ("dep", USD, False),
     ("ebit", USD, True), ("tax", USD, False), ("net", USD, True), ("net_cum", USD, False), None,
     ("capex", USD, False), ("fin", USD, False), ("cash", USD, True), ("fte", NUM1, False), ("rev_fte", USD, False),
@@ -718,6 +725,7 @@ TR_LINES = [
     ("cv", "Coûts variables", USD, False, True),
     ("f_pay", "Salaires et charges sociales", USD, False, True),
     ("f_mkt", "Marketing", USD, False, True),
+    ("f_evt", "Webinaires et conférences régionales", USD, False, True),
     ("f_host", "Hébergement de base", USD, False, True),
     ("f_oh", "Frais généraux", USD, False, True),
     ("capex", "Investissements matériel", USD, False, True),
@@ -771,7 +779,7 @@ pm.cell(row=r, column=1, value="Charges fixes mensuelles de l'année choisie").f
 style(pm.cell(row=r, column=2, value="=" + pick(
     lambda s: f"INDEX('Calc {s}'!${col(ANN_FC)}${ANN_ROWS['cf']}:${col(ANN_FC + 4)}${ANN_ROWS['cf']},$B$4)")[1:]
     + "/12"), GREEN, USD)
-pm.cell(row=r, column=3, value="Salaires, marketing, hébergement de base, frais généraux.").font = GREY
+pm.cell(row=r, column=3, value="Salaires, marketing, webinaires et conférences, hébergement de base, frais généraux.").font = GREY
 r += 1
 pm.cell(row=r, column=1, value="Taux de marge brute de l'année choisie").font = BLACK
 style(pm.cell(row=r, column=2, value=pick(
@@ -895,9 +903,102 @@ bc.y_axis.delete = False
 sc_ws.add_chart(bc, f"F{chart_top}")
 
 # =============================================================================================
+# Utilisation des fonds (24 premiers mois)
+# =============================================================================================
+uf = wb.create_sheet("Utilisation des fonds", 5)
+uf.column_dimensions["A"].width = 58
+for k in range(2, 6):
+    uf.column_dimensions[col(k)].width = 15
+uf["A1"] = "Utilisation des fonds sur les 24 premiers mois (USD)"
+uf["A1"].font = TITLE
+uf["A2"] = '="Scénario affiché : "&\'Hypothèses\'!C4'
+uf["A2"].font = GREY
+uf["A3"] = ("Dépenses des années 1 et 2 hors coûts variables (IA, messagerie, frais de paiement, coûts des "
+            "missions), qui sont couverts par les ventes. L'apport et la levée financent ces postes en priorité.")
+uf["A3"].font = GREY
+uf["A3"].alignment = Alignment(wrap_text=True)
+uf.row_dimensions[3].height = 30
+r = 5
+for j in range(1, 6):
+    uf.cell(row=r, column=j).fill = FILL_H
+for j, t in enumerate(["Poste", "An 1", "An 2", "24 mois", "Part"], start=1):
+    uf.cell(row=r, column=j, value=t).font = H2
+r += 1
+ADJ = pick(lambda s: h("fix_adj", s))[1:]
+
+
+def role_cost(idx, k):
+    rr = role_rows[idx]
+    yc = col(3 + k)
+    grow = "" if k == 0 else f"*(1+'Hypothèses'!$C${H['raise']})*{ADJ}"
+    return f"'Hypothèses'!$B${rr}*'Hypothèses'!{yc}${rr}*12{grow}*(1+'Hypothèses'!$C${H['social']})"
+
+
+def calc_year(key, k):
+    return pick(lambda s, k=k: f"'Calc {s}'!{col(ANN_FC + k)}{ANN_ROWS[key]}")[1:]
+
+
+def calc_months(key, k):
+    a0, a1 = col(FC + 12 * k), col(FC + 12 * k + 11)
+    return pick(lambda s: f"SUM('Calc {s}'!{a0}{CALC_ROWS[key]}:{a1}{CALC_ROWS[key]})")[1:]
+
+
+UF_LINES = [
+    ("Salaires — produit, technique et MEAL", lambda k: "+".join(role_cost(i, k) for i in (1, 2, 3))),
+    ("Salaires — direction et administration", lambda k: "+".join(role_cost(i, k) for i in (0, 7))),
+    ("Commercialisation et partenariats (salaire commercial·e, commissions)",
+     lambda k: role_cost(5, k) + "+" + calc_months("c_comm", k)),
+    ("Support et réussite client (salaires)", lambda k: role_cost(4, k)),
+    ("Marketing (salaire, campagnes, contenus, salons)",
+     lambda k: role_cost(6, k) + "+" + calc_year("f_mkt", k)),
+    ("Webinaires et conférences régionales", lambda k: calc_year("f_evt", k)),
+    ("Hébergement, frais généraux et matériel",
+     lambda k: calc_year("f_host", k) + "+" + calc_year("f_oh", k) + "+" + calc_year("capex", k)),
+]
+first_uf = r
+for label, f in UF_LINES:
+    uf.cell(row=r, column=1, value=label).font = BLACK
+    for k in range(2):
+        style(uf.cell(row=r, column=2 + k, value="=" + f(k)), BLACK, USD)
+    style(uf.cell(row=r, column=4, value=f"=B{r}+C{r}"), BLACK, USD, bold=True)
+    r += 1
+last_uf = r - 1
+for j in range(1, 6):
+    uf.cell(row=r, column=j).border = TOP
+uf.cell(row=r, column=1, value="Total des dépenses à financer").font = BOLD
+for k, cl in enumerate("BCD"):
+    style(uf.cell(row=r, column=2 + k, value=f"=SUM({cl}{first_uf}:{cl}{last_uf})"), BLACK, USD, bold=True)
+tot_uf = r
+for rr in range(first_uf, last_uf + 1):
+    style(uf.cell(row=rr, column=5, value=f"=IF($D${tot_uf}=0,0,D{rr}/$D${tot_uf})"), BLACK, PCT)
+r += 2
+uf.cell(row=r, column=1,
+        value="Part des postes prioritaires (salaires, commercialisation, support, partenariats, marketing, "
+              "webinaires et conférences)").font = BOLD
+uf.cell(row=r, column=1).alignment = Alignment(wrap_text=True)
+uf.row_dimensions[r].height = 30
+style(uf.cell(row=r, column=5, value=f"=SUM(E{first_uf}:E{last_uf - 1})"), BLACK, PCT, bold=True)
+r += 1
+uf.cell(row=r, column=1, value="Apport + levée prévus").font = BLACK
+style(uf.cell(row=r, column=4, value=pick(lambda s: f"({h('capital', s)}+{h('raise_amt', s)})")), GREEN, USD)
+fund_r = r
+r += 1
+uf.cell(row=r, column=1, value="Ventes des 24 premiers mois qui complètent le financement").font = BLACK
+style(uf.cell(row=r, column=4, value=f"=D{tot_uf}-D{fund_r}"), BLACK, USD)
+r += 2
+uf.cell(row=r, column=1, value="Répartition de l'apport et de la levée (au prorata des dépenses)").font = BOLD
+r += 1
+for rr in range(first_uf, last_uf + 1):
+    uf.cell(row=r, column=1, value=f"=A{rr}").font = BLACK
+    style(uf.cell(row=r, column=4, value=f"=E{rr}*$D${fund_r}"), BLACK, USD)
+    style(uf.cell(row=r, column=5, value=f"=E{rr}"), BLACK, PCT)
+    r += 1
+uf.freeze_panes = "B6"
+
+# =============================================================================================
 # Concurrence
 # =============================================================================================
-co = wb.create_sheet("Concurrence", 5)
+co = wb.create_sheet("Concurrence", 6)
 co.column_dimensions["A"].width = 22
 co.column_dimensions["B"].width = 44
 co.column_dimensions["C"].width = 30
@@ -956,7 +1057,9 @@ TXT = [
     ("5. « Point mort » : chiffre d'affaires et nombre de comptes nécessaires, date du point mort.", BLACK),
     ("6. « Scénarios » : les trois scénarios côte à côte (calculés en permanence).", BLACK),
     ("7. « Calc Bas / Moyen / Haut » : calcul détaillé sur 60 mois. Aucune saisie à y faire.", BLACK),
-    ("8. « Concurrence » : prix publics des outils comparables.", BLACK),
+    ("8. « Utilisation des fonds » : dépenses des 24 premiers mois par poste et répartition de l'apport et "
+     "de la levée.", BLACK),
+    ("9. « Concurrence » : prix publics des outils comparables.", BLACK),
     ("", BLACK),
     ("Codes couleur", BOLD),
     ("Bleu = hypothèse saisie · Noir = calcul · Vert = lien vers une autre feuille · Fond jaune = à valider.", BLACK),
