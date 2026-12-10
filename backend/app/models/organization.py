@@ -55,6 +55,12 @@ class Organization(IdMixin, TimestampMixin, Base):
     # Suivi des engagements des membres (activités, valeurs, retours tenus à temps), sans note
     # ni classement. Désactivé : la page n'affiche rien.
     member_tracking: Mapped[bool] = mapped_column(default=True, server_default=true())
+    # Réponses aux formulaires collectées depuis plus de N mois : réponses aux questions
+    # « Donnée personnelle » effacées et originaux des photos avec visages supprimés (0 = jamais).
+    form_personal_retention_months: Mapped[int] = mapped_column(default=0, server_default="0")
+    # Double authentification exigée : administrateurs (défaut), rôles qui voient des données
+    # sensibles (administrateur, chef de projet, chargé MEAL) ou tous les membres.
+    mfa_policy: Mapped[str] = mapped_column(String(20), default="admins", server_default="admins")
     # Profil public de l'organisation, visible de tous ses membres.
     acronym: Mapped[str] = mapped_column(String(40), default="", server_default="")
     description: Mapped[str] = mapped_column(Text, default="", server_default="")

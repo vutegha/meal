@@ -15103,10 +15103,27 @@
             "title": "Feedback Retention Months",
             "type": "integer"
           },
+          "form_personal_retention_months": {
+            "default": 0,
+            "maximum": 240.0,
+            "minimum": 0.0,
+            "title": "Form Personal Retention Months",
+            "type": "integer"
+          },
           "member_tracking": {
             "default": true,
             "title": "Member Tracking",
             "type": "boolean"
+          },
+          "mfa_policy": {
+            "default": "admins",
+            "enum": [
+              "admins",
+              "sensitive",
+              "all"
+            ],
+            "title": "Mfa Policy",
+            "type": "string"
           },
           "privacy_contact": {
             "maxLength": 200,
@@ -15153,6 +15170,19 @@
             ],
             "title": "Feedback Retention Months"
           },
+          "form_personal_retention_months": {
+            "anyOf": [
+              {
+                "maximum": 240.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Form Personal Retention Months"
+          },
           "member_tracking": {
             "anyOf": [
               {
@@ -15163,6 +15193,22 @@
               }
             ],
             "title": "Member Tracking"
+          },
+          "mfa_policy": {
+            "anyOf": [
+              {
+                "enum": [
+                  "admins",
+                  "sensitive",
+                  "all"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mfa Policy"
           },
           "privacy_contact": {
             "anyOf": [
@@ -33354,7 +33400,7 @@
     },
     "/api/v1/orgs/{org_id}/projects/{project_id}/forms/{form_id}/submissions": {
       "get": {
-        "description": "Réponses filtrées, les plus récentes d'abord ; le total est dans `X-Total-Count`.",
+        "description": "Réponses filtrées, les plus récentes d'abord ; le total est dans `X-Total-Count`.\n\nLes réponses aux questions « Donnée personnelle » sont masquées par défaut ; les afficher\nest inscrit au journal des consultations. `X-Personal-Fields` indique s'il y en a.",
         "operationId": "list_submissions_api_v1_orgs__org_id__projects__project_id__forms__form_id__submissions_get",
         "parameters": [
           {
@@ -33490,6 +33536,18 @@
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
+            }
+          },
+          {
+            "description": "Afficher les réponses personnelles (consultation journalisée)",
+            "in": "query",
+            "name": "personal",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Afficher les réponses personnelles (consultation journalisée)",
+              "title": "Personal",
+              "type": "boolean"
             }
           }
         ],

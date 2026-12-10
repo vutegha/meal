@@ -263,11 +263,11 @@ async def test_only_an_admin_buys_or_stops_an_addon(client: AsyncClient) -> None
             "email": "lecteur@x.org",
             "role": "viewer",
             "full_name": "Lecteur",
-            "initial_password": "motdepasse1",
+            "initial_password": "Ruzizi-Plaine-2026",
         },
     )
     login = await client.post(
-        "/api/v1/auth/login", json={"email": "lecteur@x.org", "password": "motdepasse1"}
+        "/api/v1/auth/login", json={"email": "lecteur@x.org", "password": "Ruzizi-Plaine-2026"}
     )
     viewer = {"Authorization": f"Bearer {login.json()['access_token']}"}
     assert (

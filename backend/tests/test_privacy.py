@@ -21,6 +21,8 @@ async def test_privacy_settings(client: AsyncClient) -> None:
         "sms_acknowledgement": True,
         "privacy_contact": "",
         "member_tracking": True,
+        "form_personal_retention_months": 0,
+        "mfa_policy": "admins",
     }
     await add_member(client, ctx, "agent@example.org", "field_agent")
     agent = await login(client, "agent@example.org")

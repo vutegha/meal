@@ -3317,6 +3317,9 @@ export interface paths {
     /**
      * List Submissions
      * @description Réponses filtrées, les plus récentes d'abord ; le total est dans `X-Total-Count`.
+     *
+     *     Les réponses aux questions « Donnée personnelle » sont masquées par défaut ; les afficher
+     *     est inscrit au journal des consultations. `X-Personal-Fields` indique s'il y en a.
      */
     get: operations["list_submissions_api_v1_orgs__org_id__projects__project_id__forms__form_id__submissions_get"];
     put?: never;
@@ -10639,10 +10642,21 @@ export interface components {
       /** Feedback Retention Months */
       feedback_retention_months: number;
       /**
+       * Form Personal Retention Months
+       * @default 0
+       */
+      form_personal_retention_months: number;
+      /**
        * Member Tracking
        * @default true
        */
       member_tracking: boolean;
+      /**
+       * Mfa Policy
+       * @default admins
+       * @enum {string}
+       */
+      mfa_policy: "admins" | "sensitive" | "all";
       /** Privacy Contact */
       privacy_contact: string;
       /** Sms Acknowledgement */
@@ -10654,8 +10668,12 @@ export interface components {
       ai_enabled?: boolean | null;
       /** Feedback Retention Months */
       feedback_retention_months?: number | null;
+      /** Form Personal Retention Months */
+      form_personal_retention_months?: number | null;
       /** Member Tracking */
       member_tracking?: boolean | null;
+      /** Mfa Policy */
+      mfa_policy?: ("admins" | "sensitive" | "all") | null;
       /** Privacy Contact */
       privacy_contact?: string | null;
       /** Sms Acknowledgement */
@@ -19973,6 +19991,8 @@ export interface operations {
         duplicates?: boolean;
         limit?: number;
         offset?: number;
+        /** @description Afficher les réponses personnelles (consultation journalisée) */
+        personal?: boolean;
       };
       header?: never;
       path: {

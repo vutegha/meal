@@ -25,6 +25,8 @@ ERRORS: dict[str, str] = {
     "Feuille « survey » introuvable ou vide": "« survey » sheet missing or empty",
     "Aucune question reprise dans ce formulaire": "No question could be imported from this form",
     "Réponse sans identifiant": "Response without an identifier",
+    "Mot de passe trop facile à deviner : évitez les mots courants, les suites (123456, azerty) et votre nom ; une courte phrase est plus sûre": "Password too easy to guess: avoid common words, sequences (123456, qwerty) and your name; a short sentence is safer",
+    "Cet espace demande la double authentification : activez-la dans Mon compte (code par e-mail, application ou clé d'accès)": "This space requires two-factor authentication: turn it on in My account (e-mail code, app or passkey)",
     "Fichier trop lourd (15 Mo au plus)": "File too large (15 MB at most)",
     "Polygone invalide dans le fichier": "Invalid polygon in the file",
     "Coordonnées hors degrés : enregistrez le fichier en WGS 84 (EPSG:4326)": "Coordinates are not in degrees: save the file as WGS 84 (EPSG:4326)",

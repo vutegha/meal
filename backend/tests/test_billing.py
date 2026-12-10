@@ -15,7 +15,7 @@ from tests.test_projects import create_project
 
 
 async def signup(client: AsyncClient, email: str, **extra: Any) -> dict[str, Any]:
-    body = {"email": email, "full_name": "Awa Kahindo", "password": "motdepasse1", **extra}
+    body = {"email": email, "full_name": "Awa Kahindo", "password": "Ruzizi-Plaine-2026", **extra}
     r = await client.post("/api/v1/auth/register", json=body)
     assert r.status_code == 201, r.text
     headers = {"Authorization": f"Bearer {r.json()['access_token']}"}
@@ -58,7 +58,7 @@ async def test_catalog_is_public(client: AsyncClient) -> None:
 
 
 async def test_registration_validates_account_and_plan(client: AsyncClient) -> None:
-    base = {"full_name": "Awa", "password": "motdepasse1"}
+    base = {"full_name": "Awa", "password": "Ruzizi-Plaine-2026"}
     r = await client.post(
         "/api/v1/auth/register", json={**base, "email": "a@x.org", "account_type": "organization"}
     )
@@ -106,7 +106,7 @@ async def test_individual_account_has_no_team_features(client: AsyncClient) -> N
             "email": "collegue@x.org",
             "role": "viewer",
             "full_name": "Collègue",
-            "initial_password": "motdepasse1",
+            "initial_password": "Ruzizi-Plaine-2026",
         },
     )
     assert r.status_code == 402
@@ -168,11 +168,11 @@ async def test_checkout_activates_and_extends(client: AsyncClient) -> None:
             "email": "viewer@x.org",
             "role": "viewer",
             "full_name": "Lecteur",
-            "initial_password": "motdepasse1",
+            "initial_password": "Ruzizi-Plaine-2026",
         },
     )
     viewer = await client.post(
-        "/api/v1/auth/login", json={"email": "viewer@x.org", "password": "motdepasse1"}
+        "/api/v1/auth/login", json={"email": "viewer@x.org", "password": "Ruzizi-Plaine-2026"}
     )
     viewer_headers = {"Authorization": f"Bearer {viewer.json()['access_token']}"}
     r = await client.post(

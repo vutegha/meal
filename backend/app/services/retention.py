@@ -5,18 +5,22 @@ Lancé chaque nuit par le worker (app/workers/settings.py) ou à la main :
 """
 
 import asyncio
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 from uuid import UUID
 
 from sqlalchemy import delete, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.documents.storage import get_storage
 from app.models import (
     AccountEvent,
     AuditLog,
+    CollectionForm,
     FeedbackEntry,
     FeedbackStatus,
+    FormPhoto,
+    FormSubmission,
     Organization,
     PasswordReset,
     ServiceRequest,
@@ -37,6 +41,7 @@ ACCESS_ACTIONS = (
     "feedback.messages_viewed",
     "evidence.original_viewed",
     "form.exported",
+    "form.personal_viewed",
 )
 ERASED = "[Contenu effacé : données personnelles]"
 # Demandes de services (site public) : trois ans après la demande, délai d'usage pour un
@@ -107,6 +112,19 @@ async def purge(session: AsyncSession, today: date | None = None) -> dict[str, A
             _record(session, org_id, len(entries), months)
     counts["feedback"] = anonymized
 
+    purged: dict[str, int] = {}
+    for org_id, months in (
+        await session.execute(
+            select(Organization.id, Organization.form_personal_retention_months).where(
+                Organization.form_personal_retention_months > 0
+            )
+        )
+    ).all():
+        count = await purge_form_personal(session, org_id, months, today)
+        if count:
+            purged[str(org_id)] = count
+    counts["form_personal"] = purged
+
     stale = now - timedelta(days=CREDENTIALS_DAYS)
     result = await session.execute(
         delete(UserSession).where(
@@ -170,3 +188,88 @@ def _record(session: AsyncSession, org_id: UUID, count: int, months: int) -> Non
             data={"count": count, "reason": f"clôturés depuis plus de {months} mois"},
         )
     )
+
+
+def personal_keys(form: CollectionForm) -> tuple[set[str], dict[str, set[str]]]:
+    """Questions « Donnée personnelle » de toutes les versions du formulaire : clés de premier
+    niveau, et pour chaque groupe répété, ses sous-questions personnelles."""
+    top: set[str] = set()
+    groups: dict[str, set[str]] = {}
+    versions = [form.fields] + [v.get("fields") or [] for v in form.previous_fields or []]
+    for fields in versions:
+        for field in fields:
+            if field.get("personal"):
+                top.add(field["key"])
+            if field.get("type") == "repeat":
+                sub = {f["key"] for f in field.get("fields") or [] if f.get("personal")}
+                if sub:
+                    groups.setdefault(field["key"], set()).update(sub)
+    return top, groups
+
+
+def strip_personal(
+    answers: dict[str, Any], top: set[str], groups: dict[str, set[str]]
+) -> dict[str, Any]:
+    out = {k: v for k, v in answers.items() if k not in top}
+    for key, sub in groups.items():
+        entries = out.get(key)
+        if isinstance(entries, list):
+            out[key] = [
+                {k: v for k, v in e.items() if k not in sub} if isinstance(e, dict) else e
+                for e in entries
+            ]
+    return out
+
+
+async def purge_form_personal(session: AsyncSession, org_id: UUID, months: int, today: date) -> int:
+    """Réponses collectées avant l'échéance : réponses personnelles effacées, originaux des
+    photos avec visages supprimés (la vignette floutée reste). Le reste (choix, nombres,
+    dates) est gardé pour les indicateurs et les rapports."""
+    cutoff = datetime.combine(_months_ago(today, months), time.min, UTC)
+    now = datetime.now(UTC)
+    forms = {
+        f.id: personal_keys(f)
+        for f in await session.scalars(
+            select(CollectionForm).where(CollectionForm.organization_id == org_id)
+        )
+    }
+    submissions = list(
+        await session.scalars(
+            select(FormSubmission)
+            .where(
+                FormSubmission.organization_id == org_id,
+                FormSubmission.collected_at < cutoff,
+                FormSubmission.personal_purged_at.is_(None),
+            )
+            .limit(PURGE_BATCH)
+        )
+    )
+    if not submissions:
+        return 0
+    for submission in submissions:
+        top, groups = forms.get(submission.form_id, (set(), {}))
+        if top or groups:
+            submission.answers = strip_personal(submission.answers or {}, top, groups)
+        submission.personal_purged_at = now
+    storage = get_storage()
+    photos = await session.scalars(
+        select(FormPhoto).where(
+            FormPhoto.submission_id.in_([s.id for s in submissions]), FormPhoto.faces > 0
+        )
+    )
+    for photo in photos:
+        if photo.thumbnail_key and photo.storage_key != photo.thumbnail_key:
+            await storage.delete(photo.storage_key)
+            photo.storage_key = photo.thumbnail_key
+    session.add(
+        AuditLog(
+            organization_id=org_id,
+            actor_id=None,
+            action="form.personal_purged",
+            entity_type="organization",
+            entity_id=org_id,
+            data={"count": len(submissions), "reason": f"collectées depuis plus de {months} mois"},
+        )
+    )
+    await session.commit()
+    return len(submissions)

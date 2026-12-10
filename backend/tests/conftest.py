@@ -83,7 +83,7 @@ async def client() -> AsyncIterator[AsyncClient]:
 
 
 async def register(
-    client: AsyncClient, email: str, org: str = "Org", password: str = "motdepasse1"
+    client: AsyncClient, email: str, org: str = "Org", password: str = "Ruzizi-Plaine-2026"
 ) -> dict[str, Any]:
     """Inscrit un utilisateur et renvoie ses en-têtes et sa première organisation."""
     r = await client.post(

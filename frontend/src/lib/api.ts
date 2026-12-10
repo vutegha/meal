@@ -169,6 +169,10 @@ export interface PrivacySettings {
   privacy_contact: string;
   /** Suivi des engagements des membres (page Engagements). */
   member_tracking?: boolean;
+  /** Mois avant l'effacement des réponses personnelles des formulaires (0 = jamais). */
+  form_personal_retention_months?: number;
+  /** Double authentification exigée : administrateurs, rôles sensibles ou tous. */
+  mfa_policy?: "admins" | "sensitive" | "all";
 }
 
 export interface PersonalData {
@@ -2240,6 +2244,8 @@ export interface SubmissionFilters {
   review?: ReviewStatus | "";
   duplicates?: boolean;
   limit?: number;
+  /** Afficher les réponses personnelles (consultation journalisée). */
+  personal?: boolean;
 }
 
 export interface FieldSummary {

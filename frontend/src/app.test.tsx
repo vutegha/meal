@@ -104,7 +104,7 @@ it("connecte l'utilisateur ouvre le tableau de bord d'un projet puis son cadre l
 
   const user = userEvent.setup();
   await user.type(await screen.findByLabelText("Adresse e-mail"), "awa@example.org");
-  await user.type(screen.getByLabelText("Mot de passe"), "motdepasse1");
+  await user.type(screen.getByLabelText("Mot de passe"), "Ruzizi-Plaine-2026");
   await user.click(screen.getByRole("button", { name: "Se connecter" }));
 
   // Un espace qui a des projets s'ouvre sur « Ma journée » ; le menu mène à la liste.

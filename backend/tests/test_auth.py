@@ -28,7 +28,7 @@ async def test_register_duplicate_email(client: AsyncClient) -> None:
         json={
             "email": "A@example.org",
             "full_name": "A",
-            "password": "motdepasse1",
+            "password": "Ruzizi-Plaine-2026",
             "organization_name": "Autre",
         },
     )
@@ -42,7 +42,7 @@ async def test_login_and_refresh(client: AsyncClient) -> None:
     )
     assert bad.status_code == 401
     ok = await client.post(
-        "/api/v1/auth/login", json={"email": "B@example.org", "password": "motdepasse1"}
+        "/api/v1/auth/login", json={"email": "B@example.org", "password": "Ruzizi-Plaine-2026"}
     )
     assert ok.status_code == 200
     refreshed = await client.post(
@@ -72,7 +72,7 @@ async def test_login_attempts_are_limited(
     await register(client, "c@example.org")
     url = "/api/v1/auth/login"
     wrong = {"email": "c@example.org", "password": "mauvais-mdp"}
-    good = {"email": "c@example.org", "password": "motdepasse1"}
+    good = {"email": "c@example.org", "password": "Ruzizi-Plaine-2026"}
 
     # Une réussite remet le compteur de l'adresse à zéro.
     for _ in range(4):

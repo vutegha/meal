@@ -130,7 +130,7 @@ async def test_api_errors_follow_accept_language(client: AsyncClient) -> None:
 
 
 async def test_validation_errors_are_translated(client: AsyncClient) -> None:
-    body = {"email": "a@example.org", "full_name": "A", "password": "motdepasse1"}
+    body = {"email": "a@example.org", "full_name": "A", "password": "Ruzizi-Plaine-2026"}
     r = await client.post("/api/v1/auth/register", json=body, headers=EN_HEADERS)
     assert r.status_code == 422
     assert r.json()["detail"][0]["msg"] == "Value error, The organisation's name is required"
@@ -155,7 +155,7 @@ async def test_register_in_english(client: AsyncClient) -> None:
         json={
             "email": "solo@example.org",
             "full_name": "Jane",
-            "password": "motdepasse1",
+            "password": "Ruzizi-Plaine-2026",
             "account_type": "individual",
             "language": "en",
         },

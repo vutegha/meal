@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Button, Card, ErrorText, Field, PageHeader } from "@/components/ui";
+import { Button, Card, ErrorText, Field, PageHeader, Select } from "@/components/ui";
 import { api, type PersonalData, type PrivacySettings } from "@/lib/api";
 import { meQuery } from "@/lib/queries";
 import { endSession } from "@/lib/session";
@@ -104,6 +104,38 @@ function SettingsCard({ orgId }: { orgId: string }) {
             value={value.privacy_contact}
             onChange={(e) => setDraft({ ...draft, privacy_contact: e.target.value })}
           />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field
+            label={t("privacy.formRetention")}
+            hint={t("privacy.formRetentionHint")}
+            type="number"
+            min={0}
+            max={240}
+            value={value.form_personal_retention_months ?? 0}
+            onChange={(e) =>
+              setDraft({ ...draft, form_personal_retention_months: Number(e.target.value) })
+            }
+          />
+          <div>
+            <Select
+              label={t("privacy.mfaPolicy")}
+              value={value.mfa_policy ?? "admins"}
+              onChange={(e) =>
+                setDraft({
+                  ...draft,
+                  mfa_policy: e.target.value as NonNullable<PrivacySettings["mfa_policy"]>,
+                })
+              }
+            >
+              {(["admins", "sensitive", "all"] as const).map((policy) => (
+                <option key={policy} value={policy}>
+                  {t(`privacy.mfaPolicies.${policy}`)}
+                </option>
+              ))}
+            </Select>
+            <p className="mt-1 text-xs text-slate-500">{t("privacy.mfaPolicyHint")}</p>
+          </div>
         </div>
         <ErrorText error={save.error} />
         {save.isSuccess && (

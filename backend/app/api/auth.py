@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from app import i18n
-from app.api.deps import CurrentClaims, CurrentUser, SessionDep
+from app.api.deps import CurrentClaims, CurrentUser, SessionDep, mfa_required_by_policy
 from app.core import crypto
 from app.core.config import get_settings
 from app.core.security import decode_token, hash_password, verify_password
@@ -826,7 +826,11 @@ async def me(user: CurrentUser, session: SessionDep) -> MeOut:
         mfa_enabled=mfa.enabled(user),
         # Administrateur sans double authentification : l'interface le lui recommande.
         # Démonstration : compte partagé, la double authentification n'y est pas proposée.
-        mfa_recommended=(admin or user.is_platform_admin)
+        mfa_recommended=(
+            admin
+            or user.is_platform_admin
+            or any(mfa_required_by_policy(m.organization.mfa_policy, m.role) for m in memberships)
+        )
         and not mfa.enabled(user)
         and not get_settings().demo_mode,
         organizations=[

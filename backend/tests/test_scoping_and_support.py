@@ -63,9 +63,9 @@ async def test_project_scoping_limits_reads_and_writes(client: AsyncClient) -> N
 
 async def test_support_role_reads_but_cannot_change_billing(client: AsyncClient) -> None:
     org = await register(client, "client@example.org", org="Client")
-    assert await create_admin("support@wemeal.org", "Support", "motdepasse1", "support") == 0
+    assert await create_admin("support@wemeal.org", "Support", "Ruzizi-Plaine-2026", "support") == 0
     r = await client.post(
-        "/api/v1/auth/login", json={"email": "support@wemeal.org", "password": "motdepasse1"}
+        "/api/v1/auth/login", json={"email": "support@wemeal.org", "password": "Ruzizi-Plaine-2026"}
     )
     headers = {"Authorization": f"Bearer {r.json()['access_token']}"}
     me = (await client.get("/api/v1/auth/me", headers=headers)).json()

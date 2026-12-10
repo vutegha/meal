@@ -73,7 +73,7 @@ export const formsApi = {
     projectId: string,
     formId: string,
     filters: SubmissionFilters = {},
-  ): Promise<{ items: Submission[]; total: number }> => {
+  ): Promise<{ items: Submission[]; total: number; personalFields: boolean }> => {
     const call = client.GET(`${FORM}/submissions`, {
       params: {
         path: atForm(orgId, projectId, formId),
@@ -81,12 +81,17 @@ export const formsApi = {
           review: filters.review || undefined,
           duplicates: filters.duplicates || undefined,
           limit: filters.limit ?? 100,
+          personal: filters.personal || undefined,
         },
       },
     });
     const { response } = await call;
     const items = (await unwrap(call)) as Submission[];
-    return { items, total: Number(response.headers.get("X-Total-Count") ?? items.length) };
+    return {
+      items,
+      total: Number(response.headers.get("X-Total-Count") ?? items.length),
+      personalFields: response.headers.get("X-Personal-Fields") === "1",
+    };
   },
   review: (
     orgId: string,

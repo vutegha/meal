@@ -147,6 +147,17 @@ export const en: Messages = {
     retention: "Keep closed feedback for (months)",
     retentionHint:
       "After this period, the description, contact, response and SMS are erased each night. 0: never.",
+    formRetention: "Retention of personal form answers (months)",
+    formRetentionHint:
+      "After this period from collection, answers to “Personal data” questions and originals of photos with faces are erased every night; choices and numbers remain for indicators. 0: never.",
+    mfaPolicy: "Two-factor authentication required for",
+    mfaPolicyHint:
+      "Without it, the person can no longer open the space and is asked to turn it on in My account (e-mail code, app or passkey).",
+    mfaPolicies: {
+      admins: "Administrators",
+      sensitive: "Administrators, project managers and MEAL officers",
+      all: "All members",
+    },
     contact: "Contact for data requests",
     contactHint: "Included in the acknowledgement. Example: protection@ngo.org or +243…",
     saved: "Settings saved.",
@@ -1877,6 +1888,10 @@ export const en: Messages = {
     minCount: "Hide a zone's value below this number of responses",
   },
   forms: {
+    showPersonal: "Show personal data",
+    hidePersonal: "Hide personal data",
+    personalHidden:
+      "Answers to “Personal data” questions are hidden (•••). Showing them is recorded in the log.",
     import: {
       open: "Import XLSForm / Kobo",
       xlsTitle: "From an XLSForm file",

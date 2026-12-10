@@ -152,6 +152,17 @@ export const fr = {
     retention: "Conservation des retours clôturés (mois)",
     retentionHint:
       "Passé ce délai, la description, le contact, la réponse et les SMS sont effacés chaque nuit. 0 : jamais.",
+    formRetention: "Conservation des réponses personnelles des formulaires (mois)",
+    formRetentionHint:
+      "Passé ce délai après la collecte, les réponses aux questions « Donnée personnelle » et les originaux des photos avec visages sont effacés chaque nuit ; les choix et nombres restent pour les indicateurs. 0 : jamais.",
+    mfaPolicy: "Double authentification exigée pour",
+    mfaPolicyHint:
+      "Sans elle, la personne ne peut plus ouvrir l'espace et est invitée à l'activer dans Mon compte (code par e-mail, application ou clé d'accès).",
+    mfaPolicies: {
+      admins: "Les administrateurs",
+      sensitive: "Administrateurs, chefs de projet et chargés MEAL",
+      all: "Tous les membres",
+    },
     contact: "Contact pour exercer ses droits",
     contactHint: "Repris dans l'accusé de réception. Exemple : protection@ong.org ou +243…",
     saved: "Réglages enregistrés.",
@@ -1913,6 +1924,10 @@ export const fr = {
     minCount: "Masquer la valeur d'une zone sous ce nombre de réponses",
   },
   forms: {
+    showPersonal: "Afficher les données personnelles",
+    hidePersonal: "Masquer les données personnelles",
+    personalHidden:
+      "Les réponses aux questions « Donnée personnelle » sont masquées (•••). Les afficher est inscrit au journal.",
     import: {
       open: "Importer XLSForm / Kobo",
       xlsTitle: "Depuis un fichier XLSForm",
