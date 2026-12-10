@@ -57,6 +57,18 @@ export const SEO_PAGES: Record<string, Record<SeoLanguage, PageSeo>> = {
         "Trasséo plans for consultants, NGOs and companies: monthly, yearly or pay as you go, with a 14-day free trial. Prices in US dollars.",
     },
   },
+  "/securite": {
+    fr: {
+      title: "Sécurité et hébergement · Trasséo",
+      description:
+        "Hébergement, chiffrement, contrôle des accès, protection des données personnelles, usage de l'IA et engagements de service de Trasséo.",
+    },
+    en: {
+      title: "Security and hosting · Trasséo",
+      description:
+        "Hosting, encryption, access control, personal data protection, AI use and service commitments at Trasséo.",
+    },
+  },
   "/pour-qui": {
     fr: {
       title: "Pour qui ? · Trasséo pour ONG, bailleurs et entreprises",

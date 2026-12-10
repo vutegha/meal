@@ -141,6 +141,11 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                 </Link>
               </li>
               <li>
+                <Link to="/securite" className="hover:text-brand-700">
+                  {t("site.security.nav")}
+                </Link>
+              </li>
+              <li>
                 <Link to="/pour-qui" className="hover:text-brand-700">
                   {t("site.nav.audience")}
                 </Link>

@@ -2804,6 +2804,72 @@ export const fr = {
       finalText:
         "Créez votre espace en une minute, importez un document de projet et découvrez ce que Trasséo vous propose.",
     },
+    security: {
+      nav: "Sécurité",
+      title: "Sécurité et hébergement",
+      intro:
+        "Ce que Trasséo fait pour protéger les données de vos projets et des personnes que vous accompagnez : à joindre à vos réponses aux appels d'offres et à vos échanges avec les bailleurs.",
+      sections: {
+        hosting: {
+          title: "Où sont vos données",
+          items: [
+            "Serveur hébergé et administré par LED Initiatives SARL.",
+            "Chaque organisation est cloisonnée dans la base de données (Row Level Security) : un espace ne peut pas lire les données d'un autre, même en cas d'erreur dans l'application.",
+            "Échanges chiffrés en HTTPS, avec HSTS.",
+            "Contacts des plaignants chiffrés dans la base.",
+            "Sauvegarde chiffrée (AES-256) chaque nuit, gardée 14 jours, avec une copie hors du serveur.",
+          ],
+        },
+        access: {
+          title: "Qui accède à quoi",
+          items: [
+            "Six rôles (administrateur, chef de projet, chargé MEAL, agent de terrain, finances, lecteur) et accès limitable aux projets de son équipe.",
+            "Double authentification : application, code par e-mail ou clé d'accès. L'organisation peut l'exiger pour les rôles sensibles ou pour tous.",
+            "Mots de passe trop courants refusés, sessions visibles et révocables, connexions limitées en cas d'essais répétés.",
+            "Journal d'audit de chaque modification et de chaque consultation de données personnelles.",
+          ],
+        },
+        personal: {
+          title: "Données personnelles (RGPD)",
+          items: [
+            "Réponses personnelles aux formulaires masquées par défaut ; leur affichage est journalisé.",
+            "Durées de conservation réglées par l'organisation, puis effacement automatique.",
+            "Positions des cartes arrondies à environ 1 km ; petits effectifs masqués dans les tableaux de bord.",
+            "Personnes comptées par un code, sans nom, dans les listes de présence.",
+            "Analyse d'impact (AIPD), registre des traitements et procédure en cas de violation de données tenus à jour.",
+          ],
+        },
+        ai: {
+          title: "Trasséo IA",
+          items: [
+            "Trasséo IA s'appuie sur Anthropic (Claude). Selon les conditions commerciales du fournisseur, les données envoyées par l'API ne servent pas à entraîner ses modèles.",
+            "Ne sont jamais envoyés : listes de présence, photos de personnes, contacts des plaignants, réponses aux formulaires.",
+            "Option « sans IA » : l'administrateur coupe Trasséo IA pour tout l'espace ; aucun texte ne part alors vers un fournisseur d'IA.",
+            "Chaque appel est enregistré (objet, coût) et plafonné par la formule de l'espace.",
+          ],
+        },
+        service: {
+          title: "Engagement de service",
+          items: [
+            "Disponibilité visée : 99,5 % par mois, hors maintenance annoncée.",
+            "En cas de violation de données, information des organisations concernées sans délai excessif, et dans les 72 heures quand la loi l'exige.",
+            "Export complet de vos données à tout moment (Excel, CSV, API pour la formule Institution).",
+          ],
+        },
+        partners: {
+          title: "Sous-traitants",
+          items: [
+            "Hébergement : LED Initiatives SARL.",
+            "Trasséo IA : Anthropic (États-Unis) ; recherche : Voyage AI (États-Unis).",
+            "Messages aux communautés : WhatsApp Business (Meta), Twilio ou Africa's Talking, selon le canal choisi.",
+            "E-mails : serveur de messagerie de LED Initiatives (ledinitiatives.com) ou le serveur de messagerie de votre organisation (formule Institution).",
+          ],
+        },
+      },
+      documents:
+        "Sur demande : contrat de sous-traitance (DPA), analyse d'impact et registre des traitements.",
+      privacyLink: "Politique de confidentialité",
+    },
     features: {
       title: "Fonctionnalités",
       intro:
