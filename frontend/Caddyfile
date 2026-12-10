@@ -26,6 +26,12 @@
 		reverse_proxy {args[0]}
 	}
 
+	# Lien avec l'application Android (empreinte de la clé de signature, voir docs/android).
+	handle /.well-known/assetlinks.json {
+		header Cache-Control "public, max-age=3600"
+		reverse_proxy {args[0]}
+	}
+
 	# Le service worker et le manifeste doivent toujours être revérifiés pour que les mises à
 	# jour de l'application arrivent sur les téléphones.
 	@pwa path /sw.js /manifest.webmanifest /index.html

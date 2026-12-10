@@ -27,6 +27,12 @@ x-backend-env: &backend-env
   AI_MONTHLY_BUDGET_USD: ${AI_MONTHLY_BUDGET_USD:-0}
   VOYAGE_API_KEY: ${VOYAGE_API_KEY:-}
   PAYMENT_INSTRUCTIONS: ${PAYMENT_INSTRUCTIONS:-}
+  # Mobile money en ligne (pawaPay) : vide = confirmé à la main depuis /admin.
+  PAWAPAY_API_TOKEN: ${PAWAPAY_API_TOKEN:-}
+  PAWAPAY_BASE_URL: ${PAWAPAY_BASE_URL:-https://api.sandbox.pawapay.io}
+  # Application Android (docs/android/guide.md) : servis dans /.well-known/assetlinks.json.
+  ANDROID_PACKAGE: ${ANDROID_PACKAGE:-com.ledinitiatives.trasseo}
+  ANDROID_SHA256_FINGERPRINTS: ${ANDROID_SHA256_FINGERPRINTS:-}
   # Option « Rédaction de projets » : vide = annoncée mais pas encore en vente.
   DRAFTING_ADDON_MONTHLY_USD: ${DRAFTING_ADDON_MONTHLY_USD:-}
   DRAFTING_ADDON_ANNUAL_USD: ${DRAFTING_ADDON_ANNUAL_USD:-}
@@ -88,6 +94,8 @@ x-demo-env: &demo-env
   SMTP_HOST: ""
   SMTP_USER: ""
   SMTP_PASSWORD: ""
+  # Jamais de vrai paiement depuis la démonstration.
+  PAWAPAY_API_TOKEN: ""
   PUBLIC_URL: ${DEMO_PUBLIC_URL:-http://demo.localhost}
   DEMO_EMAIL: ${DEMO_EMAIL:-demo@traceo.com}
   # Mot de passe public du compte de démonstration (affiché sur sa page de connexion).

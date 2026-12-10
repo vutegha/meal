@@ -24,6 +24,9 @@ export default defineConfig({
         background_color: "#f5f8f8",
         display: "standalone",
         start_url: "/",
+        id: "/",
+        scope: "/",
+        categories: ["business", "productivity"],
         icons: [
           { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
