@@ -1197,6 +1197,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/auth/sso/lookup": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Sso Lookup
+     * @description L'adresse relève-t-elle de l'annuaire d'une organisation ?
+     */
+    get: operations["sso_lookup_api_v1_auth_sso_lookup_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/auth/totp/disable": {
     parameters: {
       query?: never;
@@ -4826,6 +4846,65 @@ export interface paths {
     get: operations["sms_config_api_v1_orgs__org_id__sms_config_get"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/sso": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Sso */
+    get: operations["get_sso_api_v1_orgs__org_id__sso_get"];
+    /** Save Sso */
+    put: operations["save_sso_api_v1_orgs__org_id__sso_put"];
+    post?: never;
+    /** Delete Sso */
+    delete: operations["delete_sso_api_v1_orgs__org_id__sso_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/sso/test": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Test Issuer
+     * @description Lit le document de découverte OpenID de l'émetteur enregistré.
+     */
+    post: operations["test_issuer_api_v1_orgs__org_id__sso_test_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/sso/verify": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Verify Domains
+     * @description Cherche l'enregistrement TXT de chaque domaine pas encore prouvé.
+     */
+    post: operations["verify_domains_api_v1_orgs__org_id__sso_verify_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -10502,6 +10581,72 @@ export interface components {
       /** Report Review Required */
       report_review_required?: boolean | null;
     };
+    /**
+     * OrgSsoIn
+     * @description Annuaire de l'organisation (OpenID Connect) : le secret n'est jamais renvoyé ; vide, il
+     *     reste inchangé.
+     */
+    OrgSsoIn: {
+      /**
+       * Auto Provision
+       * @default false
+       */
+      auto_provision: boolean;
+      /**
+       * Client Id
+       * @default
+       */
+      client_id: string;
+      /** Client Secret */
+      client_secret?: string | null;
+      /** @default viewer */
+      default_role: components["schemas"]["Role"];
+      /** Domains */
+      domains?: string[];
+      /**
+       * Enabled
+       * @default false
+       */
+      enabled: boolean;
+      /**
+       * Enforced
+       * @default false
+       */
+      enforced: boolean;
+      /**
+       * Issuer
+       * @default
+       */
+      issuer: string;
+    };
+    /** OrgSsoOut */
+    OrgSsoOut: {
+      /** Active */
+      active: boolean;
+      /** Auto Provision */
+      auto_provision: boolean;
+      /** Client Id */
+      client_id: string;
+      default_role: components["schemas"]["Role"];
+      /** Domains */
+      domains: components["schemas"]["SsoDomainOut"][];
+      /** Enabled */
+      enabled: boolean;
+      /** Enforced */
+      enforced: boolean;
+      /** Has Secret */
+      has_secret: boolean;
+      /** Issuer */
+      issuer: string;
+      /** Last Login At */
+      last_login_at: string | null;
+      /** Redirect Uri */
+      redirect_uri: string;
+      /** Txt Name */
+      txt_name: string;
+      /** Txt Value */
+      txt_value: string;
+    };
     /** OrganizationCloseIn */
     OrganizationCloseIn: {
       /** Code */
@@ -12295,6 +12440,38 @@ export interface components {
       amount: string;
       /** Currency */
       currency: string;
+    };
+    /** SsoDomainOut */
+    SsoDomainOut: {
+      /** Domain */
+      domain: string;
+      /** Verified */
+      verified: boolean;
+    };
+    /**
+     * SsoLookupOut
+     * @description L'adresse relève de l'annuaire d'une organisation (connexion unique).
+     */
+    SsoLookupOut: {
+      /** Enforced */
+      enforced: boolean;
+      /** Sso */
+      sso: boolean;
+    };
+    /** SsoTestOut */
+    SsoTestOut: {
+      /**
+       * Authorization Endpoint
+       * @default
+       */
+      authorization_endpoint: string;
+      /**
+       * Message
+       * @default
+       */
+      message: string;
+      /** Ok */
+      ok: boolean;
     };
     /** SubmissionIn */
     SubmissionIn: {
@@ -15582,6 +15759,37 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  sso_lookup_api_v1_auth_sso_lookup_get: {
+    parameters: {
+      query: {
+        email: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SsoLookupOut"];
+        };
       };
       /** @description Validation Error */
       422: {
@@ -24264,6 +24472,163 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["SmsConfig"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_sso_api_v1_orgs__org_id__sso_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrgSsoOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  save_sso_api_v1_orgs__org_id__sso_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["OrgSsoIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrgSsoOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_sso_api_v1_orgs__org_id__sso_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  test_issuer_api_v1_orgs__org_id__sso_test_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SsoTestOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  verify_domains_api_v1_orgs__org_id__sso_verify_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OrgSsoOut"];
         };
       };
       /** @description Validation Error */

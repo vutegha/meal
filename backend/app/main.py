@@ -36,6 +36,7 @@ from app.api import (
     notifications,
     org_mail,
     org_settings,
+    org_sso,
     organizations,
     periodic,
     personal_data,
@@ -162,6 +163,7 @@ api.include_router(share_links.router)
 api.include_router(data_api.router)
 api.include_router(data_api.data_router)
 api.include_router(mcp.router)
+api.include_router(org_sso.router)
 api.include_router(share_links.public_router)
 api.include_router(templates.router)
 api.include_router(forms.router)

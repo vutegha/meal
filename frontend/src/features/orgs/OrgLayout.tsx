@@ -58,6 +58,12 @@ const PAGE_LINKS: Record<
     icon: "globe",
     feature: "data_api",
   },
+  sso: {
+    to: "/orgs/$orgId/connexion-unique",
+    label: "nav.sso",
+    icon: "shield",
+    feature: "sso",
+  },
   audit: { to: "/orgs/$orgId/audit", label: "nav.audit", icon: "list", feature: "team" },
   mail: { to: "/orgs/$orgId/messagerie", label: "nav.mail", icon: "inbox" },
   settings: { to: "/orgs/$orgId/reglages", label: "nav.settings", icon: "settings" },

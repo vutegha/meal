@@ -55,6 +55,7 @@ from app.models.indicator_library import OrgIndicator
 from app.models.invoicing import InvoiceSettings
 from app.models.map import MapBoundary, ProjectMap
 from app.models.notification import DaySnooze, Notification
+from app.models.org_sso import OrgSso
 from app.models.organization import (
     AuditLog,
     Membership,
@@ -93,6 +94,7 @@ from app.models.tor import TermsOfReference, TorKnowledge, TorStatus, TorVersion
 __all__ = [
     "AccountEvent",
     "OrgIndicator",
+    "OrgSso",
     "ApiToken",
     "PlatformAuditLog",
     "PlatformSetting",

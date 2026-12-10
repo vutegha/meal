@@ -641,6 +641,21 @@ ERRORS: dict[str, str] = {
     "Type de logo inconnu (bailleur ou partenaire)": "Unknown logo type (donor or partner)",
     "Un projet compte au plus {count} logos": "A project has at most {count} logos",
     "Logo introuvable": "Logo not found",
+    # Connexion unique par l'annuaire de l'organisation (C12).
+    "L'émetteur doit commencer par https://": "The issuer must start with https://",
+    "Configuration introuvable": "Configuration not found",
+    "Domaine invalide ou messagerie publique (gmail.com, outlook.com…) : indiquez le domaine "
+    "de votre organisation": "Invalid domain or public email service (gmail.com, outlook.com…): "
+    "enter your organisation's domain",
+    "Ce domaine est déjà relié à l'annuaire d'une autre organisation": (
+        "This domain is already linked to another organisation's directory"
+    ),
+    "Pour activer la connexion unique : émetteur, identifiant, secret et au moins un domaine "
+    "vérifié": "To enable single sign-on: issuer, client ID, secret and at least one verified "
+    "domain",
+    "Votre organisation demande la connexion par son annuaire : utilisez « Se connecter avec "
+    "l'annuaire de mon organisation ».": "Your organisation requires sign-in through its "
+    "directory: use “Sign in with my organisation's directory”.",
 }
 
 # Documents produits (TdR, rapports, exports, reçus), e-mails et SMS.

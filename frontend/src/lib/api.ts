@@ -442,6 +442,11 @@ export const api = {
   resendVerification: (email: string) =>
     request<void>("/auth/verify-email/resend", json("POST", { email })),
   ssoProviders: () => request<{ providers: SsoProvider[] }>("/auth/oauth/providers"),
+  /** L'adresse relève-t-elle de l'annuaire d'une organisation (connexion unique) ? */
+  ssoLookup: (email: string) =>
+    request<{ sso: boolean; enforced: boolean }>(
+      `/auth/sso/lookup?email=${encodeURIComponent(email)}`,
+    ),
   ssoExchange: (ticket: string) =>
     request<Tokens>("/auth/oauth/exchange", json("POST", { ticket })),
   me: () => request<Me>("/auth/me"),
@@ -2968,6 +2973,21 @@ export const apiTokensApi = {
     request<ApiTokenCreated>(`/orgs/${orgId}/api-tokens`, json("POST", body)),
   revoke: (orgId: string, tokenId: string) =>
     request<void>(`/orgs/${orgId}/api-tokens/${tokenId}`, { method: "DELETE" }),
+};
+
+// --- Connexion unique par l'annuaire de l'organisation (OpenID Connect) -----------------------
+
+export type OrgSso = components["schemas"]["OrgSsoOut"];
+export type OrgSsoInput = components["schemas"]["OrgSsoIn"];
+export type SsoTest = components["schemas"]["SsoTestOut"];
+
+export const orgSsoApi = {
+  get: (orgId: string) => request<OrgSso>(`/orgs/${orgId}/sso`),
+  save: (orgId: string, body: OrgSsoInput) =>
+    request<OrgSso>(`/orgs/${orgId}/sso`, json("PUT", body)),
+  verify: (orgId: string) => request<OrgSso>(`/orgs/${orgId}/sso/verify`, { method: "POST" }),
+  test: (orgId: string) => request<SsoTest>(`/orgs/${orgId}/sso/test`, { method: "POST" }),
+  remove: (orgId: string) => request<void>(`/orgs/${orgId}/sso`, { method: "DELETE" }),
 };
 
 // --- Liens de consultation pour bailleurs et partenaires ---------------------------------------

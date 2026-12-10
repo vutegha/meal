@@ -59,6 +59,7 @@ TENANT_TABLES = (
     "project_maps",
     "api_tokens",
     "org_indicators",
+    "org_sso",
 )
 
 POLICY = (

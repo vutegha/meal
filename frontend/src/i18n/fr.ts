@@ -34,6 +34,11 @@ export const fr = {
     google: "Continuer avec Google",
     microsoft: "Continuer avec Microsoft",
     hint: "Utilise le compte déjà ouvert sur cet ordinateur, s'il porte la même adresse que votre identifiant Trasséo.",
+    directory: {
+      button: "Se connecter avec l'annuaire de mon organisation",
+      emailFirst: "Saisissez d'abord votre adresse professionnelle ci-dessus.",
+      none: "Aucun annuaire d'organisation n'est relié à cette adresse : utilisez votre mot de passe.",
+    },
     errors: {
       unknown:
         "Aucun compte Trasséo ne porte cette adresse. Utilisez l'adresse de votre identifiant Trasséo, ou demandez à votre administrateur de vous inviter.",
@@ -543,6 +548,42 @@ export const fr = {
         "Mêmes règles que pour Power BI : projets du jeton seulement, jamais de questions personnelles ni de photos, chaque usage inscrit au journal. Les réponses de l'assistant passent par le fournisseur d'IA que vous choisissez.",
     },
   },
+  orgSso: {
+    intro:
+      "Vos membres entrent avec leur compte professionnel (Microsoft Entra ID, Google Workspace, Okta, Keycloak…) : quand une personne quitte l'annuaire, Trasséo lui est aussi fermé.",
+    active: "Connexion unique active",
+    inactive: "Connexion unique inactive",
+    enforcedBadge: "Mot de passe refusé pour les membres",
+    lastLogin: "Dernière connexion par l'annuaire : {{date}}",
+    provider: "Fournisseur d'identité (OpenID Connect)",
+    step1:
+      "Chez votre fournisseur, créez une application web OpenID Connect (portées openid, email, profile).",
+    step2: "Adresse de retour à y déclarer :",
+    step3: "Recopiez ici l'émetteur, l'identifiant et le secret de l'application.",
+    issuer: "Émetteur (issuer)",
+    clientId: "Identifiant de l'application (client ID)",
+    secret: "Secret de l'application",
+    secretKept: "Enregistré : laissez vide pour le garder",
+    domains: "Domaines de messagerie couverts (séparés par des virgules)",
+    autoProvision:
+      "Créer le compte à la première connexion d'une adresse de ces domaines et l'ajouter à l'espace",
+    defaultRole: "Rôle donné aux nouveaux comptes",
+    enforced:
+      "Imposer l'annuaire : mot de passe refusé pour les adresses de ces domaines (les administrateurs gardent leur mot de passe, en secours)",
+    enabled: "Activer la connexion unique",
+    test: "Tester l'émetteur",
+    testOk: "Émetteur joint : le document de découverte OpenID est valide.",
+    verifyTitle: "Prouver la propriété des domaines",
+    verifyIntro:
+      "Ajoutez cet enregistrement dans la zone DNS de chaque domaine, puis cliquez sur Vérifier. Un domaine non prouvé ne sert pas à la connexion : un autre espace ne peut pas se faire passer pour vos membres.",
+    txtType: "Type",
+    txtName: "Nom",
+    txtValue: "Valeur",
+    verified: "Vérifié",
+    notVerified: "À vérifier",
+    verify: "Vérifier",
+    note: "Le secret est chiffré et n'est jamais réaffiché. Chaque modification est inscrite au journal. Un compte protégé par la double authentification Trasséo continue d'utiliser son mot de passe et son code.",
+  },
   orgSection: {
     label: "Organisation {{name}}",
     tabs: {
@@ -554,6 +595,7 @@ export const fr = {
       billing: "Abonnement",
       privacy: "Données personnelles",
       dataApi: "Accès API",
+      sso: "Connexion unique",
       audit: "Journal",
     },
   },
@@ -728,6 +770,7 @@ export const fr = {
     },
     privacy: "Données personnelles",
     dataApi: "Accès API",
+    sso: "Connexion unique",
     projects: "Projets",
     dashboard: "Tableau de bord",
     lessons: "Leçons apprises",
@@ -2898,6 +2941,7 @@ export const fr = {
       org_lessons: "Leçons apprises de l'organisation",
       audit: "Journal d'audit",
       data_api: "Accès API pour Power BI et Excel",
+      sso: "Connexion unique par l'annuaire de l'organisation",
       messaging: "SMS et WhatsApp avec les communautés",
       own_smtp: "E-mails envoyés depuis le serveur de votre organisation",
       project_drafting: "Rédaction de projets avec l'assistant Trasséo (option)",
@@ -3018,6 +3062,7 @@ export const fr = {
         audit: "Suivez chaque modification faite dans l'espace.",
         data_api:
           "Reliez Power BI ou Excel à vos indicateurs, à l'ITT et aux réponses, sans données personnelles.",
+        sso: "Vos membres entrent avec leur compte professionnel (Entra ID, Google Workspace, Okta…).",
         messaging: "Répondez par SMS ou WhatsApp aux personnes qui ont envoyé un retour.",
         own_smtp:
           "Les invitations et alertes partent de l'adresse de votre organisation, par votre propre serveur.",

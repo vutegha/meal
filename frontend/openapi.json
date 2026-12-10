@@ -14062,6 +14062,147 @@
         "title": "OrgSettingsUpdate",
         "type": "object"
       },
+      "OrgSsoIn": {
+        "description": "Annuaire de l'organisation (OpenID Connect) : le secret n'est jamais renvoyé ; vide, il\nreste inchangé.",
+        "properties": {
+          "auto_provision": {
+            "default": false,
+            "title": "Auto Provision",
+            "type": "boolean"
+          },
+          "client_id": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Client Id",
+            "type": "string"
+          },
+          "client_secret": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Secret"
+          },
+          "default_role": {
+            "$ref": "#/components/schemas/Role",
+            "default": "viewer"
+          },
+          "domains": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Domains",
+            "type": "array"
+          },
+          "enabled": {
+            "default": false,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "enforced": {
+            "default": false,
+            "title": "Enforced",
+            "type": "boolean"
+          },
+          "issuer": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Issuer",
+            "type": "string"
+          }
+        },
+        "title": "OrgSsoIn",
+        "type": "object"
+      },
+      "OrgSsoOut": {
+        "properties": {
+          "active": {
+            "title": "Active",
+            "type": "boolean"
+          },
+          "auto_provision": {
+            "title": "Auto Provision",
+            "type": "boolean"
+          },
+          "client_id": {
+            "title": "Client Id",
+            "type": "string"
+          },
+          "default_role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "domains": {
+            "items": {
+              "$ref": "#/components/schemas/SsoDomainOut"
+            },
+            "title": "Domains",
+            "type": "array"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "enforced": {
+            "title": "Enforced",
+            "type": "boolean"
+          },
+          "has_secret": {
+            "title": "Has Secret",
+            "type": "boolean"
+          },
+          "issuer": {
+            "title": "Issuer",
+            "type": "string"
+          },
+          "last_login_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Login At"
+          },
+          "redirect_uri": {
+            "title": "Redirect Uri",
+            "type": "string"
+          },
+          "txt_name": {
+            "title": "Txt Name",
+            "type": "string"
+          },
+          "txt_value": {
+            "title": "Txt Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issuer",
+          "client_id",
+          "has_secret",
+          "domains",
+          "enabled",
+          "active",
+          "enforced",
+          "auto_provision",
+          "default_role",
+          "redirect_uri",
+          "txt_name",
+          "txt_value",
+          "last_login_at"
+        ],
+        "title": "OrgSsoOut",
+        "type": "object"
+      },
       "OrganizationCloseIn": {
         "properties": {
           "code": {
@@ -18492,6 +18633,66 @@
           "amount"
         ],
         "title": "Spending",
+        "type": "object"
+      },
+      "SsoDomainOut": {
+        "properties": {
+          "domain": {
+            "title": "Domain",
+            "type": "string"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "domain",
+          "verified"
+        ],
+        "title": "SsoDomainOut",
+        "type": "object"
+      },
+      "SsoLookupOut": {
+        "description": "L'adresse relève de l'annuaire d'une organisation (connexion unique).",
+        "properties": {
+          "enforced": {
+            "title": "Enforced",
+            "type": "boolean"
+          },
+          "sso": {
+            "title": "Sso",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sso",
+          "enforced"
+        ],
+        "title": "SsoLookupOut",
+        "type": "object"
+      },
+      "SsoTestOut": {
+        "properties": {
+          "authorization_endpoint": {
+            "default": "",
+            "title": "Authorization Endpoint",
+            "type": "string"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "title": "SsoTestOut",
         "type": "object"
       },
       "SubmissionIn": {
@@ -24566,6 +24767,49 @@
           }
         ],
         "summary": "Revoke Session",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/sso/lookup": {
+      "get": {
+        "description": "L'adresse relève-t-elle de l'annuaire d'une organisation ?",
+        "operationId": "sso_lookup_api_v1_auth_sso_lookup_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "email",
+            "required": true,
+            "schema": {
+              "title": "Email",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SsoLookupOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sso Lookup",
         "tags": [
           "auth"
         ]
@@ -41656,6 +41900,247 @@
         "summary": "Sms Config",
         "tags": [
           "redevabilité"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/sso": {
+      "delete": {
+        "operationId": "delete_sso_api_v1_orgs__org_id__sso_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Sso",
+        "tags": [
+          "connexion unique"
+        ]
+      },
+      "get": {
+        "operationId": "get_sso_api_v1_orgs__org_id__sso_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgSsoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Sso",
+        "tags": [
+          "connexion unique"
+        ]
+      },
+      "put": {
+        "operationId": "save_sso_api_v1_orgs__org_id__sso_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrgSsoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgSsoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Sso",
+        "tags": [
+          "connexion unique"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/sso/test": {
+      "post": {
+        "description": "Lit le document de découverte OpenID de l'émetteur enregistré.",
+        "operationId": "test_issuer_api_v1_orgs__org_id__sso_test_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SsoTestOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Test Issuer",
+        "tags": [
+          "connexion unique"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/sso/verify": {
+      "post": {
+        "description": "Cherche l'enregistrement TXT de chaque domaine pas encore prouvé.",
+        "operationId": "verify_domains_api_v1_orgs__org_id__sso_verify_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgSsoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Verify Domains",
+        "tags": [
+          "connexion unique"
         ]
       }
     },

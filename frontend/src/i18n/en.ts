@@ -34,6 +34,11 @@ export const en: Messages = {
     google: "Continue with Google",
     microsoft: "Continue with Microsoft",
     hint: "Uses the account already open on this computer, if it has the same address as your Trasséo username.",
+    directory: {
+      button: "Sign in with my organisation's directory",
+      emailFirst: "First enter your work email address above.",
+      none: "No organisation directory is linked to this address: use your password.",
+    },
     errors: {
       unknown:
         "No Trasséo account has this address. Use the address of your Trasséo username, or ask your administrator to invite you.",
@@ -527,6 +532,42 @@ export const en: Messages = {
         "Same rules as Power BI: only the token's projects, never personal questions or photos, every use recorded in the log. The assistant's answers go through the AI provider you choose.",
     },
   },
+  orgSso: {
+    intro:
+      "Your members sign in with their work account (Microsoft Entra ID, Google Workspace, Okta, Keycloak…): when someone leaves the directory, Trasséo is closed to them too.",
+    active: "Single sign-on active",
+    inactive: "Single sign-on inactive",
+    enforcedBadge: "Password refused for members",
+    lastLogin: "Last sign-in through the directory: {{date}}",
+    provider: "Identity provider (OpenID Connect)",
+    step1:
+      "At your provider, create an OpenID Connect web application (scopes openid, email, profile).",
+    step2: "Redirect URI to register there:",
+    step3: "Copy the issuer, client ID and secret of the application here.",
+    issuer: "Issuer",
+    clientId: "Client ID",
+    secret: "Client secret",
+    secretKept: "Saved: leave empty to keep it",
+    domains: "Email domains covered (comma-separated)",
+    autoProvision:
+      "Create the account on the first sign-in of an address from these domains and add it to the space",
+    defaultRole: "Role given to new accounts",
+    enforced:
+      "Require the directory: password refused for addresses in these domains (admins keep their password as a fallback)",
+    enabled: "Enable single sign-on",
+    test: "Test the issuer",
+    testOk: "Issuer reached: the OpenID discovery document is valid.",
+    verifyTitle: "Prove domain ownership",
+    verifyIntro:
+      "Add this record to the DNS zone of each domain, then click Verify. An unproven domain is not used for sign-in, so another space cannot impersonate your members.",
+    txtType: "Type",
+    txtName: "Name",
+    txtValue: "Value",
+    verified: "Verified",
+    notVerified: "To verify",
+    verify: "Verify",
+    note: "The secret is encrypted and never shown again. Every change is recorded in the log. An account protected by Trasséo two-factor authentication keeps using its password and code.",
+  },
   orgSection: {
     label: "Organisation {{name}}",
     tabs: {
@@ -538,6 +579,7 @@ export const en: Messages = {
       billing: "Subscription",
       privacy: "Personal data",
       dataApi: "API access",
+      sso: "Single sign-on",
       audit: "Log",
     },
   },
@@ -710,6 +752,7 @@ export const en: Messages = {
     },
     privacy: "Personal data",
     dataApi: "API access",
+    sso: "Single sign-on",
     projects: "Projects",
     dashboard: "Dashboard",
     lessons: "Lessons learned",
@@ -2857,6 +2900,7 @@ export const en: Messages = {
       org_lessons: "Organisation lessons learned",
       audit: "Audit log",
       data_api: "API access for Power BI and Excel",
+      sso: "Single sign-on with your organisation directory",
       messaging: "SMS and WhatsApp with communities",
       own_smtp: "E-mails sent from your organisation's own mail server",
       project_drafting: "Project drafting with the Trasséo assistant (add-on)",
@@ -2976,6 +3020,7 @@ export const en: Messages = {
         audit: "Follow every change made in the workspace.",
         data_api:
           "Connect Power BI or Excel to your indicators, ITT and responses, without personal data.",
+        sso: "Members sign in with their work account (Entra ID, Google Workspace, Okta…).",
         messaging: "Reply by SMS or WhatsApp to the people who sent feedback.",
         own_smtp:
           "Invitations and alerts are sent from your organisation's address, through your own server.",
