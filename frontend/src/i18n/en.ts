@@ -435,6 +435,25 @@ export const en: Messages = {
     audit: "Audit log",
     noAudit: "No activity recorded.",
   },
+  library: {
+    title: "Indicator library",
+    help: "Standard indicators (Sphere, SDGs, Core Humanitarian Standard, clusters, WFP) and your organisation's own. The common code is kept: the portfolio dashboard adds up projects that track the same indicator.",
+    open: "Choose from the library",
+    close: "Close",
+    search: "Search",
+    searchPlaceholder: "water, malnutrition, complaints, SDG 6…",
+    sector: "Sector",
+    allSectors: "All sectors",
+    use: "Use",
+    ours: "Our organisation",
+    usedIn_one: "Already tracked in {{count}} project",
+    usedIn_other: "Already tracked in {{count}} projects",
+    none: "No indicator matches.",
+    fromLibrary:
+      "Taken from the library (common code {{code}}): choose the result, baseline and target.",
+    keep: "Keep in the library",
+    kept: '"{{code}}" is in the organisation\'s library.',
+  },
   dataApi: {
     intro:
       "Connect Power BI, Excel or another tool to your projects' data, read-only. Personal data never leaves through these feeds.",

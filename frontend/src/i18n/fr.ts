@@ -449,6 +449,25 @@ export const fr = {
     audit: "Journal d'audit",
     noAudit: "Aucune activité enregistrée.",
   },
+  library: {
+    title: "Bibliothèque d'indicateurs",
+    help: "Indicateurs standards (Sphère, ODD, Norme humanitaire fondamentale, clusters, PAM) et ceux de votre organisation. Le code commun est gardé : le tableau de bord du portefeuille additionne les projets qui suivent le même indicateur.",
+    open: "Choisir dans la bibliothèque",
+    close: "Fermer",
+    search: "Rechercher",
+    searchPlaceholder: "eau, malnutrition, plaintes, ODD 6…",
+    sector: "Secteur",
+    allSectors: "Tous les secteurs",
+    use: "Utiliser",
+    ours: "Notre organisation",
+    usedIn_one: "Déjà suivi dans {{count}} projet",
+    usedIn_other: "Déjà suivi dans {{count}} projets",
+    none: "Aucun indicateur ne correspond.",
+    fromLibrary:
+      "Repris de la bibliothèque (code commun {{code}}) : choisissez le résultat, la base et la cible.",
+    keep: "Garder dans la bibliothèque",
+    kept: "« {{code}} » est dans la bibliothèque de l'organisation.",
+  },
   dataApi: {
     intro:
       "Reliez Power BI, Excel ou un autre outil aux données de vos projets, en lecture seule. Les données personnelles ne sortent jamais par ces flux.",

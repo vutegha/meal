@@ -870,6 +870,10 @@ export const projectsApi = {
       direction?: Direction;
       source_of_verification: string;
       disaggregations: string[];
+      common_code?: string;
+      definition?: string;
+      calculation?: string;
+      frequency?: string;
     },
   ) => request<Indicator>(`${project(orgId, projectId)}/indicators`, json("POST", body)),
   deleteIndicator: (orgId: string, projectId: string, indicatorId: string) =>
@@ -2891,6 +2895,25 @@ export const tasksApi = {
     ),
   removeComment: (orgId: string, projectId: string, commentId: string) =>
     request<void>(`${project(orgId, projectId)}/comments/${commentId}`, { method: "DELETE" }),
+};
+
+// --- Bibliothèque d'indicateurs (standards et organisation) ------------------------------------
+
+export type LibraryIndicator = components["schemas"]["LibraryIndicator"];
+export type LibraryOut = components["schemas"]["LibraryOut"];
+export type OrgIndicatorInput = components["schemas"]["OrgIndicatorIn"];
+
+export const indicatorLibraryApi = {
+  list: (orgId: string, params: { q?: string; sector?: string; lang?: string }) => {
+    const search = new URLSearchParams(
+      Object.entries(params).filter(([, v]) => v) as [string, string][],
+    );
+    return request<LibraryOut>(`/orgs/${orgId}/indicator-library?${search}`);
+  },
+  add: (orgId: string, body: OrgIndicatorInput) =>
+    request<LibraryIndicator>(`/orgs/${orgId}/indicator-library`, json("POST", body)),
+  remove: (orgId: string, id: string) =>
+    request<void>(`/orgs/${orgId}/indicator-library/${id}`, { method: "DELETE" }),
 };
 
 // --- Accès API en lecture (Power BI, Excel) ----------------------------------------------------

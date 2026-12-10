@@ -10,6 +10,8 @@ import {
   type Direction,
   type FormProposal,
   type Indicator,
+  indicatorLibraryApi,
+  type LibraryIndicator,
   type PeriodTarget,
   projectsApi,
 } from "@/lib/api";
@@ -26,6 +28,7 @@ import { permissions } from "@/lib/permissions";
 import { indicatorsQuery, logframeQuery } from "@/lib/queries";
 
 import { FormRuleEditor } from "./FormRuleEditor";
+import { IndicatorLibrary } from "./IndicatorLibrary";
 import { IttTable } from "./IttTable";
 import { ProgressBadge } from "./ProgressBadge";
 import { useInvalidateProject } from "./useInvalidateProject";
@@ -511,6 +514,11 @@ const emptyForm = {
   direction: "increase" as Direction,
   source_of_verification: "",
   disaggregations: "",
+  // Repris de la bibliothèque : code commun, définition, calcul et fréquence.
+  common_code: "",
+  definition: "",
+  calculation: "",
+  frequency: "",
 };
 
 export function IndicatorsTab({ orgId, projectId }: Props) {
@@ -529,6 +537,8 @@ export function IndicatorsTab({ orgId, projectId }: Props) {
   const [query, setQuery] = useState("");
   const [nodeFilter, setNodeFilter] = useState("");
   const [view, setView] = useState<"list" | "itt">("list");
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [saved, setSaved] = useState<string | null>(null);
 
   const nodes = flattenTree(logframe.data ?? []);
   const nodeName = new Map(nodes.map((n) => [n.id, `${n.code} ${n.title}`.trim()]));
@@ -553,6 +563,43 @@ export function IndicatorsTab({ orgId, projectId }: Props) {
     mutationFn: (id: string) => projectsApi.deleteIndicator(orgId, projectId, id),
     onSuccess: invalidate,
   });
+  const keep = useMutation({
+    mutationFn: (indicator: Indicator) =>
+      indicatorLibraryApi.add(orgId, {
+        code: indicator.common_code || indicator.code || indicator.name.slice(0, 12),
+        name: indicator.name,
+        definition: indicator.definition,
+        calculation: indicator.calculation,
+        unit: indicator.unit,
+        aggregation: indicator.aggregation,
+        direction: indicator.direction,
+        disaggregations: indicator.disaggregations,
+        frequency: indicator.frequency,
+        source: indicator.source_of_verification.slice(0, 300),
+        sector: "",
+        level:
+          nodes.find((n) => n.id === indicator.node_id)?.level === "outcome" ? "outcome" : "output",
+      }),
+    onSuccess: (item) => setSaved(item.code),
+  });
+  const pick = (item: LibraryIndicator) => {
+    setForm((f) => ({
+      ...f,
+      code: item.code,
+      name: item.name,
+      unit: item.unit,
+      aggregation: item.aggregation,
+      direction: item.direction ?? "increase",
+      disaggregations: (item.disaggregations ?? []).join(", "),
+      common_code: item.code,
+      definition: [item.definition, item.reference].filter(Boolean).join("\n"),
+      calculation: item.calculation ?? "",
+      frequency: item.frequency ?? "",
+      source_of_verification: f.source_of_verification,
+    }));
+    setLibraryOpen(false);
+    document.getElementById("indicator-add")?.scrollIntoView({ behavior: "smooth" });
+  };
   const submit = (event: FormEvent) => {
     event.preventDefault();
     add.mutate();
@@ -731,6 +778,16 @@ export function IndicatorsTab({ orgId, projectId }: Props) {
                     )}
                     {canPlan && (
                       <Button
+                        variant="ghost"
+                        className="!px-2 !py-1 text-xs"
+                        onClick={() => keep.mutate(indicator)}
+                        disabled={keep.isPending}
+                      >
+                        {t("library.keep")}
+                      </Button>
+                    )}
+                    {canPlan && (
+                      <Button
                         variant="danger"
                         className="!px-2 !py-1 text-xs"
                         onClick={() => remove.mutate(indicator.id)}
@@ -793,9 +850,40 @@ export function IndicatorsTab({ orgId, projectId }: Props) {
         </p>
       )}
 
+      {saved && (
+        <p role="status" className="mt-3 text-sm text-brand-700">
+          {t("library.kept", { code: saved })}
+        </p>
+      )}
+      <ErrorText error={keep.error} />
+
       {canPlan && nodes.length > 0 && (
-        <form onSubmit={submit} className="mt-5 space-y-3 border-t border-slate-100 pt-5">
-          <h3 className="text-sm font-semibold">{t("indicators.add")}</h3>
+        <form
+          id="indicator-add"
+          onSubmit={submit}
+          className="mt-5 space-y-3 border-t border-slate-100 pt-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold">{t("indicators.add")}</h3>
+            {!libraryOpen && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setLibraryOpen(true)}
+              >
+                {t("library.open")}
+              </Button>
+            )}
+          </div>
+          {libraryOpen && (
+            <IndicatorLibrary orgId={orgId} onPick={pick} onClose={() => setLibraryOpen(false)} />
+          )}
+          {form.common_code && (
+            <p className="text-xs text-slate-600">
+              {t("library.fromLibrary", { code: form.common_code })}
+            </p>
+          )}
           <div className="grid gap-3 sm:grid-cols-[8rem_1fr]">
             <Field label={t("indicators.code")} value={form.code} onChange={set("code")} />
             <Field
