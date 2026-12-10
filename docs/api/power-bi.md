@@ -1,8 +1,8 @@
 # Accès API en lecture : Power BI, Excel et autres outils
 
 Trasséo expose les données de suivi d'une organisation en **lecture seule**. Ces flux servent à
-Power BI, à Excel (Power Query) ou à tout outil qui lit du JSON ou du CSV. Disponible avec les
-formules Équipe et Institution (fonction `data_api`).
+Power BI, à Excel (Power Query) ou à tout outil qui lit du JSON ou du CSV. Disponible avec la
+formule Institution (fonction `data_api`).
 
 ## Créer un jeton
 
