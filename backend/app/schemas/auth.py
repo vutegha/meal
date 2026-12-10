@@ -218,3 +218,10 @@ class AccountEventOut(BaseModel):
     user_agent: str
     data: dict[str, Any]
     created_at: datetime
+
+
+class SsoLookupOut(BaseModel):
+    """L'adresse relève de l'annuaire d'une organisation (connexion unique)."""
+
+    sso: bool
+    enforced: bool

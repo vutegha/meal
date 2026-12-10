@@ -110,7 +110,7 @@ TEAM_FEATURES = (
 )
 # Ajoutées par la formule Institution : SMS et WhatsApp vers les communautés, e-mails envoyés
 # par le serveur de l'organisation, accès API pour Power BI et Excel (choix de Serge, 2026-12-10).
-INSTITUTION_FEATURES = ("messaging", "own_smtp", "data_api")
+INSTITUTION_FEATURES = ("messaging", "own_smtp", "data_api", "sso")
 ALL_FEATURES = CORE_FEATURES + TEAM_FEATURES + INSTITUTION_FEATURES
 
 

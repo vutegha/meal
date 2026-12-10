@@ -72,6 +72,47 @@ function SsoButtons({ providers, email }: { providers: SsoProvider[]; email: str
   );
 }
 
+/** « Continuer avec l'annuaire de mon organisation » : le domaine de l'adresse désigne
+ * l'espace dont l'annuaire (Entra ID, Google Workspace, Okta…) authentifie la personne. */
+function OrgDirectoryButton({ email }: { email: string }) {
+  const { t } = useTranslation();
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const go = async () => {
+    if (!email.includes("@")) return setNote(t("sso.directory.emailFirst"));
+    setBusy(true);
+    try {
+      const found = await api.ssoLookup(email.trim());
+      if (found.sso)
+        return window.location.assign(
+          `${BASE}/auth/sso/start?email=${encodeURIComponent(email.trim())}`,
+        );
+      setNote(t("sso.directory.none"));
+    } catch {
+      setNote(t("sso.errors.failed"));
+    }
+    setBusy(false);
+  };
+  return (
+    <div className="space-y-1">
+      <Button
+        type="button"
+        variant="outline"
+        className="w-full"
+        disabled={busy}
+        onClick={() => void go()}
+      >
+        {t("sso.directory.button")}
+      </Button>
+      {note && (
+        <p role="status" className="text-center text-xs text-slate-600">
+          {note}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** Indication sous le champ du code, selon les méthodes actives sur le compte. */
 function otpHintKey(methods: string[]): string {
   const email = methods.includes("email");
@@ -285,6 +326,11 @@ export function LoginPage() {
             <span className="h-px flex-1 bg-slate-200" />
           </div>
           <SsoButtons providers={providers ?? []} email={email} />
+        </div>
+      )}
+      {!isDemo && !needsOtp && (
+        <div className="mt-2">
+          <OrgDirectoryButton email={email} />
         </div>
       )}
       {canPasskey && !needsOtp && (

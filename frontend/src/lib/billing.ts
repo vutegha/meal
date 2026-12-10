@@ -50,6 +50,7 @@ export const FEATURES = [
   "messaging",
   "own_smtp",
   "data_api",
+  "sso",
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 

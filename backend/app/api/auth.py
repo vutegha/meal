@@ -1,5 +1,6 @@
 import base64
 import io
+import secrets
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -14,9 +15,10 @@ from app import i18n
 from app.api.deps import CurrentClaims, CurrentUser, SessionDep, mfa_required_by_policy
 from app.core import crypto
 from app.core.config import get_settings
+from app.core.db import system_session
 from app.core.security import decode_token, hash_password, verify_password
 from app.i18n import tr
-from app.models import AccountEvent, Membership, Passkey, Role, User, UserSession
+from app.models import AccountEvent, Membership, OrgSso, Passkey, Role, User, UserSession
 from app.schemas.auth import (
     AccountDeleteIn,
     AccountEventOut,
@@ -40,6 +42,7 @@ from app.schemas.auth import (
     RegisterIn,
     RegisterOut,
     SessionOut,
+    SsoLookupOut,
     TokenPair,
     TotpCodeIn,
     TotpSetupOut,
@@ -54,6 +57,7 @@ from app.services import (
     mailer,
     mfa,
     oauth,
+    org_sso,
     passkeys,
     passwords,
     ratelimit,
@@ -218,6 +222,8 @@ async def login(body: LoginIn, request: Request, session: SessionDep) -> TokenPa
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Identifiants invalides")
     if not verification.is_verified(user):
         raise HTTPException(status.HTTP_403_FORBIDDEN, UNVERIFIED, headers={UNVERIFIED_HEADER: "1"})
+    if await _sso_enforced(user):
+        raise HTTPException(status.HTTP_403_FORBIDDEN, SSO_REQUIRED)
     method = "password"
     if mfa.enabled(user):
         method = await _second_factor(body, user, keys, session)
@@ -741,6 +747,148 @@ async def oauth_exchange(body: OAuthTicketIn, request: Request, session: Session
     await audit.login(session, user.id, _agent(request), data[1], ip=_ip(request))
     await session.commit()
     return pair
+
+
+# --- Connexion unique par l'annuaire de l'organisation (C12) ------------------------------
+
+SSO_REQUIRED = (
+    "Votre organisation demande la connexion par son annuaire : utilisez « Continuer avec "
+    "l'annuaire de mon organisation »."
+)
+
+
+async def _sso_enforced(user: User) -> bool:
+    """Mot de passe refusé : domaine couvert par un annuaire imposé, sauf pour les
+    administrateurs de cet espace (accès de secours)."""
+    async with system_session() as system:
+        config = await org_sso.for_email(system, user.email)
+        if config is None or not config.enforced:
+            return False
+        role = await system.scalar(
+            select(Membership.role).where(
+                Membership.organization_id == config.organization_id,
+                Membership.user_id == user.id,
+            )
+        )
+    return role != Role.ADMIN
+
+
+@router.get("/sso/lookup", response_model=SsoLookupOut)
+async def sso_lookup(email: str) -> SsoLookupOut:
+    """L'adresse relève-t-elle de l'annuaire d'une organisation ?"""
+    async with system_session() as system:
+        config = await org_sso.for_email(system, email[:320])
+    return SsoLookupOut(sso=config is not None, enforced=bool(config and config.enforced))
+
+
+def _sso_back(reason: str) -> RedirectResponse:
+    response = RedirectResponse(
+        f"{get_settings().public_url.rstrip('/')}/login?sso_error={reason}", status_code=302
+    )
+    response.delete_cookie(org_sso.COOKIE, path=org_sso.COOKIE_PATH)
+    return response
+
+
+@router.get("/sso/start", include_in_schema=False)
+async def sso_start(email: str = "") -> RedirectResponse:
+    """Envoie le navigateur vers l'annuaire de l'organisation de cette adresse."""
+    async with system_session() as system:
+        config = await org_sso.for_email(system, email[:320])
+    if config is None or get_settings().demo_mode:
+        return _sso_back("disabled")
+    try:
+        url, cookie = await org_sso.start(config, email[:320].strip().lower())
+    except (org_sso.SsoError, httpx.HTTPError, ValueError):
+        return _sso_back("failed")
+    response = RedirectResponse(url, status_code=302)
+    response.set_cookie(
+        org_sso.COOKIE,
+        cookie,
+        max_age=org_sso.STATE_SECONDS,
+        path=org_sso.COOKIE_PATH,
+        httponly=True,
+        secure=get_settings().public_url.startswith("https://"),
+        samesite="lax",
+    )
+    return response
+
+
+@router.get("/sso/callback", include_in_schema=False)
+async def sso_callback(
+    code: str = "",
+    state: str = "",
+    error: str = "",
+    trasseo_sso: str | None = Cookie(default=None),
+) -> RedirectResponse:
+    """Retour de l'annuaire : membre de l'espace, ou compte créé si l'espace l'a choisi."""
+    if error or not code:
+        return _sso_back("cancelled")
+    try:
+        data = org_sso.read_cookie(trasseo_sso, state)
+    except org_sso.SsoError as exc:
+        return _sso_back(str(exc))
+    async with system_session() as system:
+        config = await system.scalar(
+            select(OrgSso).where(OrgSso.organization_id == UUID(str(data["org"])))
+        )
+        if config is None or not org_sso.active(config):
+            return _sso_back("disabled")
+        try:
+            email = await org_sso.verified_email(config, code, data)
+        except org_sso.SsoError as exc:
+            return _sso_back(str(exc))
+        except (httpx.HTTPError, ValueError):
+            return _sso_back("failed")
+        user = await system.scalar(select(User).where(User.email == email))
+        member = None
+        if user is not None:
+            member = await system.scalar(
+                select(Membership).where(
+                    Membership.organization_id == config.organization_id,
+                    Membership.user_id == user.id,
+                )
+            )
+        if member is None:
+            if not config.auto_provision:
+                return _sso_back("unknown")
+            if user is None:
+                user = User(
+                    email=email,
+                    full_name=email.split("@")[0][:200],
+                    # Mot de passe inconnu de tous : l'entrée se fait par l'annuaire.
+                    password_hash=hash_password(secrets.token_urlsafe(32)),
+                )
+                system.add(user)
+                await system.flush()
+            role = config.default_role if config.default_role in Role else Role.VIEWER.value
+            system.add(
+                Membership(organization_id=config.organization_id, user_id=user.id, role=role)
+            )
+            audit.record(
+                system,
+                organization_id=config.organization_id,
+                actor_id=user.id,
+                action="member.sso_provisioned",
+                entity_type="user",
+                entity_id=user.id,
+                data={"email": email, "role": role},
+            )
+        elif member.suspended_at is not None:
+            return _sso_back("unknown")
+        if user is None or not user.is_active:
+            return _sso_back("unknown")
+        if mfa.enabled(user):
+            return _sso_back("mfa")
+        if user.email_verified_at is None:
+            user.email_verified_at = datetime.now(UTC)
+        config.last_login_at = datetime.now(UTC)
+        await system.commit()
+        ticket = oauth.make_ticket(user.id, "sso")
+    response = RedirectResponse(
+        f"{get_settings().public_url.rstrip('/')}/login#sso={ticket}", status_code=302
+    )
+    response.delete_cookie(org_sso.COOKIE, path=org_sso.COOKIE_PATH)
+    return response
 
 
 @router.post("/me/delete", status_code=status.HTTP_204_NO_CONTENT)
