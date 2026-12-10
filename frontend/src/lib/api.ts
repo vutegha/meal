@@ -2426,6 +2426,19 @@ export const dashboardApi = {
   /** Quelques phrases tirées des chiffres affichés (IA, modèle léger). */
   exportPath: (orgId: string, filters: DashboardFilters) =>
     `/orgs/${orgId}/dashboard.xlsx${dashboardQuery(filters)}`,
+  /** Tableau 5W des clusters (année et projet du filtre). */
+  fiveWPath: (orgId: string, filters: DashboardFilters) =>
+    `/orgs/${orgId}/exports/5w.xlsx?${new URLSearchParams(
+      Object.entries({ year: filters.year, project_id: filters.project_id }).filter(
+        ([, v]) => v,
+      ) as [string, string][],
+    )}`,
+  /** Activités au format IATI 2.03, sous l'identifiant IATI de l'organisation. */
+  iatiPath: (orgId: string, orgRef: string, projectId?: string) =>
+    `/orgs/${orgId}/exports/iati.xml?${new URLSearchParams({
+      org_ref: orgRef,
+      ...(projectId ? { project_id: projectId } : {}),
+    })}`,
   summary: (orgId: string, filters: DashboardFilters) =>
     request<DashboardSummary>(`/orgs/${orgId}/dashboard/summary${dashboardQuery(filters)}`, {
       method: "POST",

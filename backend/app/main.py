@@ -24,6 +24,7 @@ from app.api import (
     data_api,
     demo,
     drafting,
+    exchange,
     executions,
     forms,
     indicator_library,
@@ -135,6 +136,7 @@ api.include_router(auth.router)
 api.include_router(billing.router)
 api.include_router(organizations.router)
 api.include_router(dashboard.router)
+api.include_router(exchange.router)
 api.include_router(notifications.router)
 api.include_router(my_day.router)
 api.include_router(my_day.commitments_router)

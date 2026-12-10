@@ -10,6 +10,7 @@ ERRORS: dict[str, str] = {
     "Ce lien de consultation n'existe pas, a expiré ou a été retiré": "This view link does not exist, has expired or was withdrawn",
     "Jeton d'accès inconnu, expiré ou retiré": "Unknown, expired or revoked access token",
     "Ce code est déjà utilisé dans la bibliothèque": "This code is already used in the library",
+    "Aucun projet à exporter": "No project to export",
     "Jeton d'accès manquant : en-tête « Authorization: Bearer trs_… »": 'Missing access token: header "Authorization: Bearer trs_…"',
     "Trop de requêtes avec ce jeton, réessayer dans une heure": "Too many requests with this token, try again in an hour",
     "Ce jeton ne donne pas accès aux réponses aux formulaires": "This token does not give access to form responses",
