@@ -20,7 +20,8 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, status
-from sqlalchemy import select
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import OrgAdmin, SessionDep, plan_feature
 from app.core.crypto import token_hash
@@ -205,10 +206,14 @@ async def _token(
 TokenDep = Annotated[ApiToken, Depends(_token)]
 
 
-async def _projects(session: SessionDep, token: ApiToken) -> list[Project]:
+async def _projects(
+    session: AsyncSession, token: ApiToken, project_code: str | None = None
+) -> list[Project]:
     query = select(Project).where(
         Project.organization_id == token.organization_id, Project.archived_at.is_(None)
     )
+    if project_code:
+        query = query.where(func.lower(Project.code) == project_code.strip().lower())
     if token.project_ids:
         query = query.where(Project.id.in_([UUID(str(p)) for p in token.project_ids]))
     return list(await session.scalars(query.order_by(Project.code)))
@@ -264,9 +269,8 @@ async def catalog(token: TokenDep) -> dict[str, Any]:
     }
 
 
-@data_router.get("/projects")
-async def projects_table(token: TokenDep, session: SessionDep, format: Format = "json") -> Response:
-    rows = [
+async def projects_rows(session: AsyncSession, token: ApiToken) -> list[dict[str, Any]]:
+    return [
         {
             "project_id": p.id,
             "code": p.code,
@@ -281,16 +285,19 @@ async def projects_table(token: TokenDep, session: SessionDep, format: Format = 
         }
         for p in await _projects(session, token)
     ]
-    return _table(rows, format, "projets")
 
 
-@data_router.get("/indicators")
-async def indicators_table(
-    token: TokenDep, session: SessionDep, format: Format = "json"
-) -> Response:
+@data_router.get("/projects")
+async def projects_table(token: TokenDep, session: SessionDep, format: Format = "json") -> Response:
+    return _table(await projects_rows(session, token), format, "projets")
+
+
+async def indicators_rows(
+    session: AsyncSession, token: ApiToken, project_code: str | None = None
+) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     today = date.today()
-    for project in await _projects(session, token):
+    for project in await _projects(session, token, project_code):
         indicators = await svc.list_indicators(session, project.id)
         nodes = {
             n.id: n
@@ -323,19 +330,22 @@ async def indicators_table(
                     "disaggregations": out.disaggregations,
                 }
             )
-    return _table(rows, format, "indicateurs")
+    return rows
 
 
-@data_router.get("/itt")
-async def itt_table(
-    token: TokenDep,
-    session: SessionDep,
-    step: IttStep = "quarter",
-    format: Format = "json",
+@data_router.get("/indicators")
+async def indicators_table(
+    token: TokenDep, session: SessionDep, format: Format = "json"
 ) -> Response:
+    return _table(await indicators_rows(session, token), format, "indicateurs")
+
+
+async def itt_rows(
+    session: AsyncSession, token: ApiToken, step: IttStep, project_code: str | None = None
+) -> list[dict[str, Any]]:
     """ITT en format long : une ligne par indicateur et par période (cible, réalisé, écart)."""
     rows: list[dict[str, Any]] = []
-    for project in await _projects(session, token):
+    for project in await _projects(session, token, project_code):
         table = await itt.build(session, project, step)
         for row in table.rows:
             for period, cell in zip(table.periods, row.cells, strict=True):
@@ -356,15 +366,27 @@ async def itt_table(
                         "rate": cell.rate,
                     }
                 )
-    return _table(rows, format, f"itt-{step}")
+    return rows
 
 
-@data_router.get("/indicator_values")
-async def values_table(token: TokenDep, session: SessionDep, format: Format = "json") -> Response:
+@data_router.get("/itt")
+async def itt_table(
+    token: TokenDep,
+    session: SessionDep,
+    step: IttStep = "quarter",
+    format: Format = "json",
+) -> Response:
+    """ITT en format long : une ligne par indicateur et par période (cible, réalisé, écart)."""
+    return _table(await itt_rows(session, token, step), format, f"itt-{step}")
+
+
+async def values_rows(
+    session: AsyncSession, token: ApiToken, project_code: str | None = None
+) -> list[dict[str, Any]]:
     """Valeurs saisies, ventilées ou non (sans commentaire, source ni auteur)."""
-    projects = {p.id: p for p in await _projects(session, token)}
+    projects = {p.id: p for p in await _projects(session, token, project_code)}
     if not projects:
-        return _table([], format, "valeurs")
+        return []
     result = await session.execute(
         select(IndicatorValue, Indicator.code, Indicator.project_id)
         .join(Indicator, Indicator.id == IndicatorValue.indicator_id)
@@ -389,12 +411,19 @@ async def values_table(token: TokenDep, session: SessionDep, format: Format = "j
                 "breakdown": dims if len(dims) > 1 else "",
             }
         )
-    return _table(rows, format, "valeurs")
+    return rows
 
 
-@data_router.get("/forms")
-async def forms_table(token: TokenDep, session: SessionDep, format: Format = "json") -> Response:
-    projects = {p.id: p for p in await _projects(session, token)}
+@data_router.get("/indicator_values")
+async def values_table(token: TokenDep, session: SessionDep, format: Format = "json") -> Response:
+    """Valeurs saisies, ventilées ou non (sans commentaire, source ni auteur)."""
+    return _table(await values_rows(session, token), format, "valeurs")
+
+
+async def forms_rows(
+    session: AsyncSession, token: ApiToken, project_code: str | None = None
+) -> list[dict[str, Any]]:
+    projects = {p.id: p for p in await _projects(session, token, project_code)}
     forms: list[CollectionForm] = []
     if projects:
         forms = list(
@@ -404,7 +433,7 @@ async def forms_table(token: TokenDep, session: SessionDep, format: Format = "js
                 .order_by(CollectionForm.created_at)
             )
         )
-    rows = [
+    return [
         {
             "project_code": projects[f.project_id].code,
             "form_id": f.id,
@@ -417,7 +446,11 @@ async def forms_table(token: TokenDep, session: SessionDep, format: Format = "js
         }
         for f in forms
     ]
-    return _table(rows, format, "formulaires")
+
+
+@data_router.get("/forms")
+async def forms_table(token: TokenDep, session: SessionDep, format: Format = "json") -> Response:
+    return _table(await forms_rows(session, token), format, "formulaires")
 
 
 SKIPPED_TYPES = {"photo", "note"}
@@ -444,14 +477,9 @@ def _flatten(
     return out
 
 
-@data_router.get("/forms/{form_id}/submissions")
-async def submissions_table(
-    form_id: UUID,
-    token: TokenDep,
-    session: SessionDep,
-    format: Format = "json",
-    skip: int = 0,
-) -> Response:
+async def submissions_rows(
+    session: AsyncSession, token: ApiToken, form_id: UUID, skip: int = 0
+) -> list[dict[str, Any]]:
     """Réponses validées ou à vérifier (pas les rejetées), une colonne par question, sans les
     questions personnelles ni les photos ; positions arrondies à environ 1 km."""
     if not token.include_submissions:
@@ -468,7 +496,7 @@ async def submissions_table(
         .offset(max(skip, 0))
         .limit(PAGE)
     )
-    rows = []
+    rows: list[dict[str, Any]] = []
     for s in submissions:
         rows.append(
             {
@@ -483,4 +511,18 @@ async def submissions_table(
                 **_flatten(form.fields, s.answers or {}, top),
             }
         )
-    return _table(rows, format, f"reponses-{form.id}")
+    return rows
+
+
+@data_router.get("/forms/{form_id}/submissions")
+async def submissions_table(
+    form_id: UUID,
+    token: TokenDep,
+    session: SessionDep,
+    format: Format = "json",
+    skip: int = 0,
+) -> Response:
+    """Réponses validées ou à vérifier (pas les rejetées), une colonne par question, sans les
+    questions personnelles ni les photos ; positions arrondies à environ 1 km."""
+    rows = await submissions_rows(session, token, form_id, skip)
+    return _table(rows, format, f"reponses-{form_id}")

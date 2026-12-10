@@ -529,6 +529,19 @@ export const fr = {
     csvHint: "Ajoutez ?format=csv à une adresse pour un fichier CSV lisible par Excel.",
     privacy:
       "Chaque usage d'un jeton est inscrit au journal de l'organisation. 1 000 requêtes par heure et par jeton au plus.",
+    mcp: {
+      title: "Connecter un assistant IA (MCP)",
+      intro:
+        "Posez vos questions sur vos projets à Claude, ChatGPT, Copilot ou à tout assistant compatible avec le Model Context Protocol : « Quels indicateurs du projet EDU-BK-02 sont en retard ce trimestre ? ». L'assistant lit les données avec un jeton de cette page, en lecture seule.",
+      address: "Adresse du serveur MCP",
+      claudeCode: "Claude Code (ligne de commande)",
+      desktop: "Claude Desktop ou autre client (fichier de configuration, avec mcp-remote)",
+      tools: "Outils proposés",
+      toolList:
+        "list_projects, list_indicators, get_itt (par mois, trimestre ou année), list_indicator_values, list_forms et, si le jeton les inclut, get_form_submissions. 300 lignes par réponse au plus : filtrez par code projet.",
+      privacy:
+        "Mêmes règles que pour Power BI : projets du jeton seulement, jamais de questions personnelles ni de photos, chaque usage inscrit au journal. Les réponses de l'assistant passent par le fournisseur d'IA que vous choisissez.",
+    },
   },
   orgSection: {
     label: "Organisation {{name}}",

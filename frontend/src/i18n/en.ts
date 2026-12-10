@@ -513,6 +513,19 @@ export const en: Messages = {
     csvHint: "Add ?format=csv to an address for a CSV file Excel can open.",
     privacy:
       "Every use of a token is recorded in the organisation's log. At most 1,000 requests per hour per token.",
+    mcp: {
+      title: "Connect an AI assistant (MCP)",
+      intro:
+        "Ask Claude, ChatGPT, Copilot or any Model Context Protocol assistant about your projects: “Which indicators of project EDU-BK-02 are behind this quarter?”. The assistant reads the data with a token from this page, read-only.",
+      address: "MCP server address",
+      claudeCode: "Claude Code (command line)",
+      desktop: "Claude Desktop or another client (configuration file, with mcp-remote)",
+      tools: "Available tools",
+      toolList:
+        "list_projects, list_indicators, get_itt (by month, quarter or year), list_indicator_values, list_forms and, if the token includes them, get_form_submissions. At most 300 rows per answer: filter by project code.",
+      privacy:
+        "Same rules as Power BI: only the token's projects, never personal questions or photos, every use recorded in the log. The assistant's answers go through the AI provider you choose.",
+    },
   },
   orgSection: {
     label: "Organisation {{name}}",

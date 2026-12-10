@@ -11,6 +11,23 @@ import { useCurrentOrg } from "./useCurrentOrg";
 
 /** Adresse des tables, telle que Power BI ou Excel l'appellent. */
 const dataUrl = (table: string) => `${window.location.origin}/api/v1/data/${table}`;
+const mcpUrl = () => `${window.location.origin}/api/v1/mcp`;
+const claudeCode = () =>
+  `claude mcp add --transport http trasseo ${mcpUrl()} --header "Authorization: Bearer VOTRE_JETON"`;
+const desktopConfig = () =>
+  JSON.stringify(
+    {
+      mcpServers: {
+        trasseo: {
+          command: "npx",
+          args: ["mcp-remote", mcpUrl(), "--header", "Authorization: Bearer ${TRASSEO_TOKEN}"],
+          env: { TRASSEO_TOKEN: "VOTRE_JETON" },
+        },
+      },
+    },
+    null,
+    2,
+  );
 
 const TABLES = ["projects", "indicators", "itt", "indicator_values", "forms"] as const;
 
@@ -262,6 +279,28 @@ export function DataApiPage() {
         </ul>
         <p className="mt-3 text-xs text-slate-500">{t("dataApi.csvHint")}</p>
         <p className="mt-1 text-xs text-slate-500">{t("dataApi.privacy")}</p>
+      </Card>
+
+      <Card title={t("dataApi.mcp.title")}>
+        <p className="text-sm text-slate-700">{t("dataApi.mcp.intro")}</p>
+        <p className="mt-3 text-xs font-semibold text-slate-600">{t("dataApi.mcp.address")}</p>
+        <code className="block break-all text-xs text-slate-700">{mcpUrl()}</code>
+        <p className="mt-3 text-xs font-semibold text-slate-600">{t("dataApi.mcp.claudeCode")}</p>
+        <pre className="mt-1 overflow-x-auto rounded-lg bg-slate-900 p-3 text-xs text-slate-100">
+          {claudeCode()}
+        </pre>
+        <p className="mt-3 text-xs font-semibold text-slate-600">{t("dataApi.mcp.desktop")}</p>
+        <pre className="mt-1 overflow-x-auto rounded-lg bg-slate-900 p-3 text-xs text-slate-100">
+          {desktopConfig()}
+        </pre>
+        <div className="mt-2">
+          <Button size="sm" variant="outline" onClick={() => void copy("mcp", desktopConfig())}>
+            {copied === "mcp" ? t("dataApi.copied") : t("dataApi.copy")}
+          </Button>
+        </div>
+        <h3 className="mt-4 text-sm font-semibold text-slate-900">{t("dataApi.mcp.tools")}</h3>
+        <p className="mt-1 text-xs text-slate-600">{t("dataApi.mcp.toolList")}</p>
+        <p className="mt-3 text-xs text-slate-500">{t("dataApi.mcp.privacy")}</p>
       </Card>
     </>
   );

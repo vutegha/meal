@@ -25308,6 +25308,71 @@
         ]
       }
     },
+    "/api/v1/mcp": {
+      "get": {
+        "description": "Pas de flux SSE ouvert par le serveur : les réponses arrivent en JSON.",
+        "operationId": "mcp_stream_api_v1_mcp_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Mcp Stream",
+        "tags": [
+          "accès API"
+        ]
+      },
+      "post": {
+        "operationId": "mcp_api_v1_mcp_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Mcp",
+        "tags": [
+          "accès API"
+        ]
+      }
+    },
     "/api/v1/orgs": {
       "get": {
         "operationId": "list_my_organizations_api_v1_orgs_get",
