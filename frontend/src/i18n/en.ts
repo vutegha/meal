@@ -2684,6 +2684,73 @@ export const en: Messages = {
       finalText:
         "Create your workspace in a minute, upload a project document and see what Trasséo proposes.",
     },
+    security: {
+      nav: "Security",
+      title: "Security and hosting",
+      intro:
+        "What Trasséo does to protect your projects' data and the people you support: ready to attach to your tender responses and donor exchanges.",
+      sections: {
+        hosting: {
+          title: "Where your data lives",
+          items: [
+            "Server [TO COMPLETE: host and data-centre country].",
+            "Each organisation is isolated in the database (Row Level Security): one workspace cannot read another's data, even if the application has a bug.",
+            "Encrypted HTTPS connections with HSTS.",
+            "Complainants' contact details encrypted in the database.",
+            "Encrypted (AES-256) backup every night, kept 14 days, with a copy off the server.",
+          ],
+        },
+        access: {
+          title: "Who can access what",
+          items: [
+            "Six roles (administrator, project manager, MEAL officer, field agent, finance, viewer) and access that can be limited to one's team projects.",
+            "Two-factor authentication: app, e-mail code or passkey. The organisation can require it for sensitive roles or for everyone.",
+            "Common passwords refused, sessions visible and revocable, sign-ins throttled after repeated attempts.",
+            "Audit log of every change and every view of personal data.",
+          ],
+        },
+        personal: {
+          title: "Personal data (GDPR)",
+          items: [
+            "Personal answers to forms hidden by default; showing them is logged.",
+            "Retention periods set by the organisation, then automatic deletion.",
+            "Map positions rounded to about 1 km; small counts hidden in dashboards.",
+            "People counted by a code, without names, in attendance lists.",
+            "Data protection impact assessment, record of processing and data-breach procedure kept up to date.",
+          ],
+        },
+        ai: {
+          title: "Trasséo AI",
+          items: [
+            "Trasséo AI relies on Anthropic (Claude). Under the provider's commercial terms, data sent through the API is not used to train its models.",
+            "Never sent: attendance lists, photos of people, complainants' contact details, form responses.",
+            '"No AI" option: the administrator switches Trasséo AI off for the whole workspace; no text is then sent to any AI provider.',
+            "Every call is recorded (purpose, cost) and capped by the workspace's plan.",
+          ],
+        },
+        service: {
+          title: "Service commitment",
+          items: [
+            "Target availability: [TO COMPLETE: percentage, e.g. 99.5%] per month, excluding announced maintenance.",
+            "Recovery time after an incident: [TO COMPLETE].",
+            "In case of a data breach, affected organisations are informed without undue delay, and within 72 hours where the law requires it.",
+            "Full export of your data at any time (Excel, CSV, API with the Institution plan).",
+          ],
+        },
+        partners: {
+          title: "Sub-processors",
+          items: [
+            "Hosting: [TO COMPLETE].",
+            "Trasséo AI: Anthropic (United States); search: Voyage AI (United States).",
+            "Messages to communities: WhatsApp Business (Meta), Twilio or Africa's Talking, depending on the channel.",
+            "E-mail: [TO COMPLETE: SMTP provider] or your organisation's own mail server (Institution plan).",
+          ],
+        },
+      },
+      documents:
+        "On request: data processing agreement (DPA), impact assessment and record of processing.",
+      privacyLink: "Privacy policy",
+    },
     features: {
       title: "Features",
       intro:

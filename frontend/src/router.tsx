@@ -159,6 +159,10 @@ const ProjectsPage = lazyRouteComponent(
   () => import("@/features/projects/ProjectsPage"),
   "ProjectsPage",
 );
+const SecurityPage = lazyRouteComponent(
+  () => import("@/features/site/SecurityPage"),
+  "SecurityPage",
+);
 const FeaturesPage = lazyRouteComponent(
   () => import("@/features/site/FeaturesPage"),
   "FeaturesPage",
@@ -218,6 +222,12 @@ const featuresRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/fonctionnalites",
   component: FeaturesPage,
+});
+
+const securityRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/securite",
+  component: SecurityPage,
 });
 
 const pricingRoute = createRoute({
@@ -650,6 +660,7 @@ const routeTree = rootRoute.addChildren([
   indexRoute,
   featuresRoute,
   pricingRoute,
+  securityRoute,
   audienceRoute,
   servicesRoute,
   privacyPolicyRoute,
