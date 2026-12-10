@@ -3,7 +3,7 @@ from pathlib import Path
 from httpx import AsyncClient
 
 from app.core.config import get_settings
-from tests.conftest import register
+from tests.conftest import TEST_PASSWORD, register
 from tests.test_executions import execution_body, photo, setup
 from tests.test_organizations import add_member, login
 
@@ -15,19 +15,17 @@ async def test_account_deletion_anonymizes_and_blocks_login(client: AsyncClient)
 
     # Seul administrateur : il doit d'abord passer la main.
     r = await client.post(
-        "/api/v1/auth/me/delete", headers=ctx["headers"], json={"password": "Ruzizi-Plaine-2026"}
+        "/api/v1/auth/me/delete", headers=ctx["headers"], json={"password": TEST_PASSWORD}
     )
     assert r.status_code == 409 and "ONG Comptes" in r.json()["detail"]
 
     r = await client.post("/api/v1/auth/me/delete", headers=agent, json={"password": "mauvais"})
     assert r.status_code == 422
-    r = await client.post(
-        "/api/v1/auth/me/delete", headers=agent, json={"password": "Ruzizi-Plaine-2026"}
-    )
+    r = await client.post("/api/v1/auth/me/delete", headers=agent, json={"password": TEST_PASSWORD})
     assert r.status_code == 204
     assert (await client.get("/api/v1/auth/me", headers=agent)).status_code == 401
     r = await client.post(
-        "/api/v1/auth/login", json={"email": "agent@comptes.org", "password": "Ruzizi-Plaine-2026"}
+        "/api/v1/auth/login", json={"email": "agent@comptes.org", "password": TEST_PASSWORD}
     )
     assert r.status_code == 401
 
@@ -60,7 +58,7 @@ async def test_closing_an_organization_erases_data_and_files(client: AsyncClient
     assert any(folder.rglob("*.jpg"))
 
     url = f"/api/v1/orgs/{ctx['org_id']}/close"
-    r = await client.post(url, headers=h, json={"name": "Autre", "password": "Ruzizi-Plaine-2026"})
+    r = await client.post(url, headers=h, json={"name": "Autre", "password": TEST_PASSWORD})
     assert r.status_code == 422
     r = await client.post(url, headers=h, json={"name": "Org", "password": "mauvais"})
     assert r.status_code == 422
@@ -71,7 +69,7 @@ async def test_closing_an_organization_erases_data_and_files(client: AsyncClient
         headers=second["headers"],
         json={"email": "pm@example.org", "role": "admin"},
     )
-    r = await client.post(url, headers=h, json={"name": "Org", "password": "Ruzizi-Plaine-2026"})
+    r = await client.post(url, headers=h, json={"name": "Org", "password": TEST_PASSWORD})
     assert r.status_code == 204, r.text
     assert not folder.exists()
     assert (await client.get(f"/api/v1/orgs/{ctx['org_id']}", headers=h)).status_code in (403, 404)
@@ -82,7 +80,7 @@ async def test_closing_an_organization_erases_data_and_files(client: AsyncClient
     r = await client.post(
         f"/api/v1/orgs/{second['org_id']}/close",
         headers=h,
-        json={"name": "Seconde", "password": "Ruzizi-Plaine-2026", "delete_account": True},
+        json={"name": "Seconde", "password": TEST_PASSWORD, "delete_account": True},
     )
     assert r.status_code == 204, r.text
     assert (await client.get("/api/v1/auth/me", headers=h)).status_code == 401

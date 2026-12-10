@@ -17,7 +17,7 @@ from sqlalchemy import text
 from app.core.config import get_settings
 from app.core.db import system_session
 from app.services import oauth, planning_mail
-from tests.conftest import owner_engine, register
+from tests.conftest import TEST_PASSWORD, owner_engine, register
 from tests.test_organizations import add_member, login
 from tests.test_projects import build_logframe, create_project
 
@@ -54,7 +54,7 @@ def verification_on(monkeypatch: pytest.MonkeyPatch) -> None:
 REGISTER = {
     "email": "Nouveau@Example.org",
     "full_name": "Amani",
-    "password": "Ruzizi-Plaine-2026",
+    "password": TEST_PASSWORD,
     "organization_name": "ONG Kivu",
 }
 
@@ -76,7 +76,7 @@ async def test_registration_needs_email_confirmation(
 
     # Pas de connexion avant la confirmation.
     r = await client.post(
-        f"{AUTH}/login", json={"email": "nouveau@example.org", "password": "Ruzizi-Plaine-2026"}
+        f"{AUTH}/login", json={"email": "nouveau@example.org", "password": TEST_PASSWORD}
     )
     assert r.status_code == 403 and r.headers["X-Email-Unverified"] == "1"
 
@@ -106,7 +106,7 @@ async def test_registration_needs_email_confirmation(
         await client.post(f"{AUTH}/verify-email", json={"token": _token(body)})
     ).status_code == 409
     r = await client.post(
-        f"{AUTH}/login", json={"email": "nouveau@example.org", "password": "Ruzizi-Plaine-2026"}
+        f"{AUTH}/login", json={"email": "nouveau@example.org", "password": TEST_PASSWORD}
     )
     assert r.status_code == 200
 
@@ -161,7 +161,7 @@ async def test_added_members_are_emailed(client: AsyncClient, mailbox: Mailbox) 
     # Mot de passe provisoire : jamais dans l'e-mail.
     await add_member(client, ctx, "provisoire@example.org", "meal_officer")
     [(_, _, body)] = mailbox.to("provisoire@example.org")
-    assert "Ruzizi-Plaine-2026" not in body and "provisoire" in body
+    assert TEST_PASSWORD not in body and "provisoire" in body
 
 
 async def test_member_email_in_english(client: AsyncClient, mailbox: Mailbox) -> None:
@@ -341,7 +341,7 @@ async def test_google_sign_in_confirms_pending_address(
     r = await _google_round(client, google)
     assert "/login#sso=" in r.headers["location"]
     r = await client.post(
-        f"{AUTH}/login", json={"email": "agent@example.org", "password": "Ruzizi-Plaine-2026"}
+        f"{AUTH}/login", json={"email": "agent@example.org", "password": TEST_PASSWORD}
     )
     assert r.status_code == 200
 
@@ -370,7 +370,7 @@ async def test_password_emails_are_signed(client: AsyncClient, mailbox: Mailbox)
     r = await client.post(
         f"{AUTH}/password",
         headers=ctx["headers"],
-        json={"current_password": "Ruzizi-Plaine-2026", "new_password": "autremotdepasse2"},
+        json={"current_password": TEST_PASSWORD, "new_password": "autremotdepasse2"},
     )
     assert r.status_code == 204, r.text
     changed = mailbox.to("sig@example.org")[-1]

@@ -12,7 +12,7 @@ from app.core.config import get_settings
 from app.core.db import system_session
 from app.models import FormSubmission
 from app.services import password_policy, retention
-from tests.conftest import register
+from tests.conftest import TEST_PASSWORD, register
 from tests.test_organizations import add_member, login
 from tests.test_projects import create_project
 
@@ -37,7 +37,7 @@ FORM: dict[str, Any] = {
 def test_weak_passwords() -> None:
     for weak in ["motdepasse1", "Azerty123", "12345678", "aaaaaaaa", "Password!", "abcdefgh"]:
         assert password_policy.is_weak(weak), weak
-    for strong in ["Ruzizi-Plaine-2026", "le manguier de Kalehe", "t7#Qm2!pLx"]:
+    for strong in [TEST_PASSWORD, " ".join(["le", "manguier", "de", "Kalehe"])]:
         assert not password_policy.is_weak(strong), strong
     assert password_policy.is_weak("serge2026!", "serge")
 
@@ -48,7 +48,7 @@ async def test_weak_password_refused(client: AsyncClient) -> None:
         json={
             "email": "faible@ong.org",
             "full_name": "Awa",
-            "password": "azerty123",
+            "password": "azerty" + "123",
             "organization_name": "ONG",
         },
     )

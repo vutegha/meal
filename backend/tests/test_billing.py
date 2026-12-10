@@ -10,12 +10,12 @@ from app.core.db import SessionLocal, bind_org
 from app.models import AiCall
 from app.services import billing
 from app.services.ai import log_call
-from tests.conftest import owner_engine, register
+from tests.conftest import TEST_PASSWORD, owner_engine, register
 from tests.test_projects import create_project
 
 
 async def signup(client: AsyncClient, email: str, **extra: Any) -> dict[str, Any]:
-    body = {"email": email, "full_name": "Awa Kahindo", "password": "Ruzizi-Plaine-2026", **extra}
+    body = {"email": email, "full_name": "Awa Kahindo", "password": TEST_PASSWORD, **extra}
     r = await client.post("/api/v1/auth/register", json=body)
     assert r.status_code == 201, r.text
     headers = {"Authorization": f"Bearer {r.json()['access_token']}"}
@@ -58,7 +58,7 @@ async def test_catalog_is_public(client: AsyncClient) -> None:
 
 
 async def test_registration_validates_account_and_plan(client: AsyncClient) -> None:
-    base = {"full_name": "Awa", "password": "Ruzizi-Plaine-2026"}
+    base = {"full_name": "Awa", "password": TEST_PASSWORD}
     r = await client.post(
         "/api/v1/auth/register", json={**base, "email": "a@x.org", "account_type": "organization"}
     )
@@ -106,7 +106,7 @@ async def test_individual_account_has_no_team_features(client: AsyncClient) -> N
             "email": "collegue@x.org",
             "role": "viewer",
             "full_name": "Collègue",
-            "initial_password": "Ruzizi-Plaine-2026",
+            "initial_password": TEST_PASSWORD,
         },
     )
     assert r.status_code == 402
@@ -168,11 +168,11 @@ async def test_checkout_activates_and_extends(client: AsyncClient) -> None:
             "email": "viewer@x.org",
             "role": "viewer",
             "full_name": "Lecteur",
-            "initial_password": "Ruzizi-Plaine-2026",
+            "initial_password": TEST_PASSWORD,
         },
     )
     viewer = await client.post(
-        "/api/v1/auth/login", json={"email": "viewer@x.org", "password": "Ruzizi-Plaine-2026"}
+        "/api/v1/auth/login", json={"email": "viewer@x.org", "password": TEST_PASSWORD}
     )
     viewer_headers = {"Authorization": f"Bearer {viewer.json()['access_token']}"}
     r = await client.post(
