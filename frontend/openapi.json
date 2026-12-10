@@ -25991,6 +25991,32 @@
         ]
       }
     },
+    "/api/v1/billing/flexpay/callback": {
+      "post": {
+        "description": "Notification de FlexPay : seul le numéro de commande est lu, l'état est redemandé.",
+        "operationId": "flexpay_callback_api_v1_billing_flexpay_callback_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Flexpay Callback Api V1 Billing Flexpay Callback Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Flexpay Callback",
+        "tags": [
+          "abonnements"
+        ]
+      }
+    },
     "/api/v1/billing/pawapay/callback": {
       "post": {
         "description": "Notification de pawaPay : seul l'identifiant du dépôt est lu, l'état est redemandé.",

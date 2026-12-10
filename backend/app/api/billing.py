@@ -127,7 +127,7 @@ async def get_billing(org_id: UUID, _: OrgAdmin, session: SessionDep) -> Subscri
     return out
 
 
-# --- Mobile money en ligne (pawaPay, C9) ---------------------------------------------------
+# --- Mobile money en ligne (FlexPay ou pawaPay, C9) ---------------------------------------
 
 
 def _mobile_phone(body: CheckoutIn | AddonCheckoutIn) -> str | None:
@@ -150,7 +150,7 @@ async def _start_mobile_money(
     if phone is None or body.operator is None:
         return
     try:
-        deposit_id = await mobile_money.initiate(
+        name, external_id = await mobile_money.initiate(
             amount=payment.amount,
             currency=payment.currency,
             phone=phone,
@@ -164,16 +164,16 @@ async def _start_mobile_money(
             else "Le service de paiement ne répond pas : réessayez plus tard"
         )
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, message) from exc
-    payment.provider = mobile_money.PROVIDER
-    payment.reference = deposit_id
+    payment.provider = name
+    payment.reference = external_id
     payment.note = f"{body.operator} {phone[:5]}…{phone[-2:]}"
 
 
 async def refresh_mobile_money(session: AsyncSession, payment: Payment) -> None:
-    """Redemande à pawaPay l'état du dépôt ; encaisse ou marque l'échec."""
-    if payment.provider != mobile_money.PROVIDER or payment.status != PaymentStatus.PENDING:
+    """Redemande au prestataire l'état du paiement ; encaisse ou marque l'échec."""
+    if payment.provider not in mobile_money.PROVIDERS or payment.status != PaymentStatus.PENDING:
         return
-    state = await mobile_money.deposit_status(payment.reference)
+    state = await mobile_money.status(payment.provider, payment.reference)
     if state == "COMPLETED":
         sub = await svc.get_subscription(session, payment.organization_id, for_update=True)
         await svc.mark_paid(session, sub, payment)
@@ -184,7 +184,11 @@ async def refresh_mobile_money(session: AsyncSession, payment: Payment) -> None:
             action="addon.paid" if payment.addon else "subscription.paid",
             entity_type="payment",
             entity_id=payment.id,
-            data={"amount": str(payment.amount), "method": "mobile_money", "provider": "pawapay"},
+            data={
+                "amount": str(payment.amount),
+                "method": "mobile_money",
+                "provider": payment.provider,
+            },
         )
     elif state == "FAILED":
         payment.status = PaymentStatus.FAILED
@@ -206,18 +210,11 @@ async def refresh_payment(
     return out
 
 
-@router.post("/billing/pawapay/callback", status_code=status.HTTP_200_OK)
-async def pawapay_callback(request: Request) -> dict[str, str]:
-    """Notification de pawaPay : seul l'identifiant du dépôt est lu, l'état est redemandé."""
-    try:
-        body = await request.json()
-        deposit_id = str(UUID(str(body.get("depositId"))))
-    except (ValueError, AttributeError, TypeError):
-        return {"status": "ignored"}
+async def _provider_callback(name: str, external_id: str) -> dict[str, str]:
     async with system_session() as system:
         payment = await system.scalar(
             select(Payment)
-            .where(Payment.provider == mobile_money.PROVIDER, Payment.reference == deposit_id)
+            .where(Payment.provider == name, Payment.reference == external_id)
             .with_for_update()
         )
         if payment is not None:
@@ -227,6 +224,30 @@ async def pawapay_callback(request: Request) -> dict[str, str]:
                 return {"status": "retry"}
             await system.commit()
     return {"status": "ok"}
+
+
+@router.post("/billing/pawapay/callback", status_code=status.HTTP_200_OK)
+async def pawapay_callback(request: Request) -> dict[str, str]:
+    """Notification de pawaPay : seul l'identifiant du dépôt est lu, l'état est redemandé."""
+    try:
+        body = await request.json()
+        deposit_id = str(UUID(str(body.get("depositId"))))
+    except (ValueError, AttributeError, TypeError):
+        return {"status": "ignored"}
+    return await _provider_callback(mobile_money.PAWAPAY, deposit_id)
+
+
+@router.post("/billing/flexpay/callback", status_code=status.HTTP_200_OK)
+async def flexpay_callback(request: Request) -> dict[str, str]:
+    """Notification de FlexPay : seul le numéro de commande est lu, l'état est redemandé."""
+    try:
+        body = await request.json()
+        order = str(body.get("orderNumber") or "").strip()
+    except (ValueError, AttributeError, TypeError):
+        return {"status": "ignored"}
+    if not order or len(order) > 80:
+        return {"status": "ignored"}
+    return await _provider_callback(mobile_money.FLEXPAY, order)
 
 
 @router.post("/orgs/{org_id}/billing/checkout", response_model=CheckoutOut)
