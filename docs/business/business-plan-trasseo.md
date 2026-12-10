@@ -51,8 +51,9 @@ premier portefeuille de clients.
    sont fréquents.
 2. **Les outils existants sont partiels, chers ou en anglais.** KoboToolbox collecte mais ne
    gère ni cadre logique ni rapports ; ActivityInfo, TolaData, LogAlto ou DevResults sont
-   conçus pour de grands programmes, facturés en euros ou en dollars par utilisateur, rarement
-   en français et sans paiement mobile money.
+   conçus pour de grands programmes ou demandent d'assembler plusieurs outils, coûtent de
+   2 400 € à plus de 60 000 $ par an, et ne se paient pas en mobile money. Certains existent en
+   français, mais aucun n'offre un MEAL tout-en-un (plaintes, équipe, rapports bailleurs).
 3. **La redevabilité envers les communautés est exigée mais peu outillée.** Les bailleurs
    demandent un mécanisme de plaintes fonctionnel (cas sensibles, délais de réponse) ; il est
    souvent tenu dans un cahier ou un groupe WhatsApp.
@@ -138,18 +139,20 @@ d'entrée à bas prix et l'essai gratuit.
 |---|---|---|---|
 | KoboToolbox | Gratuit pour ONG (5 000 soumissions/mois) ; Professional 129-159 $/mois ; Teams 249-289 $/mois | Standard de la collecte, gratuit | Pas de cadre logique, d'ITT, de plaintes ni de rapports bailleurs |
 | ActivityInfo | Solo dès 545 €/an ; Programme dès 3 700 €/an (5 + 15 utilisateurs) | Utilisé par les clusters | Orienté rapportage humanitaire, pas de gestion d'équipe ni d'IA |
-| TolaData | Dès 49 € par utilisateur et par mois | Suivi de programmes | Coût par utilisateur élevé pour une équipe terrain |
-| LogAlto | Dès 8 000 $/an | Suivi-évaluation complet | Prix d'entrée hors de portée des ONG nationales |
-| DevResults | Sur devis, par utilisateur | Grands portefeuilles de bailleurs | Vente longue, anglophone |
+| TolaData | Tarif ONG dès 49 €/mois (2 utilisateurs) ; 199 €/mois (10 utilisateurs) ; Essential 499 €/mois (20) | Indicateurs, agrégation de portefeuille, IA en déploiement | Pas de collecte propre, de plaintes ni de gestion d'équipe |
+| LogAlto | Clé en main dès 50 $/mois (1 utilisateur), 500 $/mois (10), en anglais et sans rapports ; offres configurées 20 000 $ d'installation + 20 000 à 35 000 $/an | Suivi-évaluation complet (offres configurées) | Offre complète hors de portée des ONG nationales |
+| DevResults | Dès 33 800 $ d'installation + 28 000 $/an (programme jusqu'à 5 M$), utilisateurs illimités | Grands portefeuilles de bailleurs | Réservé aux programmes de plusieurs millions ; mise en route longue |
 | Excel / Word / WhatsApp | « Gratuit » | Connu de tous | Erreurs, perte de temps, aucune traçabilité |
 
-**Positionnement** : Trasséo Équipe (59 $/mois pour 15 membres) coûte moins qu'un seul
-utilisateur TolaData pour deux personnes et moins de 20 % du prix d'entrée de LogAlto, tout en
-couvrant collecte, ITT, plaintes, équipe et rapports. KoboToolbox reste un complément : Trasséo
+**Positionnement** : pour une équipe de 10 personnes, Trasséo Équipe coûte 590 $ par an, contre
+2 388 € chez TolaData (tarif ONG), 3 700 € chez ActivityInfo et 6 000 $ chez LogAlto (offre clé
+en main en anglais), tout en couvrant collecte, ITT, plaintes, équipe et rapports. Comparaison
+détaillée : `docs/evaluation/comparaison-concurrents.md`. KoboToolbox reste un complément : Trasséo
 importe les formulaires XLSForm et se connecte à Kobo.
 
-*Sources : kobotoolbox.org/pricing ; activityinfo.org/about/pricing ; Capterra (TolaData,
-LogAlto) ; G2 (DevResults). Prix relevés en décembre 2026, à revérifier avant publication.*
+*Sources : kobotoolbox.org/pricing ; activityinfo.org/about/pricing ; toladata.com/pricing ;
+logalto.com/en/pricing ; page tarifs de DevResults. Prix relevés le 10 décembre 2026, à
+revérifier avant publication.*
 
 ## 6. Modèle économique
 

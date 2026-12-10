@@ -918,11 +918,14 @@ COMP = [
     ("KoboToolbox", "Community gratuit (ONG, 5 000 soumissions/mois) ; Professional 129–159 $/mois ; "
      "Teams 249–289 $/mois", "Collecte de données ; pas de cadre logique ni de rapports bailleurs",
      "kobotoolbox.org/pricing"),
-    ("TolaData", "Dès 49 € par utilisateur et par mois", "Suivi de programmes et indicateurs",
-     "capterra.com/p/186747/TolaData"),
-    ("LogAlto", "Dès 8 000 $/an", "Suivi-évaluation de projets (bailleurs, ONG)", "capterra.com/p/160542/LogAlto"),
-    ("DevResults", "Sur devis, par utilisateur et par an", "Suivi-évaluation de portefeuilles (USAID, etc.)",
-     "g2.com/products/devresults/pricing"),
+    ("TolaData", "Tarif ONG : 49 €/mois (2 utilisateurs), 109 € (5), 199 € (10), 469 € (25) ; "
+     "Lite 69 €/mois ; Essential 499 €/mois (20 utilisateurs)", "Suivi de programmes et indicateurs",
+     "toladata.com/pricing"),
+    ("LogAlto", "Clé en main 50 $/mois (1 utilisateur), 500 $/mois (10), anglais seulement, sans rapports ; "
+     "configurée 20 000 $ d'installation + 20 000 à 35 000 $/an", "Suivi-évaluation de projets (bailleurs, ONG)",
+     "logalto.com/en/pricing"),
+    ("DevResults", "33 800 $ d'installation + 28 000 $/an (programme jusqu'à 5 M$), utilisateurs illimités",
+     "Suivi-évaluation de portefeuilles (USAID, Banque mondiale, ONU)", "devresults.com/plans"),
     ("Trasséo", "Solo 12 $/mois ; Équipe 59 $/mois (15 membres) ; Institution 249 $/mois (illimité) ; "
      "−2 mois à l'année", "Cycle MEAL complet + IA, français, hors ligne, WhatsApp, mobile money",
      "backend/app/services/billing.py"),
