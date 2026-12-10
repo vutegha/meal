@@ -4,11 +4,22 @@ import { initReactI18next } from "react-i18next";
 import { fr } from "./fr";
 
 /** Langues de l'interface ; le français est la langue par défaut. */
-export const LANGUAGES = ["fr", "en"] as const;
+export const LANGUAGES = ["fr", "en", "sw", "ln", "pt"] as const;
 export type Language = (typeof LANGUAGES)[number];
 export const DEFAULT_LANGUAGE: Language = "fr";
+/** Langues du site public et du back-office (entièrement traduits). Swahili, lingala et
+ * portugais couvrent les écrans des agents de terrain ; le reste passe à la langue de repli. */
+export const SITE_LANGUAGES: readonly Language[] = ["fr", "en"];
 /** Nom de chaque langue dans sa propre langue, pour le sélecteur. */
-export const LANGUAGE_NAMES: Record<Language, string> = { fr: "Français", en: "English" };
+export const LANGUAGE_NAMES: Record<Language, string> = {
+  fr: "Français",
+  en: "English",
+  sw: "Kiswahili",
+  ln: "Lingála",
+  pt: "Português",
+};
+/** Langue de repli pour les textes non traduits. */
+const FALLBACKS: Record<string, Language[]> = { pt: ["en", "fr"], default: ["fr"] };
 
 const STORAGE_KEY = "wemeal.language";
 
@@ -41,19 +52,24 @@ export function currentLanguage(): Language {
 void i18n.use(initReactI18next).init({
   resources: { fr: { translation: fr } },
   lng: DEFAULT_LANGUAGE,
-  fallbackLng: DEFAULT_LANGUAGE,
+  fallbackLng: FALLBACKS,
   interpolation: { escapeValue: false },
 });
 
 const loaders: Record<string, () => Promise<Record<string, unknown>>> = {
   en: () => import("./en").then((m) => m.en),
+  sw: () => import("./sw").then((m) => m.sw),
+  ln: () => import("./ln").then((m) => m.ln),
+  pt: () => import("./pt").then((m) => m.pt),
 };
 
 /** Change la langue de l'interface et la retient sur l'appareil. */
 export async function setLanguage(lng: string): Promise<void> {
   const language = isLanguage(lng) ? lng : DEFAULT_LANGUAGE;
-  if (!i18n.hasResourceBundle(language, "translation") && loaders[language])
-    i18n.addResourceBundle(language, "translation", await loaders[language](), true, true);
+  // La langue et ses langues de repli (le portugais se replie sur l'anglais).
+  for (const code of [language, ...(FALLBACKS[language] ?? [])])
+    if (!i18n.hasResourceBundle(code, "translation") && loaders[code])
+      i18n.addResourceBundle(code, "translation", await loaders[code](), true, true);
   await i18n.changeLanguage(language);
   if (typeof document !== "undefined") document.documentElement.lang = language;
   try {

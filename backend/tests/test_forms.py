@@ -177,3 +177,28 @@ async def test_personal_questions_stay_out_of_summary_and_export(client: AsyncCl
     fields[3]["label"] = "Autres remarques"
     r = await client.patch(url, headers=h, json={"fields": fields})
     assert r.status_code == 200 and r.json()["version"] == 2
+
+
+async def test_translations_keep_version_and_answers(client: AsyncClient) -> None:
+    """C11 : traduire les questions après les premières réponses ne crée pas de version."""
+    ctx, base = await setup(client)
+    h = ctx["headers"]
+    form = (await client.post(base, headers=h, json=PDM)).json()
+    url = f"{base}/{form['id']}"
+    await client.patch(url, headers=h, json={"status": "published"})
+    answer = {"menage": "4", "recu": True, "usage": "Vente"}
+    r = await client.post(f"{url}/submissions", headers=h, json={"answers": answer})
+    assert r.status_code == 201, r.text
+
+    fields = form["fields"]
+    fields[2]["translations"] = {
+        "sw": {"label": "Matumizi makuu", "options": ["Chakula", "Kuuza", "Nyingine"]}
+    }
+    r = await client.patch(url, headers=h, json={"fields": fields})
+    assert r.status_code == 200, r.text
+    updated = r.json()
+    assert updated["version"] == form["version"]
+    assert updated["fields"][2]["translations"]["sw"]["options"][1] == "Kuuza"
+    # La réponse saisie en swahili garde le choix d'origine.
+    r = await client.post(f"{url}/submissions", headers=h, json={"answers": answer})
+    assert r.status_code == 201, r.text

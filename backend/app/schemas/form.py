@@ -31,6 +31,18 @@ class Condition(BaseModel):
 
 
 FormStatus = Literal["draft", "published", "closed"]
+# Langues dans lesquelles une question peut être traduite (questionnaire multilingue).
+FormLanguage = Literal["fr", "en", "sw", "ln", "pt"]
+
+
+class FieldTranslation(BaseModel):
+    """Une question dans une autre langue. Les réponses gardent les choix de la langue
+    d'origine : la traduction ne change que ce qui est affiché à l'enquêteur."""
+
+    label: str = Field(default="", max_length=300)
+    hint: str = Field(default="", max_length=300)
+    # Dans l'ordre des choix d'origine ; vide = choix d'origine affiché.
+    options: list[str] = Field(default_factory=list, max_length=50)
 
 
 class FormField(BaseModel):
@@ -51,6 +63,8 @@ class FormField(BaseModel):
     # Groupe répété (membres du ménage, parcelles…) : ses questions, posées pour chaque entrée.
     # Les bornes min / max comptent alors les entrées.
     fields: list["FormField"] = Field(default_factory=list, max_length=30)
+    # Libellé, aide et choix dans d'autres langues (swahili, lingala, portugais…).
+    translations: dict[FormLanguage, FieldTranslation] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _options(self) -> "FormField":
@@ -79,7 +93,21 @@ class FormField(BaseModel):
                 raise ValueError(f"« {self.label} » : choix en double")
         else:
             self.options = []
+        self._clean_translations()
         return self
+
+    def _clean_translations(self) -> None:
+        cleaned: dict[FormLanguage, FieldTranslation] = {}
+        for lang, item in self.translations.items():
+            options = [o.strip()[:200] for o in item.options[: len(self.options)]]
+            if not any(options):
+                options = []
+            else:
+                options += [""] * (len(self.options) - len(options))
+            label, hint = item.label.strip(), item.hint.strip()
+            if label or hint or options:
+                cleaned[lang] = FieldTranslation(label=label, hint=hint, options=options)
+        self.translations = cleaned
 
 
 def _unique(fields: list[FormField]) -> list[FormField]:

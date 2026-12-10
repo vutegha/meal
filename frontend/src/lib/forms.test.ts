@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import type { FormField } from "./api";
-import { blankField, formatAnswer, isVisible, toAnswers, withKeys } from "./forms";
+import {
+  blankField,
+  formatAnswer,
+  formLanguages,
+  isVisible,
+  shownText,
+  toAnswers,
+  withKeys,
+} from "./forms";
 
 const field = (patch: Partial<FormField>): FormField => ({ ...blankField([]), ...patch });
 
@@ -110,5 +118,36 @@ describe("conditions d'affichage", () => {
     expect(formatAnswer({ latitude: -1.5, longitude: 29.2 }, { yes: "Oui", no: "Non" }, "fr")).toBe(
       "-1.5, 29.2",
     );
+  });
+});
+
+describe("questionnaire multilingue (C11)", () => {
+  const field = {
+    key: "usage",
+    label: "Usage",
+    type: "select" as const,
+    required: false,
+    options: ["Vente", "Autre"],
+    hint: "",
+    personal: false,
+    translations: { sw: { label: "Matumizi", hint: "", options: ["Kuuza", ""] } },
+  };
+  it("affiche la traduction avec repli sur l'original", () => {
+    const shown = shownText(field, "sw");
+    expect(shown.label).toBe("Matumizi");
+    expect([shown.option(0), shown.option(1)]).toEqual(["Kuuza", "Autre"]);
+    expect(shownText(field, null).label).toBe("Usage");
+    expect(shownText(field, "pt").label).toBe("Usage");
+  });
+  it("liste les langues traduites, groupes répétés compris", () => {
+    const group = {
+      ...field,
+      key: "g",
+      type: "repeat" as const,
+      translations: {},
+      fields: [field],
+    };
+    expect(formLanguages([group])).toEqual(["sw"]);
+    expect(formLanguages([{ ...field, translations: {} }])).toEqual([]);
   });
 });

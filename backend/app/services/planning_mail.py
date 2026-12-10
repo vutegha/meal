@@ -22,7 +22,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
-from app.i18n import tr
+from app.i18n import normalize, tr
 from app.models import (
     LogframeNode,
     Membership,
@@ -146,7 +146,7 @@ async def send_assignments(
         lines = await _open_lines(session, project, user_id)
         if not lines:
             continue
-        language = user.language or org.default_language or "fr"
+        language = normalize(user.language) or org.default_language or "fr"
         body = "\n\n".join(
             [
                 tr(
@@ -249,7 +249,7 @@ async def send_period(session: AsyncSession, kind: str, today: date | None = Non
         org = orgs[org_id]
         if org is None or org.suspended_at is not None:
             continue
-        language = user.language or org.default_language or "fr"
+        language = normalize(user.language) or org.default_language or "fr"
         if kind == "week":
             subject = tr(
                 "{app} : votre planning de la semaine du {day} ({org})",

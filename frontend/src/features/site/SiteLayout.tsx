@@ -12,6 +12,7 @@ import { pageSeo } from "@/lib/seo";
 import { tokenStore } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { SITE_LANGUAGES } from "@/i18n";
 
 /** Accent mangue : réservé aux appels à l'action du site public. */
 export const cta = "bg-mango-500 text-ink hover:bg-mango-300";
@@ -82,10 +83,10 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           </Link>
           <nav className="hidden items-center gap-1 md:flex">{links}</nav>
           <div className="ml-auto hidden items-center gap-1 md:flex">
-            <LanguageSwitcher className="mr-2" />
+            <LanguageSwitcher className="mr-2" languages={SITE_LANGUAGES} />
             {account}
           </div>
-          <LanguageSwitcher className="ml-auto md:hidden" />
+          <LanguageSwitcher className="ml-auto md:hidden" languages={SITE_LANGUAGES} />
           <button
             type="button"
             className={cn(buttonVariants({ variant: "outline" }), "ml-2 md:hidden")}

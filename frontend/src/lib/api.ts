@@ -2144,6 +2144,16 @@ export interface FormField {
   show_if?: Condition[];
   /** Groupe répété : questions posées pour chaque entrée (min / max comptent les entrées). */
   fields?: FormField[];
+  /** Libellé, aide et choix dans d'autres langues ; les réponses gardent les choix d'origine. */
+  translations?: Partial<Record<FormLanguage, FieldTranslation>>;
+}
+
+export type FormLanguage = "fr" | "en" | "sw" | "ln" | "pt";
+export interface FieldTranslation {
+  label: string;
+  hint: string;
+  /** Dans l'ordre des choix d'origine ; "" = choix d'origine affiché. */
+  options: string[];
 }
 
 export interface CollectionForm {

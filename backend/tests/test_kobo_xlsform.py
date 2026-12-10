@@ -21,6 +21,7 @@ SURVEY = [
         "name": "sexe",
         "label::English (en)": "Sex",
         "label::Français (fr)": "Sexe du membre",
+        "label::Kiswahili (sw)": "Jinsia ya mwanachama",
         "required": "yes",
     },
     {"type": "begin_group", "name": "eco", "label::Français (fr)": "Économie"},
@@ -47,8 +48,19 @@ SURVEY = [
     {"type": "geopoint", "name": "gps", "label": "Position"},
 ]
 CHOICES = [
-    {"list_name": "sexe", "name": "f", "label::Français (fr)": "Femme"},
-    {"list_name": "sexe", "name": "m", "label::Français (fr)": "Homme"},
+    {
+        "list_name": "sexe",
+        "name": "f",
+        "label::Français (fr)": "Femme",
+        "label::Kiswahili (sw)": "Mwanamke",
+        "label::English (en)": "Female",
+    },
+    {
+        "list_name": "sexe",
+        "name": "m",
+        "label::Français (fr)": "Homme",
+        "label::Kiswahili (sw)": "Mwanaume",
+    },
     {"list_name": "activites", "name": "agri", "label": "Agriculture"},
     {"list_name": "activites", "name": "comm", "label": "Commerce"},
 ]
@@ -91,6 +103,13 @@ def test_convert_xlsform() -> None:
     assert by_key["photo"].type == "photo" and not by_key["photo"].required
     assert by_key["sexe"].label == "Sexe du membre" and by_key["sexe"].required
     assert by_key["sexe"].options == ["Femme", "Homme"]
+    # C11 : les colonnes label::Langue deviennent des traductions (choix dans le même ordre).
+    sexe_tr = {k: v.model_dump() for k, v in by_key["sexe"].translations.items()}
+    assert sexe_tr == {
+        "en": {"label": "Sex", "hint": "", "options": ["Female", ""]},
+        "sw": {"label": "Jinsia ya mwanachama", "hint": "", "options": ["Mwanamke", "Mwanaume"]},
+    }
+    assert by_key["intro"].translations == {}
     assert by_key["membre"].type == "yesno" and by_key["membre"].hint == "Économie"
     epargne = by_key["epargne"]
     assert (epargne.type, epargne.min, epargne.max) == ("number", 0, 500)
@@ -107,6 +126,26 @@ def test_convert_xlsform() -> None:
     text = " | ".join(result.warnings)
     assert "photo" in text and "calcul" in text and "${epargne} >= 10" in text
     assert result.names["sexe"] == "sexe" and result.choices["sexe"]["f"] == "Femme"
+
+
+def test_field_translations_cleaned() -> None:
+    from app.schemas.form import FormField
+
+    field = FormField.model_validate(
+        {
+            "key": "q",
+            "label": "Sexe",
+            "type": "select",
+            "options": ["Femme", "Homme"],
+            "translations": {
+                "ln": {"label": " Mwasi to mobali ", "options": ["Mwasi", "Mobali", "Trop"]},
+                "pt": {"label": "", "hint": "", "options": ["", ""]},
+            },
+        }
+    )
+    assert {k: v.model_dump() for k, v in field.translations.items()} == {
+        "ln": {"label": "Mwasi to mobali", "hint": "", "options": ["Mwasi", "Mobali"]}
+    }
 
 
 def test_bad_files() -> None:

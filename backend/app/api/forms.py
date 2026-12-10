@@ -323,8 +323,17 @@ async def get_form(
 
 
 def _only_personal_changed(form: CollectionForm, fields: list[FormField]) -> bool:
+    """Seuls la mention « personnelle » ou les traductions changent : pas de nouvelle version
+    (les réponses gardent les choix d'origine)."""
+
     def strip(items: list[FormField]) -> list[dict[str, Any]]:
-        return [f.model_dump(exclude={"personal"}) for f in items]
+        return [
+            {
+                **f.model_dump(exclude={"personal", "translations", "fields"}),
+                "fields": strip(f.fields),
+            }
+            for f in items
+        ]
 
     return strip(_fields(form)) == strip(fields)
 

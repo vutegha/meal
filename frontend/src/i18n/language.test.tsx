@@ -109,3 +109,14 @@ it("applique la langue enregistrée dans le profil", async () => {
   setup("/orgs/org-1/account", me("en"));
   expect(await screen.findByRole("heading", { name: "My account" })).toBeInTheDocument();
 });
+
+it("swahili : écrans terrain traduits, le reste en français ; portugais replié sur l'anglais", async () => {
+  const { default: i18n } = await import("@/i18n");
+  await setLanguage("sw");
+  expect(i18n.t("fieldHome.allSent")).toBe("Yote yametumwa");
+  expect(i18n.t("nav.audit")).toBe("Journal d'audit");
+  await setLanguage("pt");
+  expect(i18n.t("common.save")).toBe("Guardar");
+  expect(i18n.t("nav.audit")).toBe("Audit log");
+  await setLanguage("fr");
+});

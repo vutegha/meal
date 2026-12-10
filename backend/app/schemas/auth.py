@@ -24,7 +24,7 @@ class RegisterIn(BaseModel):
     plan: str | None = None
     cycle: Literal["monthly", "annual", "usage"] = "monthly"
     # Langue de l'interface au moment de l'inscription ; par défaut celle de la requête.
-    language: Literal["fr", "en"] | None = None
+    language: Literal["fr", "en", "sw", "ln", "pt"] | None = None
 
     @model_validator(mode="after")
     def _organization_named(self) -> Self:
@@ -40,7 +40,8 @@ class RegisterIn(BaseModel):
 class MeUpdate(BaseModel):
     """Préférences de la personne connectée."""
 
-    language: Literal["fr", "en"] | None = None
+    # Langue de l'interface : aussi swahili, lingala et portugais pour les agents de terrain.
+    language: Literal["fr", "en", "sw", "ln", "pt"] | None = None
     # E-mails de notification : alertes immédiates et résumé du lundi.
     email_alerts: bool | None = None
     email_digest: bool | None = None

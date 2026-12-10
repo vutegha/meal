@@ -1,0 +1,157 @@
+import type { PartialMessages } from "./partial";
+
+/**
+ * Português : écrans des agents de terrain (connexion, Ma journée, Mes saisies, saisie des
+ * formulaires). Le reste de l'interface s'affiche en anglais, puis en français.
+ */
+export const pt: PartialMessages = {
+  errors: {
+    invalid: "Algumas informações não são válidas: verifique o formulário.",
+    invalidField: "Verifique o campo «{{field}}».",
+    unauthorized: "A sua sessão expirou: entre novamente.",
+    forbidden: "Não tem permissão para esta ação.",
+    notFound: "Elemento não encontrado: talvez tenha sido eliminado.",
+    tooLarge: "Ficheiro demasiado grande.",
+    tooMany: "Demasiadas tentativas: tente novamente dentro de alguns minutos.",
+    server: "O serviço não está a responder neste momento: tente novamente daqui a pouco.",
+  },
+  notFound: {
+    title: "Página não encontrada",
+    text: "Este endereço não corresponde a nenhuma página do Trasséo. A ligação pode ser antiga ou estar mal copiada.",
+    home: "Voltar ao início",
+  },
+  common: {
+    email: "Endereço de e-mail",
+    password: "Palavra-passe",
+    fullName: "Nome completo",
+    save: "Guardar",
+    cancel: "Cancelar",
+    remove: "Remover",
+    loading: "A carregar…",
+    logout: "Terminar sessão",
+    error: "Ocorreu um erro. Tente novamente.",
+    pageRange: "{{from}}–{{to}} de {{total}}",
+    previous: "Anterior",
+    next: "Seguinte",
+    search: "Pesquisar",
+  },
+  language: {
+    label: "Língua",
+    title: "Língua",
+    intro:
+      "Língua do ecrã, guardada em todos os seus dispositivos. Os ecrãs de trabalho de campo estão em português; o resto aparece em inglês. Os e-mails e documentos são enviados em inglês.",
+  },
+  auth: {
+    loginTitle: "Entrar",
+    loginSubmit: "Entrar",
+    forgotLink: "Esqueceu a palavra-passe?",
+    forgotTitle: "Palavra-passe esquecida",
+    forgotIntro:
+      "Indique o seu endereço: se corresponder a uma conta, receberá uma ligação por e-mail. Sem e-mail, peça uma ligação ao administrador da sua organização.",
+    forgotSubmit: "Receber uma ligação",
+    forgotSent:
+      "Se este endereço corresponder a uma conta, foi enviada uma ligação, válida durante 24 horas. Se não a receber, peça uma ligação ao administrador da sua organização.",
+    backToLogin: "Voltar ao início de sessão",
+    resetTitle: "Escolher uma nova palavra-passe",
+    resetSubmit: "Guardar e entrar",
+    resetGoToLogin: "Ir para o início de sessão",
+    secondStep: "Verificação em dois passos",
+    otpCode: "Código de verificação",
+    otpHint:
+      "Os 6 dígitos mostrados pela sua aplicação de autenticação, ou um código de recuperação.",
+    or: "ou",
+    passkeyLogin: "Usar uma chave de acesso",
+    noAccount: "Ainda não tem conta?",
+    createAccount: "Criar uma conta",
+    logoutPending_one:
+      "{{count}} registo ainda não foi enviado. Será apagado deste telefone se terminar a sessão. Terminar mesmo assim?",
+    logoutPending_many:
+      "{{count}} registos ainda não foram enviados. Serão apagados deste telefone se terminar a sessão. Terminar mesmo assim?",
+    logoutPending_other:
+      "{{count}} registos ainda não foram enviados. Serão apagados deste telefone se terminar a sessão. Terminar mesmo assim?",
+  },
+  nav: {
+    settings: "Definições",
+    myDay: "O meu dia",
+    fieldHome: "Os meus registos",
+    main: "Menu principal",
+    bottom: "Acesso rápido",
+    groups: { work: "O meu trabalho" },
+    projects: "Projetos",
+  },
+  topbar: { myProfile: "O meu perfil", account: "A minha conta", userMenu: "Menu da conta" },
+  offline: { badge: "Sem ligação" },
+  myDay: {
+    title: "Olá {{name}}",
+    intro_one: "O Trasséo propõe-lhe uma ação para avançar hoje.",
+    intro_many: "O Trasséo propõe-lhe {{count}} ações para avançar hoje.",
+    intro_other: "O Trasséo propõe-lhe {{count}} ações para avançar hoje.",
+    introEmpty: "Aqui, todos os dias, o Trasséo propõe-lhe o que precisa da sua atenção.",
+    empty:
+      "Nada urgente: nenhuma atividade, valor ou comentário à sua espera. As propostas aparecem quando uma atividade que lhe foi confiada se aproxima ou se atrasa.",
+    toFieldHome: "Fazer um registo",
+    open: "Abrir",
+    snooze: "Adiar uma semana",
+    summary: { overdue: "Em atraso", today: "Hoje", soon: "Em breve" },
+    groups: {
+      overdue_one: "Em atraso ({{count}})",
+      overdue_many: "Em atraso ({{count}})",
+      overdue_other: "Em atraso ({{count}})",
+      today_one: "Hoje ({{count}})",
+      today_many: "Hoje ({{count}})",
+      today_other: "Hoje ({{count}})",
+      soon_one: "Em breve ({{count}})",
+      soon_many: "Em breve ({{count}})",
+      soon_other: "Em breve ({{count}})",
+    },
+    quick: {
+      activity_start: "Iniciar",
+      activity_finish: "Marcar como concluída",
+      activity_overdue: "Marcar como concluída",
+    },
+  },
+  fieldHome: {
+    eyebrow: "Os meus registos",
+    title: "Olá {{name}}",
+    intro:
+      "Escolha um projeto e depois o que quer registar. Sem ligação, os registos ficam no telefone e são enviados automaticamente quando a rede voltar.",
+    allSent: "Tudo enviado",
+    pendingUnknown: "Fila de envio indisponível neste dispositivo",
+    pendingOnline_one: "{{count}} registo a ser enviado",
+    pendingOnline_many: "{{count}} registos a serem enviados",
+    pendingOnline_other: "{{count}} registos a serem enviados",
+    pendingOffline_one: "{{count}} registo à espera da rede",
+    pendingOffline_many: "{{count}} registos à espera da rede",
+    pendingOffline_other: "{{count}} registos à espera da rede",
+    noProject: "Nenhum projeto em curso de momento.",
+    shortcuts: {
+      execution: "Execução e despesas",
+      forms: "Formulários",
+      indicators: "Valores dos indicadores",
+      feedback: "Registar uma reclamação",
+    },
+  },
+  forms: {
+    fill: "Registar uma resposta",
+    back: "Todos os formulários",
+    entry: "Entrada {{n}}",
+    addEntry: "Adicionar: {{label}}",
+    capturePosition: "Obter a posição",
+    yes: "Sim",
+    no: "Não",
+    photoReplace: "Substituir a fotografia",
+    photoTake: "Tirar ou escolher uma fotografia",
+    photoConsent: "As pessoas visíveis na fotografia deram o seu consentimento",
+    send: "Guardar a resposta",
+    sent: "Resposta guardada e enviada.",
+    requiredMissing: "«{{label}}»: resposta obrigatória",
+    translations: { fillIn: "Língua do questionário", original: "Língua original" },
+  },
+  execution: {
+    location: "Local",
+    locating: "A localizar…",
+    usePosition: "Usar a minha posição",
+    noPosition: "Posição indisponível: autorize a localização ou escreva o local.",
+    queued: "Guardado neste dispositivo: será enviado quando a rede voltar.",
+  },
+};

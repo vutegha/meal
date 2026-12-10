@@ -2020,6 +2020,18 @@ export const fr = {
     minCount: "Masquer la valeur d'une zone sous ce nombre de réponses",
   },
   forms: {
+    translations: {
+      button: "Traductions",
+      title: "Traduire le questionnaire",
+      intro:
+        "Traduisez les questions pour les enquêteurs et les personnes interrogées (swahili, lingala, portugais, anglais…). Au moment de la saisie, l'enquêteur choisit la langue. Les réponses gardent les choix d'origine : la synthèse et les exports ne changent pas. Une case vide affiche le texte d'origine.",
+      language: "Langue",
+      label: "Traduction de « {{label}} »",
+      hint: "Traduction de l'aide de « {{label}} »",
+      option: "Traduction du choix « {{option}} »",
+      fillIn: "Langue du questionnaire",
+      original: "Langue d'origine",
+    },
     showPersonal: "Afficher les données personnelles",
     hidePersonal: "Masquer les données personnelles",
     personalHidden:

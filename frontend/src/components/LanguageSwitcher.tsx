@@ -8,16 +8,19 @@ import { tokenStore } from "@/lib/tokens";
 import { cn } from "@/lib/utils";
 
 /**
- * Choix de la langue de l'interface (FR / EN). Retenu sur l'appareil et, pour une personne
+ * Choix de la langue de l'interface (FR / EN, et SW / LN / PT pour les écrans de terrain). Retenu sur l'appareil et, pour une personne
  * connectée, dans son profil : elle retrouve sa langue sur ses autres appareils, et ses e-mails
  * et reçus partent dans cette langue.
  */
 export function LanguageSwitcher({
   tone = "light",
   className,
+  languages = LANGUAGES,
 }: {
   tone?: "light" | "dark";
   className?: string;
+  // Le site public et le back-office n'existent qu'en français et en anglais.
+  languages?: readonly Language[];
 }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -47,7 +50,7 @@ export function LanguageSwitcher({
         className,
       )}
     >
-      {LANGUAGES.map((language) => (
+      {languages.map((language) => (
         <button
           key={language}
           type="button"

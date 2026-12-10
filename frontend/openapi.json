@@ -7291,6 +7291,33 @@
         "title": "FieldSummary",
         "type": "object"
       },
+      "FieldTranslation": {
+        "description": "Une question dans une autre langue. Les réponses gardent les choix de la langue\nd'origine : la traduction ne change que ce qui est affiché à l'enquêteur.",
+        "properties": {
+          "hint": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Hint",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Label",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "title": "Options",
+            "type": "array"
+          }
+        },
+        "title": "FieldTranslation",
+        "type": "object"
+      },
       "FilterField": {
         "properties": {
           "form_id": {
@@ -7413,6 +7440,22 @@
             "title": "Show If",
             "type": "array"
           },
+          "translations": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FieldTranslation"
+            },
+            "propertyNames": {
+              "enum": [
+                "fr",
+                "en",
+                "sw",
+                "ln",
+                "pt"
+              ]
+            },
+            "title": "Translations",
+            "type": "object"
+          },
           "type": {
             "enum": [
               "text",
@@ -7514,6 +7557,22 @@
             "maxItems": 5,
             "title": "Show If",
             "type": "array"
+          },
+          "translations": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FieldTranslation"
+            },
+            "propertyNames": {
+              "enum": [
+                "fr",
+                "en",
+                "sw",
+                "ln",
+                "pt"
+              ]
+            },
+            "title": "Translations",
+            "type": "object"
           },
           "type": {
             "enum": [
@@ -12089,7 +12148,10 @@
               {
                 "enum": [
                   "fr",
-                  "en"
+                  "en",
+                  "sw",
+                  "ln",
+                  "pt"
                 ],
                 "type": "string"
               },
@@ -16836,7 +16898,10 @@
               {
                 "enum": [
                   "fr",
-                  "en"
+                  "en",
+                  "sw",
+                  "ln",
+                  "pt"
                 ],
                 "type": "string"
               },

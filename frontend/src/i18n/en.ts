@@ -1982,6 +1982,18 @@ export const en: Messages = {
     minCount: "Hide a zone's value below this number of responses",
   },
   forms: {
+    translations: {
+      button: "Translations",
+      title: "Translate the questionnaire",
+      intro:
+        "Translate the questions for enumerators and respondents (Swahili, Lingala, Portuguese, French…). When collecting, the enumerator picks the language. Answers keep the original choices, so the summary and exports do not change. An empty box shows the original text.",
+      language: "Language",
+      label: "Translation of “{{label}}”",
+      hint: "Translation of the help text of “{{label}}”",
+      option: "Translation of choice “{{option}}”",
+      fillIn: "Questionnaire language",
+      original: "Original language",
+    },
     showPersonal: "Show personal data",
     hidePersonal: "Hide personal data",
     personalHidden:
