@@ -16,3 +16,8 @@ python docs/business/outils/mise_en_forme_docx.py docs/business/Trasseo-business
 
 Le fichier .xlsx généré n'a pas de valeurs en cache : Excel les calcule à l'ouverture
 (ou `recalc.py` de LibreOffice).
+
+## Pitch deck
+
+- `Trasseo-pitch-deck.pptx` : pitch deck (16 diapos, modifiable dans PowerPoint), même contenu que le deck
+  en ligne. Généré par `outils/pitch_deck_pptx.js` (pptxgenjs).
