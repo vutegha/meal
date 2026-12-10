@@ -1518,8 +1518,21 @@ export const fr = {
     expected: "Attendu à date",
     common: "Indicateurs communs",
     commonIntro:
-      "Indicateurs suivis sous le même code commun dans plusieurs projets, additionnés quand tous se cumulent dans la même unité.",
+      "Indicateurs suivis sous le même code commun dans plusieurs projets : additionnés (unités converties, par exemple tonnes et kilogrammes), pourcentages recalculés sur tous les numérateurs et dénominateurs, ventilations cumulées et projets comparés côte à côte.",
     notAdditive: "Pas de total : agrégation différente d'une somme",
+    mode: {
+      sum: "Somme des projets",
+      pooled: "Pourcentage recalculé sur tous les numérateurs et dénominateurs ; cible moyenne",
+      none: "Pas de total : moyennes ou dernières valeurs, comparez les projets",
+    },
+    converted: "unités converties en {{unit}}",
+    compare: "Comparer les projets",
+    hideCompare: "Masquer la comparaison",
+    compareCaption: "Comparaison des projets pour {{name}}",
+    project: "Projet",
+    achieved: "Réalisé",
+    rate: "Taux",
+    state: "État",
     map: "Carte des lieux",
     mapIntro:
       "Positions des activités réalisées et des réponses aux formulaires, arrondies à environ 1 km. Sans fond de carte : aucune position n'est envoyée à un service extérieur. On compte des activités et des réponses, jamais des personnes.",

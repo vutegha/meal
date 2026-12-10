@@ -6602,9 +6602,25 @@ export interface components {
       period_start: string;
     };
     /**
+     * CommonBreakdown
+     * @description Désagrégation additionnée sur tous les projets (une dimension à la fois).
+     */
+    CommonBreakdown: {
+      /** Category */
+      category: string;
+      /** Dimension */
+      dimension: string;
+      /** Value */
+      value: string;
+    };
+    /**
      * CommonIndicator
-     * @description Indicateur commun de l'organisation : même code dans plusieurs projets, additionné quand
-     *     tous l'agrègent par somme et dans la même unité.
+     * @description Indicateur commun de l'organisation : même code dans plusieurs projets.
+     *
+     *     `mode` dit comment le total est calculé : `sum` additionne les projets (après conversion
+     *     d'unités), `pooled` recalcule un pourcentage sur tous les numérateurs et dénominateurs,
+     *     `none` ne donne pas de total (moyennes, dernière valeur, agrégations mélangées) : les
+     *     projets sont alors comparés côte à côte.
      */
     CommonIndicator: {
       /** Achieved */
@@ -6616,12 +6632,64 @@ export interface components {
        * @default true
        */
       additive: boolean;
+      /**
+       * Breakdown
+       * @default []
+       */
+      breakdown: components["schemas"]["CommonBreakdown"][];
       /** Common Code */
       common_code: string;
+      /**
+       * Converted
+       * @default false
+       */
+      converted: boolean;
+      /**
+       * Members
+       * @default []
+       */
+      members: components["schemas"]["CommonMember"][];
+      /**
+       * Mode
+       * @default sum
+       * @enum {string}
+       */
+      mode: "sum" | "pooled" | "none";
       /** Name */
       name: string;
       /** Projects */
       projects: string[];
+      /** Target */
+      target?: string | null;
+      /** Unit */
+      unit: string;
+    };
+    /**
+     * CommonMember
+     * @description Part d'un projet dans un indicateur commun, exprimée dans l'unité de l'indicateur commun.
+     */
+    CommonMember: {
+      /** Achieved */
+      achieved?: string | null;
+      /** Achievement Rate */
+      achievement_rate?: number | null;
+      /**
+       * Indicator Id
+       * Format: uuid
+       */
+      indicator_id: string;
+      /** Project Code */
+      project_code: string;
+      /**
+       * Project Id
+       * Format: uuid
+       */
+      project_id: string;
+      /**
+       * Status
+       * @default not_due
+       */
+      status: string;
       /** Target */
       target?: string | null;
       /** Unit */

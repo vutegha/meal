@@ -101,3 +101,63 @@ async def test_portfolio_indicators_unique_people_and_export(client: AsyncClient
         f"/api/v1/orgs/{org}/dashboard.xlsx", headers={**h, "Accept-Language": "en"}
     )
     assert "Common indicators" in load_workbook(BytesIO(en.content)).sheetnames
+
+
+async def test_common_indicators_convert_units_pool_percent_and_compare(
+    client: AsyncClient,
+) -> None:
+    """C8 : tonnes et kilogrammes additionnés, pourcentage recalculé, ventilation cumulée."""
+    ctx = await register(client, "c8@example.org", "ONG C8")
+    h, org = ctx["headers"], ctx["org_id"]
+    period = {"period_start": "2026-01-01", "period_end": "2026-03-31"}
+    for code, unit, target, value, split, num, den in (
+        ("P1", "t", 2, 1.5, {"Sexe": {"Femmes": 1, "Hommes": 0.5}}, 30, 100),
+        ("P2", "kg", 1000, 500, {"sexe": {"femmes": 200, "Hommes": 300}}, 90, 100),
+    ):
+        base, nodes = await _project(client, ctx, code)
+        node = nodes["output"]["id"]
+        seeds = {
+            "node_id": node,
+            "name": "Semences distribuées",
+            "unit": unit,
+            "target": target,
+            "common_code": "SEM-01",
+            "disaggregations": [next(iter(split))],
+        }
+        seeds_id = (await client.post(f"{base}/indicators", headers=h, json=seeds)).json()["id"]
+        r = await client.post(
+            f"{base}/indicators/{seeds_id}/entries",
+            headers=h,
+            json={**period, "value": value, "breakdown": split},
+        )
+        assert r.status_code == 201, r.text
+        rate = {
+            "node_id": node,
+            "name": "Ménages satisfaits",
+            "unit": "%",
+            "aggregation": "percent",
+            "target": 80,
+            "common_code": "SATIS",
+        }
+        rate_id = (await client.post(f"{base}/indicators", headers=h, json=rate)).json()["id"]
+        r = await client.post(
+            f"{base}/indicators/{rate_id}/entries",
+            headers=h,
+            json={**period, "value": 0, "numerator": num, "denominator": den},
+        )
+        assert r.status_code == 201, r.text
+
+    board = (await client.get(f"/api/v1/orgs/{org}/dashboard", headers=h)).json()
+    common = {c["common_code"]: c for c in board["common_indicators"]}
+    seeds_row = common["SEM-01"]
+    # Unité du premier projet (t) : 1,5 t + 500 kg = 2 t sur une cible de 3 t.
+    assert seeds_row["mode"] == "sum" and seeds_row["converted"] is True
+    assert float(seeds_row["achieved"]) == 2 and float(seeds_row["target"]) == 3
+    assert [m["project_code"] for m in seeds_row["members"]] == ["P1", "P2"]
+    assert float(seeds_row["members"][1]["achieved"]) == 0.5
+    split = {(b["dimension"], b["category"]): float(b["value"]) for b in seeds_row["breakdown"]}
+    assert split == {("Sexe", "Femmes"): 1.2, ("Sexe", "Hommes"): 0.8}
+    # (30 + 90) / (100 + 100) = 60 %, cible moyenne 80 %.
+    satis = common["SATIS"]
+    assert satis["mode"] == "pooled" and float(satis["achieved"]) == 60
+    assert float(satis["target"]) == 80 and satis["achievement_rate"] == 0.75

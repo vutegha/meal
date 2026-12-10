@@ -73,9 +73,34 @@ class LateIndicator(BaseModel):
     status: str
 
 
+class CommonMember(BaseModel):
+    """Part d'un projet dans un indicateur commun, exprimée dans l'unité de l'indicateur commun."""
+
+    project_id: UUID
+    project_code: str
+    indicator_id: UUID
+    unit: str
+    target: Decimal | None = None
+    achieved: Decimal | None = None
+    achievement_rate: float | None = None
+    status: str = "not_due"
+
+
+class CommonBreakdown(BaseModel):
+    """Désagrégation additionnée sur tous les projets (une dimension à la fois)."""
+
+    dimension: str
+    category: str
+    value: Decimal
+
+
 class CommonIndicator(BaseModel):
-    """Indicateur commun de l'organisation : même code dans plusieurs projets, additionné quand
-    tous l'agrègent par somme et dans la même unité."""
+    """Indicateur commun de l'organisation : même code dans plusieurs projets.
+
+    `mode` dit comment le total est calculé : `sum` additionne les projets (après conversion
+    d'unités), `pooled` recalcule un pourcentage sur tous les numérateurs et dénominateurs,
+    `none` ne donne pas de total (moyennes, dernière valeur, agrégations mélangées) : les
+    projets sont alors comparés côte à côte."""
 
     common_code: str
     name: str
@@ -84,8 +109,13 @@ class CommonIndicator(BaseModel):
     target: Decimal | None = None
     achieved: Decimal | None = None
     achievement_rate: float | None = None
-    # Faux quand une agrégation n'est pas une somme : chaque projet est montré sans total.
+    # Faux quand aucun total n'a de sens : chaque projet est montré sans total.
     additive: bool = True
+    mode: Literal["sum", "pooled", "none"] = "sum"
+    # Vrai quand au moins un projet suit l'indicateur dans une autre unité, convertie.
+    converted: bool = False
+    members: list[CommonMember] = []
+    breakdown: list[CommonBreakdown] = []
 
 
 class MapPoint(BaseModel):

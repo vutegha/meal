@@ -124,44 +124,127 @@ export function PortfolioIndicators({ data }: { data: OrgDashboard }) {
   );
 }
 
-/** Indicateurs communs : même code dans plusieurs projets, additionnés (R10). */
+type Common = OrgDashboard["common_indicators"][number];
+
+/** Indicateurs communs (R10, C8) : total converti dans une même unité, pourcentage recalculé
+ * sur les numérateurs et dénominateurs, ventilation cumulée et comparaison des projets. */
 export function CommonIndicators({ data }: { data: OrgDashboard }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
+  const [open, setOpen] = useState<string | null>(null);
   if (!data.common_indicators.length) return null;
+  const num = (value: string | null | undefined) =>
+    value == null ? "–" : formatNumber(value, lang);
+  const total = (item: Common) =>
+    item.mode === "none" ? "" : `${num(item.achieved ?? "0")} / ${num(item.target)} ${item.unit}`;
   return (
     <Card title={t("portfolio.common")}>
       <p className="mb-3 text-sm text-slate-600">{t("portfolio.commonIntro")}</p>
-      <ul className="space-y-3">
-        {data.common_indicators.map((item) => (
-          <li key={`${item.common_code}-${item.unit}`} className="text-sm">
-            <div className="flex flex-wrap items-baseline gap-x-2">
-              <span className="font-mono text-xs text-slate-500">{item.common_code}</span>
-              <span className="font-medium text-slate-900">{item.name}</span>
-              <span className="text-xs text-slate-500">{item.projects.join(", ")}</span>
-              <span className="ml-auto tabular-nums">
-                {item.additive
-                  ? `${formatNumber(item.achieved ?? "0", lang)} / ${
-                      item.target == null ? "–" : formatNumber(item.target, lang)
-                    } ${item.unit}`
-                  : t("portfolio.notAdditive")}
-              </span>
-            </div>
-            {item.achievement_rate != null && (
-              <div className="mt-1 flex items-center gap-2">
-                <div className="h-1.5 flex-1 rounded-full bg-slate-100" aria-hidden>
-                  <div
-                    className="h-1.5 rounded-full bg-brand-600"
-                    style={{ width: `${Math.min(100, item.achievement_rate * 100)}%` }}
-                  />
-                </div>
-                <span className="w-12 text-right text-xs text-slate-600 tabular-nums">
-                  {formatRate(item.achievement_rate, lang)}
-                </span>
+      <ul className="space-y-4">
+        {data.common_indicators.map((item) => {
+          const key = `${item.common_code}-${item.unit}`;
+          const expanded = open === key;
+          const dimensions = [...new Set(item.breakdown.map((b) => b.dimension))];
+          return (
+            <li key={key} className="text-sm">
+              <div className="flex flex-wrap items-baseline gap-x-2">
+                <span className="font-mono text-xs text-slate-500">{item.common_code}</span>
+                <span className="font-medium text-slate-900">{item.name}</span>
+                <span className="text-xs text-slate-500">{item.projects.join(", ")}</span>
+                <span className="ml-auto tabular-nums">{total(item)}</span>
               </div>
-            )}
-          </li>
-        ))}
+              <p className="mt-0.5 text-xs text-slate-500">
+                {t(`portfolio.mode.${item.mode}`)}
+                {item.converted && ` · ${t("portfolio.converted", { unit: item.unit })}`}
+              </p>
+              {item.achievement_rate != null && (
+                <div className="mt-1 flex items-center gap-2">
+                  <div className="h-1.5 flex-1 rounded-full bg-slate-100" aria-hidden>
+                    <div
+                      className="h-1.5 rounded-full bg-brand-600"
+                      style={{ width: `${Math.min(100, item.achievement_rate * 100)}%` }}
+                    />
+                  </div>
+                  <span className="w-12 text-right text-xs text-slate-600 tabular-nums">
+                    {formatRate(item.achievement_rate, lang)}
+                  </span>
+                </div>
+              )}
+              {dimensions.map((dimension) => (
+                <p key={dimension} className="mt-1 text-xs text-slate-600">
+                  <span className="font-medium">{dimension} :</span>{" "}
+                  {item.breakdown
+                    .filter((b) => b.dimension === dimension)
+                    .map((b) => `${b.category} ${num(b.value)}`)
+                    .join(" · ")}
+                </p>
+              ))}
+              {item.members.length > 1 && (
+                <button
+                  type="button"
+                  className="mt-1 text-xs font-medium text-brand-700 hover:underline"
+                  aria-expanded={expanded}
+                  onClick={() => setOpen(expanded ? null : key)}
+                >
+                  {expanded ? t("portfolio.hideCompare") : t("portfolio.compare")}
+                </button>
+              )}
+              {expanded && (
+                <table className="mt-2 w-full text-xs">
+                  <caption className="sr-only">
+                    {t("portfolio.compareCaption", { name: item.name })}
+                  </caption>
+                  <thead className="text-slate-500">
+                    <tr>
+                      <th className="py-1 pr-2 text-left font-medium">{t("portfolio.project")}</th>
+                      <th className="py-1 pr-2 text-right font-medium">{t("indicators.target")}</th>
+                      <th className="py-1 pr-2 text-right font-medium">
+                        {t("portfolio.achieved")}
+                      </th>
+                      <th className="w-1/3 py-1 pr-2 text-left font-medium">
+                        {t("portfolio.rate")}
+                      </th>
+                      <th className="py-1 text-left font-medium">{t("portfolio.state")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {item.members.map((m) => (
+                      <tr key={m.indicator_id} className="border-t border-slate-100">
+                        <td className="py-1 pr-2 font-medium text-slate-800">{m.project_code}</td>
+                        <td className="py-1 pr-2 text-right tabular-nums">{num(m.target)}</td>
+                        <td className="py-1 pr-2 text-right tabular-nums">{num(m.achieved)}</td>
+                        <td className="py-1 pr-2">
+                          {m.achievement_rate != null && (
+                            <div className="flex items-center gap-2">
+                              <div className="h-1.5 flex-1 rounded-full bg-slate-100" aria-hidden>
+                                <div
+                                  className="h-1.5 rounded-full bg-brand-600"
+                                  style={{ width: `${Math.min(100, m.achievement_rate * 100)}%` }}
+                                />
+                              </div>
+                              <span className="w-10 text-right tabular-nums">
+                                {formatRate(m.achievement_rate, lang)}
+                              </span>
+                            </div>
+                          )}
+                        </td>
+                        <td className="py-1">
+                          <span className="inline-flex items-center gap-1">
+                            <span
+                              className={`size-2 rounded-full ${STATUS_FILL[m.status as ProgressStatus] ?? "bg-slate-200"}`}
+                              aria-hidden
+                            />
+                            {t(`indicators.status.${m.status}`)}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </Card>
   );
