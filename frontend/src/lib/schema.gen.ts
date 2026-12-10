@@ -1334,6 +1334,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/billing/pawapay/callback": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Pawapay Callback
+     * @description Notification de pawaPay : seul l'identifiant du dépôt est lu, l'état est redemandé.
+     */
+    post: operations["pawapay_callback_api_v1_billing_pawapay_callback_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/billing/plans": {
     parameters: {
       query?: never;
@@ -1820,6 +1840,26 @@ export interface paths {
     get: operations["payment_receipt_api_v1_orgs__org_id__billing_payments__payment_id__receipt_pdf_get"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/billing/payments/{payment_id}/refresh": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Refresh Payment
+     * @description État d'un paiement mobile money en ligne (après confirmation sur le téléphone).
+     */
+    post: operations["refresh_payment_api_v1_orgs__org_id__billing_payments__payment_id__refresh_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -5437,6 +5477,10 @@ export interface components {
        * @enum {string}
        */
       method: "online" | "mobile_money" | "bank_transfer";
+      /** Operator */
+      operator?: ("mpesa" | "airtel" | "orange") | null;
+      /** Phone */
+      phone?: string | null;
     };
     /** AddonOut */
     AddonOut: {
@@ -6622,6 +6666,11 @@ export interface components {
       credit_packs: number[];
       /** Currency */
       currency: string;
+      /**
+       * Mobile Money Online
+       * @default false
+       */
+      mobile_money_online: boolean;
       /** Payment Instructions */
       payment_instructions: string;
       /** Plans */
@@ -6677,8 +6726,12 @@ export interface components {
        * @enum {string}
        */
       method: "online" | "mobile_money" | "bank_transfer";
+      /** Operator */
+      operator?: ("mpesa" | "airtel" | "orange") | null;
       /** Pack */
       pack?: number | null;
+      /** Phone */
+      phone?: string | null;
       /** Plan */
       plan: string;
     };
@@ -15983,6 +16036,28 @@ export interface operations {
       };
     };
   };
+  pawapay_callback_api_v1_billing_pawapay_callback_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: string;
+          };
+        };
+      };
+    };
+  };
   catalog_api_v1_billing_plans_get: {
     parameters: {
       query?: never;
@@ -16938,6 +17013,38 @@ export interface operations {
         };
         content: {
           "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  refresh_payment_api_v1_orgs__org_id__billing_payments__payment_id__refresh_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        payment_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CheckoutOut"];
         };
       };
       /** @description Validation Error */

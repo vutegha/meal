@@ -2933,6 +2933,17 @@ export const en: Messages = {
     simulated: "Demo mode: payment is simulated and nothing is charged.",
     paid: "Payment received (receipt {{reference}}). The {{plan}} plan is active.",
     method: "Payment method",
+    momo: {
+      operator: "Operator",
+      phone: "Mobile money number",
+      hint: "A payment request arrives on this phone: approve it with your PIN. The subscription activates as soon as it is confirmed.",
+      confirm:
+        "Request sent: approve the payment on your phone with your PIN. This page updates by itself.",
+      failed:
+        "The payment did not go through (refused, insufficient balance or timed out). You can try again.",
+      later:
+        "No confirmation from the operator yet. The payment will apply as soon as it arrives; you will see it in the payment list.",
+    },
     methods: {
       online: "Online",
       mobile_money: "Mobile money",

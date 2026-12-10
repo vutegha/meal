@@ -251,6 +251,34 @@
             ],
             "title": "Method",
             "type": "string"
+          },
+          "operator": {
+            "anyOf": [
+              {
+                "enum": [
+                  "mpesa",
+                  "airtel",
+                  "orange"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operator"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 30,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
           }
         },
         "required": [
@@ -3480,6 +3508,11 @@
             "title": "Currency",
             "type": "string"
           },
+          "mobile_money_online": {
+            "default": false,
+            "title": "Mobile Money Online",
+            "type": "boolean"
+          },
           "payment_instructions": {
             "title": "Payment Instructions",
             "type": "string"
@@ -3606,6 +3639,22 @@
             "title": "Method",
             "type": "string"
           },
+          "operator": {
+            "anyOf": [
+              {
+                "enum": [
+                  "mpesa",
+                  "airtel",
+                  "orange"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operator"
+          },
           "pack": {
             "anyOf": [
               {
@@ -3616,6 +3665,18 @@
               }
             ],
             "title": "Pack"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 30,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
           },
           "plan": {
             "title": "Plan",
@@ -25052,6 +25113,32 @@
         ]
       }
     },
+    "/api/v1/billing/pawapay/callback": {
+      "post": {
+        "description": "Notification de pawaPay : seul l'identifiant du dépôt est lu, l'état est redemandé.",
+        "operationId": "pawapay_callback_api_v1_billing_pawapay_callback_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Pawapay Callback Api V1 Billing Pawapay Callback Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Pawapay Callback",
+        "tags": [
+          "abonnements"
+        ]
+      }
+    },
     "/api/v1/billing/plans": {
       "get": {
         "description": "Formules et tarifs, publics : la page Tarifs du site les affiche sans connexion.",
@@ -26740,6 +26827,65 @@
           }
         ],
         "summary": "Payment Receipt",
+        "tags": [
+          "abonnements"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/billing/payments/{payment_id}/refresh": {
+      "post": {
+        "description": "État d'un paiement mobile money en ligne (après confirmation sur le téléphone).",
+        "operationId": "refresh_payment_api_v1_orgs__org_id__billing_payments__payment_id__refresh_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "payment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Payment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Refresh Payment",
         "tags": [
           "abonnements"
         ]

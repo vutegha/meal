@@ -62,6 +62,8 @@ class Catalog(BaseModel):
     addons: list[AddonOut]
     # Coordonnées de paiement par virement ou mobile money.
     payment_instructions: str
+    # Mobile money payé en ligne (demande envoyée sur le téléphone) plutôt qu'annoncé.
+    mobile_money_online: bool = False
 
 
 class BillingUsage(BaseModel):
@@ -98,9 +100,15 @@ class SubscriptionOut(BaseModel):
     addons: list[SubscriptionAddonOut]
 
 
+MobileOperator = Literal["mpesa", "airtel", "orange"]
+
+
 class AddonCheckoutIn(BaseModel):
     cycle: AddonCycle
     method: CheckoutMethod = "online"
+    # Mobile money en ligne (pawaPay) : opérateur et numéro qui reçoit la demande de paiement.
+    operator: MobileOperator | None = None
+    phone: str | None = Field(default=None, max_length=30)
 
 
 class CheckoutIn(BaseModel):
@@ -109,6 +117,8 @@ class CheckoutIn(BaseModel):
     # Nombre de crédits achetés (formules à l'usage) : l'un des packs du catalogue.
     pack: int | None = None
     method: CheckoutMethod = "online"
+    operator: MobileOperator | None = None
+    phone: str | None = Field(default=None, max_length=30)
 
 
 class PaymentOut(BaseModel):

@@ -131,6 +131,11 @@ class Settings(BaseSettings):
     # Coordonnées affichées à qui choisit de payer par virement ou mobile money ; l'équipe de la
     # plateforme confirme ensuite chaque paiement reçu depuis /admin. Vide : texte indicatif.
     payment_instructions: str = ""
+    # Paiement mobile money en ligne par pawaPay (M-Pesa, Airtel Money, Orange Money en RDC).
+    # Vide : le mobile money reste annoncé puis confirmé à la main depuis le back-office.
+    # Bac à sable par défaut ; en production : https://api.pawapay.io
+    pawapay_api_token: str = ""
+    pawapay_base_url: str = "https://api.sandbox.pawapay.io"
     # Option « Rédaction de projets » : prix (USD) et crédits de rédaction compris chaque mois.
     # À FIXER avant la mise en vente : tant qu'une de ces valeurs est vide, l'option est annoncée
     # dans le catalogue mais ne s'achète pas.
