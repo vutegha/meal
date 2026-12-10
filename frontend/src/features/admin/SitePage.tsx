@@ -7,6 +7,10 @@ import { Button, ErrorText, Field, FileButton } from "@/components/ui";
 import { Textarea } from "@/components/ui/input";
 import { fetchBlob } from "@/lib/api";
 import {
+  type CaseMetric,
+  type CaseStudy,
+  type CaseStudyIn,
+  caseStudyApi,
   type Reference,
   type ReferenceIn,
   showcaseApi,
@@ -17,16 +21,55 @@ import {
 import { BackOfficeTitle } from "./BackOfficeLayout";
 
 const KEY = ["admin", "showcase"];
+const CASES_KEY = ["admin", "showcase", "case-studies"];
 
-/** Vitrine de l'accueil : organisations de référence (logos) et avis d'experts. */
+const EMPTY_CASE: CaseStudyIn = {
+  organization: "",
+  website: "",
+  sector_fr: "",
+  sector_en: "",
+  location: "",
+  title_fr: "",
+  title_en: "",
+  challenge_fr: "",
+  challenge_en: "",
+  solution_fr: "",
+  solution_en: "",
+  results_fr: "",
+  results_en: "",
+  metrics: [],
+  quote_fr: "",
+  quote_en: "",
+  quote_author: "",
+  consent: false,
+  position: 0,
+  published: false,
+};
+
+/** Vitrine de l'accueil : organisations de référence (logos), avis d'experts et études de
+ * cas. */
 export function SitePage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const list = useQuery({ queryKey: KEY, queryFn: showcaseApi.list });
+  const cases = useQuery({ queryKey: CASES_KEY, queryFn: caseStudyApi.list });
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: KEY });
     void queryClient.invalidateQueries({ queryKey: ["public", "showcase"] });
   };
+  const refreshCases = () => {
+    void queryClient.invalidateQueries({ queryKey: CASES_KEY });
+    void queryClient.invalidateQueries({ queryKey: ["public", "case-studies"] });
+  };
+  const addCase = useMutation({
+    mutationFn: () =>
+      caseStudyApi.create({
+        ...EMPTY_CASE,
+        organization: t("backoffice.site.cases.newCase"),
+        position: (cases.data?.length ?? 0) + 1,
+      }),
+    onSuccess: refreshCases,
+  });
   const addReference = useMutation({
     mutationFn: () =>
       showcaseApi.createReference({
@@ -86,6 +129,19 @@ export function SitePage() {
       >
         {list.data?.testimonials.map((item) => (
           <TestimonialCard key={item.id} item={item} onChange={refresh} />
+        ))}
+      </Section>
+
+      <Section
+        title={t("backoffice.site.cases.heading")}
+        hint={t("backoffice.site.cases.hint")}
+        onAdd={() => addCase.mutate()}
+        adding={addCase.isPending}
+        error={cases.error ?? addCase.error}
+        empty={cases.data?.length === 0}
+      >
+        {cases.data?.map((item) => (
+          <CaseStudyCard key={item.id} item={item} onChange={refreshCases} />
         ))}
       </Section>
     </>
@@ -299,24 +355,217 @@ function TestimonialCard({ item, onChange }: { item: Testimonial; onChange: () =
   );
 }
 
+function CaseStudyCard({ item, onChange }: { item: CaseStudy; onChange: () => void }) {
+  const { t } = useTranslation();
+  const [values, setValues] = useState<CaseStudyIn>(() => {
+    const rest: Partial<CaseStudy> = { ...item };
+    delete rest.id;
+    delete rest.has_logo;
+    delete rest.updated_at;
+    return rest as CaseStudyIn;
+  });
+  const set = (patch: Partial<CaseStudyIn>) => setValues({ ...values, ...patch });
+  const metrics = values.metrics ?? [];
+  const save = useMutation({
+    mutationFn: () => caseStudyApi.update(item.id, values),
+    onSuccess: onChange,
+  });
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    save.mutate();
+  };
+  const setMetric = (index: number, patch: Partial<CaseMetric>) =>
+    set({ metrics: metrics.map((m, i) => (i === index ? { ...m, ...patch } : m)) });
+  const pair = (key: "title" | "sector" | "challenge" | "solution" | "results" | "quote") => {
+    const fr = `${key}_fr` as const;
+    const en = `${key}_en` as const;
+    const long = key !== "title" && key !== "sector";
+    const label = t(`backoffice.site.cases.${key}`);
+    return long ? (
+      <div className="grid gap-3 sm:grid-cols-2">
+        <TextArea
+          label={`${label} (FR)`}
+          value={values[fr]}
+          max={key === "quote" ? 1000 : 2000}
+          onChange={(v) => set({ [fr]: v })}
+        />
+        <TextArea
+          label={`${label} (EN)`}
+          value={values[en]}
+          max={key === "quote" ? 1000 : 2000}
+          onChange={(v) => set({ [en]: v })}
+        />
+      </div>
+    ) : (
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field
+          label={`${label} (FR)`}
+          value={values[fr]}
+          maxLength={key === "title" ? 300 : 200}
+          onChange={(e) => set({ [fr]: e.target.value })}
+        />
+        <Field
+          label={`${label} (EN)`}
+          value={values[en]}
+          maxLength={key === "title" ? 300 : 200}
+          onChange={(e) => set({ [en]: e.target.value })}
+        />
+      </div>
+    );
+  };
+
+  return (
+    <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex flex-wrap gap-6">
+        <ImageBox
+          label={t("backoffice.site.logo")}
+          emptyLabel={t("backoffice.site.noLogo")}
+          path={item.has_logo ? caseStudyApi.logoPath(item.id) : null}
+          version={item.updated_at}
+          onUpload={(file) => caseStudyApi.uploadLogo(item.id, file)}
+          onRemove={() => caseStudyApi.deleteLogo(item.id)}
+          onDone={onChange}
+        />
+        <form onSubmit={submit} className="min-w-[280px] flex-1 space-y-3">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Field
+              label={t("backoffice.site.name")}
+              value={values.organization}
+              required
+              minLength={2}
+              onChange={(e) => set({ organization: e.target.value })}
+            />
+            <Field
+              label={t("backoffice.site.cases.location")}
+              value={values.location}
+              onChange={(e) => set({ location: e.target.value })}
+            />
+            <Field
+              label={t("backoffice.site.website")}
+              type="url"
+              placeholder="https://"
+              value={values.website}
+              onChange={(e) => set({ website: e.target.value })}
+            />
+          </div>
+          {pair("title")}
+          {pair("sector")}
+          {pair("challenge")}
+          {pair("solution")}
+
+          <fieldset className="space-y-2 rounded-lg border border-slate-200 p-3">
+            <legend className="px-1 text-sm font-semibold text-slate-800">
+              {t("backoffice.site.cases.metrics")}
+            </legend>
+            <p className="text-xs text-slate-600">{t("backoffice.site.cases.metricsHint")}</p>
+            {metrics.map((metric, index) => (
+              <div key={index} className="grid items-end gap-2 sm:grid-cols-[2fr_2fr_1fr_1fr_auto]">
+                <Field
+                  label={t("backoffice.site.cases.metricLabelFr")}
+                  value={metric.label_fr}
+                  required
+                  maxLength={120}
+                  onChange={(e) => setMetric(index, { label_fr: e.target.value })}
+                />
+                <Field
+                  label={t("backoffice.site.cases.metricLabelEn")}
+                  value={metric.label_en ?? ""}
+                  maxLength={120}
+                  onChange={(e) => setMetric(index, { label_en: e.target.value })}
+                />
+                <Field
+                  label={t("backoffice.site.cases.before")}
+                  value={metric.before ?? ""}
+                  maxLength={40}
+                  onChange={(e) => setMetric(index, { before: e.target.value })}
+                />
+                <Field
+                  label={t("backoffice.site.cases.after")}
+                  value={metric.after}
+                  required
+                  maxLength={40}
+                  onChange={(e) => setMetric(index, { after: e.target.value })}
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  aria-label={t("backoffice.site.cases.removeMetric")}
+                  onClick={() => set({ metrics: metrics.filter((_, i) => i !== index) })}
+                >
+                  ✕
+                </Button>
+              </div>
+            ))}
+            {metrics.length < 4 && (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() =>
+                  set({
+                    metrics: [...metrics, { label_fr: "", label_en: "", before: "", after: "" }],
+                  })
+                }
+              >
+                + {t("backoffice.site.cases.addMetric")}
+              </Button>
+            )}
+          </fieldset>
+
+          {pair("results")}
+          {pair("quote")}
+          <Field
+            label={t("backoffice.site.cases.quoteAuthor")}
+            value={values.quote_author}
+            maxLength={200}
+            onChange={(e) => set({ quote_author: e.target.value })}
+          />
+          <label className="flex items-start gap-2 text-sm text-slate-700">
+            <input
+              type="checkbox"
+              className="mt-0.5"
+              checked={values.consent}
+              onChange={(e) =>
+                set({ consent: e.target.checked, published: e.target.checked && values.published })
+              }
+            />
+            {t("backoffice.site.cases.consent")}
+          </label>
+          <PublishRow
+            position={values.position ?? 0}
+            published={values.published ?? false}
+            disabled={!values.consent}
+            onPosition={(position) => set({ position })}
+            onPublished={(published) => set({ published })}
+          />
+          <Actions
+            name={item.organization}
+            saving={save.isPending}
+            saved={save.isSuccess}
+            error={save.error}
+            onDelete={() => caseStudyApi.remove(item.id)}
+            onDeleted={onChange}
+          />
+        </form>
+      </div>
+    </article>
+  );
+}
+
 function TextArea({
   label,
   value,
+  max = 1500,
   onChange,
 }: {
   label: string;
   value: string;
+  max?: number;
   onChange: (value: string) => void;
 }) {
   return (
     <label className="block space-y-1 text-sm font-medium text-slate-700">
       <span>{label}</span>
-      <Textarea
-        rows={3}
-        maxLength={1500}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      />
+      <Textarea rows={3} maxLength={max} value={value} onChange={(e) => onChange(e.target.value)} />
     </label>
   );
 }

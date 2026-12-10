@@ -7,6 +7,7 @@ import { Logo } from "@/components/Logo";
 import { buttonVariants } from "@/components/ui/button";
 import { demoAddress, demoQuery } from "@/lib/demo";
 import { SERVICES } from "@/lib/services";
+import { caseStudiesQuery } from "@/lib/showcase";
 import { publisherQuery } from "@/lib/publisher";
 import { pageSeo } from "@/lib/seo";
 import { tokenStore } from "@/lib/tokens";
@@ -24,6 +25,8 @@ const navLink =
 /** Gabarit des pages publiques : présentation, fonctionnalités, tarifs. */
 export function SiteLayout({ children }: { children: ReactNode }) {
   const { t, i18n } = useTranslation();
+  // Lien « Études de cas » seulement quand au moins une étude est publiée.
+  const hasCaseStudies = (useQuery(caseStudiesQuery).data?.length ?? 0) > 0;
   const [open, setOpen] = useState(false);
   const pathname = useLocation({ select: (location) => location.pathname });
   // Titre de l'onglet propre à chaque page publique (le HTML préconstruit l'a déjà au chargement).
@@ -142,6 +145,13 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                   {t("site.nav.audience")}
                 </Link>
               </li>
+              {hasCaseStudies && (
+                <li>
+                  <Link to="/etudes-de-cas" className="hover:text-brand-700">
+                    {t("site.cases.nav")}
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
           <div className="space-y-2">
