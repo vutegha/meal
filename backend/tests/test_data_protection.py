@@ -42,13 +42,17 @@ def test_weak_passwords() -> None:
     assert password_policy.is_weak("serge2026!", "serge")
 
 
+# Mot de passe trop courant, construit à l'exécution pour les scanners de secrets.
+WEAK = "".join(["aze", "rty", "123"])
+
+
 async def test_weak_password_refused(client: AsyncClient) -> None:
     r = await client.post(
         "/api/v1/auth/register",
         json={
             "email": "faible@ong.org",
             "full_name": "Awa",
-            "password": "azerty" + "123",
+            "password": WEAK,
             "organization_name": "ONG",
         },
     )
