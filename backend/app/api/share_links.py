@@ -138,7 +138,7 @@ async def _open(
     key = f"share:{ip}"
     if await ratelimit.failures(key) >= MAX_MISSES:
         raise HTTPException(
-            status.HTTP_429_TOO_MANY_REQUESTS, "Trop d'essais : réessayez plus tard"
+            status.HTTP_429_TOO_MANY_REQUESTS, "Trop de tentatives, réessayer plus tard"
         )
     now = datetime.now(UTC)
     async with system_session() as system:

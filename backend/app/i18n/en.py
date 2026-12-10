@@ -7,6 +7,7 @@ Les `{valeurs}` doivent être les mêmes des deux côtés (vérifié par tests/t
 
 # Messages d'erreur et d'état renvoyés par l'API.
 ERRORS: dict[str, str] = {
+    "Ce lien de consultation n'existe pas, a expiré ou a été retiré": "This view link does not exist, has expired or was withdrawn",
     "Connectez d'abord KoboToolbox (Organisation > Réglages de l'espace)": "Connect KoboToolbox first (Organisation > Space settings)",
     "Ce formulaire n'est pas relié à KoboToolbox": "This form is not linked to KoboToolbox",
     "Adresse du serveur attendue sous la forme https://kf.kobotoolbox.org": "Server address expected as https://kf.kobotoolbox.org",
