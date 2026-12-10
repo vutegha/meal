@@ -35,7 +35,7 @@ export const en: Messages = {
     microsoft: "Continue with Microsoft",
     hint: "Uses the account already open on this computer, if it has the same address as your Trasséo username.",
     directory: {
-      button: "Sign in with my organisation's directory",
+      button: "Continue with my organisation's directory",
       emailFirst: "First enter your work email address above.",
       none: "No organisation directory is linked to this address: use your password.",
     },

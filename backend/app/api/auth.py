@@ -752,7 +752,7 @@ async def oauth_exchange(body: OAuthTicketIn, request: Request, session: Session
 # --- Connexion unique par l'annuaire de l'organisation (C12) ------------------------------
 
 SSO_REQUIRED = (
-    "Votre organisation demande la connexion par son annuaire : utilisez « Se connecter avec "
+    "Votre organisation demande la connexion par son annuaire : utilisez « Continuer avec "
     "l'annuaire de mon organisation »."
 )
 

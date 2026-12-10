@@ -35,7 +35,7 @@ export const fr = {
     microsoft: "Continuer avec Microsoft",
     hint: "Utilise le compte déjà ouvert sur cet ordinateur, s'il porte la même adresse que votre identifiant Trasséo.",
     directory: {
-      button: "Se connecter avec l'annuaire de mon organisation",
+      button: "Continuer avec l'annuaire de mon organisation",
       emailFirst: "Saisissez d'abord votre adresse professionnelle ci-dessus.",
       none: "Aucun annuaire d'organisation n'est relié à cette adresse : utilisez votre mot de passe.",
     },

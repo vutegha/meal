@@ -72,7 +72,7 @@ function SsoButtons({ providers, email }: { providers: SsoProvider[]; email: str
   );
 }
 
-/** « Se connecter avec l'annuaire de mon organisation » : le domaine de l'adresse désigne
+/** « Continuer avec l'annuaire de mon organisation » : le domaine de l'adresse désigne
  * l'espace dont l'annuaire (Entra ID, Google Workspace, Okta…) authentifie la personne. */
 function OrgDirectoryButton({ email }: { email: string }) {
   const { t } = useTranslation();

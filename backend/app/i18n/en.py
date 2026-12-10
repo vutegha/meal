@@ -653,9 +653,9 @@ ERRORS: dict[str, str] = {
     "Pour activer la connexion unique : émetteur, identifiant, secret et au moins un domaine "
     "vérifié": "To enable single sign-on: issuer, client ID, secret and at least one verified "
     "domain",
-    "Votre organisation demande la connexion par son annuaire : utilisez « Se connecter avec "
+    "Votre organisation demande la connexion par son annuaire : utilisez « Continuer avec "
     "l'annuaire de mon organisation ».": "Your organisation requires sign-in through its "
-    "directory: use “Sign in with my organisation's directory”.",
+    "directory: use “Continue with my organisation's directory”.",
 }
 
 # Documents produits (TdR, rapports, exports, reçus), e-mails et SMS.
