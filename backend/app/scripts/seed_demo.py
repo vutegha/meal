@@ -21,7 +21,7 @@ from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -1208,8 +1208,28 @@ async def seed_demo(
     )
     if ruzizi:
         await seed_maps(session, org.id, ruzizi, people[3].id, [people[5].id, people[6].id], today)
+    await _common_codes(session, org.id)
     await session.commit()
     return True
+
+
+# Indicateurs repris de la bibliothèque (C6) : le même code commun dans plusieurs projets
+# alimente les indicateurs communs du tableau de bord de l'organisation (C8).
+COMMON_CODES = {
+    "Enseignants formés": "EDU-ENSEIGN",
+    "Enseignants formés à l'éducation à l'hygiène": "EDU-ENSEIGN",
+    "Enfants dépistés": "NUT-DEPIST",
+    "Accouchements assistés par un personnel qualifié": "ODD-3.1.2",
+}
+
+
+async def _common_codes(session: AsyncSession, org_id: UUID) -> None:
+    for name, code in COMMON_CODES.items():
+        await session.execute(
+            update(Indicator)
+            .where(Indicator.organization_id == org_id, Indicator.name == name)
+            .values(common_code=code)
+        )
 
 
 async def main() -> None:

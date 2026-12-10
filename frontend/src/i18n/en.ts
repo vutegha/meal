@@ -1488,8 +1488,21 @@ export const en: Messages = {
     expected: "Expected to date",
     common: "Common indicators",
     commonIntro:
-      "Indicators tracked under the same common code in several projects, added up when they all accumulate in the same unit.",
+      "Indicators tracked under the same common code in several projects: added up (units converted, e.g. tonnes and kilograms), percentages recalculated from all numerators and denominators, disaggregations combined and projects compared side by side.",
     notAdditive: "No total: aggregation other than a sum",
+    mode: {
+      sum: "Sum of projects",
+      pooled: "Percentage recalculated from all numerators and denominators; average target",
+      none: "No total: averages or latest values, compare the projects",
+    },
+    converted: "units converted to {{unit}}",
+    compare: "Compare projects",
+    hideCompare: "Hide comparison",
+    compareCaption: "Project comparison for {{name}}",
+    project: "Project",
+    achieved: "Achieved",
+    rate: "Rate",
+    state: "Status",
     map: "Map of places",
     mapIntro:
       "Positions of completed activities and form responses, rounded to about 1 km. No base map: no position is sent to an outside service. Activities and responses are counted, never people.",

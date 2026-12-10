@@ -2363,6 +2363,23 @@ export interface CommonIndicator {
   achieved: string | null;
   achievement_rate: number | null;
   additive: boolean;
+  /** sum : somme convertie ; pooled : pourcentage recalculé ; none : sans total. */
+  mode: "sum" | "pooled" | "none";
+  converted: boolean;
+  members: CommonMember[];
+  breakdown: { dimension: string; category: string; value: string }[];
+}
+
+/** Part d'un projet dans un indicateur commun, dans l'unité commune. */
+export interface CommonMember {
+  project_id: string;
+  project_code: string;
+  indicator_id: string;
+  unit: string;
+  target: string | null;
+  achieved: string | null;
+  achievement_rate: number | null;
+  status: string;
 }
 
 /** Lieu arrondi à environ 1 km : nombre d'exécutions ou de réponses. */

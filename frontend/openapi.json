@@ -3786,8 +3786,33 @@
         "title": "CommitmentsOut",
         "type": "object"
       },
+      "CommonBreakdown": {
+        "description": "Désagrégation additionnée sur tous les projets (une dimension à la fois).",
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "dimension": {
+            "title": "Dimension",
+            "type": "string"
+          },
+          "value": {
+            "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dimension",
+          "category",
+          "value"
+        ],
+        "title": "CommonBreakdown",
+        "type": "object"
+      },
       "CommonIndicator": {
-        "description": "Indicateur commun de l'organisation : même code dans plusieurs projets, additionné quand\ntous l'agrègent par somme et dans la même unité.",
+        "description": "Indicateur commun de l'organisation : même code dans plusieurs projets.\n\n`mode` dit comment le total est calculé : `sum` additionne les projets (après conversion\nd'unités), `pooled` recalcule un pourcentage sur tous les numérateurs et dénominateurs,\n`none` ne donne pas de total (moyennes, dernière valeur, agrégations mélangées) : les\nprojets sont alors comparés côte à côte.",
         "properties": {
           "achieved": {
             "anyOf": [
@@ -3817,8 +3842,39 @@
             "title": "Additive",
             "type": "boolean"
           },
+          "breakdown": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/CommonBreakdown"
+            },
+            "title": "Breakdown",
+            "type": "array"
+          },
           "common_code": {
             "title": "Common Code",
+            "type": "string"
+          },
+          "converted": {
+            "default": false,
+            "title": "Converted",
+            "type": "boolean"
+          },
+          "members": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/CommonMember"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "mode": {
+            "default": "sum",
+            "enum": [
+              "sum",
+              "pooled",
+              "none"
+            ],
+            "title": "Mode",
             "type": "string"
           },
           "name": {
@@ -3856,6 +3912,77 @@
           "projects"
         ],
         "title": "CommonIndicator",
+        "type": "object"
+      },
+      "CommonMember": {
+        "description": "Part d'un projet dans un indicateur commun, exprimée dans l'unité de l'indicateur commun.",
+        "properties": {
+          "achieved": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Achieved"
+          },
+          "achievement_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Achievement Rate"
+          },
+          "indicator_id": {
+            "format": "uuid",
+            "title": "Indicator Id",
+            "type": "string"
+          },
+          "project_code": {
+            "title": "Project Code",
+            "type": "string"
+          },
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "status": {
+            "default": "not_due",
+            "title": "Status",
+            "type": "string"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "project_code",
+          "indicator_id",
+          "unit"
+        ],
+        "title": "CommonMember",
         "type": "object"
       },
       "Condition": {

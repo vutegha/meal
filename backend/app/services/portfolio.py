@@ -4,9 +4,10 @@ indicateurs communs, personnes uniques et carte des lieux."""
 from collections import defaultdict
 from datetime import date
 from decimal import Decimal
+from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import Date, func, select
+from sqlalchemy import Date, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import (
@@ -15,16 +16,22 @@ from app.models import (
     Attendance,
     FormSubmission,
     Indicator,
+    IndicatorValue,
     Project,
 )
 from app.schemas.dashboard import (
+    CommonBreakdown,
     CommonIndicator,
+    CommonMember,
     LateIndicator,
     MapPoint,
     OrgDashboard,
     ProjectIndicators,
 )
+from app.schemas.project import IndicatorOut
+from app.services import indicator_library as library
 from app.services import projects as svc
+from app.services import units
 from app.services.dashboard import Filters, _hidden, place_matches
 
 LATE_SHOWN = 15
@@ -52,7 +59,7 @@ async def indicators_block(
         for p in sorted(projects, key=lambda p: p.code)
     }
     late: list[LateIndicator] = []
-    groups: dict[tuple[str, str], list[tuple[Indicator, Decimal | None]]] = defaultdict(list)
+    groups: dict[tuple[str, str], list[tuple[Indicator, IndicatorOut]]] = defaultdict(list)
     for indicator, out in zip(indicators, outs, strict=True):
         row = rows[indicator.project_id]
         setattr(row, out.status, getattr(row, out.status) + 1)
@@ -72,32 +79,142 @@ async def indicators_block(
                 )
             )
         if indicator.common_code:
-            key = (indicator.common_code, indicator.unit.strip().casefold())
-            groups[key].append((indicator, out.achieved))
+            key = (indicator.common_code, units.group_key(indicator.unit))
+            groups[key].append((indicator, out))
     late.sort(key=lambda r: (r.status != "late", r.project_code, r.code))
 
-    common: list[CommonIndicator] = []
-    for (code, _), members in sorted(groups.items()):
-        additive = all(i.aggregation == Aggregation.SUM for i, _ in members)
-        targets = [i.target for i, _ in members if i.target is not None]
-        target = sum(targets, Decimal(0)) if additive and len(targets) == len(members) else None
-        achieved = sum((a or Decimal(0) for _, a in members), Decimal(0)) if additive else None
-        first = members[0][0]
-        common.append(
-            CommonIndicator(
-                common_code=code,
-                name=first.name,
-                unit=first.unit,
-                projects=sorted({by_id[i.project_id].code for i, _ in members}),
-                target=target,
-                achieved=achieved,
-                achievement_rate=(
-                    float(achieved / target) if achieved is not None and target else None
-                ),
-                additive=additive,
+    common = await _common(session, groups, by_id)
+    return [r for r in rows.values()], late[:LATE_SHOWN], common
+
+
+def _rate(achieved: Decimal | None, target: Decimal | None) -> float | None:
+    return float(achieved / target) if achieved is not None and target else None
+
+
+async def _common(
+    session: AsyncSession,
+    groups: dict[tuple[str, str], list[tuple[Indicator, IndicatorOut]]],
+    by_id: dict[UUID, Project],
+) -> list[CommonIndicator]:
+    """Indicateurs communs (C8) : total converti dans une même unité, pourcentage recalculé sur
+    les numérateurs et dénominateurs, désagrégations additionnées, comparaison des projets."""
+    if not groups:
+        return []
+    ids = [i.id for members in groups.values() for i, _ in members]
+    ratios = {
+        row.indicator_id: (row.num, row.den)
+        for row in await session.execute(
+            select(
+                IndicatorValue.indicator_id,
+                func.sum(IndicatorValue.numerator).label("num"),
+                func.sum(IndicatorValue.denominator).label("den"),
+            )
+            .where(
+                IndicatorValue.indicator_id.in_(ids),
+                IndicatorValue.disaggregation == text("'{}'::jsonb"),
+            )
+            .group_by(IndicatorValue.indicator_id)
+        )
+    }
+    split_rows = (
+        await session.execute(
+            select(
+                IndicatorValue.indicator_id,
+                IndicatorValue.disaggregation,
+                IndicatorValue.value,
+            ).where(
+                IndicatorValue.indicator_id.in_(ids),
+                IndicatorValue.disaggregation != text("'{}'::jsonb"),
             )
         )
-    return [r for r in rows.values()], late[:LATE_SHOWN], common
+    ).all()
+    splits: dict[UUID, list[tuple[str, str, Decimal]]] = defaultdict(list)
+    for indicator_id, dims, value in split_rows:
+        if isinstance(dims, dict) and len(dims) == 1:
+            ((dimension, category),) = dims.items()
+            splits[indicator_id].append((str(dimension), str(category), value))
+
+    out: list[CommonIndicator] = []
+    for (code, _), group in sorted(groups.items()):
+        # Ordre stable (code du projet) : l'unité commune est celle du premier projet.
+        members = sorted(group, key=lambda m: by_id[m[0].project_id].code)
+        first = members[0][0]
+        unit = first.unit
+        kinds = {i.aggregation for i, _ in members}
+        mode: Literal["sum", "pooled", "none"] = (
+            "sum"
+            if kinds == {Aggregation.SUM}
+            else "pooled"
+            if kinds == {Aggregation.PERCENT}
+            else "none"
+        )
+        shares: list[CommonMember] = []
+        for indicator, progress in sorted(members, key=lambda m: by_id[m[0].project_id].code):
+            f = units.factor(indicator.unit, unit) if mode == "sum" else Decimal(1)
+            achieved = progress.achieved * f if progress.achieved is not None else None
+            target = indicator.target * f if indicator.target is not None else None
+            shares.append(
+                CommonMember(
+                    project_id=indicator.project_id,
+                    project_code=by_id[indicator.project_id].code,
+                    indicator_id=indicator.id,
+                    unit=indicator.unit,
+                    target=target,
+                    achieved=achieved,
+                    achievement_rate=progress.achievement_rate,
+                    status=progress.status,
+                )
+            )
+        target = achieved = None
+        breakdown: list[CommonBreakdown] = []
+        if mode == "sum":
+            targets = [s.target for s in shares if s.target is not None]
+            target = sum(targets, Decimal(0)) if len(targets) == len(shares) else None
+            achieved = sum((s.achieved or Decimal(0) for s in shares), Decimal(0))
+            totals: dict[tuple[str, str], Decimal] = defaultdict(Decimal)
+            labels: dict[tuple[str, str], tuple[str, str]] = {}
+            for indicator, _ in members:
+                f = units.factor(indicator.unit, unit)
+                for dimension, category, value in splits.get(indicator.id, []):
+                    key = (units.normalize(dimension), units.normalize(category))
+                    labels.setdefault(key, (dimension, category))
+                    totals[key] += value * f
+            breakdown = [
+                CommonBreakdown(dimension=labels[k][0], category=labels[k][1], value=v)
+                for k, v in sorted(totals.items())
+            ]
+        elif mode == "pooled":
+            num = sum(
+                (ratios.get(i.id, (None, None))[0] or Decimal(0) for i, _ in members), Decimal(0)
+            )
+            den = sum(
+                (ratios.get(i.id, (None, None))[1] or Decimal(0) for i, _ in members), Decimal(0)
+            )
+            achieved = (num / den * 100).quantize(Decimal("0.01")) if den else None
+            targets = [s.target for s in shares if s.target is not None]
+            target = (
+                (sum(targets, Decimal(0)) / len(targets)).quantize(Decimal("0.01"))
+                if targets
+                else None
+            )
+        out.append(
+            CommonIndicator(
+                common_code=code,
+                # Intitulé de la bibliothèque quand le code en vient, sinon celui du 1er projet.
+                name=library.BY_CODE[code].name if code in library.BY_CODE else first.name,
+                unit=unit,
+                projects=sorted({s.project_code for s in shares}),
+                target=target,
+                achieved=achieved,
+                achievement_rate=_rate(achieved, target),
+                additive=mode != "none",
+                mode=mode,
+                converted=any(units.normalize(i.unit) != units.normalize(unit) for i, _ in members),
+                members=shares,
+                breakdown=breakdown,
+            )
+        )
+    return out
 
 
 async def unique_people(
@@ -391,8 +508,14 @@ def workbook(board: OrgDashboard, organization: str, filters: Filters, language:
                 say("Cible"),
                 say("Réalisé"),
                 say("Taux"),
+                say("Calcul"),
             ]
         )
+        how = {
+            "sum": say("Somme des projets"),
+            "pooled": say("Pourcentage recalculé"),
+            "none": say("Sans total"),
+        }
         for common in board.common_indicators:
             sheet.append(
                 [
@@ -403,8 +526,23 @@ def workbook(board: OrgDashboard, organization: str, filters: Filters, language:
                     float(common.target) if common.target is not None else None,
                     float(common.achieved) if common.achieved is not None else None,
                     common.achievement_rate,
+                    how[common.mode],
                 ]
             )
+            # Comparaison des projets, dans l'unité de l'indicateur commun.
+            for member in common.members:
+                sheet.append(
+                    [
+                        "",
+                        f"  {member.project_code}",
+                        common.unit if common.mode == "sum" else member.unit,
+                        member.project_code,
+                        float(member.target) if member.target is not None else None,
+                        float(member.achieved) if member.achieved is not None else None,
+                        member.achievement_rate,
+                        "",
+                    ]
+                )
         sheet.column_dimensions["B"].width = 40
     buffer = BytesIO()
     wb.save(buffer)
