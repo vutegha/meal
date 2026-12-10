@@ -191,6 +191,30 @@ async def metrics() -> Response:
     return Response(payload, media_type=content_type)
 
 
+@app.get("/.well-known/assetlinks.json", include_in_schema=False)
+async def asset_links() -> list[dict[str, object]]:
+    """Lien entre le site et l'application Android (Trusted Web Activity).
+
+    Android n'ouvre l'application en plein écran, sans barre d'adresse, que si ce fichier cite
+    le paquet et l'empreinte de sa clé de signature.
+    """
+    fingerprints = [
+        f.strip().upper() for f in settings.android_sha256_fingerprints.split(",") if f.strip()
+    ]
+    if not fingerprints or not settings.android_package:
+        return []
+    return [
+        {
+            "relation": ["delegate_permission/common.handle_all_urls"],
+            "target": {
+                "namespace": "android_app",
+                "package_name": settings.android_package,
+                "sha256_cert_fingerprints": fingerprints,
+            },
+        }
+    ]
+
+
 @app.get("/health", tags=["système"])
 async def health() -> dict[str, str]:
     return {"status": "ok"}

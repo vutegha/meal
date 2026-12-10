@@ -1,0 +1,42 @@
+{
+  "packageId": "com.ledinitiatives.trasseo",
+  "host": "traceo.ledinitiatives.com",
+  "name": "Trasséo",
+  "launcherName": "Trasséo",
+  "display": "standalone",
+  "orientation": "default",
+  "themeColor": "#0F5F58",
+  "themeColorDark": "#0F5F58",
+  "navigationColor": "#0F5F58",
+  "navigationColorDark": "#0F5F58",
+  "navigationDividerColor": "#0F5F58",
+  "navigationDividerColorDark": "#0F5F58",
+  "backgroundColor": "#F5F8F8",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://traceo.ledinitiatives.com/icon-512.png",
+  "maskableIconUrl": "https://traceo.ledinitiatives.com/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "trasseo"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://traceo.ledinitiatives.com/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {
+    "locationDelegation": { "enabled": true }
+  },
+  "alphaDependencies": { "enabled": false },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://traceo.ledinitiatives.com/",
+  "minSdkVersion": 24,
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": []
+}

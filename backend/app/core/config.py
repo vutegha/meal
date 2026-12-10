@@ -136,6 +136,12 @@ class Settings(BaseSettings):
     # Bac à sable par défaut ; en production : https://api.pawapay.io
     pawapay_api_token: str = ""
     pawapay_base_url: str = "https://api.sandbox.pawapay.io"
+    # Application Android (Trusted Web Activity, voir docs/android) : nom du paquet et
+    # empreintes SHA-256 de la clé de signature (séparées par des virgules), publiés dans
+    # /.well-known/assetlinks.json. Vides : fichier vide, l'application s'ouvrirait avec une
+    # barre d'adresse.
+    android_package: str = "com.ledinitiatives.trasseo"
+    android_sha256_fingerprints: str = ""
     # Option « Rédaction de projets » : prix (USD) et crédits de rédaction compris chaque mois.
     # À FIXER avant la mise en vente : tant qu'une de ces valeurs est vide, l'option est annoncée
     # dans le catalogue mais ne s'achète pas.
