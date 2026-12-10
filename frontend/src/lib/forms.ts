@@ -191,7 +191,7 @@ function holds(condition: Condition, answer: AnswerValue | undefined): boolean {
   if (condition.op === "answered") return answer !== undefined;
   if (answer === undefined) return condition.op === "not_equals";
   if (condition.op === "includes")
-    return Array.isArray(answer) && answer.includes(String(condition.value));
+    return Array.isArray(answer) && (answer as unknown[]).includes(String(condition.value));
   if (condition.op === "gt" || condition.op === "lt") {
     const left = Number(answer);
     const right = Number(condition.value);
