@@ -152,6 +152,17 @@ export const fr = {
     retention: "Conservation des retours clôturés (mois)",
     retentionHint:
       "Passé ce délai, la description, le contact, la réponse et les SMS sont effacés chaque nuit. 0 : jamais.",
+    formRetention: "Conservation des réponses personnelles des formulaires (mois)",
+    formRetentionHint:
+      "Passé ce délai après la collecte, les réponses aux questions « Donnée personnelle » et les originaux des photos avec visages sont effacés chaque nuit ; les choix et nombres restent pour les indicateurs. 0 : jamais.",
+    mfaPolicy: "Double authentification exigée pour",
+    mfaPolicyHint:
+      "Sans elle, la personne ne peut plus ouvrir l'espace et est invitée à l'activer dans Mon compte (code par e-mail, application ou clé d'accès).",
+    mfaPolicies: {
+      admins: "Les administrateurs",
+      sensitive: "Administrateurs, chefs de projet et chargés MEAL",
+      all: "Tous les membres",
+    },
     contact: "Contact pour exercer ses droits",
     contactHint: "Repris dans l'accusé de réception. Exemple : protection@ong.org ou +243…",
     saved: "Réglages enregistrés.",
@@ -438,6 +449,59 @@ export const fr = {
     audit: "Journal d'audit",
     noAudit: "Aucune activité enregistrée.",
   },
+  dataApi: {
+    intro:
+      "Reliez Power BI, Excel ou un autre outil aux données de vos projets, en lecture seule. Les données personnelles ne sortent jamais par ces flux.",
+    newToken: "Nouveau jeton d'accès",
+    name: "Nom",
+    namePlaceholder: "Power BI du siège",
+    duration: "Durée",
+    days_one: "{{count}} jour",
+    days_other: "{{count}} jours",
+    noExpiry: "Sans expiration",
+    projects: "Projets couverts",
+    allProjects: "Tous les projets",
+    submissions: "Inclure les réponses aux formulaires",
+    submissionsHint:
+      "Sans les questions marquées « Donnée personnelle » ni les photos ; positions arrondies à environ 1 km.",
+    withSubmissions: "avec réponses",
+    create: "Créer le jeton",
+    created: "Jeton créé : copiez-le maintenant.",
+    onlyOnce:
+      "Il ne sera plus affiché. Gardez-le comme un mot de passe : quiconque l'a lit ces données.",
+    copy: "Copier",
+    copied: "Copié",
+    copyQuery: "Copier la requête",
+    scope: "Données",
+    state: "État",
+    uses: "Utilisations",
+    lastUse: "dernière le {{date}}",
+    revoke: "Retirer",
+    revoked: "Retiré",
+    expired: "Expiré",
+    activeUntil: "Actif jusqu'au {{date}}",
+    powerBi: "Connecter Power BI ou Excel",
+    step1:
+      "Dans Power BI : Obtenir les données > Requête vide, puis Éditeur avancé (dans Excel : Données > Obtenir des données > Requête vide).",
+    step2:
+      "Créez un paramètre « JetonTrasseo » contenant votre jeton, puis collez la requête ci-dessous.",
+    step3:
+      "Dans la boîte « Accès au contenu web », choisissez Anonyme : le jeton passe déjà dans l'en-tête. Actualisez quand vous voulez.",
+    tables: "Tables disponibles",
+    table: {
+      projects: "Projets : code, titre, bailleur, dates, zones, groupes cibles.",
+      indicators:
+        "Indicateurs : niveau, base, cible, réalisé, taux, valeur attendue à ce jour, état.",
+      itt: "ITT en format long : une ligne par indicateur et par période (cible, réalisé, écart). Ajoutez ?step=month, quarter ou year.",
+      indicator_values: "Valeurs saisies, ventilées ou non (dimension et catégorie).",
+      forms: "Formulaires de collecte de chaque projet.",
+      submissions:
+        "Réponses d'un formulaire, une colonne par question (jeton avec réponses seulement). Par lots de 5 000 : ajoutez ?skip=5000…",
+    },
+    csvHint: "Ajoutez ?format=csv à une adresse pour un fichier CSV lisible par Excel.",
+    privacy:
+      "Chaque usage d'un jeton est inscrit au journal de l'organisation. 1 000 requêtes par heure et par jeton au plus.",
+  },
   orgSection: {
     label: "Organisation {{name}}",
     tabs: {
@@ -448,6 +512,7 @@ export const fr = {
       settings: "Réglages",
       billing: "Abonnement",
       privacy: "Données personnelles",
+      dataApi: "Accès API",
       audit: "Journal",
     },
   },
@@ -621,6 +686,7 @@ export const fr = {
       organization: "Organisation",
     },
     privacy: "Données personnelles",
+    dataApi: "Accès API",
     projects: "Projets",
     dashboard: "Tableau de bord",
     lessons: "Leçons apprises",
@@ -1913,6 +1979,10 @@ export const fr = {
     minCount: "Masquer la valeur d'une zone sous ce nombre de réponses",
   },
   forms: {
+    showPersonal: "Afficher les données personnelles",
+    hidePersonal: "Masquer les données personnelles",
+    personalHidden:
+      "Les réponses aux questions « Donnée personnelle » sont masquées (•••). Les afficher est inscrit au journal.",
     import: {
       open: "Importer XLSForm / Kobo",
       xlsTitle: "Depuis un fichier XLSForm",
@@ -2761,6 +2831,7 @@ export const fr = {
       templates: "Modèles de documents de l'organisation",
       org_lessons: "Leçons apprises de l'organisation",
       audit: "Journal d'audit",
+      data_api: "Accès API pour Power BI et Excel",
       messaging: "SMS et WhatsApp avec les communautés",
       own_smtp: "E-mails envoyés depuis le serveur de votre organisation",
       project_drafting: "Rédaction de projets avec l'assistant Trasséo (option)",
@@ -2879,6 +2950,8 @@ export const fr = {
         templates: "Partagez les modèles de documents de votre organisation et de vos bailleurs.",
         org_lessons: "Retrouvez les leçons apprises de tous vos projets.",
         audit: "Suivez chaque modification faite dans l'espace.",
+        data_api:
+          "Reliez Power BI ou Excel à vos indicateurs, à l'ITT et aux réponses, sans données personnelles.",
         messaging: "Répondez par SMS ou WhatsApp aux personnes qui ont envoyé un retour.",
         own_smtp:
           "Les invitations et alertes partent de l'adresse de votre organisation, par votre propre serveur.",

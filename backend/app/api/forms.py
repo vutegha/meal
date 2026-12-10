@@ -40,7 +40,7 @@ from app.schemas.form import (
     SubmissionOut,
     SubmissionReview,
 )
-from app.services import form_generation, kobo, xlsform
+from app.services import form_generation, kobo, retention, xlsform
 from app.services import forms as forms_svc
 from app.services import projects as svc
 from app.services.audit import record_access
@@ -681,7 +681,7 @@ async def list_submissions(
     org_id: UUID,
     project_id: UUID,
     form_id: UUID,
-    _: Planner,
+    member: Planner,
     session: SessionDep,
     response: Response,
     review: ReviewStatus | None = None,
@@ -691,10 +691,28 @@ async def list_submissions(
     duplicates: bool = False,
     limit: Annotated[int, Query(ge=1, le=500)] = 100,
     offset: Annotated[int, Query(ge=0)] = 0,
+    personal: Annotated[
+        bool, Query(description="Afficher les réponses personnelles (consultation journalisée)")
+    ] = False,
 ) -> list[SubmissionOut]:
-    """Réponses filtrées, les plus récentes d'abord ; le total est dans `X-Total-Count`."""
+    """Réponses filtrées, les plus récentes d'abord ; le total est dans `X-Total-Count`.
+
+    Les réponses aux questions « Donnée personnelle » sont masquées par défaut ; les afficher
+    est inscrit au journal des consultations. `X-Personal-Fields` indique s'il y en a."""
     project = await svc.get_project(session, org_id, project_id)
     form = await _get(session, project, form_id)
+    top, groups = retention.personal_keys(form)
+    response.headers["X-Personal-Fields"] = "1" if top or groups else "0"
+    if personal and (top or groups):
+        await record_access(
+            session,
+            organization_id=org_id,
+            actor_id=member.user_id,
+            action="form.personal_viewed",
+            entity_type="form",
+            entity_id=form.id,
+        )
+        await session.commit()
     doubles = await _duplicates(session, form)
     conditions = [FormSubmission.form_id == form.id]
     if review:
@@ -717,12 +735,33 @@ async def list_submissions(
         .offset(offset)
     )
     response.headers["X-Total-Count"] = str(total)
+    hide = not personal and bool(top or groups)
     return [
         SubmissionOut.model_validate(s).model_copy(
-            update={"submitter_name": name or "", "possible_duplicate": s.id in doubles}
+            update={
+                "submitter_name": name or "",
+                "possible_duplicate": s.id in doubles,
+                **({"answers": _masked(s.answers or {}, top, groups)} if hide else {}),
+            }
         )
         for s, name in rows
     ]
+
+
+HIDDEN = "•••"
+
+
+def _masked(answers: dict[str, Any], top: set[str], groups: dict[str, set[str]]) -> dict[str, Any]:
+    """Réponses personnelles remplacées par « ••• » (la présence d'une réponse reste visible)."""
+    out = {k: (HIDDEN if k in top and v is not None else v) for k, v in answers.items()}
+    for key, sub in groups.items():
+        entries = out.get(key)
+        if isinstance(entries, list):
+            out[key] = [
+                {k: (HIDDEN if k in sub else v) for k, v in e.items()} if isinstance(e, dict) else e
+                for e in entries
+            ]
+    return out
 
 
 @router.post("/{form_id}/submissions/{submission_id}/review", response_model=SubmissionOut)

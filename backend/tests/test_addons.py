@@ -13,7 +13,7 @@ from app.core.db import SessionLocal, bind_org
 from app.models import AiCall
 from app.services import billing
 from app.services.ai import log_call
-from tests.conftest import register
+from tests.conftest import TEST_PASSWORD, register
 from tests.test_admin import platform_admin
 from tests.test_billing import billing_of, set_subscription, signup
 
@@ -263,11 +263,11 @@ async def test_only_an_admin_buys_or_stops_an_addon(client: AsyncClient) -> None
             "email": "lecteur@x.org",
             "role": "viewer",
             "full_name": "Lecteur",
-            "initial_password": "motdepasse1",
+            "initial_password": TEST_PASSWORD,
         },
     )
     login = await client.post(
-        "/api/v1/auth/login", json={"email": "lecteur@x.org", "password": "motdepasse1"}
+        "/api/v1/auth/login", json={"email": "lecteur@x.org", "password": TEST_PASSWORD}
     )
     viewer = {"Authorization": f"Bearer {login.json()['access_token']}"}
     assert (

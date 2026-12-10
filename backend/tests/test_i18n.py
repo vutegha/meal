@@ -10,7 +10,7 @@ from httpx import AsyncClient
 from app.i18n import from_accept_language, tr, translate_message
 from app.i18n.en import EN
 from app.services import receipts
-from tests.conftest import register
+from tests.conftest import TEST_PASSWORD, register
 
 EN_HEADERS = {"Accept-Language": "en-GB,en;q=0.9"}
 
@@ -130,7 +130,7 @@ async def test_api_errors_follow_accept_language(client: AsyncClient) -> None:
 
 
 async def test_validation_errors_are_translated(client: AsyncClient) -> None:
-    body = {"email": "a@example.org", "full_name": "A", "password": "motdepasse1"}
+    body = {"email": "a@example.org", "full_name": "A", "password": TEST_PASSWORD}
     r = await client.post("/api/v1/auth/register", json=body, headers=EN_HEADERS)
     assert r.status_code == 422
     assert r.json()["detail"][0]["msg"] == "Value error, The organisation's name is required"
@@ -155,7 +155,7 @@ async def test_register_in_english(client: AsyncClient) -> None:
         json={
             "email": "solo@example.org",
             "full_name": "Jane",
-            "password": "motdepasse1",
+            "password": TEST_PASSWORD,
             "account_type": "individual",
             "language": "en",
         },

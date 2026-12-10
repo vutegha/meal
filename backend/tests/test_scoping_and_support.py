@@ -4,7 +4,7 @@ projets de l'équipe (réglage de l'espace) et rôle Support du back-office."""
 from httpx import AsyncClient
 
 from app.scripts.platform_admin import create as create_admin
-from tests.conftest import register
+from tests.conftest import TEST_PASSWORD, register
 from tests.test_organizations import add_member, login
 from tests.test_projects import create_project
 
@@ -63,9 +63,9 @@ async def test_project_scoping_limits_reads_and_writes(client: AsyncClient) -> N
 
 async def test_support_role_reads_but_cannot_change_billing(client: AsyncClient) -> None:
     org = await register(client, "client@example.org", org="Client")
-    assert await create_admin("support@wemeal.org", "Support", "motdepasse1", "support") == 0
+    assert await create_admin("support@wemeal.org", "Support", TEST_PASSWORD, "support") == 0
     r = await client.post(
-        "/api/v1/auth/login", json={"email": "support@wemeal.org", "password": "motdepasse1"}
+        "/api/v1/auth/login", json={"email": "support@wemeal.org", "password": TEST_PASSWORD}
     )
     headers = {"Authorization": f"Bearer {r.json()['access_token']}"}
     me = (await client.get("/api/v1/auth/me", headers=headers)).json()

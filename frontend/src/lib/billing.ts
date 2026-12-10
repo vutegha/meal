@@ -47,6 +47,7 @@ export const FEATURES = [
   "templates",
   "org_lessons",
   "audit",
+  "data_api",
   "messaging",
   "own_smtp",
 ] as const;

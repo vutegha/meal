@@ -169,6 +169,10 @@ export interface PrivacySettings {
   privacy_contact: string;
   /** Suivi des engagements des membres (page Engagements). */
   member_tracking?: boolean;
+  /** Mois avant l'effacement des réponses personnelles des formulaires (0 = jamais). */
+  form_personal_retention_months?: number;
+  /** Double authentification exigée : administrateurs, rôles sensibles ou tous. */
+  mfa_policy?: "admins" | "sensitive" | "all";
 }
 
 export interface PersonalData {
@@ -2240,6 +2244,8 @@ export interface SubmissionFilters {
   review?: ReviewStatus | "";
   duplicates?: boolean;
   limit?: number;
+  /** Afficher les réponses personnelles (consultation journalisée). */
+  personal?: boolean;
 }
 
 export interface FieldSummary {
@@ -2885,6 +2891,20 @@ export const tasksApi = {
     ),
   removeComment: (orgId: string, projectId: string, commentId: string) =>
     request<void>(`${project(orgId, projectId)}/comments/${commentId}`, { method: "DELETE" }),
+};
+
+// --- Accès API en lecture (Power BI, Excel) ----------------------------------------------------
+
+export type ApiToken = components["schemas"]["ApiTokenOut"];
+export type ApiTokenCreated = components["schemas"]["ApiTokenCreated"];
+export type ApiTokenInput = components["schemas"]["ApiTokenCreate"];
+
+export const apiTokensApi = {
+  list: (orgId: string) => request<ApiToken[]>(`/orgs/${orgId}/api-tokens`),
+  create: (orgId: string, body: ApiTokenInput) =>
+    request<ApiTokenCreated>(`/orgs/${orgId}/api-tokens`, json("POST", body)),
+  revoke: (orgId: string, tokenId: string) =>
+    request<void>(`/orgs/${orgId}/api-tokens/${tokenId}`, { method: "DELETE" }),
 };
 
 // --- Liens de consultation pour bailleurs et partenaires ---------------------------------------

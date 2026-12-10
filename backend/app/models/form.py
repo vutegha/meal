@@ -95,6 +95,8 @@ class FormSubmission(IdMixin, TimestampMixin, Base):
         ForeignKey("users.id", ondelete="SET NULL"), index=True
     )
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Données personnelles effacées à l'échéance de conservation de l'espace.
+    personal_purged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class FormPhoto(IdMixin, TimestampMixin, Base):

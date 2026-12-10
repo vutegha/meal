@@ -1,16 +1,22 @@
 from datetime import datetime
-from typing import Any, Literal, Self
+from typing import Annotated, Any, Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 from app.models import AccountType
+from app.services import password_policy
+
+# Nouveau mot de passe : 8 caractères au moins, et pas un mot de passe courant.
+NewPassword = Annotated[
+    str, Field(min_length=8, max_length=128), AfterValidator(password_policy.check)
+]
 
 
 class RegisterIn(BaseModel):
     email: EmailStr
     full_name: str = Field(min_length=1, max_length=200)
-    password: str = Field(min_length=8, max_length=128)
+    password: NewPassword
     # Facultatif pour un compte individuel : son espace porte alors le nom de la personne.
     organization_name: str | None = Field(default=None, min_length=2, max_length=200)
     account_type: AccountType = AccountType.ORGANIZATION
@@ -24,6 +30,10 @@ class RegisterIn(BaseModel):
     def _organization_named(self) -> Self:
         if self.account_type == AccountType.ORGANIZATION and not self.organization_name:
             raise ValueError("Le nom de l'organisation est requis")
+        if password_policy.is_weak(
+            self.password, self.email.split("@")[0], self.full_name, self.organization_name or ""
+        ):
+            raise ValueError(password_policy.WEAK_PASSWORD)
         return self
 
 
@@ -94,7 +104,7 @@ class TokenPair(BaseModel):
 
 class PasswordChangeIn(BaseModel):
     current_password: str = Field(max_length=128)
-    new_password: str = Field(min_length=8, max_length=128)
+    new_password: NewPassword
 
 
 class PasswordResetOut(BaseModel):
@@ -111,7 +121,7 @@ class PasswordResetOut(BaseModel):
 
 class PasswordResetIn(BaseModel):
     token: str = Field(max_length=200)
-    new_password: str = Field(min_length=8, max_length=128)
+    new_password: NewPassword
 
 
 class PasswordForgotIn(BaseModel):

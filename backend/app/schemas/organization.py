@@ -5,7 +5,10 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.models import AccountType, Membership, Role
+from app.schemas.auth import NewPassword
 from app.services.billing import account_type_of, effective_status, features_of
+
+MfaPolicy = Literal["admins", "sensitive", "all"]
 
 
 class ORMModel(BaseModel):
@@ -30,6 +33,8 @@ class PrivacySettings(ORMModel):
     sms_acknowledgement: bool
     privacy_contact: str = Field(max_length=200)
     member_tracking: bool = True
+    form_personal_retention_months: int = Field(default=0, ge=0, le=240)
+    mfa_policy: MfaPolicy = "admins"
 
 
 class OrganizationCloseIn(BaseModel):
@@ -47,6 +52,8 @@ class PrivacyUpdate(BaseModel):
     sms_acknowledgement: bool | None = None
     privacy_contact: str | None = Field(default=None, max_length=200)
     member_tracking: bool | None = None
+    form_personal_retention_months: int | None = Field(default=None, ge=0, le=240)
+    mfa_policy: MfaPolicy | None = None
 
 
 class OrganizationOut(ORMModel):
@@ -107,7 +114,7 @@ class MemberIn(BaseModel):
     email: EmailStr
     role: Role
     full_name: str | None = Field(default=None, max_length=200)
-    initial_password: str | None = Field(default=None, min_length=8, max_length=128)
+    initial_password: NewPassword | None = None
 
 
 class MemberUpdate(BaseModel):

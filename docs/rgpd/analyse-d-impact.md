@@ -67,8 +67,13 @@ liste des [sous-traitants](sous-traitants.md). En résumé :
   ménages) ; une zone sous le seuil de réponses choisi n'affiche pas sa valeur ; les points ne
   montrent que la catégorie, la zone et la date (jamais le nom ni les autres réponses). Les
   réponses rejetées sont exclues.
-- **Durées limitées** : retours clôturés anonymisés après `[36]` mois, SMS non rattachés effacés
-  après 30 jours, journal des consultations après 365 jours, purge automatique chaque nuit.
+- **Durées limitées** : retours clôturés anonymisés après `[36]` mois, réponses personnelles des
+  formulaires effacées après `[24]` mois (réglage de l'espace), SMS non rattachés effacés après
+  30 jours, journal des consultations après 365 jours, purge automatique chaque nuit.
+- **Réponses personnelles masquées** : dans la liste des réponses, les questions « Donnée
+  personnelle » sont masquées par défaut ; les afficher est journalisé. Double authentification
+  exigible par l'espace pour les rôles qui voient des données sensibles ; mots de passe courants
+  refusés. Détail : [audit du 10 décembre 2026](audit-protection-2026-12.md).
 - **Information des personnes** : accusé de réception par SMS avec la phrase d'information et
   le contact pour exercer ses droits ; consentement recueilli et tracé pour les photos.
   `[Affiches, messages radio ou séances communautaires prévus : à décrire]`.
@@ -96,7 +101,9 @@ résiduel est évalué avec les mesures en place.
   listes et du cache hors ligne des téléphones ; double authentification, sessions révocables,
   connexions limitées ; journal des consultations (fiche d'un retour, originaux de photos,
   exports) ; HTTPS et HSTS ; sauvegardes chiffrées ; journaux et suivi des erreurs sans
-  données personnelles ; changement de `SECRET_KEY` sans perte (`rotate_secret_key`).
+  données personnelles ; changement de `SECRET_KEY` sans perte (`rotate_secret_key`) ;
+  jetons d'accès API en lecture seule, sans aucune donnée personnelle (questions personnelles,
+  photos, plaintes, noms et positions exactes exclus), révocables et journalisés.
 - **Gravité** 4, **vraisemblance résiduelle** 2 : risque **à surveiller**. Il dépend surtout de
   l'hébergement (pays, accès physique) et de la discipline de l'équipe (double authentification
   des responsables, téléphones verrouillés).
@@ -127,7 +134,9 @@ résiduel est évalué avec les mesures en place.
 | --- | --- | --- |
 | Choisir l'hébergeur et son pays ; si hors UE, documenter le transfert | `[nom]` | Avant la mise en service |
 | Signer les DPA des sous-traitants actifs (voir [à compléter](a-completer.md)) | `[nom]` | Avant la mise en service |
-| Rendre la double authentification obligatoire pour les responsables des retours sensibles | `[nom]` | `[date]` |
+| Choisir « Administrateurs, chefs de projet et chargés MEAL » dans *Données personnelles > Double authentification exigée pour* | Administrateur | Avant la mise en service |
+| Fixer la conservation des réponses personnelles des formulaires (*Données personnelles*) | Administrateur | Avant la mise en service |
+| Chiffrer le disque ou le stockage des fichiers (preuves, photos) | Exploitant | Avant la mise en service |
 | Configurer `BACKUP_COPY_CMD` et tester une restauration | Exploitant | Avant la mise en service, puis chaque trimestre |
 | Décider si l'IA est utilisée, espace par espace (page *Données personnelles*) | Administrateurs | Avant la mise en service |
 | Former l'équipe : téléphones verrouillés, ne pas copier de contacts hors de l'application | `[nom]` | `[date]` |

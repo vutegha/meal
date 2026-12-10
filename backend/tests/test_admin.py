@@ -8,15 +8,15 @@ from sqlalchemy import text
 from app.core.config import get_settings
 from app.scripts.platform_admin import create as create_admin
 from app.scripts.platform_admin import main as grant
-from tests.conftest import owner_engine, register
+from tests.conftest import TEST_PASSWORD, owner_engine, register
 from tests.test_billing import billing_of, signup
 
 
 async def platform_admin(client: AsyncClient) -> dict[str, Any]:
     """Compte dédié de l'équipe de la plateforme, sans organisation."""
-    assert await create_admin("ops@wemeal.org", "Ops", "motdepasse1") == 0
+    assert await create_admin("ops@wemeal.org", "Ops", TEST_PASSWORD) == 0
     r = await client.post(
-        "/api/v1/auth/login", json={"email": "ops@wemeal.org", "password": "motdepasse1"}
+        "/api/v1/auth/login", json={"email": "ops@wemeal.org", "password": TEST_PASSWORD}
     )
     assert r.status_code == 200, r.text
     headers = {"Authorization": f"Bearer {r.json()['access_token']}"}
@@ -136,7 +136,7 @@ async def test_admin_updates_a_subscription(client: AsyncClient) -> None:
             "email": "second@x.org",
             "role": "viewer",
             "full_name": "Second",
-            "initial_password": "motdepasse1",
+            "initial_password": TEST_PASSWORD,
         },
     )
     r = await client.patch(url, headers=admin["headers"], json={"plan": "solo"})
@@ -296,13 +296,13 @@ async def test_accounts_page_actions(client: AsyncClient) -> None:
     assert r.json()["open_sessions"] == 0
     assert (await client.get("/api/v1/auth/me", headers=user["headers"])).status_code == 401
     r = await client.post(
-        "/api/v1/auth/login", json={"email": "agent@x.org", "password": "motdepasse1"}
+        "/api/v1/auth/login", json={"email": "agent@x.org", "password": TEST_PASSWORD}
     )
     assert r.status_code == 401
     r = await client.post(f"{base}/reactivate", headers=admin["headers"], json={})
     assert r.json()["is_active"] is True
     r = await client.post(
-        "/api/v1/auth/login", json={"email": "agent@x.org", "password": "motdepasse1"}
+        "/api/v1/auth/login", json={"email": "agent@x.org", "password": TEST_PASSWORD}
     )
     assert r.status_code == 200
 

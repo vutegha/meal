@@ -25,6 +25,22 @@ MFA_REQUIRED = (
     "avec d'autres membres"
 )
 
+MFA_POLICY = (
+    "Cet espace demande la double authentification : activez-la dans Mon compte (code par "
+    "e-mail, application ou clé d'accès)"
+)
+# Rôles qui voient des données sensibles (retours sensibles, données personnelles des réponses).
+SENSITIVE_ROLES = (Role.ADMIN, Role.PROJECT_MANAGER, Role.MEAL_OFFICER)
+
+
+def mfa_required_by_policy(policy: str, role: Role) -> bool:
+    """La règle de l'espace exige-t-elle la double authentification pour ce rôle ?"""
+    if policy == "all":
+        return True
+    if policy == "sensitive":
+        return role in SENSITIVE_ROLES
+    return False
+
 
 def _unauthorized() -> HTTPException:
     return HTTPException(
@@ -103,14 +119,14 @@ def require_membership(
     async def dependency(org_id: UUID, user: CurrentUser, session: SessionDep) -> Membership:
         row = (
             await session.execute(
-                select(Membership, Organization.suspended_at)
+                select(Membership, Organization.suspended_at, Organization.mfa_policy)
                 .join(Organization, Organization.id == Membership.organization_id)
                 .where(Membership.organization_id == org_id, Membership.user_id == user.id)
             )
         ).first()
         if row is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "Organisation introuvable")
-        membership, suspended_at = row
+        membership, suspended_at, policy = row
         if suspended_at is not None:
             raise HTTPException(status.HTTP_403_FORBIDDEN, SUSPENDED)
         if membership.suspended_at is not None:
@@ -119,6 +135,14 @@ def require_membership(
             raise HTTPException(status.HTTP_403_FORBIDDEN, "Droits insuffisants")
         if mfa:
             await require_admin_mfa(session, user, org_id)
+        settings = get_settings()
+        if (
+            mfa_required_by_policy(policy, membership.role)
+            and not mfa_service.enabled(user)
+            and settings.is_production
+            and not settings.demo_mode
+        ):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, MFA_POLICY)
         await bind_org(session, org_id)
         return membership
 

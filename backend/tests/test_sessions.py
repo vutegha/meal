@@ -1,5 +1,4 @@
 import base64
-import inspect
 import secrets
 import time
 from datetime import UTC, datetime, timedelta
@@ -12,7 +11,7 @@ from app.core import crypto
 from app.core.config import get_settings
 from app.models import UserSession
 from app.services import sessions
-from tests.conftest import owner_engine, register
+from tests.conftest import TEST_PASSWORD, owner_engine, register
 from tests.test_organizations import add_member, login
 
 AUTH = "/api/v1/auth"
@@ -20,7 +19,7 @@ AUTH = "/api/v1/auth"
 
 # Mot de passe des comptes créés par register() et add_member() : repris de conftest plutôt que
 # recopié, pour qu'aucun mot de passe en clair ne figure dans ce fichier.
-PASSWORD = inspect.signature(register).parameters["password"].default
+PASSWORD = TEST_PASSWORD
 
 
 def bearer(tokens: dict[str, str]) -> dict[str, str]:

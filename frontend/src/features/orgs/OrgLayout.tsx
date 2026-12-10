@@ -52,6 +52,12 @@ const PAGE_LINKS: Record<
   members: { to: "/orgs/$orgId/members", label: "nav.members", icon: "users", feature: "team" },
   billing: { to: "/orgs/$orgId/billing", label: "nav.billing", icon: "card" },
   privacy: { to: "/orgs/$orgId/privacy", label: "nav.privacy", icon: "shield" },
+  dataApi: {
+    to: "/orgs/$orgId/acces-api",
+    label: "nav.dataApi",
+    icon: "globe",
+    feature: "data_api",
+  },
   audit: { to: "/orgs/$orgId/audit", label: "nav.audit", icon: "list", feature: "team" },
   mail: { to: "/orgs/$orgId/messagerie", label: "nav.mail", icon: "inbox" },
   settings: { to: "/orgs/$orgId/reglages", label: "nav.settings", icon: "settings" },

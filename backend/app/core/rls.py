@@ -57,6 +57,7 @@ TENANT_TABLES = (
     "form_photos",
     "map_boundaries",
     "project_maps",
+    "api_tokens",
 )
 
 POLICY = (

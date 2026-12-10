@@ -6,7 +6,7 @@ from sqlalchemy import text
 
 from app.core.config import get_settings
 from app.services import mailer
-from tests.conftest import owner_engine, register
+from tests.conftest import TEST_PASSWORD, owner_engine, register
 
 
 async def add_member(client: AsyncClient, ctx: dict[str, Any], email: str, role: str) -> Any:
@@ -17,7 +17,7 @@ async def add_member(client: AsyncClient, ctx: dict[str, Any], email: str, role:
             "email": email,
             "role": role,
             "full_name": "Agent",
-            "initial_password": "motdepasse1",
+            "initial_password": TEST_PASSWORD,
         },
     )
     assert r.status_code == 201, r.text
@@ -25,7 +25,7 @@ async def add_member(client: AsyncClient, ctx: dict[str, Any], email: str, role:
 
 
 async def login(client: AsyncClient, email: str) -> dict[str, str]:
-    r = await client.post("/api/v1/auth/login", json={"email": email, "password": "motdepasse1"})
+    r = await client.post("/api/v1/auth/login", json={"email": email, "password": TEST_PASSWORD})
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
 
 

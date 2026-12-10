@@ -107,6 +107,7 @@ TEAM_FEATURES = (
     "templates",
     "org_lessons",
     "audit",
+    "data_api",
 )
 # Ajoutées par la formule Institution : SMS et WhatsApp vers les communautés, e-mails envoyés
 # par le serveur de l'organisation.

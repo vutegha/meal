@@ -1139,11 +1139,14 @@ function Submissions({
   const invalidate = useInvalidateProject(orgId, projectId);
   const [filter, setFilter] = useState<"" | ReviewStatus | "duplicates">("");
   const [limit, setLimit] = useState(100);
+  // Réponses personnelles masquées par défaut ; les afficher est inscrit au journal.
+  const [personal, setPersonal] = useState(false);
   const submissions = useQuery(
     submissionsQuery(orgId, projectId, form.id, {
       review: filter === "duplicates" ? "" : filter,
       duplicates: filter === "duplicates",
       limit,
+      personal,
     }),
   );
   const remove = useMutation({
@@ -1172,7 +1175,15 @@ function Submissions({
           <option value="duplicates">{t("forms.duplicates")}</option>
         </Select>
         <p className="text-xs text-slate-500">{t("forms.shown", { shown: items.length, total })}</p>
+        {submissions.data?.personalFields && (
+          <Button variant="ghost" onClick={() => setPersonal((v) => !v)}>
+            {personal ? t("forms.hidePersonal") : t("forms.showPersonal")}
+          </Button>
+        )}
       </div>
+      {submissions.data?.personalFields && !personal && (
+        <p className="text-xs text-slate-500">{t("forms.personalHidden")}</p>
+      )}
       <ErrorText error={submissions.error} />
       {items.length > 0 && (
         <div className="overflow-x-auto">

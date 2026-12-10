@@ -8,6 +8,11 @@ Les `{valeurs}` doivent être les mêmes des deux côtés (vérifié par tests/t
 # Messages d'erreur et d'état renvoyés par l'API.
 ERRORS: dict[str, str] = {
     "Ce lien de consultation n'existe pas, a expiré ou a été retiré": "This view link does not exist, has expired or was withdrawn",
+    "Jeton d'accès inconnu, expiré ou retiré": "Unknown, expired or revoked access token",
+    "Jeton d'accès manquant : en-tête « Authorization: Bearer trs_… »": 'Missing access token: header "Authorization: Bearer trs_…"',
+    "Trop de requêtes avec ce jeton, réessayer dans une heure": "Too many requests with this token, try again in an hour",
+    "Ce jeton ne donne pas accès aux réponses aux formulaires": "This token does not give access to form responses",
+    "Projet introuvable pour ce jeton": "Project not found for this token",
     "Connectez d'abord KoboToolbox (Organisation > Réglages de l'espace)": "Connect KoboToolbox first (Organisation > Space settings)",
     "Ce formulaire n'est pas relié à KoboToolbox": "This form is not linked to KoboToolbox",
     "Adresse du serveur attendue sous la forme https://kf.kobotoolbox.org": "Server address expected as https://kf.kobotoolbox.org",
@@ -25,6 +30,8 @@ ERRORS: dict[str, str] = {
     "Feuille « survey » introuvable ou vide": "« survey » sheet missing or empty",
     "Aucune question reprise dans ce formulaire": "No question could be imported from this form",
     "Réponse sans identifiant": "Response without an identifier",
+    "Mot de passe trop facile à deviner : évitez les mots courants, les suites (123456, azerty) et votre nom ; une courte phrase est plus sûre": "Password too easy to guess: avoid common words, sequences (123456, qwerty) and your name; a short sentence is safer",
+    "Cet espace demande la double authentification : activez-la dans Mon compte (code par e-mail, application ou clé d'accès)": "This space requires two-factor authentication: turn it on in My account (e-mail code, app or passkey)",
     "Fichier trop lourd (15 Mo au plus)": "File too large (15 MB at most)",
     "Polygone invalide dans le fichier": "Invalid polygon in the file",
     "Coordonnées hors degrés : enregistrez le fichier en WGS 84 (EPSG:4326)": "Coordinates are not in degrees: save the file as WGS 84 (EPSG:4326)",
@@ -662,6 +669,7 @@ TEXTS: dict[str, str] = {
     "Activités": "Activities",
     "Indicateurs en retard ou à surveiller": "Indicators late or to watch",
     "Indicateur": "Indicator",
+    "Jeton": "Token",
     "Indicateurs communs": "Common indicators",
     "Clé d'accès": "Passkey",
     "Voici votre code pour vous connecter à {app} :": "Here is your code to sign in to {app}:",

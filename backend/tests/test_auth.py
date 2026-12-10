@@ -3,7 +3,7 @@ from httpx import AsyncClient
 from pydantic import ValidationError
 
 from app.core.config import Settings, get_settings
-from tests.conftest import register
+from tests.conftest import TEST_PASSWORD, register
 
 
 async def test_health(client: AsyncClient) -> None:
@@ -28,7 +28,7 @@ async def test_register_duplicate_email(client: AsyncClient) -> None:
         json={
             "email": "A@example.org",
             "full_name": "A",
-            "password": "motdepasse1",
+            "password": TEST_PASSWORD,
             "organization_name": "Autre",
         },
     )
@@ -42,7 +42,7 @@ async def test_login_and_refresh(client: AsyncClient) -> None:
     )
     assert bad.status_code == 401
     ok = await client.post(
-        "/api/v1/auth/login", json={"email": "B@example.org", "password": "motdepasse1"}
+        "/api/v1/auth/login", json={"email": "B@example.org", "password": TEST_PASSWORD}
     )
     assert ok.status_code == 200
     refreshed = await client.post(
@@ -72,7 +72,7 @@ async def test_login_attempts_are_limited(
     await register(client, "c@example.org")
     url = "/api/v1/auth/login"
     wrong = {"email": "c@example.org", "password": "mauvais-mdp"}
-    good = {"email": "c@example.org", "password": "motdepasse1"}
+    good = {"email": "c@example.org", "password": TEST_PASSWORD}
 
     # Une réussite remet le compteur de l'adresse à zéro.
     for _ in range(4):
