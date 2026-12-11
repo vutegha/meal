@@ -1,6 +1,10 @@
 """Fichiers de limites administratives : GeoJSON, Shapefile ou GeoPackage → GeoJSON WGS 84.
 
-- GeoJSON (.geojson, .json) : lu tel quel.
+Le système de coordonnées du fichier est toujours respecté : les limites sont reprojetées en
+WGS 84 (norme GeoJSON) pour être gardées, puis la carte les affiche en Web Mercator
+(EPSG:3857, voir frontend MapCanvas), comme les cartes web.
+
+- GeoJSON (.geojson, .json) : lu tel quel, ou reprojeté s'il déclare un membre « crs ».
 - Shapefile : un .zip qui contient .shp, .dbf et .prj (et .cpg pour l'encodage), ou ces
   fichiers envoyés ensemble.
 - GeoPackage (.gpkg), seul ou dans un .zip : la première couche de polygones.
@@ -51,14 +55,39 @@ def to_geojson(files: dict[str, bytes]) -> bytes:
         data = next(iter(files.values()))
         if data.startswith(SQLITE_MAGIC):
             return json.dumps(_geopackage(data)).encode()
-        return data
+        return _geojson(data)
     elif "geojson" in by_ext or "json" in by_ext:
-        return by_ext.get("geojson") or by_ext["json"]
+        return _geojson(by_ext.get("geojson") or by_ext["json"])
     else:
         raise GeoFormatError(
             tr("Format non reconnu : GeoJSON, Shapefile (.zip ou .shp + .dbf + .prj) ou GeoPackage")
         )
     return json.dumps(collection).encode()
+
+
+def _geojson(data: bytes) -> bytes:
+    """GeoJSON qui déclare un autre système (membre « crs », ex. export QGIS en UTM 35 S) :
+    reprojeté en WGS 84. Sans « crs », la norme impose déjà WGS 84 : rendu tel quel."""
+    try:
+        doc = json.loads(data)
+    except (UnicodeDecodeError, ValueError):
+        return data  # message d'erreur donné par l'analyse
+    name = (
+        ((doc.get("crs") or {}).get("properties") or {}).get("name")
+        if isinstance(doc, dict)
+        else None
+    )
+    if not name or str(name).upper().endswith(("CRS84", "4326")):
+        return data
+    try:
+        crs = CRS.from_user_input(str(name))
+    except CRSError:
+        raise GeoFormatError(tr("Système de coordonnées (.prj) non reconnu")) from None
+    raw = doc.get("features") if doc.get("type") == "FeatureCollection" else [doc]
+    rows = [
+        (f.get("properties") or {}, f.get("geometry")) for f in raw or [] if isinstance(f, dict)
+    ]
+    return json.dumps(_collection(rows, crs)).encode()
 
 
 # --- Archives et extensions ---------------------------------------------------------------

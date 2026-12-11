@@ -154,3 +154,20 @@ async def test_upload_shapefile_and_geopackage(client: AsyncClient, tmp_path: Pa
         data={"name": "Mauvais"},
     )
     assert r.status_code == 422
+
+
+def test_geojson_with_crs_member_is_reprojected() -> None:
+    doc = {
+        "type": "FeatureCollection",
+        "crs": {"type": "name", "properties": {"name": "urn:ogc:def:crs:EPSG::32735"}},
+        "features": [
+            {
+                "type": "Feature",
+                "properties": {"nom": "Kampemba"},
+                "geometry": {"type": "Polygon", "coordinates": [utm_square(27.4, -11.7)]},
+            }
+        ],
+    }
+    names, bbox = names_and_bbox(geo_formats.to_geojson({"z.geojson": json.dumps(doc).encode()}))
+    assert names == ["Kampemba"]
+    assert bbox == pytest.approx([27.4, -11.7, 27.5, -11.6], abs=1e-3)
