@@ -2034,12 +2034,12 @@ export const fr = {
     noForms: "Ce projet n'a pas encore de formulaire : créez-en un dans l'onglet Formulaires.",
     boundaries: "Limites des zones",
     boundariesHint:
-      "Fichier GeoJSON des zones (provinces, territoires, zones de santé, groupements…) en WGS 84, par exemple les limites administratives COD-AB de HDX ou geoBoundaries. Importé une fois, il sert à tous les projets de l'organisation.",
+      "Limites des zones (provinces, territoires, zones de santé, groupements…) : GeoJSON, Shapefile (un .zip, ou .shp + .dbf + .prj choisis ensemble) ou GeoPackage (.gpkg), dans n'importe quel système de coordonnées, par exemple les limites administratives COD-AB de HDX ou geoBoundaries. Importé une fois, il sert à tous les projets de l'organisation.",
     boundary: "Limites",
     noBoundary: "Aucune (points seulement)",
     zonesCount_one: "{{count}} zone",
     zonesCount_other: "{{count}} zones",
-    importBoundaries: "Importer des limites (GeoJSON)",
+    importBoundaries: "Importer des limites (GeoJSON, Shapefile, GeoPackage)",
     zoneLayer: "Couche de zones",
     zoneLayerHint:
       "Chaque réponse est rattachée à une zone par sa position ou par la question qui donne le nom de la zone, puis la zone est colorée selon la valeur calculée.",

@@ -73,12 +73,17 @@ export function FileButton({
   label,
   accept,
   disabled,
+  multiple = false,
   onFile,
+  onFiles,
 }: {
   label: string;
   accept?: string;
   disabled?: boolean;
-  onFile: (file: File) => void;
+  /** Plusieurs fichiers d'un coup (ex. .shp + .dbf + .prj) : reçus par `onFiles`. */
+  multiple?: boolean;
+  onFile?: (file: File) => void;
+  onFiles?: (files: File[]) => void;
 }) {
   return (
     <label
@@ -92,10 +97,12 @@ export function FileButton({
         type="file"
         accept={accept}
         disabled={disabled}
+        multiple={multiple}
         className="sr-only"
         onChange={(event) => {
-          const file = event.target.files?.[0];
-          if (file) onFile(file);
+          const files = Array.from(event.target.files ?? []);
+          if (files.length && onFiles) onFiles(files);
+          else if (files[0] && onFile) onFile(files[0]);
           event.target.value = "";
         }}
       />

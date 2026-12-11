@@ -2418,7 +2418,10 @@ export interface paths {
     /** List Boundaries */
     get: operations["list_boundaries_api_v1_orgs__org_id__map_boundaries_get"];
     put?: never;
-    /** Upload Boundaries */
+    /**
+     * Upload Boundaries
+     * @description GeoJSON, Shapefile (.zip, ou .shp avec .dbf, .prj et .cpg dans `others`) ou GeoPackage.
+     */
     post: operations["upload_boundaries_api_v1_orgs__org_id__map_boundaries_post"];
     delete?: never;
     options?: never;
@@ -6454,6 +6457,8 @@ export interface components {
       file: string;
       /** Name */
       name: string;
+      /** Others */
+      others?: string[] | null;
       /**
        * Source
        * @default

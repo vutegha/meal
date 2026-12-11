@@ -488,8 +488,10 @@ function MapEditor({
   const form = (id: string | undefined) => formList.find((f) => f.id === id);
 
   const upload = useMutation({
-    mutationFn: (file: File) =>
-      mapsApi.uploadBoundaries(orgId, file, file.name.replace(/\.(geo)?json$/i, "")),
+    mutationFn: (files: File[]) => {
+      const main = files.find((f) => /\.shp$/i.test(f.name)) ?? files[0];
+      return mapsApi.uploadBoundaries(orgId, files, main.name.replace(/\.[a-z0-9]+$/i, ""));
+    },
     onSuccess: async (b) => {
       setWarnings(b.warnings ?? []);
       await queryClient.invalidateQueries({ queryKey: ["orgs", orgId, "map-boundaries"] });
@@ -576,9 +578,10 @@ function MapEditor({
             </div>
             <FileButton
               label={upload.isPending ? t("common.loading") : t("maps.importBoundaries")}
-              accept=".geojson,.json,application/geo+json,application/json"
+              accept=".geojson,.json,.zip,.shp,.shx,.dbf,.prj,.cpg,.gpkg"
+              multiple
               disabled={upload.isPending}
-              onFile={(file) => upload.mutate(file)}
+              onFiles={(files) => upload.mutate(files)}
             />
           </div>
           {warnings.map((w) => (
