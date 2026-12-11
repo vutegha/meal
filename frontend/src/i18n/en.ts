@@ -2902,7 +2902,8 @@ export const en: Messages = {
       perYear: "/ year",
       perCredit: "/ credit",
       annualEquivalent: "i.e. {{price}} per month",
-      usageNote: "Packs of {{packs}} credits. One credit = one Trasséo proposal.",
+      usageNote:
+        "Packs of {{packs}} credits. One credit = one Trasséo proposal (2 for a logframe extraction).",
       welcomeCredits: "{{count}} free credits when you sign up",
       trial: "{{days}}-day free trial",
       choose: "Choose {{plan}}",
