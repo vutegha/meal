@@ -90,3 +90,9 @@ Décisions (Serge, 11 décembre 2026) :
   `app/services/billing.py`). Un crédit vaut 1 à 2 $ selon la formule ; les autres usages
   décomptés coûtent au plus 0,06 $ par crédit.
 - Tester l'extraction sur Sonnet et la basculer si la qualité est égale.
+
+Test de Sonnet sur PAPPI (même document, même prompt) : 0,90 $ (−46 %), 6 min 07 s, 38 nœuds
+comme Opus et même total de budget (275 583,75 $), mais **27 indicateurs sur 32** et 5 lignes
+de budget (7 500 $) rattachées à la mauvaise activité (1.2.4 au lieu de 1.2.5), ce que la
+vérification des citations ne repère pas. **L'extraction reste sur Opus.** À retenter après
+avoir ajouté un contrôle du rattachement des lignes de budget et du nombre d'indicateurs.
