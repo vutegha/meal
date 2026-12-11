@@ -58,6 +58,12 @@ interface Hover {
   content: ReactNode;
 }
 
+/** Ordonnée Web Mercator, en « degrés » pour garder la même échelle que la longitude. */
+function mercatorY(lat: number): number {
+  const clamped = Math.max(Math.min(lat, 85.0511), -85.0511);
+  return (Math.log(Math.tan(Math.PI / 4 + (clamped * Math.PI) / 360)) * 180) / Math.PI;
+}
+
 export function MapCanvas({
   data,
   hiddenCategories,
@@ -99,17 +105,19 @@ export function MapCanvas({
     const east = Math.max(...lons) + pad;
     const south = Math.min(...lats) - pad;
     const north = Math.max(...lats) + pad;
-    const cos = Math.cos((((north + south) / 2) * Math.PI) / 180);
-    const spanX = Math.max((east - west) * cos, 0.01);
-    const spanY = Math.max(north - south, 0.01);
+    // Projection Web Mercator (EPSG:3857), celle des cartes web : les limites sont gardées en
+    // WGS 84 (longitude / latitude, norme GeoJSON) et projetées seulement à l'affichage.
+    const top = mercatorY(north);
+    const spanX = Math.max(east - west, 0.01);
+    const spanY = Math.max(top - mercatorY(south), 0.01);
     // La carte entière tient dans le cadre : largeur fixe, hauteur bornée.
     const scale = Math.min(WIDTH / spanX, MAX_HEIGHT / spanY);
     const height = Math.max(spanY * scale, MIN_HEIGHT);
     const offsetX = (WIDTH - spanX * scale) / 2;
     const offsetY = (height - spanY * scale) / 2;
     const project = (lon: number, lat: number): [number, number] => [
-      (lon - west) * cos * scale + offsetX,
-      (north - lat) * scale + offsetY,
+      (lon - west) * scale + offsetX,
+      (top - mercatorY(lat)) * scale + offsetY,
     ];
     const path = (coords: Coords) =>
       coords

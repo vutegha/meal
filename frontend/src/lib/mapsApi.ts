@@ -36,9 +36,14 @@ export const mapsApi = {
   render: (orgId: string, projectId: string, config: MapConfig, filters: MapFilters) =>
     request<MapRender>(`${maps(orgId, projectId)}/render`, json("POST", { config, filters })),
   boundaries: (orgId: string) => request<Boundary[]>(`/orgs/${orgId}/map-boundaries`),
-  uploadBoundaries: (orgId: string, file: File, name: string, source = "") => {
+  /** GeoJSON, GeoPackage, Shapefile en .zip, ou les fichiers du Shapefile (.shp en premier). */
+  uploadBoundaries: (orgId: string, files: File[], name: string, source = "") => {
+    const ordered = [...files].sort(
+      (a, b) => Number(/\.shp$/i.test(b.name)) - Number(/\.shp$/i.test(a.name)),
+    );
     const body = new FormData();
-    body.append("file", file);
+    body.append("file", ordered[0]);
+    for (const extra of ordered.slice(1)) body.append("others", extra);
     body.append("name", name);
     body.append("source", source);
     return request<BoundaryUpload>(`/orgs/${orgId}/map-boundaries`, { method: "POST", body });

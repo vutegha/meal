@@ -3,7 +3,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from sqlalchemy import select
 
 from app.api.deps import AnyMember, SessionDep, plan_feature, require_membership
@@ -21,6 +21,7 @@ from app.schemas.map import (
     MapRender,
     RenderIn,
 )
+from app.services import geo_formats
 from app.services import maps as maps_svc
 from app.services import projects as svc
 
@@ -73,12 +74,22 @@ async def upload_boundaries(
     file: UploadFile,
     name: Annotated[str, Form(min_length=2, max_length=200)],
     source: Annotated[str, Form(max_length=300)] = "",
+    others: Annotated[list[UploadFile] | None, File()] = None,
 ) -> BoundaryUpload:
-    data = await file.read(MAX_GEOJSON_MB * 1024 * 1024 + 1)
-    if len(data) > MAX_GEOJSON_MB * 1024 * 1024:
-        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "Fichier trop lourd (15 Mo au plus)")
+    """GeoJSON, Shapefile (.zip, ou .shp avec .dbf, .prj et .cpg dans `others`) ou GeoPackage."""
+    received: dict[str, bytes] = {}
+    for number, upload in enumerate([file, *(others or [])][:6]):
+        data = await upload.read(MAX_GEOJSON_MB * 1024 * 1024 + 1)
+        if len(data) > MAX_GEOJSON_MB * 1024 * 1024:
+            raise HTTPException(
+                status.HTTP_413_CONTENT_TOO_LARGE, "Fichier trop lourd (15 Mo au plus)"
+            )
+        received[upload.filename or f"fichier-{number}"] = data
     try:
-        features, bbox, warnings = maps_svc.parse_boundaries(data)
+        geojson = geo_formats.to_geojson(received)
+        features, bbox, warnings = maps_svc.parse_boundaries(geojson)
+    except geo_formats.GeoFormatError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from None
     except maps_svc.InvalidBoundary as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from None
     boundary = MapBoundary(

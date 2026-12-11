@@ -1996,12 +1996,12 @@ export const en: Messages = {
     noForms: "This project has no form yet: create one in the Forms tab.",
     boundaries: "Zone boundaries",
     boundariesHint:
-      "GeoJSON file of the zones (provinces, territories, health zones…) in WGS 84, for example the COD-AB administrative boundaries from HDX or geoBoundaries. Imported once, it serves every project of the organisation.",
+      "Zone boundaries (provinces, territories, health zones…): GeoJSON, Shapefile (a .zip, or .shp + .dbf + .prj selected together) or GeoPackage (.gpkg), in any coordinate system, for example the COD-AB administrative boundaries from HDX or geoBoundaries. Imported once, it serves every project of the organisation.",
     boundary: "Boundaries",
     noBoundary: "None (points only)",
     zonesCount_one: "{{count}} zone",
     zonesCount_other: "{{count}} zones",
-    importBoundaries: "Import boundaries (GeoJSON)",
+    importBoundaries: "Import boundaries (GeoJSON, Shapefile, GeoPackage)",
     zoneLayer: "Zone layer",
     zoneLayerHint:
       "Each response is linked to a zone by its position or by the question giving the zone name, then the zone is coloured by the calculated value.",

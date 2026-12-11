@@ -44,6 +44,21 @@ ERRORS: dict[str, str] = {
     "Aucun polygone dans ce fichier": "No polygon in this file",
     "{count} élément(s) sans polygone ignoré(s)": "{count} item(s) without a polygon ignored",
     "Contours simplifiés pour rester légers à afficher": "Outlines simplified to stay light to display",
+    "Shapefile incomplet : ajoutez le fichier .dbf": "Incomplete Shapefile: add the .dbf file",
+    "Format non reconnu : GeoJSON, Shapefile (.zip ou .shp + .dbf + .prj) ou GeoPackage": (
+        "Unrecognised format: GeoJSON, Shapefile (.zip or .shp + .dbf + .prj) or GeoPackage"
+    ),
+    "Archive .zip illisible": "Unreadable .zip archive",
+    "Archive trop lourde une fois décompressée (80 Mo au plus)": (
+        "Archive too large once unzipped (80 MB at most)"
+    ),
+    "Système de coordonnées (.prj) non reconnu": "Coordinate system (.prj) not recognised",
+    "Coordonnées en mètres sans fichier .prj : ajoutez le .prj du Shapefile": (
+        "Coordinates in metres without a .prj file: add the Shapefile's .prj"
+    ),
+    "Shapefile illisible": "Unreadable Shapefile",
+    "GeoPackage illisible": "Unreadable GeoPackage",
+    "Aucune couche de polygones dans ce GeoPackage": "No polygon layer in this GeoPackage",
     "Choisissez la question qui donne le nom de la zone": "Choose the question that gives the zone name",
     "Choisissez la question à calculer": "Choose the question to calculate",
     "Les seuils doivent être croissants": "Thresholds must be in increasing order",
