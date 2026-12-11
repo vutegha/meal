@@ -98,13 +98,20 @@ async def _rows(
     orgs = list(await session.scalars(query))
     members = await _counts(session, Membership.organization_id)
     projects = await _counts(session, Project.organization_id)
-    credits_used = await _counts(
-        session,
-        AiCall.organization_id,
-        (AiCall.status == "ok")
-        & AiCall.purpose.in_(svc.CREDIT_PURPOSES)
-        & (AiCall.created_at >= svc.month_start()),
-    )
+    credits_used = {
+        org_id: int(total)
+        for org_id, total in (
+            await session.execute(
+                select(AiCall.organization_id, func.sum(svc.credits_expression()))
+                .where(
+                    AiCall.status == "ok",
+                    AiCall.purpose.in_(svc.CREDIT_PURPOSES),
+                    AiCall.created_at >= svc.month_start(),
+                )
+                .group_by(AiCall.organization_id)
+            )
+        ).all()
+    }
     payments = {
         org_id: (last, total)
         for org_id, last, total in (

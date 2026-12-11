@@ -2943,7 +2943,8 @@ export const fr = {
       perYear: "/ an",
       perCredit: "/ crédit",
       annualEquivalent: "soit {{price}} par mois",
-      usageNote: "Packs de {{packs}} crédits. Un crédit = une proposition de Trasséo.",
+      usageNote:
+        "Packs de {{packs}} crédits. Un crédit = une proposition de Trasséo (2 pour l'extraction d'un cadre logique).",
       welcomeCredits: "{{count}} crédits offerts à l'inscription",
       trial: "{{days}} jours d'essai gratuit",
       choose: "Choisir {{plan}}",

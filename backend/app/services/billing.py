@@ -27,7 +27,7 @@ from typing import Any
 from uuid import UUID
 
 from fastapi import HTTPException, status
-from sqlalchemy import func, select, update
+from sqlalchemy import case, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -73,6 +73,24 @@ CREDIT_PURPOSES = frozenset(
         "document_translation",
     }
 )
+# Crédits par appel quand ce n'est pas 1. L'extraction du cadre logique coûte bien plus que les
+# autres générations (mesure du lot 0, 2026-12-11 : 1,67 $ contre 0,02 à 0,06 $) : 2 crédits.
+CREDIT_COSTS: dict[str, int] = {"logframe_extraction": 2}
+
+
+def credit_cost(purpose: str) -> int:
+    """Crédits consommés par un appel réussi de cet usage (0 s'il n'est pas décompté)."""
+    if purpose not in CREDIT_PURPOSES:
+        return 0
+    return CREDIT_COSTS.get(purpose, 1)
+
+
+def credits_expression() -> Any:
+    """Crédits d'un appel IA, en SQL, pour additionner les crédits consommés."""
+    return case(
+        *((AiCall.purpose == purpose, cost) for purpose, cost in CREDIT_COSTS.items()),
+        else_=1,
+    )
 
 
 # Appels courts à l'assistant, comptés à part des crédits de génération (voir Plan).
@@ -506,10 +524,10 @@ def month_start() -> datetime:
 
 
 async def credits_used_this_month(session: AsyncSession, org_id: UUID) -> int:
-    """Générations IA réussies depuis le début du mois (celles qui consomment un crédit)."""
+    """Crédits consommés depuis le début du mois par les générations IA réussies."""
     return (
         await session.scalar(
-            select(func.count())
+            select(func.coalesce(func.sum(credits_expression()), 0))
             .select_from(AiCall)
             .where(
                 AiCall.organization_id == org_id,
@@ -603,12 +621,26 @@ async def ai_block_reason(session: AsyncSession, org_id: UUID, purpose: str) -> 
         return None
     if purpose not in CREDIT_PURPOSES:
         return None
+    cost = credit_cost(purpose)
     if sub.cycle == "usage":
         if sub.credits <= 0:
             return "Plus de crédits disponibles : achetez un pack depuis la page Abonnement."
+        if sub.credits < cost:
+            return (
+                f"L'extraction du cadre logique demande {cost} crédits : achetez un pack depuis "
+                "la page Abonnement."
+            )
         return None
     quota = PLANS[sub.plan].monthly_credits
-    if await credits_used_this_month(session, org_id) >= quota:
+    used = await credits_used_this_month(session, org_id)
+    left = quota - used
+    if 0 < left < cost:
+        return (
+            f"L'extraction du cadre logique demande {cost} crédits et il en reste {left} "
+            "ce mois : ils se renouvellent le 1er du mois, ou passez à une formule supérieure "
+            "depuis la page Abonnement."
+        )
+    if left <= 0:
         return (
             f"Les {quota} crédits Trasséo du mois sont utilisés : ils se renouvellent le 1er du "
             "mois, ou passez à une formule supérieure depuis la page Abonnement."
@@ -617,9 +649,11 @@ async def ai_block_reason(session: AsyncSession, org_id: UUID, purpose: str) -> 
 
 
 async def spend_credit(org_id: UUID, purpose: str) -> None:
-    """Décompte un crédit après une génération réussie, dans sa propre transaction : il reste
-    consommé même si la suite du traitement échoue (l'appel au modèle, lui, a eu lieu)."""
-    if purpose not in CREDIT_PURPOSES:
+    """Décompte les crédits de l'usage après une génération réussie, dans sa propre
+    transaction : ils restent consommés même si la suite du traitement échoue (l'appel au
+    modèle, lui, a eu lieu)."""
+    cost = credit_cost(purpose)
+    if not cost:
         return
     async with SessionLocal() as session:
         await session.execute(
@@ -629,7 +663,7 @@ async def spend_credit(org_id: UUID, purpose: str) -> None:
                 Subscription.cycle == "usage",
                 Subscription.credits > 0,
             )
-            .values(credits=Subscription.credits - 1)
+            .values(credits=func.greatest(Subscription.credits - cost, 0))
         )
         await session.commit()
 

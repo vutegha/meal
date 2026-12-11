@@ -64,3 +64,35 @@ centile, jetons moyens (entrée, sortie, cache lu), coût moyen et total.
 - **Durées** : les estimations de la barre d'avancement se recalent seules sur les tâches
   réussies de l'organisation.
 - Reporter les résultats dans le document d'évaluation de l'IA (section 6.4, coûts).
+
+## 6. Résultats de la première mesure (11 décembre 2026)
+
+Docker local, 3 projets (RISE, PAPPI, RES-NK-01), 31 appels, aucun échec, 2,34 $ au total.
+
+| Usage | Modèle | Appels | Durée médiane | Coût moyen | Qualité |
+|---|---|---|---|---|---|
+| Extraction du cadre logique (PAPPI) | Opus | 1 | 7 min 48 s | 1,67 $ | Satisfaisant : 38 nœuds, 32 indicateurs, 166 lignes de budget, 236/236 citations vérifiées |
+| TdR | Sonnet | 3 | 27 s | 0,057 $ | À retoucher : 12 sections, budget et indicateurs justes, des « [À compléter] » |
+| Rapport d'activité | Sonnet | 2 | 13 s | 0,024 $ | Satisfaisant |
+| Rapport périodique | Sonnet | 2 | 18 s | 0,045 $ | Satisfaisant : tableaux repris tels quels |
+| Traduction FR → EN | Sonnet | 3 | 19 s | 0,045 $ | Satisfaisant |
+| Demander au projet | Sonnet | 9 | 4 s | 0,018 $ | Satisfaisant : chiffres exacts, sources valides |
+| Générateur de formulaires | Sonnet | 3 | 11 s | 0,020 $ | Satisfaisant |
+| Tri des retours | Haiku | 6 | 2 s | 0,0001 $ | Satisfaisant : 5/5 |
+| Tendances des retours | Haiku | 1 | 11 s | 0,001 $ | Satisfaisant |
+| Synthèse du tableau de bord | Haiku | 1 | 3 s | 0,0002 $ | Satisfaisant |
+
+Non mesurés : lecture de pages scannées (aucun PDF scanné dans la base), extraction de RISE
+(arrêtée pour rester sous 3 $).
+
+Décisions (Serge, 11 décembre 2026) :
+- L'extraction du cadre logique coûte **2 crédits** (`CREDIT_COSTS` dans
+  `app/services/billing.py`). Un crédit vaut 1 à 2 $ selon la formule ; les autres usages
+  décomptés coûtent au plus 0,06 $ par crédit.
+- Tester l'extraction sur Sonnet et la basculer si la qualité est égale.
+
+Test de Sonnet sur PAPPI (même document, même prompt) : 0,90 $ (−46 %), 6 min 07 s, 38 nœuds
+comme Opus et même total de budget (275 583,75 $), mais **27 indicateurs sur 32** et 5 lignes
+de budget (7 500 $) rattachées à la mauvaise activité (1.2.4 au lieu de 1.2.5), ce que la
+vérification des citations ne repère pas. **L'extraction reste sur Opus.** À retenter après
+avoir ajouté un contrôle du rattachement des lignes de budget et du nombre d'indicateurs.

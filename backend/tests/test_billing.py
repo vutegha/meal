@@ -7,6 +7,7 @@ from httpx import AsyncClient
 from sqlalchemy import text
 
 from app.core.db import SessionLocal, bind_org
+from app.i18n import translate_message
 from app.models import AiCall
 from app.services import billing
 from app.services.ai import log_call
@@ -235,6 +236,13 @@ async def test_usage_credits(client: AsyncClient) -> None:
     await billing.spend_credit(org_id, "tor_generation")
     await billing.spend_credit(org_id, "document_ocr")  # inclus, non décompté
     assert (await billing_of(client, ctx))["credits"] == 14
+    await billing.spend_credit(org_id, "logframe_extraction")  # 2 crédits
+    assert (await billing_of(client, ctx))["credits"] == 12
+
+    await set_subscription(str(org_id), credits=1)
+    async with SessionLocal() as session:
+        assert await billing.ai_block_reason(session, org_id, "logframe_extraction")
+        assert await billing.ai_block_reason(session, org_id, "tor_generation") is None
 
     await set_subscription(str(org_id), credits=0)
     async with SessionLocal() as session:
@@ -254,19 +262,37 @@ async def test_monthly_credits_quota(client: AsyncClient) -> None:
             model="test",
             status=status,
         )
-        for purpose, status in [("tor_generation", "ok")] * 19
+        for purpose, status in [("tor_generation", "ok")] * 18
         + [("document_ocr", "ok"), ("report_generation", "error")]
     ]
     for call in calls:
         await log_call(call)
     async with SessionLocal() as session:
         await bind_org(session, org_id)
-        assert await billing.credits_used_this_month(session, org_id) == 19
+        assert await billing.credits_used_this_month(session, org_id) == 18
         assert await billing.ai_block_reason(session, org_id, "tor_generation") is None
+        # L'extraction coûte 2 crédits : elle passe encore à 18 sur 20.
+        assert await billing.ai_block_reason(session, org_id, "logframe_extraction") is None
     await log_call(
         AiCall(
             organization_id=org_id,
-            purpose="logframe_extraction",
+            purpose="tor_generation",
+            prompt_version="v1",
+            model="test",
+            status="ok",
+        )
+    )
+    async with SessionLocal() as session:
+        await bind_org(session, org_id)
+        # 19 sur 20 : un TdR passe encore, une extraction (2 crédits) non.
+        assert await billing.ai_block_reason(session, org_id, "tor_generation") is None
+        reason = await billing.ai_block_reason(session, org_id, "logframe_extraction")
+        assert reason and "demande 2 crédits et il en reste 1" in reason
+        assert translate_message(reason, "en").startswith("A logframe extraction needs 2 credits")
+    await log_call(
+        AiCall(
+            organization_id=org_id,
+            purpose="tor_generation",
             prompt_version="v1",
             model="test",
             status="ok",

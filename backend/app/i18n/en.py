@@ -613,6 +613,13 @@ ERRORS: dict[str, str] = {
     "Plus de crédits disponibles : achetez un pack depuis la page Abonnement.": (
         "No credits left: buy a pack from the Subscription page."
     ),
+    "L'extraction du cadre logique demande {cost} crédits : achetez un pack depuis la page "
+    "Abonnement.": "A logframe extraction needs {cost} credits: buy a pack from the Subscription page.",
+    "L'extraction du cadre logique demande {cost} crédits et il en reste {left} ce mois : ils se "
+    "renouvellent le 1er du mois, ou passez à une formule supérieure depuis la page Abonnement.": (
+        "A logframe extraction needs {cost} credits and {left} are left this month: they renew on "
+        "the 1st of the month, or upgrade from the Subscription page."
+    ),
     "Les {quota} crédits Trasséo du mois sont utilisés : ils se renouvellent le 1er du mois, ou passez "
     "à une formule supérieure depuis la page Abonnement.": (
         "This month's {quota} Trasséo credits are used up: they renew on the 1st of the month, or "
