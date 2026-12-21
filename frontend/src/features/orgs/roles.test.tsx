@@ -162,6 +162,7 @@ it("ne montre à la finance que les onglets du projet qui la concernent", async 
     "Tâches",
     "Cadre logique",
     "Chronogramme",
+    "Plan de suivi-évaluation",
     "Budget",
     "TdR",
     "Exécutionsaisie",

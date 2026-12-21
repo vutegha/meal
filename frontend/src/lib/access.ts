@@ -141,6 +141,14 @@ export const PROJECT_TAB_ACCESS: Record<ProjectTab, Matrix> = {
     field_agent: "read",
     viewer: "read",
   },
+  // Plan de suivi-évaluation : mêmes lecteurs que le cadre logique (API : app/api/meal_plan.py).
+  mealPlan: {
+    admin: "edit",
+    project_manager: "edit",
+    meal_officer: "edit",
+    finance: "read",
+    viewer: "read",
+  },
   budget: { admin: "edit", project_manager: "edit", finance: "edit", viewer: "read" },
   indicators: {
     admin: "edit",

@@ -97,6 +97,11 @@ class Project(IdMixin, TimestampMixin, Base):
     exchange_rates: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
     # Trasséo désigne seul un responsable aux activités qui n'en ont pas, 14 jours avant leur début.
     auto_assign: Mapped[bool] = mapped_column(default=False, server_default=false())
+    # Chronogramme validé : Trasséo propose alors le plan de suivi-évaluation (models/meal_plan).
+    schedule_validated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    schedule_validated_by: Mapped[UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
     # Projet archivé : rien n'est effacé, il passe en lecture seule et sort des listes, des
     # rappels et de « Ma journée ». Un projet ne se supprime jamais (règle de Serge, 2026-12-05).
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

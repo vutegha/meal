@@ -22,6 +22,7 @@ import {
   torApi,
 } from "@/lib/api";
 import { flattenTree, formatNumber, formatRate } from "@/lib/format";
+import { tabAccess } from "@/lib/access";
 import { permissions } from "@/lib/permissions";
 import {
   executionsQuery,
@@ -49,6 +50,7 @@ import {
 } from "@/lib/schedule";
 
 import { AutoPlanCard } from "./AutoPlanCard";
+import { ScheduleValidationCard } from "./MealPlanTab";
 import { HoursField } from "./HoursField";
 import { CommentThread } from "./CommentThread";
 import { TorBadge } from "./TorTab";
@@ -550,6 +552,8 @@ export function ScheduleTab({ orgId, project }: { orgId: string; project: Projec
           )}
         </div>
       </Card>
+
+      {tabAccess("mealPlan", role) && <ScheduleValidationCard orgId={orgId} project={project} />}
 
       {canPlan && <AutoPlanCard orgId={orgId} projectId={project.id} />}
 

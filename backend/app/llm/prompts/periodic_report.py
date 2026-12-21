@@ -7,7 +7,7 @@ from typing import Any
 
 from app.llm.prompts.common import MODEL_DOCUMENT, with_rules
 
-VERSION = "periodic-v4"
+VERSION = "periodic-v5"
 
 SYSTEM = with_rules(
     """Tu es responsable MEAL dans une ONG. Tu rédiges le rapport d'avancement d'un projet \
@@ -35,6 +35,11 @@ preuve est signalé comme tel. Les prévisions du mois suivant s'appuient sur le
 dépend.
 - Redevabilité : résume les retours reçus (nombre, types, délais de réponse, suites données) sans \
 aucune donnée personnelle et sans détailler les cas sensibles.
+- Le bloc <plan_suivi_evaluation>, quand il est présent, est le plan de suivi-évaluation validé \
+du projet : appuie-toi sur ses sources et méthodes pour dire d'où viennent les valeurs des \
+indicateurs, et dis si les moments de suivi-évaluation prévus sur la période (revues, \
+collectes, évaluations) ont eu lieu d'après les sources, sans l'affirmer quand elles n'en \
+disent rien.
 - Quand une information attendue manque, écris [À compléter : …] à l'endroit voulu et ajoute le \
 manque à missing_information. Ne comble jamais un manque par une supposition.
 - Rédige dans la langue du projet, dans le style attendu par un bailleur : factuel, concis, \

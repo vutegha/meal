@@ -551,6 +551,8 @@ export interface Project {
   created_at: string;
   /** Archivé : lecture seule, hors de la liste des projets. Un projet ne se supprime pas. */
   archived_at?: string | null;
+  /** Chronogramme validé : Trasséo a proposé le plan de suivi-évaluation. */
+  schedule_validated_at?: string | null;
 }
 
 /** Échéance d'un rapport au bailleur : période couverte et date limite d'envoi. */
@@ -1189,6 +1191,51 @@ export interface TorVersion {
   created_by: string | null;
   created_at: string;
 }
+
+// --- Plan de suivi-évaluation ---------------------------------------------------------
+
+export type MealPlan = components["schemas"]["MealPlanOut"];
+export type MealPlanIndicator = components["schemas"]["PlanIndicator"];
+export type MealPlanMilestone = components["schemas"]["PlanMilestone"];
+export type MealPlanSection = components["schemas"]["PlanSection"];
+export type MilestoneKind = MealPlanMilestone["kind"];
+export type ScheduleValidation = components["schemas"]["ScheduleValidationOut"];
+
+export const mealPlanApi = {
+  validation: (orgId: string, projectId: string) =>
+    request<ScheduleValidation>(`${project(orgId, projectId)}/schedule/validation`),
+  validateSchedule: (orgId: string, projectId: string) =>
+    request<ScheduleValidation>(`${project(orgId, projectId)}/schedule/validate`, {
+      method: "POST",
+    }),
+  reopenSchedule: (orgId: string, projectId: string) =>
+    request<ScheduleValidation>(`${project(orgId, projectId)}/schedule/validate`, {
+      method: "DELETE",
+    }),
+  get: (orgId: string, projectId: string) =>
+    request<MealPlan | null>(`${project(orgId, projectId)}/meal-plan`),
+  propose: (orgId: string, projectId: string) =>
+    request<MealPlan>(`${project(orgId, projectId)}/meal-plan/propose`, { method: "POST" }),
+  update: (
+    orgId: string,
+    projectId: string,
+    body: {
+      indicators: MealPlanIndicator[];
+      calendar: MealPlanMilestone[];
+      sections: MealPlanSection[];
+    },
+  ) => request<MealPlan>(`${project(orgId, projectId)}/meal-plan`, json("PUT", body)),
+  complete: (orgId: string, projectId: string, instructions: string) =>
+    request<Job>(`${project(orgId, projectId)}/meal-plan/complete`, json("POST", { instructions })),
+  approve: (orgId: string, projectId: string) =>
+    request<components["schemas"]["ApproveOut"]>(`${project(orgId, projectId)}/meal-plan/approve`, {
+      method: "POST",
+    }),
+  reopen: (orgId: string, projectId: string) =>
+    request<MealPlan>(`${project(orgId, projectId)}/meal-plan/reopen`, { method: "POST" }),
+  exportPath: (orgId: string, projectId: string, format: "docx" | "pdf") =>
+    `${project(orgId, projectId)}/meal-plan/export.${format}`,
+};
 
 export const torApi = {
   list: (orgId: string, projectId: string) =>

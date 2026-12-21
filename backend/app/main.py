@@ -33,6 +33,7 @@ from app.api import (
     invoicing,
     maps,
     mcp,
+    meal_plan,
     messaging_admin,
     my_day,
     notifications,
@@ -173,6 +174,7 @@ api.include_router(tasks.router)
 api.include_router(ai.router)
 api.include_router(tor_knowledge.router)
 api.include_router(tor.router)
+api.include_router(meal_plan.router)
 api.include_router(executions.router)
 api.include_router(reports.router)
 api.include_router(accountability.router)

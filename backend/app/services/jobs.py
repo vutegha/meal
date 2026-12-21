@@ -20,7 +20,7 @@ from app.core.config import get_settings
 from app.core.db import bind_org, system_session
 from app.llm.client import LLMError
 from app.models import Job, JobStatus, Project
-from app.services import drafting, notifications, ocr, translation, trends
+from app.services import drafting, meal_plan, notifications, ocr, translation, trends
 from app.services.extraction import run_logframe_extraction
 from app.services.periodic import run_periodic_generation
 from app.services.report import run_report_generation
@@ -41,6 +41,7 @@ HANDLERS: dict[str, Handler] = {
     "drafting_section": drafting.run_section,
     "feedback_trends": trends.run_feedback_trends,
     "document_translation": translation.run_translation,
+    "meal_plan_generation": meal_plan.run_completion,
 }
 # Ce qu'il faut remettre d'aplomb quand une tâche est abandonnée sans avoir pu finir.
 ON_ABANDON: dict[str, Abandon] = {"document_ocr": ocr.abandon}
@@ -68,6 +69,7 @@ DEFAULT_SECONDS: dict[str, int] = {
     "drafting_section": 45,
     "feedback_trends": 30,
     "document_translation": 90,
+    "meal_plan_generation": 60,
 }
 # Nombre de tâches terminées prises en compte pour l'estimation.
 HISTORY = 20
@@ -146,6 +148,7 @@ JOB_TABS = {
     "report_generation": "execution",
     "periodic_generation": "reports",
     "feedback_trends": "feedback",
+    "meal_plan_generation": "mealPlan",
 }
 # Onglet selon le document traduit.
 TRANSLATION_TABS = {"tor": "tor", "report": "execution", "periodic": "reports"}
