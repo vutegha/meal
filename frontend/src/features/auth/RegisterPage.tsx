@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Button, ErrorText, Field, Select } from "@/components/ui";
 import { type AccountType, api } from "@/lib/api";
 import { type Cycle, CYCLES } from "@/lib/billing";
+import { useFreeLaunch } from "@/lib/launch";
 import { catalogQuery } from "@/lib/queries";
 import { startSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -24,7 +25,10 @@ export function RegisterPage() {
   const { data: catalog } = useQuery(catalogQuery);
   const [accountType, setAccountType] = useState<AccountType>(search.type ?? "organization");
   const [plan, setPlan] = useState(search.plan ?? DEFAULT_PLAN[accountType]);
-  const [cycle, setCycle] = useState<Cycle>(search.cycle ?? "monthly");
+  const [chosenCycle, setCycle] = useState<Cycle>(search.cycle ?? "monthly");
+  // Lancement gratuit : aucun cycle de paiement à choisir.
+  const free = useFreeLaunch();
+  const cycle: Cycle = free ? "monthly" : chosenCycle;
   const queryClient = useQueryClient();
   const [form, setForm] = useState({
     full_name: "",
@@ -141,7 +145,7 @@ export function RegisterPage() {
           value={form.password}
           onChange={update("password")}
         />
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className={free ? "grid gap-3" : "grid gap-3 sm:grid-cols-2"}>
           <Select label={t("auth.plan")} value={plan} onChange={(e) => setPlan(e.target.value)}>
             {(plans.length ? plans.map((p) => p.id) : [plan]).map((id) => (
               <option key={id} value={id}>
@@ -149,24 +153,28 @@ export function RegisterPage() {
               </option>
             ))}
           </Select>
-          <Select
-            label={t("auth.cycle")}
-            value={cycle}
-            onChange={(e) => setCycle(e.target.value as Cycle)}
-          >
-            {CYCLES.map((c) => (
-              <option key={c} value={c}>
-                {t(`site.pricing.cycles.${c}`)}
-              </option>
-            ))}
-          </Select>
+          {!free && (
+            <Select
+              label={t("auth.cycle")}
+              value={cycle}
+              onChange={(e) => setCycle(e.target.value as Cycle)}
+            >
+              {CYCLES.map((c) => (
+                <option key={c} value={c}>
+                  {t(`site.pricing.cycles.${c}`)}
+                </option>
+              ))}
+            </Select>
+          )}
         </div>
         <p className="rounded-md bg-slate-50 p-3 text-xs text-slate-600">
-          {cycle === "usage"
-            ? t("auth.usageNote", { count: catalog?.welcome_credits ?? 5 })
-            : t("auth.trialNote", { days: catalog?.trial_days ?? 14 })}{" "}
+          {free
+            ? t("auth.freeNote")
+            : cycle === "usage"
+              ? t("auth.usageNote", { count: catalog?.welcome_credits ?? 5 })
+              : t("auth.trialNote", { days: catalog?.trial_days ?? 14 })}{" "}
           <Link to="/tarifs" className="font-medium text-brand-700 hover:underline">
-            {t("site.nav.pricing")}
+            {t(free ? "site.nav.pricingFree" : "site.nav.pricing")}
           </Link>
         </p>
         <ErrorText error={register.error} />

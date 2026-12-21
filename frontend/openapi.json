@@ -3849,6 +3849,11 @@
             "title": "Currency",
             "type": "string"
           },
+          "free_launch": {
+            "default": false,
+            "title": "Free Launch",
+            "type": "boolean"
+          },
           "mobile_money_online": {
             "default": false,
             "title": "Mobile Money Online",
@@ -11433,6 +11438,37 @@
         "title": "LateIndicator",
         "type": "object"
       },
+      "LaunchSettings": {
+        "properties": {
+          "default": {
+            "default": true,
+            "title": "Default",
+            "type": "boolean"
+          },
+          "free": {
+            "title": "Free",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "free"
+        ],
+        "title": "LaunchSettings",
+        "type": "object"
+      },
+      "LaunchSettingsIn": {
+        "properties": {
+          "free": {
+            "title": "Free",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "free"
+        ],
+        "title": "LaunchSettingsIn",
+        "type": "object"
+      },
       "LearningIn": {
         "properties": {
           "enabled": {
@@ -16118,7 +16154,14 @@
             "$ref": "#/components/schemas/PlanLimits"
           },
           "prices": {
-            "$ref": "#/components/schemas/PlanPrices"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanPrices"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -19583,6 +19626,11 @@
             "title": "Features",
             "type": "array"
           },
+          "free_launch": {
+            "default": false,
+            "title": "Free Launch",
+            "type": "boolean"
+          },
           "limits": {
             "$ref": "#/components/schemas/PlanLimits"
           },
@@ -22411,6 +22459,77 @@
         "summary": "Preview",
         "tags": [
           "facturation"
+        ]
+      }
+    },
+    "/api/v1/admin/launch": {
+      "get": {
+        "operationId": "get_launch_api_v1_admin_launch_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LaunchSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Launch",
+        "tags": [
+          "administration"
+        ]
+      },
+      "put": {
+        "description": "Active ou coupe le lancement gratuit. Coupé, les prix réapparaissent et chaque espace\nretrouve sa formule : prolongez d'abord les essais depuis cette page si besoin.",
+        "operationId": "update_launch_api_v1_admin_launch_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LaunchSettingsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LaunchSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Launch",
+        "tags": [
+          "administration"
         ]
       }
     },
@@ -26060,7 +26179,7 @@
     },
     "/api/v1/billing/plans": {
       "get": {
-        "description": "Formules et tarifs, publics : la page Tarifs du site les affiche sans connexion.",
+        "description": "Formules et tarifs, publics : la page Tarifs du site les affiche sans connexion.\n\nPendant le lancement gratuit, aucun prix ni moyen de paiement n'est publié, et chaque\nformule annonce les fonctions réellement ouvertes.",
         "operationId": "catalog_api_v1_billing_plans_get",
         "responses": {
           "200": {

@@ -156,7 +156,12 @@ export type AdminAuditFilters = {
 };
 export type UserAction = "deactivate" | "reactivate" | "sessions/revoke" | "mfa/reset";
 
+export type LaunchSettings = S["LaunchSettings"];
+
 export const adminApi = {
+  /** Lancement gratuit : prix et paiements masqués partout, toutes les fonctions ouvertes. */
+  launch: () => unwrap(client.GET("/api/v1/admin/launch")),
+  updateLaunch: (free: boolean) => unwrap(client.PUT("/api/v1/admin/launch", { body: { free } })),
   /** Prix et crédits des options, fixés dans le back-office. */
   addons: () => unwrap(client.GET("/api/v1/admin/addons")),
   updateAddon: (addonId: string, body: AddonPricesInput) =>

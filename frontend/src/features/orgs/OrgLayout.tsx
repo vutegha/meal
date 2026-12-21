@@ -589,7 +589,8 @@ function SubscriptionBanner({ org }: { org: Organization | undefined }) {
     if (org.subscription_status !== "expired") return null;
     text = t("billing.banner.expiredMember");
     tone = "danger";
-  } else if (!sub) {
+  } else if (!sub || sub.free_launch) {
+    // Lancement gratuit : ni essai, ni échéance, ni crédits à racheter.
     return null;
   } else if (sub.status === "expired") {
     text = t("billing.banner.expired");

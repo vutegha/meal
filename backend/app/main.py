@@ -12,6 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.api import (
     accountability,
@@ -66,6 +67,7 @@ from app.core.observability import (
     setup_logging,
 )
 from app.i18n import LanguageMiddleware, translate_message
+from app.services import billing as billing_service
 from app.services import ratelimit
 from app.services.jobs import QueueUnavailable
 
@@ -73,6 +75,22 @@ settings = get_settings()
 setup_logging()
 init_sentry()
 logger = logging.getLogger(__name__)
+
+
+class LaunchModeMiddleware:
+    """Relit le réglage « lancement gratuit » du back-office (au plus toutes les 30 s), pour que
+    chaque processus de l'API applique le même."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http":
+            try:
+                await billing_service.refresh_launch_mode()
+            except Exception:  # base indisponible : la dernière valeur lue reste en vigueur
+                logger.warning("Réglage du lancement gratuit illisible", exc_info=True)
+        await self.app(scope, receive, send)
 
 
 @asynccontextmanager
@@ -93,6 +111,7 @@ app = FastAPI(
 if settings.demo_mode:
     app.add_middleware(demo.DemoGuardMiddleware)
 app.add_middleware(ObservabilityMiddleware)
+app.add_middleware(LaunchModeMiddleware)
 app.add_middleware(LanguageMiddleware)
 app.add_middleware(
     CORSMiddleware,

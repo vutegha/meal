@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui";
 import { buttonVariants } from "@/components/ui/button";
 import { type Feature, FEATURES, lowestPlanWith } from "@/lib/billing";
+import { useFreeLaunch } from "@/lib/launch";
 import { catalogQuery } from "@/lib/queries";
 
 import { SectionTitle, SiteLayout } from "./SiteLayout";
@@ -26,6 +27,7 @@ export function FeaturesPage() {
   const { t } = useTranslation();
   const { data: catalog } = useQuery(catalogQuery);
   const plans = catalog?.plans ?? [];
+  const free = useFreeLaunch();
   const fromPlan = (item: string) => {
     const feature = ITEM_FEATURE[item];
     const plan = feature && lowestPlanWith(catalog, feature);
@@ -120,7 +122,7 @@ export function FeaturesPage() {
           </div>
           <p className="mt-8 text-center">
             <Link to="/tarifs" className={buttonVariants({ size: "lg" })}>
-              {t("site.home.ctaSecondary")}
+              {t(free ? "site.home.offer.seePlans" : "site.home.ctaSecondary")}
             </Link>
           </p>
         </section>

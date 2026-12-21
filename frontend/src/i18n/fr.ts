@@ -132,6 +132,8 @@ export const fr = {
     organizationHint: "Pour une équipe : membres, rôles, modèles et leçons partagés.",
     plan: "Formule",
     cycle: "Facturation",
+    freeNote:
+      "Gratuit pendant le lancement : toutes les fonctionnalités sont ouvertes, sans paiement.",
     trialNote:
       "Essai gratuit de {{days}} jours, sans paiement. Vous choisirez ensuite depuis la page Abonnement.",
     usageNote: "{{count}} crédits Trasséo offerts pour commencer.",
@@ -2687,6 +2689,7 @@ export const fr = {
       privacy: "Confidentialité",
       home: "Accueil",
       features: "Fonctionnalités",
+      pricingFree: "Formules",
       pricing: "Tarifs",
       login: "Se connecter",
       signup: "Créer un compte",
@@ -2715,9 +2718,11 @@ export const fr = {
         "Trasséo lit votre document de projet et vous propose cadre logique, activités, TdR et approche de mise en œuvre localisée. Suivez indicateurs et budget en temps réel, collectez sur le terrain, rendez compte aux communautés, et transformez vos leçons apprises en notes techniques adaptées au contexte. Pour les ONG et les entreprises.",
       ctaPrimary: "Commencer gratuitement",
       ctaSecondary: "Voir les tarifs",
+      freeNote: "Gratuit pendant le lancement, toutes les fonctionnalités comprises.",
       trialNote: "{{days}} jours d'essai gratuit.",
       ctaDemo: "Demander une démo",
       offer: {
+        seePlans: "Voir les formules",
         seePricing: "Voir les tarifs",
       },
       videoTitle: "Trasséo en 90 secondes",
@@ -2966,6 +2971,14 @@ export const fr = {
         members: "Membres",
         ai: "Crédits Trasséo par mois",
       },
+      free: {
+        price: "Gratuit",
+        during: "pendant le lancement",
+        title: "Toutes les formules sont gratuites pendant le lancement",
+        subtitle:
+          "Choisissez la formule qui vous ressemble : toutes les fonctionnalités et l'option Rédaction ProDoc sont ouvertes, sans paiement.",
+        addonsIntro: "Pendant le lancement, l'option est comprise dans toutes les formules.",
+      },
       addonsTitle: "Options",
       addonsIntro: "Une option s'ajoute à n'importe quelle formule et se paie à part.",
       faqTitle: "Questions fréquentes",
@@ -3020,6 +3033,10 @@ export const fr = {
     },
   },
   billing: {
+    free: {
+      badge: "Gratuit",
+      text: "Lancement : Trasséo est gratuit. Toutes les fonctionnalités et l'option Rédaction ProDoc sont ouvertes pour cet espace, sans paiement.",
+    },
     currentPlanButton: "Votre formule actuelle",
     renewEarly: "Prolonger d'avance ({{amount}})",
     renewEarlyHint: "Cette formule est déjà active : ce paiement prolonge la période en cours.",
@@ -3132,6 +3149,7 @@ export const fr = {
     addons: {
       title: "Options",
       intro: "Une option s'ajoute à n'importe quelle formule et se paie à part.",
+      includedFree: "Comprise gratuitement pendant le lancement.",
       names: { project_drafting: "Rédaction de projets" },
       descriptions: {
         project_drafting:
@@ -3660,6 +3678,18 @@ export const fr = {
     },
   },
   admin: {
+    launch: {
+      title: "Lancement gratuit",
+      intro:
+        "Actif : aucun prix ni paiement n'est affiché (site, espaces clients, inscription) et chaque espace a toutes les fonctionnalités et l'option Rédaction ProDoc, sans limite de projets ni de membres. Les plafonds IA du mois restent.",
+      on: "Lancement gratuit actif",
+      off: "Prix et paiements affichés",
+      activate: "Activer le lancement gratuit",
+      deactivate: "Réafficher les prix",
+      confirmOff:
+        "Les prix et paiements réapparaîtront partout et chaque espace retrouvera sa formule. Les essais déjà terminés passeront en « expiré » : prolongez-les d'abord si besoin. Continuer ?",
+      saved: "Réglage enregistré.",
+    },
     addons: {
       title: "Prix des options",
       intro:

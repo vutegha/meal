@@ -86,13 +86,13 @@ const showcase = {
   ],
 };
 
-function setup(path: string) {
+function setup(path: string, plans: object = catalog) {
   vi.stubGlobal(
     "fetch",
     vi.fn((input: string | Request) => {
       const url = typeof input === "string" ? input : input.url;
       const body = url.endsWith("/billing/plans")
-        ? catalog
+        ? plans
         : url.endsWith("/auth/me")
           ? me
           : url.endsWith("/legal/publisher")
@@ -125,7 +125,35 @@ it("présente l'application aux visiteurs sur la page d'accueil", async () => {
   expect(
     await screen.findByRole("heading", { name: /Tout en un seul outil, du projet à la décision/ }),
   ).toBeInTheDocument();
-  expect(screen.getAllByRole("link", { name: "Tarifs" })[0]).toHaveAttribute("href", "/tarifs");
+  // « Formules » tant que le catalogue n'est pas chargé (lancement gratuit), puis « Tarifs ».
+  expect(screen.getAllByRole("link", { name: /^(Tarifs|Formules)$/ })[0]).toHaveAttribute(
+    "href",
+    "/tarifs",
+  );
+});
+
+it("masque prix et paiements pendant le lancement gratuit", async () => {
+  const freeCatalog = {
+    ...catalog,
+    free_launch: true,
+    payment_instructions: "",
+    plans: catalog.plans.map((p) => ({ ...p, prices: null })),
+  };
+  const router = setup("/tarifs", freeCatalog);
+  const team2 = await screen.findByRole("article", { name: "Équipe" });
+  expect(within(team2).getByText("Gratuit")).toBeInTheDocument();
+  expect(screen.queryByText("/ mois")).not.toBeInTheDocument();
+  expect(screen.queryByRole("radio", { name: /Annuel/ })).not.toBeInTheDocument();
+  expect(screen.queryByText(/essai gratuit/)).not.toBeInTheDocument();
+  expect(
+    screen.getByRole("heading", { name: /Toutes les formules sont gratuites/ }),
+  ).toBeInTheDocument();
+
+  const user = userEvent.setup();
+  await user.click(within(team2).getByRole("link", { name: "Choisir Équipe" }));
+  expect(router.state.location.search).toEqual({ type: "organization", plan: "team" });
+  expect(await screen.findByText(/Gratuit pendant le lancement/)).toBeInTheDocument();
+  expect(screen.queryByLabelText("Facturation")).not.toBeInTheDocument();
 });
 
 it("montre les organisations de référence et les avis d'experts venus de la base", async () => {

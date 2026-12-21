@@ -18,6 +18,7 @@ import { download } from "@/lib/api";
 import { adminSubscriptionsQuery, catalogQuery } from "@/lib/queries";
 
 import { AddonPricesCard } from "./AddonPricesCard";
+import { LaunchCard } from "./LaunchCard";
 import { RecordPayment } from "./AdminPayments";
 import { BackOfficeTitle } from "./BackOfficeLayout";
 import { STATUS_TONE, STATUSES } from "./status";
@@ -260,6 +261,7 @@ export function SubscriptionsPage() {
       {row && catalog && (
         <RecordPayment key={`pay-${row.organization_id}`} row={row} catalog={catalog} />
       )}
+      <LaunchCard />
       <AddonPricesCard />
     </>
   );

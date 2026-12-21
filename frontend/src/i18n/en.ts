@@ -128,6 +128,7 @@ export const en: Messages = {
     organizationHint: "For a team: shared members, roles, templates and lessons.",
     plan: "Plan",
     cycle: "Billing",
+    freeNote: "Free during the launch: every feature is open, no payment.",
     trialNote:
       "{{days}}-day free trial, no payment. You will choose later from the Subscription page.",
     usageNote: "{{count}} free Trasséo credits to get started.",
@@ -2648,6 +2649,7 @@ export const en: Messages = {
       privacy: "Privacy",
       home: "Home",
       features: "Features",
+      pricingFree: "Plans",
       pricing: "Pricing",
       login: "Sign in",
       signup: "Create an account",
@@ -2676,6 +2678,7 @@ export const en: Messages = {
         "Trasséo reads your project document and proposes the logframe, activities, terms of reference and a localised implementation approach. Track indicators and budget in real time, collect data in the field, report back to communities, and turn your lessons learned into technical notes adapted to the context. For NGOs and companies.",
       ctaPrimary: "Start for free",
       ctaSecondary: "See pricing",
+      freeNote: "Free during the launch, every feature included.",
       trialNote: "{{days}}-day free trial.",
       previewAlt: "A project dashboard in Trasséo",
       cycleTitle: "The whole project cycle, in one place",
@@ -2726,6 +2729,7 @@ export const en: Messages = {
       compare: "Compare features",
       ctaDemo: "Request a demo",
       offer: {
+        seePlans: "See the plans",
         seePricing: "See pricing",
       },
       videoTitle: "Trasséo in 90 seconds",
@@ -2925,6 +2929,14 @@ export const en: Messages = {
         members: "Members",
         ai: "Trasséo credits per month",
       },
+      free: {
+        price: "Free",
+        during: "during the launch",
+        title: "Every plan is free during the launch",
+        subtitle:
+          "Pick the plan that fits you: every feature and the ProDoc Drafting add-on are open, with no payment.",
+        addonsIntro: "During the launch, the add-on is included in every plan.",
+      },
       addonsTitle: "Add-ons",
       addonsIntro: "An add-on can be added to any plan and is paid for separately.",
       faqTitle: "Frequently asked questions",
@@ -2979,6 +2991,10 @@ export const en: Messages = {
     },
   },
   billing: {
+    free: {
+      badge: "Free",
+      text: "Launch: Trasséo is free. Every feature and the ProDoc Drafting add-on are open for this space, with no payment.",
+    },
     currentPlanButton: "Your current plan",
     renewEarly: "Extend in advance ({{amount}})",
     renewEarlyHint: "This plan is already active: this payment extends the current period.",
@@ -3091,6 +3107,7 @@ export const en: Messages = {
     addons: {
       title: "Add-ons",
       intro: "An add-on can be added to any plan and is paid for separately.",
+      includedFree: "Included free of charge during the launch.",
       names: { project_drafting: "Project drafting" },
       descriptions: {
         project_drafting:
@@ -3614,6 +3631,18 @@ export const en: Messages = {
     },
   },
   admin: {
+    launch: {
+      title: "Free launch",
+      intro:
+        "On: no price or payment is shown (website, client spaces, sign-up) and every space gets every feature and the ProDoc Drafting add-on, with no project or member limit. Monthly AI caps still apply.",
+      on: "Free launch on",
+      off: "Prices and payments shown",
+      activate: "Turn on the free launch",
+      deactivate: "Show prices again",
+      confirmOff:
+        'Prices and payments will reappear everywhere and each space will return to its plan. Trials that have already ended will become "expired": extend them first if needed. Continue?',
+      saved: "Setting saved.",
+    },
     addons: {
       title: "Add-on prices",
       intro:

@@ -56,13 +56,21 @@ export function PlanPrice({
   catalog: Catalog;
 }) {
   const { t, i18n } = useTranslation();
+  const prices = plan.prices;
+  // Lancement gratuit : le catalogue ne publie aucun prix.
+  if (catalog.free_launch || !prices) {
+    return (
+      <div>
+        <p className="text-3xl font-bold tracking-tight text-slate-900">
+          {t("site.pricing.free.price")}
+        </p>
+        <p className="mt-1 min-h-5 text-xs text-slate-500">{t("site.pricing.free.during")}</p>
+      </div>
+    );
+  }
   const price = (value: string | number) => formatPrice(value, catalog.currency, i18n.language);
   const amount =
-    cycle === "monthly"
-      ? plan.prices.monthly
-      : cycle === "annual"
-        ? plan.prices.annual
-        : plan.prices.credit;
+    cycle === "monthly" ? prices.monthly : cycle === "annual" ? prices.annual : prices.credit;
   const unit = {
     monthly: t("site.pricing.perMonth"),
     annual: t("site.pricing.perYear"),
@@ -76,7 +84,7 @@ export function PlanPrice({
       </p>
       <p className="mt-1 min-h-5 text-xs text-slate-500">
         {cycle === "annual" &&
-          t("site.pricing.annualEquivalent", { price: price(Number(plan.prices.annual) / 12) })}
+          t("site.pricing.annualEquivalent", { price: price(Number(prices.annual) / 12) })}
         {cycle === "usage" &&
           t("site.pricing.usageNote", {
             packs: new Intl.ListFormat(i18n.language, { type: "disjunction" }).format(
@@ -88,7 +96,7 @@ export function PlanPrice({
   );
 }
 
-function limitLines(plan: Plan, cycle: Cycle, t: TFunction) {
+function limitLines(plan: Plan, cycle: Cycle, t: TFunction, free = false) {
   const { projects, members, monthly_credits } = plan.limits;
   return [
     projects === null
@@ -99,7 +107,7 @@ function limitLines(plan: Plan, cycle: Cycle, t: TFunction) {
       : members === 1
         ? t("site.pricing.membersOne")
         : t("site.pricing.members", { count: members }),
-    cycle === "usage"
+    cycle === "usage" && !free
       ? t("site.pricing.creditsOnDemand")
       : t("site.pricing.monthlyCredits", { count: monthly_credits }),
   ];
@@ -159,7 +167,7 @@ export function PlanCard({
       <div className="mt-4">
         <PlanPrice plan={plan} cycle={cycle} catalog={catalog} />
       </div>
-      {!inApp && (
+      {!inApp && !catalog.free_launch && (
         <p className="mt-2 text-xs font-medium text-brand-800">
           {cycle === "usage"
             ? t("site.pricing.welcomeCredits", { count: catalog.welcome_credits })
@@ -168,7 +176,7 @@ export function PlanCard({
       )}
       <div className="mt-5">{action}</div>
       <ul className="mt-6 space-y-2 text-sm text-slate-700">
-        {limitLines(plan, cycle, t).map((line) => (
+        {limitLines(plan, cycle, t, catalog.free_launch).map((line) => (
           <Check key={line}>{line}</Check>
         ))}
       </ul>

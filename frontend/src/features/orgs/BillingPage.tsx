@@ -81,6 +81,9 @@ function CurrentPlan({ sub }: { sub: Subscription }) {
     }),
     expired: t("billing.expiredOn"),
   }[sub.status];
+  // Lancement gratuit : ni cycle de paiement, ni échéance.
+  const free = sub.free_launch;
+  const usage = sub.cycle === "usage" && !free;
 
   return (
     <Card>
@@ -89,14 +92,24 @@ function CurrentPlan({ sub }: { sub: Subscription }) {
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           {t(`billing.plans.${sub.plan}`)}
         </h1>
-        <Badge tone={STATUS_TONE[sub.status]}>{t(`billing.status.${sub.status}`)}</Badge>
+        {free ? (
+          <Badge tone="success">{t("billing.free.badge")}</Badge>
+        ) : (
+          <Badge tone={STATUS_TONE[sub.status]}>{t(`billing.status.${sub.status}`)}</Badge>
+        )}
         <Badge tone={sub.account_type === "individual" ? "info" : "brand"}>
           {t(`billing.accountType.${sub.account_type}`)}
         </Badge>
       </div>
       <p className="mt-1 text-sm text-slate-600">
-        {t("billing.cycle")} : {t(`site.pricing.cycles.${sub.cycle}`)}
-        {period && ` · ${period}`}
+        {free ? (
+          t("billing.free.text")
+        ) : (
+          <>
+            {t("billing.cycle")} : {t(`site.pricing.cycles.${sub.cycle}`)}
+            {period && ` · ${period}`}
+          </>
+        )}
       </p>
       <div className="mt-5 grid gap-4 sm:grid-cols-3">
         <Meter
@@ -109,7 +122,7 @@ function CurrentPlan({ sub }: { sub: Subscription }) {
           used={sub.usage.members}
           limit={sub.limits.members}
         />
-        {sub.cycle !== "usage" && (
+        {!usage && (
           <Meter
             label={t("billing.usageAi")}
             used={sub.usage.credits_used_this_month}
@@ -117,7 +130,7 @@ function CurrentPlan({ sub }: { sub: Subscription }) {
           />
         )}
       </div>
-      {sub.cycle === "usage" && (
+      {usage && (
         <p className="mt-4 text-sm">
           <span className="text-slate-600">{t("billing.credits")} : </span>
           <span className="text-lg font-semibold text-slate-900">{sub.credits}</span>
@@ -479,13 +492,24 @@ export function BillingPage() {
 
   if (!sub || !catalog) return error ? <ErrorText error={error} /> : <p>{t("common.loading")}</p>;
 
+  // Lancement gratuit : aucun prix, aucun paiement ; seuls la formule et l'usage restent.
+  if (sub.free_launch) {
+    return (
+      <>
+        <CurrentPlan sub={sub} />
+        {isAdmin && <UsageReportCard orgId={orgId} />}
+        {isAdmin && <AiUsagePanel orgId={orgId} />}
+      </>
+    );
+  }
+
   const chosenCycle = cycle ?? sub.cycle;
   const chosenPlan = catalog.plans.find((p) => p.id === (plan ?? sub.plan)) ?? catalog.plans[0];
   const chosenPack = pack ?? catalog.credit_packs[0];
   const amount =
     chosenCycle === "usage"
-      ? Number(chosenPlan.prices.credit) * chosenPack
-      : chosenPlan.prices[chosenCycle];
+      ? Number(chosenPlan.prices?.credit ?? 0) * chosenPack
+      : (chosenPlan.prices?.[chosenCycle] ?? 0);
   const canCancel = sub.cycle !== "usage" && (sub.status === "active" || sub.status === "trialing");
   // Formule déjà active sur ce cycle : on ne la « choisit » pas une seconde fois, on la prolonge.
   const isCurrent = (planId: string) =>
@@ -569,7 +593,7 @@ export function BillingPage() {
                         {t("billing.packOption", {
                           count,
                           price: formatPrice(
-                            Number(chosenPlan.prices.credit) * count,
+                            Number(chosenPlan.prices?.credit ?? 0) * count,
                             catalog.currency,
                             i18n.language,
                           ),

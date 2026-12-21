@@ -166,6 +166,28 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/admin/launch": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Launch */
+    get: operations["get_launch_api_v1_admin_launch_get"];
+    /**
+     * Update Launch
+     * @description Active ou coupe le lancement gratuit. Coupé, les prix réapparaissent et chaque espace
+     *     retrouve sa formule : prolongez d'abord les essais depuis cette page si besoin.
+     */
+    put: operations["update_launch_api_v1_admin_launch_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/admin/messaging": {
     parameters: {
       query?: never;
@@ -1439,6 +1461,9 @@ export interface paths {
     /**
      * Catalog
      * @description Formules et tarifs, publics : la page Tarifs du site les affiche sans connexion.
+     *
+     *     Pendant le lancement gratuit, aucun prix ni moyen de paiement n'est publié, et chaque
+     *     formule annonce les fonctions réellement ouvertes.
      */
     get: operations["catalog_api_v1_billing_plans_get"];
     put?: never;
@@ -7029,6 +7054,11 @@ export interface components {
       /** Currency */
       currency: string;
       /**
+       * Free Launch
+       * @default false
+       */
+      free_launch: boolean;
+      /**
        * Mobile Money Online
        * @default false
        */
@@ -9789,6 +9819,21 @@ export interface components {
       /** Unit */
       unit: string;
     };
+    /** LaunchSettings */
+    LaunchSettings: {
+      /**
+       * Default
+       * @default true
+       */
+      default: boolean;
+      /** Free */
+      free: boolean;
+    };
+    /** LaunchSettingsIn */
+    LaunchSettingsIn: {
+      /** Free */
+      free: boolean;
+    };
     /** LearningIn */
     LearningIn: {
       /** Enabled */
@@ -11701,7 +11746,7 @@ export interface components {
       /** Id */
       id: string;
       limits: components["schemas"]["PlanLimits"];
-      prices: components["schemas"]["PlanPrices"];
+      prices: components["schemas"]["PlanPrices"] | null;
     };
     /** PlanPrices */
     PlanPrices: {
@@ -13092,6 +13137,11 @@ export interface components {
       cycle: "monthly" | "annual" | "usage";
       /** Features */
       features: string[];
+      /**
+       * Free Launch
+       * @default false
+       */
+      free_launch: boolean;
       limits: components["schemas"]["PlanLimits"];
       /** Plan */
       plan: string;
@@ -14338,6 +14388,59 @@ export interface operations {
         };
         content: {
           "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_launch_api_v1_admin_launch_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LaunchSettings"];
+        };
+      };
+    };
+  };
+  update_launch_api_v1_admin_launch_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LaunchSettingsIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LaunchSettings"];
         };
       };
       /** @description Validation Error */
