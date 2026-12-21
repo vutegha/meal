@@ -131,7 +131,6 @@ export function GiveMyselfTask({ orgId, onClose }: { orgId: string; onClose: () 
               <input
                 type="date"
                 value={due}
-                min={activity?.planned_start ?? undefined}
                 onChange={(e) => setDue(e.target.value)}
                 className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm"
               />
