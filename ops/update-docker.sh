@@ -40,20 +40,23 @@ DEPLOYED=$(cat "$STATE_FILE" 2>/dev/null || echo none)
 log "========================================"
 log "Nouvelle version ${REMOTE:0:7} (déployée : ${DEPLOYED:0:7})"
 
+# 0. Un fichier suivi par git modifié à la main sur le serveur bloquerait la mise à jour :
+#    on s'arrête avec un message clair. Les réglages propres au serveur (ports derrière Apache…)
+#    vont dans docker-compose.override.yml, non suivi, que docker compose lit tout seul.
+if ! git diff --quiet || ! git diff --cached --quiet; then
+  fail "fichiers modifiés sur le serveur : $(git diff --name-only | tr '\n' ' ')— déplacer ces réglages dans docker-compose.override.yml puis git checkout -- <fichier>"
+fi
+
 # 1. Sauvegarde avant migration (service backup, sinon copie brute de la base).
 mkdir -p /home/traceo/backups
+find /home/traceo/backups -name "meal-*.dump" -mtime +14 -delete
 if ! docker compose run --rm backup now >> "$LOG_FILE" 2>&1; then
   docker compose exec -T db pg_dump -U meal -d meal -Fc \
     > "/home/traceo/backups/meal-$(date +%Y%m%d-%H%M%S).dump" 2>> "$LOG_FILE" \
     || fail "sauvegarde de la base"
 fi
 
-# 2. Code. Un fichier suivi par git modifié à la main sur le serveur bloquerait la mise à jour :
-#    on s'arrête avec un message clair. Les réglages propres au serveur (ports derrière Apache…)
-#    vont dans docker-compose.override.yml, non suivi, que docker compose lit tout seul.
-if ! git diff --quiet || ! git diff --cached --quiet; then
-  fail "fichiers modifiés sur le serveur : $(git diff --name-only | tr '\n' ' ')— déplacer ces réglages dans docker-compose.override.yml puis git checkout -- <fichier>"
-fi
+# 2. Code.
 git checkout --quiet "$BRANCH" >> "$LOG_FILE" 2>&1 || fail "git checkout $BRANCH"
 git merge --ff-only FETCH_HEAD >> "$LOG_FILE" 2>&1 || fail "git merge (historique divergent sur le serveur)"
 
