@@ -3,11 +3,19 @@
 from datetime import date
 from typing import Any
 
+import pytest
 from httpx import AsyncClient
 
+from app.services import schedule_review
 from tests.conftest import register
 from tests.test_organizations import add_member, login
 from tests.test_projects import add_node, build_logframe, create_project
+
+
+@pytest.fixture(autouse=True)
+def before_the_project(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Ces tests datent le projet en 2026-2027 : on se place avant son début."""
+    monkeypatch.setattr(schedule_review, "today", lambda: date(2025, 12, 1))
 
 
 async def dated(
@@ -49,7 +57,8 @@ async def test_review_flags_extracted_dates_and_proposes_a_gantt(client: AsyncCl
     # Une formation sur deux ans : dates par défaut et durée irréaliste.
     assert items["A1.1.1"]["issues"] == ["whole_project", "duration"]
     assert items["A1.1.1"]["expected"]["type"] == "training"
-    assert items["A1.1.2"]["issues"] == ["outside_project", "order"]
+    # Dates de 2025 déjà passées : en retard aussi.
+    assert items["A1.1.2"]["issues"] == ["overdue", "outside_project", "order"]
     assert "A1.1.3" not in {c for c, i in items.items() if i["issues"] or i["changed"]}
     assert items["A1.2.1"]["issues"] == [] and items["A1.2.1"]["changed"] is False
 
@@ -158,3 +167,72 @@ async def test_duration_follows_the_budget_and_the_type(client: AsyncClient) -> 
     assert items["A1.1.2"]["issues"] == [] and items["A1.1.2"]["expected"]["days"] == 3
     assert items["A1.1.3"]["issues"] == []
     assert items["A1.1.3"]["expected"]["sessions"] == 4
+
+
+async def test_overdue_activities_are_rescheduled_and_history_kept(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Au 15 juin 2026, une activité non démarrée prévue en mars est reprogrammée à partir
+    d'aujourd'hui ; une activité commencée ne bouge pas ; le changement reste dans l'historique."""
+    monkeypatch.setattr(schedule_review, "today", lambda: date(2026, 6, 15))
+    ctx = await register(client, "pm@example.org")
+    base = f"/api/v1/orgs/{ctx['org_id']}/projects/{await create_project(client, ctx)}"
+    nodes = await build_logframe(client, ctx, base)
+    h = ctx["headers"]
+    output = nodes["output"]["id"]
+    late = nodes["activity"]  # « Former 30 AVEC », prévue en mars, jamais démarrée
+    started = await add_node(client, ctx, base, "activity", "Distribuer les kits", output, "A1.1.2")
+    future = await add_node(client, ctx, base, "activity", "Atelier de bilan", output, "A1.1.3")
+    await dated(client, ctx, base, late, "2026-03-02", "2026-03-06")
+    await dated(client, ctx, base, started, "2026-04-01", "2026-04-14")
+    await dated(client, ctx, base, future, "2026-09-07", "2026-09-09")
+    r = await client.patch(
+        f"{base}/activities/{started['id']}/progress", headers=h, json={"status": "in_progress"}
+    )
+    assert r.status_code == 200
+
+    review = (await client.get(f"{base}/schedule/review", headers=h)).json()
+    items = {i["code"]: i for i in review["items"]}
+    overdue = items["A1.1.1"]
+    assert overdue["issues"] == ["overdue"]
+    assert overdue["proposed_start"] >= "2026-06-15"
+    # Durée gardée : une formation de cinq jours.
+    assert (
+        date.fromisoformat(overdue["proposed_end"]) - date.fromisoformat(overdue["proposed_start"])
+    ).days == 4
+    assert items["A1.1.2"]["fixed"] is True and items["A1.1.2"]["changed"] is False
+    assert items["A1.1.3"]["issues"] == [] and items["A1.1.3"]["changed"] is False
+
+    r = await client.post(
+        f"{base}/auto-plan",
+        headers=h,
+        json={
+            "source": "review",
+            "items": [
+                {
+                    "node_id": overdue["node_id"],
+                    "planned_start": overdue["proposed_start"],
+                    "planned_end": overdue["proposed_end"],
+                    "reasons": overdue["issues"],
+                }
+            ],
+        },
+    )
+    assert r.status_code == 200, r.text
+    # Puis une correction à la main.
+    await dated(client, ctx, base, late, "2026-07-06", "2026-07-10")
+    history = (
+        await client.get(f"{base}/logframe/nodes/{late['id']}/schedule-history", headers=h)
+    ).json()
+    assert [c["source"] for c in history] == ["manual", "review"]
+    first = history[1]
+    assert first["reasons"] == ["overdue"]
+    assert first["previous"] == [{"start": "2026-03-02", "end": "2026-03-06"}]
+    assert first["new"] == [{"start": overdue["proposed_start"], "end": overdue["proposed_end"]}]
+    assert first["changed_by_name"] == "pm"
+    assert history[0]["new"] == [{"start": "2026-07-06", "end": "2026-07-10"}]
+    again = {
+        i["code"]: i
+        for i in (await client.get(f"{base}/schedule/review", headers=h)).json()["items"]
+    }
+    assert again["A1.1.1"]["issues"] == []

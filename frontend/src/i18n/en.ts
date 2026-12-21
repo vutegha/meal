@@ -1311,7 +1311,7 @@ export const en: Messages = {
         "Dates extracted from a project document can be wrong. Trasséo reviews the schedule and proposes a realistic one, to keep line by line before validating it.",
       open: "Review the schedule",
       rules:
-        "Gantt logic: within each result, activities follow the logframe order, each starting when the previous one ends; results move forward in parallel. Each duration is checked against the activity's budget (days, weeks or months costed), otherwise its type (a workshop lasts 1 to 5 days, a training 2 to 10 days, a survey a few weeks, works several months); other plausible durations are kept, the project's last month is left for the final evaluation and closure, sub-activities fit inside their activity. A repeated activity (quarterly, “3 times”, budget counted per quarter or per round) keeps its separate occurrences: each one is checked, and Trasséo spreads them over the period when they were entered as a single block. A started or finished activity is never moved. No credit used.",
+        "Gantt logic: within each result, activities follow the logframe order, each starting when the previous one ends; results move forward in parallel. Each duration is checked against the activity's budget (days, weeks or months costed), otherwise its type (a workshop lasts 1 to 5 days, a training 2 to 10 days, a survey a few weeks, works several months); other plausible durations are kept, the project's last month is left for the final evaluation and closure, sub-activities fit inside their activity. A repeated activity (quarterly, “3 times”, budget counted per quarter or per round) keeps its separate occurrences: each one is checked, and Trasséo spreads them over the period when they were entered as a single block. Today's date counts: an activity not started whose start date has passed is rescheduled from today, and no proposed date is in the past; every applied change stays in the activity's history. A started or finished activity is never moved. No credit used.",
       noDates: "Enter the project's start and duration: Trasséo can then propose dates.",
       allGood: "The schedule is consistent: nothing to fix.",
       summary_one: "{{count}} activity to review. Trasséo proposes the following dates:",
@@ -1360,6 +1360,7 @@ export const en: Messages = {
         too_short: "Impossible duration",
         duration: "Unrealistic duration",
         repeated: "Repeated, but entered as one block",
+        overdue: "Late: start date passed, not started",
       },
     },
     autoPlan: {
@@ -1424,6 +1425,15 @@ export const en: Messages = {
     occurrencesOverlap: "Two periods overlap: separate them.",
     occurrencesList_one: "{{count}} period: {{list}}",
     occurrencesList_other: "{{count}} periods: {{list}}",
+    history: {
+      title_one: "Date history ({{count}} change)",
+      title_other: "Date history ({{count}} changes)",
+      source: {
+        review: "Rescheduled with Trasséo",
+        auto_plan: "Planned with Trasséo",
+        manual: "Changed by hand",
+      },
+    },
     plannedStart: "Planned start",
     plannedEnd: "Planned end",
     saveDates: "Save dates",

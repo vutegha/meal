@@ -271,10 +271,26 @@ class PlanChoice(BaseModel):
     # Occurrences proposées pour une activité répétée (remplacent planned_start/planned_end).
     periods: list[SchedulePeriod] | None = Field(default=None, max_length=60)
     responsible_id: UUID | None = None
+    # Problèmes qui motivent la proposition (overdue, duration…), gardés dans l'historique.
+    reasons: list[str] = Field(default=[], max_length=10)
 
 
 class AutoPlanIn(BaseModel):
     items: list[PlanChoice] = Field(min_length=1, max_length=1000)
+    # « review » : propositions de « Évaluer le chronogramme » ; « auto_plan » sinon.
+    source: Literal["review", "auto_plan"] = "auto_plan"
+
+
+class ScheduleChangeOut(BaseModel):
+    """Un changement de dates d'une activité au chronogramme."""
+
+    id: UUID
+    created_at: datetime
+    source: str
+    reasons: list[str]
+    changed_by_name: str
+    previous: list[SchedulePeriod]
+    new: list[SchedulePeriod]
 
 
 class AutoPlanResult(BaseModel):

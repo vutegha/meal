@@ -4153,6 +4153,26 @@ export interface paths {
     patch: operations["update_node_api_v1_orgs__org_id__projects__project_id__logframe_nodes__node_id__patch"];
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/logframe/nodes/{node_id}/schedule-history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Node Schedule History
+     * @description Changements de dates de l'activité, du plus récent au plus ancien.
+     */
+    get: operations["node_schedule_history_api_v1_orgs__org_id__projects__project_id__logframe_nodes__node_id__schedule_history_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/logos": {
     parameters: {
       query?: never;
@@ -6699,6 +6719,12 @@ export interface components {
     AutoPlanIn: {
       /** Items */
       items: components["schemas"]["PlanChoice"][];
+      /**
+       * Source
+       * @default auto_plan
+       * @enum {string}
+       */
+      source: "review" | "auto_plan";
     };
     /** AutoPlanOut */
     AutoPlanOut: {
@@ -12218,6 +12244,11 @@ export interface components {
       planned_end?: string | null;
       /** Planned Start */
       planned_start?: string | null;
+      /**
+       * Reasons
+       * @default []
+       */
+      reasons: string[];
       /** Responsible Id */
       responsible_id?: string | null;
     };
@@ -13147,6 +13178,32 @@ export interface components {
      * @enum {string}
      */
     Role: "admin" | "project_manager" | "meal_officer" | "field_agent" | "finance" | "viewer";
+    /**
+     * ScheduleChangeOut
+     * @description Un changement de dates d'une activité au chronogramme.
+     */
+    ScheduleChangeOut: {
+      /** Changed By Name */
+      changed_by_name: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** New */
+      new: components["schemas"]["SchedulePeriod"][];
+      /** Previous */
+      previous: components["schemas"]["SchedulePeriod"][];
+      /** Reasons */
+      reasons: string[];
+      /** Source */
+      source: string;
+    };
     /**
      * SchedulePeriod
      * @description Une occurrence d'une activité répétée.
@@ -23995,6 +24052,39 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["NodeOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  node_schedule_history_api_v1_orgs__org_id__projects__project_id__logframe_nodes__node_id__schedule_history_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        node_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ScheduleChangeOut"][];
         };
       };
       /** @description Validation Error */

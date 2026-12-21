@@ -57,6 +57,7 @@ from app.schemas.project import (
     ProjectOut,
     ProjectUpdate,
     ReportingDeadline,
+    ScheduleChangeOut,
     TeamIn,
     TeamMemberOut,
     TeamOut,
@@ -69,6 +70,7 @@ from app.services import (
     itt,
     occurrences,
     planning_mail,
+    schedule_history,
     scoping,
 )
 from app.services import projects as svc
@@ -384,6 +386,7 @@ async def update_node(
 ) -> LogframeNode:
     project = await svc.get_project(session, org_id, project_id)
     node = await svc.get_node(session, project, node_id)
+    before = schedule_history.snapshot(node)
     changes = body.model_dump(exclude_unset=True, exclude_none=True)
     changes.pop("periods", None)
     # Les dates du chronogramme peuvent être effacées (null) ; elles vont toujours par paire.
@@ -432,6 +435,7 @@ async def update_node(
     previous_owner = node.responsible_id
     for field, value in changes.items():
         setattr(node, field, value)
+    schedule_history.record(session, node, before, source="manual", user_id=member.user_id)
     if node.responsible_id is not None and node.responsible_id != previous_owner:
         await assignment.notify_assigned(
             session, project, node, node.responsible_id, actor_id=member.user_id
@@ -635,6 +639,19 @@ async def preview_auto_plan(
     )
 
 
+@router.get(
+    "/{project_id}/logframe/nodes/{node_id}/schedule-history",
+    response_model=list[ScheduleChangeOut],
+)
+async def node_schedule_history(
+    org_id: UUID, project_id: UUID, node_id: UUID, _: AnyMember, session: SessionDep
+) -> list[dict[str, Any]]:
+    """Changements de dates de l'activité, du plus récent au plus ancien."""
+    project = await svc.get_project(session, org_id, project_id)
+    node = await svc.get_node(session, project, node_id)
+    return await schedule_history.history(session, node)
+
+
 @router.post("/{project_id}/auto-plan", response_model=AutoPlanResult)
 async def apply_auto_plan(
     org_id: UUID, project_id: UUID, body: AutoPlanIn, member: Planner, session: SessionDep
@@ -655,6 +672,7 @@ async def apply_auto_plan(
                 "Indiquez à la fois le début et la fin, la fin après le début",
             )
         changed = False
+        before = schedule_history.snapshot(node)
         if choice.periods is not None:
             periods = _normalized([(p.start, p.end) for p in choice.periods])
             if periods and periods != occurrences.occurrences(node):
@@ -664,6 +682,14 @@ async def apply_auto_plan(
             node.planned_start, node.planned_end = start, end
             node.periods = None
             changed = True
+        schedule_history.record(
+            session,
+            node,
+            before,
+            source=body.source,
+            reasons=choice.reasons,
+            user_id=member.user_id,
+        )
         owner = choice.responsible_id
         if owner is not None and owner != node.responsible_id:
             await _check_owner(session, org_id, owner)

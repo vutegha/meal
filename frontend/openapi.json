@@ -2482,6 +2482,15 @@
             "minItems": 1,
             "title": "Items",
             "type": "array"
+          },
+          "source": {
+            "default": "auto_plan",
+            "enum": [
+              "review",
+              "auto_plan"
+            ],
+            "title": "Source",
+            "type": "string"
           }
         },
         "required": [
@@ -16703,6 +16712,15 @@
             ],
             "title": "Planned Start"
           },
+          "reasons": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Reasons",
+            "type": "array"
+          },
           "responsible_id": {
             "anyOf": [
               {
@@ -19064,6 +19082,61 @@
         ],
         "title": "Role",
         "type": "string"
+      },
+      "ScheduleChangeOut": {
+        "description": "Un changement de dates d'une activité au chronogramme.",
+        "properties": {
+          "changed_by_name": {
+            "title": "Changed By Name",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "new": {
+            "items": {
+              "$ref": "#/components/schemas/SchedulePeriod"
+            },
+            "title": "New",
+            "type": "array"
+          },
+          "previous": {
+            "items": {
+              "$ref": "#/components/schemas/SchedulePeriod"
+            },
+            "title": "Previous",
+            "type": "array"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "source",
+          "reasons",
+          "changed_by_name",
+          "previous",
+          "new"
+        ],
+        "title": "ScheduleChangeOut",
+        "type": "object"
       },
       "SchedulePeriod": {
         "description": "Une occurrence d'une activité répétée.",
@@ -39980,6 +40053,79 @@
           }
         ],
         "summary": "Update Node",
+        "tags": [
+          "projets"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/logframe/nodes/{node_id}/schedule-history": {
+      "get": {
+        "description": "Changements de dates de l'activité, du plus récent au plus ancien.",
+        "operationId": "node_schedule_history_api_v1_orgs__org_id__projects__project_id__logframe_nodes__node_id__schedule_history_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Node Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScheduleChangeOut"
+                  },
+                  "title": "Response Node Schedule History Api V1 Orgs  Org Id  Projects  Project Id  Logframe Nodes  Node Id  Schedule History Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Node Schedule History",
         "tags": [
           "projets"
         ]

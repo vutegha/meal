@@ -87,6 +87,7 @@ from app.models.project import (
     TaskStatus,
 )
 from app.models.report import NarrativeReport, ReportStatus, ReportVersion
+from app.models.schedule_change import SCHEDULE_CHANGE_SOURCES, ScheduleChange
 from app.models.services import REQUEST_STATUSES, SERVICES, ServiceRequest
 from app.models.showcase import SiteCaseStudy, SiteReference, SiteTestimonial
 from app.models.task import Comment, ProjectTask, TaskFile
@@ -96,6 +97,8 @@ from app.models.tor import TermsOfReference, TorKnowledge, TorStatus, TorVersion
 __all__ = [
     "MEAL_PLAN_STATUSES",
     "MealPlan",
+    "SCHEDULE_CHANGE_SOURCES",
+    "ScheduleChange",
     "AccountEvent",
     "OrgIndicator",
     "OrgSso",

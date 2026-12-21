@@ -52,7 +52,10 @@ export function ScheduleReviewCard({ orgId, projectId }: { orgId: string; projec
           // Activité répétée : toutes ses occurrences.
           periods: i.proposed_periods?.length ? i.proposed_periods : null,
           responsible_id: null,
+          // Gardés dans l'historique du chronogramme : pourquoi les dates ont changé.
+          reasons: i.issues,
         })),
+        "review",
       ),
     onSuccess: async (result) => {
       setDone(result.updated);

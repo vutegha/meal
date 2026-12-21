@@ -965,6 +965,64 @@ function DatesForm({
   );
 }
 
+/** Historique des changements de dates : ce qui était prévu, ce qui l'est maintenant, pourquoi. */
+function ScheduleHistory({
+  orgId,
+  projectId,
+  activity,
+}: {
+  orgId: string;
+  projectId: string;
+  activity: LogframeNode;
+}) {
+  const { t, i18n } = useTranslation();
+  const changes = useQuery({
+    queryKey: [
+      ...logframeQuery(orgId, projectId).queryKey,
+      "schedule-history",
+      activity.id,
+      activity.planned_start,
+      activity.planned_end,
+    ],
+    queryFn: () => projectsApi.scheduleHistory(orgId, projectId, activity.id),
+  }).data;
+  if (!changes?.length) return null;
+  const day = (value: string) =>
+    new Date(`${value}T12:00:00`).toLocaleDateString(i18n.language, {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  const periods = (list: { start: string; end: string }[]) =>
+    list.length ? list.map((p) => `${day(p.start)} – ${day(p.end)}`).join(" ; ") : "—";
+  const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
+  return (
+    <details className="rounded-lg border border-slate-200 p-3 text-sm">
+      <summary className="cursor-pointer font-semibold">
+        {t("schedule.history.title", { count: changes.length })}
+      </summary>
+      <ol className="mt-2 space-y-2">
+        {changes.map((change) => (
+          <li key={change.id} className="border-l-2 border-slate-200 pl-3">
+            <p className="text-xs text-slate-500">
+              {when.format(new Date(change.created_at))} ·{" "}
+              {t(`schedule.history.source.${change.source}`)}
+              {change.changed_by_name ? ` · ${change.changed_by_name}` : ""}
+            </p>
+            <p className="text-slate-500 line-through">{periods(change.previous)}</p>
+            <p className="font-medium text-slate-900">{periods(change.new)}</p>
+            {change.reasons.length > 0 && (
+              <p className="text-xs text-slate-500">
+                {change.reasons.map((r) => t(`schedule.review.issues.${r}`)).join(", ")}
+              </p>
+            )}
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}
+
 // --- Fiche d'une activité : TdR si elle est planifiée, indicateurs si elle est exécutée -----
 
 function ActivityPanel({
@@ -1074,6 +1132,7 @@ function ActivityPanel({
             )}
           </div>
           {canPlan && !executed && <DatesForm activity={activity} onSave={onSetDates} />}
+          <ScheduleHistory orgId={orgId} projectId={project.id} activity={activity} />
           <TaskSection
             orgId={orgId}
             projectId={project.id}
