@@ -14,6 +14,7 @@ import {
 } from "@/lib/api";
 import { flattenTree } from "@/lib/format";
 import { mediaKind, preparePhoto } from "@/lib/media";
+import { parseLinks } from "@/lib/links";
 import { type FileToSend, newId, queueExecution, syncOutbox } from "@/lib/outbox";
 import { logframeQuery } from "@/lib/queries";
 
@@ -284,6 +285,7 @@ export function ExecutionForm({
   const [notes, setNotes] = useState("");
   const [status, setStatus] = useState<ExecutionStatus>("completed");
   const [files, setFiles] = useState<FileToSend[]>([]);
+  const [linksText, setLinksText] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -310,6 +312,8 @@ export function ExecutionForm({
     const total = participants.women + participants.men + participants.girls + participants.boys;
     if (participants.with_disability > total) return setError(t("execution.disabilityError"));
     if (endDate && endDate < startDate) return setError(t("execution.datesError"));
+    const { links, invalidLine } = parseLinks(linksText);
+    if (invalidLine) return setError(t("execution.links.invalid", { line: invalidLine }));
     setError("");
     setSaving(true);
     try {
@@ -328,6 +332,7 @@ export function ExecutionForm({
           notes,
           status,
           client_uuid: newId(),
+          ...(links.length ? { links } : {}),
         },
         files,
       );
@@ -415,6 +420,20 @@ export function ExecutionForm({
         <p className="mb-1 text-sm font-medium text-slate-700">{t("execution.evidence")}</p>
         <FilePicker files={files} onChange={setFiles} />
       </div>
+      <label className="block text-sm font-medium text-slate-700">
+        {t("execution.links.formLabel")}
+        <textarea
+          className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-xs font-normal"
+          rows={2}
+          inputMode="url"
+          placeholder={t("execution.links.urlPlaceholder")}
+          value={linksText}
+          onChange={(e) => setLinksText(e.target.value)}
+        />
+        <span className="mt-1 block text-xs font-normal text-slate-500">
+          {t("execution.links.formHelp")}
+        </span>
+      </label>
       {error && (
         <p role="alert" className="text-sm text-red-700">
           {error}

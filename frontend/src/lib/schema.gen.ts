@@ -3227,6 +3227,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/execution-links/{link_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete Link */
+    delete: operations["delete_link_api_v1_orgs__org_id__projects__project_id__execution_links__link_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/executions": {
     parameters: {
       query?: never;
@@ -3333,6 +3350,27 @@ export interface paths {
     put?: never;
     /** Add Execution Expense */
     post: operations["add_execution_expense_api_v1_orgs__org_id__projects__project_id__executions__execution_id__expenses_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/executions/{execution_id}/links": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add Link
+     * @description Ajoute un lien (dossier Google Drive, album photo, vidéo…) vers les sources de
+     *     vérification de l'activité. Trasséo garde l'adresse sans jamais l'ouvrir.
+     */
+    post: operations["add_link_api_v1_orgs__org_id__projects__project_id__executions__execution_id__links_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -7992,6 +8030,16 @@ export interface components {
       id: string;
       /** Latitude */
       latitude: string | null;
+      /**
+       * Link Count
+       * @default 0
+       */
+      link_count: number;
+      /**
+       * Links
+       * @default []
+       */
+      links: components["schemas"]["ExecutionLinkOut"][];
       /** Location */
       location: string;
       /** Longitude */
@@ -8092,6 +8140,8 @@ export interface components {
       end_date?: string | null;
       /** Latitude */
       latitude?: number | string | null;
+      /** Links */
+      links?: components["schemas"]["ExecutionLinkIn"][];
       /**
        * Location
        * @default
@@ -8127,6 +8177,40 @@ export interface components {
        */
       title: string;
     };
+    /**
+     * ExecutionLinkIn
+     * @description Lien vers une source de vérification hébergée ailleurs (http ou https seulement).
+     */
+    ExecutionLinkIn: {
+      /**
+       * Label
+       * @default
+       */
+      label: string;
+      /** Url */
+      url: string;
+    };
+    /** ExecutionLinkOut */
+    ExecutionLinkOut: {
+      /** Added By */
+      added_by: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Kind */
+      kind: string;
+      /** Label */
+      label: string;
+      /** Url */
+      url: string;
+    };
     /** ExecutionOut */
     ExecutionOut: {
       /**
@@ -8152,6 +8236,11 @@ export interface components {
       id: string;
       /** Latitude */
       latitude: string | null;
+      /**
+       * Link Count
+       * @default 0
+       */
+      link_count: number;
       /** Location */
       location: string;
       /** Longitude */
@@ -21307,6 +21396,37 @@ export interface operations {
       };
     };
   };
+  delete_link_api_v1_orgs__org_id__projects__project_id__execution_links__link_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        link_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   list_executions_api_v1_orgs__org_id__projects__project_id__executions_get: {
     parameters: {
       query?: {
@@ -21645,6 +21765,43 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ExecutionExpenseOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  add_link_api_v1_orgs__org_id__projects__project_id__executions__execution_id__links_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        execution_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ExecutionLinkIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExecutionLinkOut"];
         };
       };
       /** @description Validation Error */

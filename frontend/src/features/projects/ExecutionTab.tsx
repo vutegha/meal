@@ -140,6 +140,11 @@ function ExecutionList({ orgId, project }: { orgId: string; project: Project }) 
                     </span>
                     <span className="text-xs text-slate-600">
                       👥 {e.participants_total} · 📎 {e.evidence_count} ·{" "}
+                      {e.link_count > 0 && (
+                        <span title={t("execution.links.count", { count: e.link_count })}>
+                          🔗 {e.link_count} ·{" "}
+                        </span>
+                      )}
                       {formatMoney(e.spent, project.currency, i18n.language)}
                     </span>
                     <ExecutionBadge status={e.status} />

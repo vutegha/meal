@@ -27,6 +27,7 @@ from app.models import (
     CollectionForm,
     Evidence,
     EvidenceKind,
+    ExecutionLink,
     Expense,
     FeedbackEntry,
     FormSubmission,
@@ -609,6 +610,16 @@ async def evidence_markdown(
         .group_by(CollectionForm.title)
         .order_by(CollectionForm.title)
     )
+    links = await links_for(session, executions)
+    if links:
+        if lines:
+            lines.append("")
+        lines.append(tr("**Liens externes vers les sources de vérification :**", lang))
+        for execution in executions:
+            for link in links.get(execution.id, []):
+                # Le rendu PDF/Word ne gère pas les liens Markdown : adresse en clair.
+                label = f"{_one_line(link.label)} – {link.url}" if link.label else link.url
+                lines.append(f"- {_execution_label(execution, nodes)} : {label}")
     data = collected.all()
     if data:
         if lines:
@@ -652,6 +663,27 @@ async def evidence_for(
     for row in rows:
         out[row.execution_id].append(row)
     return out
+
+
+async def links_for(
+    session: AsyncSession, executions: list[ActivityExecution]
+) -> dict[UUID, list[ExecutionLink]]:
+    """Liens externes (Google Drive, Photos…) vers les sources de vérification."""
+    if not executions:
+        return {}
+    rows = await session.scalars(
+        select(ExecutionLink)
+        .where(ExecutionLink.execution_id.in_([e.id for e in executions]))
+        .order_by(ExecutionLink.created_at)
+    )
+    out: dict[UUID, list[ExecutionLink]] = defaultdict(list)
+    for row in rows:
+        out[row.execution_id].append(row)
+    return out
+
+
+def _one_line(text: str) -> str:
+    return " ".join(text.split())
 
 
 def _shareable(evidence: Evidence) -> bool:
@@ -711,6 +743,7 @@ async def evidence_archive(
     executions = await executions_in(session, project, report.period_start, report.period_end)
     nodes = {n.id: n for n in await svc.list_nodes(session, project.id)}
     evidence = await evidence_for(session, executions)
+    links = await links_for(session, executions)
     storage = get_storage()
     manifest = [
         report.title,
@@ -765,6 +798,9 @@ async def evidence_archive(
                 if faces:
                     with_faces += 1
                 manifest.append(tr("Incluse : {name}", lang, name=name))
+            for link in links.get(execution.id, []):
+                label = f"{link.label} : {link.url}" if link.label else link.url
+                manifest.append(tr("Lien externe : {name}", lang, name=f"{folder} – {label}"))
         for task, _, files in await tasks_done_in(
             session, project, report.period_start, report.period_end
         ):
