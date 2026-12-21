@@ -58,6 +58,7 @@ export const fr = {
     home: "Retour à l'accueil",
   },
   common: {
+    newVersion: "Une nouvelle version de Trasséo est en ligne : la page se recharge…",
     email: "Adresse e-mail",
     password: "Mot de passe",
     fullName: "Nom complet",
@@ -1579,6 +1580,7 @@ export const fr = {
     docTitle: "Titre des TdR",
     save: "Enregistrer",
     saveFirst: "Enregistrez d'abord vos modifications",
+    saving: "Enregistrement…",
     submit: "Soumettre pour validation",
     approve: "Approuver",
     return: "Renvoyer pour correction",

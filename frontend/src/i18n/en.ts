@@ -56,6 +56,7 @@ export const en: Messages = {
     home: "Back to home",
   },
   common: {
+    newVersion: "A new version of Trasséo is online: reloading the page…",
     email: "Email address",
     password: "Password",
     fullName: "Full name",
@@ -1550,6 +1551,7 @@ export const en: Messages = {
     docTitle: "ToR title",
     save: "Save",
     saveFirst: "Save your changes first",
+    saving: "Saving…",
     submit: "Submit for approval",
     approve: "Approve",
     return: "Send back for changes",

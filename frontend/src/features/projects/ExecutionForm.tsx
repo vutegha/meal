@@ -258,17 +258,21 @@ const today = () => new Date().toISOString().slice(0, 10);
 export function ExecutionForm({
   orgId,
   projectId,
+  activity,
   onDone,
 }: {
   orgId: string;
   projectId: string;
+  /** Exécution de cette activité seulement : le choix de l'activité est fixé. */
+  activity?: string;
   onDone: (outcome: "sent" | "queued" | null) => void;
 }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const logframe = useQuery(logframeQuery(orgId, projectId));
-  const activities = activitiesOf(logframe.data ?? []);
-  const [activityId, setActivityId] = useState("");
+  const all = activitiesOf(logframe.data ?? []);
+  const activities = activity ? all.filter((a) => a.id === activity) : all;
+  const [activityId, setActivityId] = useState(activity ?? "");
   const [title, setTitle] = useState("");
   const [startDate, setStartDate] = useState(today);
   const [endDate, setEndDate] = useState("");
@@ -353,9 +357,10 @@ export function ExecutionForm({
           label={t("execution.activity")}
           required
           value={activityId}
+          disabled={!!activity}
           onChange={(e) => setActivityId(e.target.value)}
         >
-          <option value="">–</option>
+          {!activity && <option value="">–</option>}
           {activities.map((activity) => (
             <option key={activity.id} value={activity.id}>
               {activity.code} {activity.title}

@@ -22,6 +22,7 @@ import { projectsQuery } from "@/lib/queries";
 import { loadProfile } from "@/lib/session";
 import { isService, type Service } from "@/lib/services";
 import { tokenStore } from "@/lib/tokens";
+import { AppError } from "@/components/AppError";
 
 // Chaque page est un fichier JavaScript à part, chargé quand on l'ouvre : le premier affichage
 // sur un téléphone en 3G ne télécharge que la coque de l'application et la page demandée. Le
@@ -664,6 +665,8 @@ const projectRoute = createRoute({
     tab: ProjectTab;
     tor?: string;
     execution?: string;
+    /** Nouvelle exécution de cette activité (bouton « Saisir une exécution » d'une fiche). */
+    activity?: string;
     periodic?: string;
     form?: string;
     setup?: boolean;
@@ -671,6 +674,7 @@ const projectRoute = createRoute({
     tab: PROJECT_TABS.includes(search.tab as ProjectTab) ? (search.tab as ProjectTab) : "dashboard",
     tor: typeof search.tor === "string" ? search.tor : undefined,
     execution: typeof search.execution === "string" ? search.execution : undefined,
+    activity: typeof search.activity === "string" ? search.activity : undefined,
     periodic: typeof search.periodic === "string" ? search.periodic : undefined,
     form: typeof search.form === "string" ? search.form : undefined,
     // Projet tout juste créé avec ses documents : l'extraction démarre d'elle-même.
@@ -739,7 +743,13 @@ const routeTree = rootRoute.addChildren([
 ]);
 
 export function createAppRouter(queryClient: QueryClient, history?: RouterHistory) {
-  return createRouter({ routeTree, history, context: { queryClient }, defaultPreload: "intent" });
+  return createRouter({
+    routeTree,
+    history,
+    context: { queryClient },
+    defaultPreload: "intent",
+    defaultErrorComponent: AppError,
+  });
 }
 
 declare module "@tanstack/react-router" {

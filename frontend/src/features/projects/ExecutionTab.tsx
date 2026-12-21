@@ -16,7 +16,15 @@ import { ExecutionBadge } from "./ExecutionBadge";
 import { ExecutionDetailView } from "./ExecutionDetail";
 import { ExecutionForm } from "./ExecutionForm";
 
-function ExecutionList({ orgId, project }: { orgId: string; project: Project }) {
+function ExecutionList({
+  orgId,
+  project,
+  activity,
+}: {
+  orgId: string;
+  project: Project;
+  activity?: string;
+}) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const online = useOnline();
@@ -28,7 +36,8 @@ function ExecutionList({ orgId, project }: { orgId: string; project: Project }) 
   const page = executions.data;
   const logframe = useQuery(logframeQuery(orgId, project.id));
   const pending = usePending(project.id);
-  const [adding, setAdding] = useState(false);
+  // Ouverte depuis la fiche d'une activité : le formulaire de cette activité est déjà ouvert.
+  const [adding, setAdding] = useState(!!activity);
   const [notice, setNotice] = useState<"sent" | "queued" | null>(null);
   const [syncing, setSyncing] = useState(false);
   const nodes = new Map(flattenTree(logframe.data ?? []).map((n) => [n.id, n]));
@@ -97,9 +106,11 @@ function ExecutionList({ orgId, project }: { orgId: string; project: Project }) 
             <ExecutionForm
               orgId={orgId}
               projectId={project.id}
+              activity={activity}
               onDone={(outcome) => {
                 setAdding(false);
                 setNotice(outcome);
+                if (activity) void navigate({ to: ".", search: { tab: "execution" } });
               }}
             />
           </div>
@@ -179,10 +190,10 @@ function ExecutionList({ orgId, project }: { orgId: string; project: Project }) 
 }
 
 export function ExecutionTab({ orgId, project }: { orgId: string; project: Project }) {
-  const { execution } = useSearch({ from: "/orgs/$orgId/projects/$projectId" });
+  const { execution, activity } = useSearch({ from: "/orgs/$orgId/projects/$projectId" });
   return execution ? (
     <ExecutionDetailView orgId={orgId} project={project} executionId={execution} />
   ) : (
-    <ExecutionList orgId={orgId} project={project} />
+    <ExecutionList key={activity ?? ""} orgId={orgId} project={project} activity={activity} />
   );
 }

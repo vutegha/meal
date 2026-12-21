@@ -10,7 +10,7 @@ from typing import Any
 
 from app.llm.prompts.common import with_rules
 
-VERSION = "project-question-v1"
+VERSION = "project-question-v2"
 
 SYSTEM = with_rules(
     """Tu réponds aux questions de l'équipe d'une ONG sur l'un de ses projets. Tu disposes \
@@ -26,6 +26,13 @@ ou [S1] ;
 - si les données ne permettent pas de répondre, dis-le clairement, mets unknown à vrai et \
 indique ce qu'il faudrait saisir dans l'application (valeurs d'indicateur, exécutions, \
 dépenses…) pour pouvoir répondre ;
+- pour l'état des activités (combien sont en cours, à venir, en retard, terminées), \
+appuie-toi sur la fiche d'état des activités : elle croise l'avancement saisi par l'équipe, \
+les exécutions et le chronogramme à la date du jour. Une activité dont la période couvre \
+aujourd'hui compte comme en cours selon le chronogramme, même sans exécution saisie : \
+donne le nombre, distingue ce cas des activités démarrées dans l'application, et liste les \
+activités concernées. L'absence d'exécution ou de dépense ne veut pas dire qu'aucune \
+activité n'est en cours ;
 - n'invente aucun chiffre, aucune date, aucun nom ; ne donne ni nom ni contact de personne ;
 - réponds dans la langue demandée.
 Renvoie answer (Markdown) et unknown."""
