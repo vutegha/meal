@@ -56,6 +56,7 @@ export const en: Messages = {
     home: "Back to home",
   },
   common: {
+    newVersion: "A new version of Trasséo is online: reloading the page…",
     email: "Email address",
     password: "Password",
     fullName: "Full name",

@@ -58,6 +58,7 @@ export const fr = {
     home: "Retour à l'accueil",
   },
   common: {
+    newVersion: "Une nouvelle version de Trasséo est en ligne : la page se recharge…",
     email: "Adresse e-mail",
     password: "Mot de passe",
     fullName: "Nom complet",

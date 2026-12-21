@@ -47,3 +47,46 @@ async def test_ask_the_project_cites_figures_and_documents(
     assert r.status_code == 403
     r = await client.post(f"{base}/ask", headers=h, json={"question": "?"})
     assert r.status_code == 422
+
+
+async def test_activities_in_progress_follow_the_schedule(
+    client: AsyncClient, fake_llm: FakeLLM
+) -> None:
+    """« Combien d'activités sont en cours ? » : même sans exécution saisie, une activité dont la
+    période couvre aujourd'hui est en cours selon le chronogramme."""
+    from tests.conftest import register
+    from tests.test_projects import add_node, build_logframe, create_project
+
+    ctx = await register(client, "pm@example.org")
+    base = f"/api/v1/orgs/{ctx['org_id']}/projects/{await create_project(client, ctx)}"
+    nodes = await build_logframe(client, ctx, base)
+    h = ctx["headers"]
+    today = date.today()
+    output = nodes["output"]["id"]
+    late = await add_node(client, ctx, base, "activity", "Distribuer les kits", output, "A1.1.2")
+    started = await add_node(client, ctx, base, "activity", "Étude de base", output, "A1.1.3")
+    for node, start, end in (
+        (nodes["activity"], today - timedelta(days=10), today + timedelta(days=10)),
+        (late, today - timedelta(days=60), today - timedelta(days=30)),
+        (started, today + timedelta(days=30), today + timedelta(days=60)),
+    ):
+        r = await client.patch(
+            f"{base}/logframe/nodes/{node['id']}",
+            headers=h,
+            json={"planned_start": str(start), "planned_end": str(end)},
+        )
+        assert r.status_code == 200, r.text
+    r = await client.patch(
+        f"{base}/activities/{started['id']}/progress", headers=h, json={"status": "in_progress"}
+    )
+    assert r.status_code == 200, r.text
+
+    r = await client.post(
+        f"{base}/ask", headers=h, json={"question": "Combien d'activités sont en cours ?"}
+    )
+    assert r.status_code == 200, r.text
+    sent = fake_llm.calls[-1]["content"][0]["text"]
+    assert '<fiche ref="D6"' in sent
+    assert "en cours selon le chronogramme : 1" in sent
+    assert "en cours : 1" in sent and "en retard : 1" in sent
+    assert "A1.1.1 ; Former 30 AVEC ; en cours selon le chronogramme" in sent

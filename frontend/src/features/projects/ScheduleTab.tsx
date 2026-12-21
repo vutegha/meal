@@ -1147,7 +1147,9 @@ function ActivityPanel({
               />
               <Button
                 variant="ghost"
-                onClick={() => navigate({ to: ".", search: { tab: "execution" } })}
+                onClick={() =>
+                  navigate({ to: ".", search: { tab: "execution", activity: activity.id } })
+                }
               >
                 {t("schedule.recordExecution")}
               </Button>
