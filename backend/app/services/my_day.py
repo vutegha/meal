@@ -31,6 +31,7 @@ from app.models import (
 )
 from app.services import feedback as fb
 from app.services import notifications as notes
+from app.services import occurrences
 
 # Une activité à démarrer apparaît N jours avant son début.
 START_AHEAD_DAYS = 7
@@ -122,7 +123,7 @@ async def _activities(
     for node in nodes:
         project = projects[node.project_id]
         label = _label(node.code, node.title)
-        start, end = node.planned_start, node.planned_end
+        start, end = occurrences.current_or_next(node, today) or (None, None)
         if node.responsible_id == user_id:
             if end and end < today:
                 items.append(
@@ -138,7 +139,7 @@ async def _activities(
                     )
                 )
             elif (
-                node.status == TaskStatus.TODO
+                (node.status == TaskStatus.TODO or occurrences.repeated(node))
                 and start
                 and start <= today + timedelta(days=START_AHEAD_DAYS)
             ):

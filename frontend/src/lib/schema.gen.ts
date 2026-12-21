@@ -3274,6 +3274,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/execution-links/{link_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete Link */
+    delete: operations["delete_link_api_v1_orgs__org_id__projects__project_id__execution_links__link_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/executions": {
     parameters: {
       query?: never;
@@ -3380,6 +3397,27 @@ export interface paths {
     put?: never;
     /** Add Execution Expense */
     post: operations["add_execution_expense_api_v1_orgs__org_id__projects__project_id__executions__execution_id__expenses_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/executions/{execution_id}/links": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add Link
+     * @description Ajoute un lien (dossier Google Drive, album photo, vidéo…) vers les sources de
+     *     vérification de l'activité. Trasséo garde l'adresse sans jamais l'ouvrir.
+     */
+    post: operations["add_link_api_v1_orgs__org_id__projects__project_id__executions__execution_id__links_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -6543,6 +6581,11 @@ export interface components {
        */
       level: "goal" | "outcome" | "output" | "activity" | "sub_activity";
       /**
+       * Month Ranges
+       * @description Activité répétée à des moments séparés (ex. mois 3, puis 10, puis 13) : chaque période séparée, dans l'ordre ; liste vide pour une activité d'un seul tenant
+       */
+      month_ranges?: components["schemas"]["MonthRange"][];
+      /**
        * Parent Ref
        * @description ref du parent ; null pour l'objectif général
        */
@@ -7651,6 +7694,8 @@ export interface components {
       kind: string;
       /** Page Count */
       page_count: number;
+      /** Sha256 */
+      sha256: string;
       /** Size Bytes */
       size_bytes: number;
       status: components["schemas"]["DocumentStatus"];
@@ -8061,6 +8106,16 @@ export interface components {
       id: string;
       /** Latitude */
       latitude: string | null;
+      /**
+       * Link Count
+       * @default 0
+       */
+      link_count: number;
+      /**
+       * Links
+       * @default []
+       */
+      links: components["schemas"]["ExecutionLinkOut"][];
       /** Location */
       location: string;
       /** Longitude */
@@ -8161,6 +8216,8 @@ export interface components {
       end_date?: string | null;
       /** Latitude */
       latitude?: number | string | null;
+      /** Links */
+      links?: components["schemas"]["ExecutionLinkIn"][];
       /**
        * Location
        * @default
@@ -8196,6 +8253,40 @@ export interface components {
        */
       title: string;
     };
+    /**
+     * ExecutionLinkIn
+     * @description Lien vers une source de vérification hébergée ailleurs (http ou https seulement).
+     */
+    ExecutionLinkIn: {
+      /**
+       * Label
+       * @default
+       */
+      label: string;
+      /** Url */
+      url: string;
+    };
+    /** ExecutionLinkOut */
+    ExecutionLinkOut: {
+      /** Added By */
+      added_by: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Kind */
+      kind: string;
+      /** Label */
+      label: string;
+      /** Url */
+      url: string;
+    };
     /** ExecutionOut */
     ExecutionOut: {
       /**
@@ -8221,6 +8312,11 @@ export interface components {
       id: string;
       /** Latitude */
       latitude: string | null;
+      /**
+       * Link Count
+       * @default 0
+       */
+      link_count: number;
       /** Location */
       location: string;
       /** Longitude */
@@ -8295,7 +8391,7 @@ export interface components {
        * Source
        * @enum {string}
        */
-      source: "budget" | "type";
+      source: "budget" | "type" | "default";
       /** Type */
       type: string;
       /** Type Max */
@@ -10865,6 +10961,19 @@ export interface components {
        */
       provider_message_id: string;
     };
+    /** MonthRange */
+    MonthRange: {
+      /**
+       * End Month
+       * @description Dernier mois de la période (inclus)
+       */
+      end_month: number;
+      /**
+       * Start Month
+       * @description Premier mois de la période (1 = premier mois)
+       */
+      start_month: number;
+    };
     /** MyDayOut */
     MyDayOut: {
       /** Items */
@@ -11051,6 +11160,11 @@ export interface components {
       level: components["schemas"]["NodeLevel"];
       /** Parent Id */
       parent_id: string | null;
+      /**
+       * Periods
+       * @default []
+       */
+      periods: components["schemas"]["SchedulePeriod"][];
       /** Planned End */
       planned_end: string | null;
       /** Planned Start */
@@ -11091,6 +11205,11 @@ export interface components {
       level: components["schemas"]["NodeLevel"];
       /** Parent Id */
       parent_id: string | null;
+      /**
+       * Periods
+       * @default []
+       */
+      periods: components["schemas"]["SchedulePeriod"][];
       /** Planned End */
       planned_end: string | null;
       /** Planned Start */
@@ -11116,6 +11235,8 @@ export interface components {
       description?: string | null;
       /** Hours Spent */
       hours_spent?: number | null;
+      /** Periods */
+      periods?: components["schemas"]["SchedulePeriod"][] | null;
       /** Planned End */
       planned_end?: string | null;
       /** Planned Start */
@@ -12091,6 +12212,8 @@ export interface components {
        * Format: uuid
        */
       node_id: string;
+      /** Periods */
+      periods?: components["schemas"]["SchedulePeriod"][] | null;
       /** Planned End */
       planned_end?: string | null;
       /** Planned Start */
@@ -12877,6 +13000,20 @@ export interface components {
       config: components["schemas"]["MapConfig"];
       filters?: components["schemas"]["RenderFilters"];
     };
+    /** Repetition */
+    Repetition: {
+      /** Count */
+      count: number;
+      /** Every Months */
+      every_months: number | null;
+      /** Line */
+      line: string;
+      /**
+       * Source
+       * @enum {string}
+       */
+      source: "title" | "budget";
+    };
     /** ReportOut */
     ReportOut: {
       /** Approved At */
@@ -13010,6 +13147,22 @@ export interface components {
      * @enum {string}
      */
     Role: "admin" | "project_manager" | "meal_officer" | "field_agent" | "finance" | "viewer";
+    /**
+     * SchedulePeriod
+     * @description Une occurrence d'une activité répétée.
+     */
+    SchedulePeriod: {
+      /**
+       * End
+       * Format: date
+       */
+      end: string;
+      /**
+       * Start
+       * Format: date
+       */
+      start: string;
+    };
     /** ScheduleReviewItem */
     ScheduleReviewItem: {
       /** Changed */
@@ -13018,6 +13171,11 @@ export interface components {
       code: string;
       /** Current End */
       current_end: string | null;
+      /**
+       * Current Periods
+       * @default []
+       */
+      current_periods: components["schemas"]["SchedulePeriod"][];
       /** Current Start */
       current_start: string | null;
       expected?: components["schemas"]["ExpectedDuration"] | null;
@@ -13038,8 +13196,14 @@ export interface components {
       parent_title: string;
       /** Proposed End */
       proposed_end: string | null;
+      /**
+       * Proposed Periods
+       * @default []
+       */
+      proposed_periods: components["schemas"]["SchedulePeriod"][];
       /** Proposed Start */
       proposed_start: string | null;
+      repetition?: components["schemas"]["Repetition"] | null;
       /** Title */
       title: string;
     };
@@ -21597,6 +21761,37 @@ export interface operations {
       };
     };
   };
+  delete_link_api_v1_orgs__org_id__projects__project_id__execution_links__link_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        link_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   list_executions_api_v1_orgs__org_id__projects__project_id__executions_get: {
     parameters: {
       query?: {
@@ -21935,6 +22130,43 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ExecutionExpenseOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  add_link_api_v1_orgs__org_id__projects__project_id__executions__execution_id__links_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        execution_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ExecutionLinkIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExecutionLinkOut"];
         };
       };
       /** @description Validation Error */

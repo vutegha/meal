@@ -594,6 +594,8 @@ export interface LogframeNode {
   /** Période au chronogramme (activités et sous-activités), dates AAAA-MM-JJ. */
   planned_start: string | null;
   planned_end: string | null;
+  /** Activité répétée (mars, octobre, puis janvier…) : ses occurrences ; vide sinon. */
+  periods?: { start: string; end: string }[];
   /** Membre qui porte l'activité et reçoit ses rappels. */
   responsible_id?: string | null;
   status?: TaskStatus;
@@ -797,6 +799,7 @@ export const projectsApi = {
         | "assumptions"
         | "planned_start"
         | "planned_end"
+        | "periods"
         | "responsible_id"
         | "status"
         | "actual_end"
@@ -829,7 +832,9 @@ export const projectsApi = {
   applyAutoPlan: (
     orgId: string,
     projectId: string,
-    items: Pick<AutoPlanItem, "node_id" | "planned_start" | "planned_end" | "responsible_id">[],
+    items: (Pick<AutoPlanItem, "node_id" | "planned_start" | "planned_end" | "responsible_id"> & {
+      periods?: SchedulePeriod[] | null;
+    })[],
   ) =>
     request<{ updated: number }>(`${project(orgId, projectId)}/auto-plan`, json("POST", { items })),
   deleteNode: (orgId: string, projectId: string, nodeId: string) =>
@@ -961,6 +966,7 @@ export const projectsApi = {
 export interface SourceDocument {
   id: string;
   filename: string;
+  sha256: string;
   kind: string;
   size_bytes: number;
   status: "uploaded" | "ocr" | "extracted" | "failed";
@@ -1010,6 +1016,8 @@ export interface ProposedNode extends Sourced {
   /** Mois prévus au chronogramme, comptés depuis le début du projet (1 = premier mois). */
   start_month?: number | null;
   end_month?: number | null;
+  /** Activité répétée : une entrée par période séparée. */
+  month_ranges?: { start_month: number; end_month: number }[];
 }
 
 export interface ProposedIndicator extends Sourced {
@@ -1050,10 +1058,19 @@ export interface LogframeProposal {
   currency: string | null;
   project?: ExtractedProject | null;
   documents: string[];
+  // Empreintes des documents lus (absentes des propositions plus anciennes).
+  source_hashes?: string[];
   nodes: ProposedNode[];
   indicators: ProposedIndicator[];
   budget_lines: ProposedBudgetLine[];
   missing_information: string[];
+  // Ce que l'équipe a gardé à l'enregistrement.
+  retained?: {
+    nodes: string[];
+    titles: Record<string, string>;
+    indicators: number[];
+    budget_lines: number[];
+  } | null;
 }
 
 export interface Proposal {
@@ -1201,6 +1218,7 @@ export type MealPlanSection = components["schemas"]["PlanSection"];
 export type MilestoneKind = MealPlanMilestone["kind"];
 export type ScheduleValidation = components["schemas"]["ScheduleValidationOut"];
 export type ScheduleReview = components["schemas"]["ScheduleReviewOut"];
+export type SchedulePeriod = components["schemas"]["SchedulePeriod"];
 export type ScheduleReviewItem = components["schemas"]["ScheduleReviewItem"];
 
 export const mealPlanApi = {
@@ -1391,15 +1409,46 @@ export interface ExecutionInput {
   notes: string;
   status: ExecutionStatus;
   client_uuid: string;
+  /** Liens vers les sources de vérification hébergées ailleurs (Google Drive, Photos…). */
+  links?: ExecutionLinkInput[];
 }
 
-export interface Execution extends Omit<ExecutionInput, "latitude" | "longitude" | "client_uuid"> {
+export const LINK_KINDS = [
+  "google_drive",
+  "google_photos",
+  "onedrive",
+  "dropbox",
+  "youtube",
+  "kobo",
+  "other",
+] as const;
+export type LinkKind = (typeof LINK_KINDS)[number];
+
+export interface ExecutionLinkInput {
+  url: string;
+  label?: string;
+}
+
+export interface ExecutionLink {
+  id: string;
+  url: string;
+  label: string;
+  kind: LinkKind;
+  added_by: string | null;
+  created_at: string;
+}
+
+export interface Execution extends Omit<
+  ExecutionInput,
+  "latitude" | "longitude" | "client_uuid" | "links"
+> {
   id: string;
   latitude: string | null;
   longitude: string | null;
   client_uuid: string | null;
   participants_total: number;
   evidence_count: number;
+  link_count: number;
   spent: string;
   created_at: string;
 }
@@ -1436,6 +1485,7 @@ export interface ExecutionExpense {
 
 export interface ExecutionDetail extends Execution {
   evidence: Evidence[];
+  links: ExecutionLink[];
   expenses: ExecutionExpense[];
   planned: string;
 }
@@ -1613,6 +1663,13 @@ export const executionsApi = {
     },
   ) =>
     request<Evidence>(`${project(orgId, projectId)}/evidence/${evidenceId}`, json("PATCH", body)),
+  addLink: (orgId: string, projectId: string, executionId: string, body: ExecutionLinkInput) =>
+    request<ExecutionLink>(
+      `${project(orgId, projectId)}/executions/${executionId}/links`,
+      json("POST", body),
+    ),
+  removeLink: (orgId: string, projectId: string, linkId: string) =>
+    request<void>(`${project(orgId, projectId)}/execution-links/${linkId}`, { method: "DELETE" }),
   removeEvidence: (orgId: string, projectId: string, evidenceId: string) =>
     request<void>(`${project(orgId, projectId)}/evidence/${evidenceId}`, { method: "DELETE" }),
   evidencePath: (

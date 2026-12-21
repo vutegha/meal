@@ -20,6 +20,11 @@ class ORMModel(BaseModel):
 # structurées garantissent le mieux.
 
 
+class MonthRange(BaseModel):
+    start_month: int = Field(description="Premier mois de la période (1 = premier mois)")
+    end_month: int = Field(description="Dernier mois de la période (inclus)")
+
+
 class ExtractedNode(BaseModel):
     ref: str = Field(description="Identifiant unique dans cette réponse, ex. OS1, R1.2, A1.2.3")
     parent_ref: str | None = Field(description="ref du parent ; null pour l'objectif général")
@@ -33,6 +38,11 @@ class ExtractedNode(BaseModel):
     )
     end_month: int | None = Field(
         description="Activités : dernier mois prévu au chronogramme (inclus), même convention"
+    )
+    month_ranges: list[MonthRange] = Field(
+        default_factory=list,
+        description="Activité répétée à des moments séparés (ex. mois 3, puis 10, puis 13) : "
+        "chaque période séparée, dans l'ordre ; liste vide pour une activité d'un seul tenant",
     )
     source_document: int | None = Field(description="Numéro du document source (1, 2…)")
     source_page: int | None
@@ -114,16 +124,27 @@ class ProposedBudgetLine(ExtractedBudgetLine, Verified):
     pass
 
 
+class RetainedSelection(BaseModel):
+    nodes: list[str] = []
+    titles: dict[str, str] = {}
+    indicators: list[int] = []
+    budget_lines: list[int] = []
+
+
 class LogframeProposal(BaseModel):
     summary: str
     currency: str | None
     # Absente des propositions faites avant le chronogramme.
     project: ExtractedProject | None = None
     documents: list[str] = []
+    # Empreintes (sha256) des documents lus : relancer sur les mêmes documents est refusé.
+    source_hashes: list[str] = []
     nodes: list[ProposedNode]
     indicators: list[ProposedIndicator]
     budget_lines: list[ProposedBudgetLine]
     missing_information: list[str]
+    # Ce que l'équipe a retenu à l'enregistrement : le rapport reste consultable ensuite.
+    retained: RetainedSelection | None = None
 
 
 class ApplyNode(ExtractedNode):
@@ -146,6 +167,7 @@ class ApplyLogframeIn(BaseModel):
 class DocumentOut(ORMModel):
     id: UUID
     filename: str
+    sha256: str
     kind: str
     size_bytes: int
     status: DocumentStatus

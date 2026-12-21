@@ -289,6 +289,9 @@ ERRORS: dict[str, str] = {
     # Projets, cadre logique, budget, indicateurs
     "Un projet porte déjà ce code": "A project already has this code",
     "La date de fin doit suivre la date de début": "The end date must follow the start date",
+    "Les périodes d'une activité répétée ne se chevauchent pas": (
+        "The periods of a repeated activity must not overlap"
+    ),
     "La date de fin précède la date de début": "The end date is before the start date",
     "La fin de la période précède son début": "The end of the period is before its start",
     "Indiquez à la fois le début et la fin de la période": (
@@ -348,6 +351,14 @@ ERRORS: dict[str, str] = {
         "Only the first {limit} scanned pages are read."
     ),
     "Importez d'abord au moins un document lisible": "First import at least one readable document",
+    "Une extraction est déjà en cours pour ce projet": (
+        "An extraction is already running for this project"
+    ),
+    "Ces documents ont déjà été extraits : la proposition est conservée sur la page. "
+    "Importez un nouveau document pour relancer une extraction": (
+        "These documents have already been extracted: the proposal is kept on the page. "
+        "Import a new document to run another extraction"
+    ),
     "Aucun document lisible n'a été importé pour ce projet.": (
         "No readable document has been imported for this project."
     ),
@@ -474,6 +485,16 @@ ERRORS: dict[str, str] = {
     ),
     "Sans consentement des personnes photographiées, les visages restent floutés": (
         "Without the consent of the people photographed, faces stay blurred"
+    ),
+    "Nombre maximal de liens atteint pour cette exécution (50)": (
+        "Maximum number of links reached for this execution (50)"
+    ),
+    "Ce lien est déjà enregistré": "This link is already recorded",
+    "Seul l'auteur ou un responsable peut retirer ce lien": (
+        "Only the author or a manager can remove this link"
+    ),
+    "Adresse web invalide : elle doit commencer par https://": (
+        "Invalid web address: it must start with https://"
     ),
     "Seul l'auteur ou un responsable peut retirer cette pièce": (
         "Only the author or a manager can remove this attachment"
@@ -747,6 +768,9 @@ TEXTS: dict[str, str] = {
     "Évaluation finale": "Final evaluation",
     "Atelier de capitalisation et leçons apprises": "Lessons learned and capitalisation workshop",
     "Vérification de la réalisation : {title}": "Completion check: {title}",
+    "Vérification de la réalisation : {title} (occurrence {number}/{count})": (
+        "Completion check: {title} (occurrence {number}/{count})"
+    ),
     "Rapport mensuel au bailleur": "Monthly report to the donor",
     "Rapport trimestriel au bailleur": "Quarterly report to the donor",
     "Rapport annuel au bailleur": "Annual report to the donor",
@@ -1209,6 +1233,10 @@ TEXTS: dict[str, str] = {
     "Non incluse (photo sans consentement) : {name}": "Not included (photo without consent): {name}",
     "Non incluse (archive trop lourde) : {name}": "Not included (archive too large): {name}",
     "Incluse : {name}": "Included: {name}",
+    "Lien externe : {name}": "External link: {name}",
+    "**Liens externes vers les sources de vérification :**": (
+        "**External links to sources of verification:**"
+    ),
     "Incluse floutée : {name}": "Included, blurred: {name}",
     "Non incluse (visages, réservée aux responsables) : {name}": (
         "Not included (faces, managers only): {name}"

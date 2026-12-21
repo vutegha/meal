@@ -66,6 +66,7 @@ def verify(extraction: LogframeExtraction, documents: list[SourceDocument]) -> L
         currency=extraction.currency,
         project=extraction.project,
         documents=[d.filename for d in documents],
+        source_hashes=sorted(d.sha256 for d in documents),
         nodes=[mark(n, ProposedNode) for n in extraction.nodes],
         indicators=[mark(i, ProposedIndicator) for i in extraction.indicators],
         budget_lines=[mark(b, ProposedBudgetLine) for b in extraction.budget_lines],

@@ -1,9 +1,11 @@
+import re
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
+from urllib.parse import urlsplit
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.models import EvidenceKind, ExecutionStatus
 
@@ -27,6 +29,73 @@ class Participants(BaseModel):
         return self
 
 
+# Services reconnus d'après l'adresse, pour l'icône et le libellé affichés.
+_LINK_HOSTS: tuple[tuple[str, str], ...] = (
+    ("drive.google.com", "google_drive"),
+    ("docs.google.com", "google_drive"),
+    ("photos.google.com", "google_photos"),
+    ("photos.app.goo.gl", "google_photos"),
+    ("onedrive.live.com", "onedrive"),
+    ("1drv.ms", "onedrive"),
+    ("sharepoint.com", "onedrive"),
+    ("dropbox.com", "dropbox"),
+    ("youtube.com", "youtube"),
+    ("youtu.be", "youtube"),
+    ("kobotoolbox.org", "kobo"),
+)
+
+
+_SCHEME = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:(?!\d)")
+
+
+def link_kind(url: str) -> str:
+    host = (urlsplit(url).hostname or "").lower()
+    for domain, kind in _LINK_HOSTS:
+        if host == domain or host.endswith("." + domain):
+            return kind
+    return "other"
+
+
+class ExecutionLinkIn(BaseModel):
+    """Lien vers une source de vérification hébergée ailleurs (http ou https seulement)."""
+
+    url: str = Field(min_length=1, max_length=2000)
+    label: str = Field(default="", max_length=300)
+
+    @field_validator("url")
+    @classmethod
+    def web_address(cls, value: str) -> str:
+        value = value.strip()
+        # « drive.google.com/… » sans protocole : https ajouté. Un autre protocole
+        # (javascript:, file:, mailto:…) est refusé, jamais complété.
+        if not _SCHEME.match(value):
+            value = f"https://{value.removeprefix('//')}"
+        parts = urlsplit(value)
+        if (
+            parts.scheme.lower() not in ("http", "https")
+            or "." not in (parts.hostname or "")
+            or any(c.isspace() for c in value)
+        ):
+            raise ValueError("Adresse web invalide : elle doit commencer par https://")
+        return value
+
+    @field_validator("label")
+    @classmethod
+    def strip_label(cls, value: str) -> str:
+        return value.strip()
+
+
+class ExecutionLinkOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    url: str
+    label: str
+    kind: str
+    added_by: UUID | None
+    created_at: datetime
+
+
 class ExecutionIn(BaseModel):
     activity_id: UUID
     title: str = Field(default="", max_length=300)
@@ -39,6 +108,8 @@ class ExecutionIn(BaseModel):
     notes: str = Field(default="", max_length=20_000)
     status: ExecutionStatus = ExecutionStatus.IN_PROGRESS
     client_uuid: UUID | None = None
+    # Liens vers les sources de vérification gardées ailleurs (Google Drive, Photos…).
+    links: list[ExecutionLinkIn] = Field(default_factory=list, max_length=20)
 
     @model_validator(mode="after")
     def dates_in_order(self) -> "ExecutionIn":
@@ -137,6 +208,7 @@ class ExecutionOut(BaseModel):
     status: ExecutionStatus
     client_uuid: UUID | None
     evidence_count: int
+    link_count: int = 0
     spent: Decimal
     created_at: datetime
 
@@ -165,6 +237,7 @@ class ActivityRuns(BaseModel):
 
 class ExecutionDetail(ExecutionOut):
     evidence: list[EvidenceOut]
+    links: list[ExecutionLinkOut] = []
     expenses: list[ExecutionExpenseOut]
     planned: Decimal
 

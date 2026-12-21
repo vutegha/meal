@@ -42,6 +42,7 @@ from app.models.execution import (
     Attendance,
     Evidence,
     EvidenceKind,
+    ExecutionLink,
     ExecutionStatus,
 )
 from app.models.form import (
@@ -148,6 +149,7 @@ __all__ = [
     "Attendance",
     "Evidence",
     "EvidenceKind",
+    "ExecutionLink",
     "ExecutionStatus",
     "AiCall",
     "AiProposal",

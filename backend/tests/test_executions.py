@@ -400,3 +400,74 @@ async def test_chunked_upload_resumes_after_a_cut(client: AsyncClient) -> None:
     assert played.content == data
     # Le fichier partiel a servi : il n'existe plus.
     assert (await client.get(upload, headers=h)).json() == {"received": 0}
+
+
+async def test_external_links_to_sources_of_verification(client: AsyncClient) -> None:
+    ctx, base, nodes, _ = await setup(client)
+    h = ctx["headers"]
+    r = await client.post(
+        f"{base}/executions",
+        headers=h,
+        json=execution_body(
+            nodes["activity"]["id"],
+            links=[
+                {
+                    "url": "https://drive.google.com/drive/folders/abc123",
+                    "label": "Photos de la formation",
+                }
+            ],
+        ),
+    )
+    assert r.status_code == 201, r.text
+    execution = r.json()
+    assert execution["link_count"] == 1
+    assert execution["links"][0]["kind"] == "google_drive"
+    exe = f"{base}/executions/{execution['id']}"
+
+    # Adresse sans « https:// » complétée ; service reconnu.
+    r = await client.post(
+        f"{exe}/links", headers=h, json={"url": "photos.app.goo.gl/xyz", "label": ""}
+    )
+    assert r.status_code == 201, r.text
+    assert r.json()["url"] == "https://photos.app.goo.gl/xyz"
+    assert r.json()["kind"] == "google_photos"
+    # Pas de javascript:, de fichier local ni de doublon.
+    for bad in ("javascript:alert(1)", "file:///etc/passwd", "ftp://example.org/x", "https://"):
+        r = await client.post(f"{exe}/links", headers=h, json={"url": bad})
+        assert r.status_code == 422, bad
+    r = await client.post(f"{exe}/links", headers=h, json={"url": "https://photos.app.goo.gl/xyz"})
+    assert r.status_code == 409
+
+    # Un agent terrain ajoute son lien et peut le retirer, pas celui d'un autre.
+    await add_member(client, ctx, "terrain@example.org", "field_agent")
+    agent = await login(client, "terrain@example.org")
+    r = await client.post(
+        f"{exe}/links", headers=agent, json={"url": "https://youtu.be/v1", "label": "Vidéo"}
+    )
+    assert r.status_code == 201 and r.json()["kind"] == "youtube"
+    own = r.json()["id"]
+    detail = (await client.get(exe, headers=agent)).json()
+    assert [link["kind"] for link in detail["links"]] == [
+        "google_drive",
+        "google_photos",
+        "youtube",
+    ]
+    first = detail["links"][0]["id"]
+    assert (
+        await client.delete(f"{base}/execution-links/{first}", headers=agent)
+    ).status_code == 403
+    assert (await client.delete(f"{base}/execution-links/{own}", headers=agent)).status_code == 204
+
+    # Lecture seule : un lecteur voit les liens mais n'en ajoute pas.
+    await add_member(client, ctx, "lecteur@example.org", "viewer")
+    viewer = await login(client, "lecteur@example.org")
+    r = await client.post(f"{exe}/links", headers=viewer, json={"url": "https://example.org"})
+    assert r.status_code == 403
+    page = (await client.get(f"{base}/executions", headers=viewer)).json()
+    assert page["items"][0]["link_count"] == 2
+
+    # Le responsable retire n'importe quel lien ; une autre organisation ne voit rien.
+    assert (await client.delete(f"{base}/execution-links/{first}", headers=h)).status_code == 204
+    other = await register(client, "autre@example.org", org="Autre")
+    r = await client.get(exe, headers=other["headers"])
+    assert r.status_code in (403, 404)

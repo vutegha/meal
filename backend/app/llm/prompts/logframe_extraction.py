@@ -8,7 +8,7 @@ from typing import Any
 
 from app.llm.prompts.common import with_rules
 
-VERSION = "logframe-v3"
+VERSION = "logframe-v4"
 
 SYSTEM = with_rules(
     """Tu es chargé·e MEAL (suivi, évaluation, redevabilité et apprentissage) dans une ONG. \
@@ -32,7 +32,11 @@ pour les coûts de support (personnel transversal, bureau, frais administratifs)
 les mois prévus, comptés depuis le début du projet (1 = premier mois du projet, end_month \
 inclus). Lis-les dans le chronogramme ou le plan de travail (tableau de Gantt, « Mois 1 à 3 », \
 « T2 », « Année 1 »…). Un trimestre T2 couvre les mois 4 à 6. Mets null si le document ne \
-situe pas l'activité dans le temps, et null pour les niveaux autres que les activités.
+situe pas l'activité dans le temps, et null pour les niveaux autres que les activités. \
+Une activité qui revient à des moments séparés (par exemple en mars, puis en octobre, puis en \
+janvier de l'année suivante) a une entrée par période dans month_ranges ; start_month et \
+end_month couvrent alors de la première à la dernière. Pour une activité d'un seul tenant, \
+month_ranges est une liste vide.
 - La fiche du projet (project) : bailleur, dates de début et de fin (AAAA-MM-JJ) ou durée en \
 mois, zones d'intervention et groupes cibles, tels que le document les donne.
 

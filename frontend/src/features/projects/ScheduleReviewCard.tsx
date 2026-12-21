@@ -28,6 +28,18 @@ export function ScheduleReviewCard({ orgId, projectId }: { orgId: string; projec
   const chosen = shown.filter(
     (i) => i.changed && i.proposed_start && i.proposed_end && !skipped.has(i.node_id),
   );
+  const currentOf = (i: ScheduleReviewItem) =>
+    i.current_periods?.length
+      ? i.current_periods
+      : i.current_start && i.current_end
+        ? [{ start: i.current_start, end: i.current_end }]
+        : [];
+  const proposedOf = (i: ScheduleReviewItem) =>
+    i.proposed_periods?.length
+      ? i.proposed_periods
+      : i.proposed_start && i.proposed_end
+        ? [{ start: i.proposed_start, end: i.proposed_end }]
+        : [];
   const apply = useMutation({
     mutationFn: () =>
       projectsApi.applyAutoPlan(
@@ -37,6 +49,8 @@ export function ScheduleReviewCard({ orgId, projectId }: { orgId: string; projec
           node_id: i.node_id,
           planned_start: i.proposed_start,
           planned_end: i.proposed_end,
+          // Activité répétée : toutes ses occurrences.
+          periods: i.proposed_periods?.length ? i.proposed_periods : null,
           responsible_id: null,
         })),
       ),
@@ -60,7 +74,7 @@ export function ScheduleReviewCard({ orgId, projectId }: { orgId: string; projec
     const values = [
       data?.project_start,
       data?.project_end,
-      ...shown.flatMap((i) => [i.current_start, i.current_end, i.proposed_start, i.proposed_end]),
+      ...shown.flatMap((i) => [...currentOf(i), ...proposedOf(i)].flatMap((p) => [p.start, p.end])),
     ].filter((v): v is string => !!v);
     if (values.length === 0) return null;
     const times = values.map(day);
@@ -75,10 +89,34 @@ export function ScheduleReviewCard({ orgId, projectId }: { orgId: string; projec
     };
   };
 
+  const periodsText = (periods: { start: string; end: string }[]) =>
+    periods.map((p) => `${format(p.start)} – ${format(p.end)}`).join(" ; ");
+
+  // Activité répétée : combien de fois, d'après quoi.
+  const repetitionText = (item: ScheduleReviewItem) => {
+    const r = item.repetition;
+    if (!r) return null;
+    if (r.source === "budget")
+      return t("schedule.review.repetition.budget", { count: r.count, line: r.line });
+    if (r.every_months)
+      return t("schedule.review.repetition.every", { count: r.count, months: r.every_months });
+    return t("schedule.review.repetition.title", { count: r.count });
+  };
+
   // D'où vient la durée attendue : le budget, ou le type d'activité.
   const basis = (item: ScheduleReviewItem) => {
     const expected = item.expected;
     if (!expected) return null;
+    if (item.repetition || item.current_periods?.length) {
+      if (expected.source === "type")
+        return t("schedule.review.basis.occurrence", {
+          count: expected.days,
+          type: t(`schedule.review.types.${expected.type}`),
+        });
+      if (expected.source === "budget")
+        return t("schedule.review.basis.occurrenceBudget", { count: expected.days });
+      return t("schedule.review.basis.occurrenceDefault", { count: expected.days });
+    }
     if (expected.source === "budget")
       return t("schedule.review.basis.budget", { count: expected.days, line: expected.line });
     const type = t(`schedule.review.types.${expected.type}`);
@@ -98,8 +136,10 @@ export function ScheduleReviewCard({ orgId, projectId }: { orgId: string; projec
 
   const row = (item: ScheduleReviewItem) => {
     const kept = !skipped.has(item.node_id);
-    const current = bar(item.current_start, item.current_end);
-    const proposed = item.changed ? bar(item.proposed_start, item.proposed_end) : null;
+    const current = currentOf(item).map((p) => bar(p.start, p.end));
+    const proposed = item.changed ? proposedOf(item).map((p) => bar(p.start, p.end)) : [];
+    const currentPeriods = currentOf(item);
+    const proposedPeriods = proposedOf(item);
     return (
       <li
         key={item.node_id}
@@ -142,30 +182,47 @@ export function ScheduleReviewCard({ orgId, projectId }: { orgId: string; projec
         <div className="text-slate-700">
           <p className="text-xs text-slate-500">{t("schedule.review.current")}</p>
           <p>
-            {format(item.current_start)} – {format(item.current_end)}
+            {currentPeriods.length > 1 && (
+              <span className="font-medium">
+                {t("schedule.review.occurrences", { count: currentPeriods.length })} :{" "}
+              </span>
+            )}
+            {currentPeriods.length
+              ? periodsText(currentPeriods)
+              : `${format(item.current_start)} – ${format(item.current_end)}`}
           </p>
           <p className="mt-1 text-xs text-slate-500">{t("schedule.review.proposed")}</p>
           <p className={cn(item.changed && "font-medium text-brand-800")}>
-            {item.changed
-              ? `${format(item.proposed_start)} – ${format(item.proposed_end)}`
-              : t("schedule.review.unchanged")}
+            {item.changed && proposedPeriods.length > 1 && (
+              <>{t("schedule.review.occurrences", { count: proposedPeriods.length })} : </>
+            )}
+            {item.changed ? periodsText(proposedPeriods) : t("schedule.review.unchanged")}
           </p>
+          {item.repetition && <p className="mt-1 text-xs text-slate-500">{repetitionText(item)}</p>}
           {item.expected && <p className="mt-1 text-xs text-slate-500">{basis(item)}</p>}
         </div>
         <div className="relative hidden h-10 rounded-md bg-slate-50 ring-1 ring-slate-100 lg:block">
-          {current && (
-            <span
-              className="absolute top-1.5 h-2.5 rounded-sm bg-slate-300"
-              style={current}
-              title={t("schedule.review.current")}
-            />
+          {current.map(
+            (style, index) =>
+              style && (
+                <span
+                  key={`c${index}`}
+                  className="absolute top-1.5 h-2.5 rounded-sm bg-slate-300"
+                  style={style}
+                  title={t("schedule.review.current")}
+                />
+              ),
           )}
-          {proposed && (
-            <span
-              className="absolute bottom-1.5 h-2.5 rounded-sm bg-brand-600"
-              style={proposed}
-              title={t("schedule.review.proposed")}
-            />
+          {proposed.map(
+            (style, index) =>
+              style && (
+                <span
+                  key={`p${index}`}
+                  className="absolute bottom-1.5 h-2.5 rounded-sm bg-brand-600"
+                  style={style}
+                  title={t("schedule.review.proposed")}
+                />
+              ),
           )}
         </div>
       </li>

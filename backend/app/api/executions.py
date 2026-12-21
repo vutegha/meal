@@ -46,6 +46,7 @@ from app.models import (
     BudgetLine,
     Evidence,
     EvidenceKind,
+    ExecutionLink,
     ExecutionStatus,
     Expense,
     LogframeNode,
@@ -68,11 +69,14 @@ from app.schemas.execution import (
     ExecutionExpenseIn,
     ExecutionExpenseOut,
     ExecutionIn,
+    ExecutionLinkIn,
+    ExecutionLinkOut,
     ExecutionOut,
     ExecutionPage,
     ExecutionUpdate,
     Participants,
     UploadProgress,
+    link_kind,
 )
 from app.services import audit, uploads
 from app.services import projects as svc
@@ -119,20 +123,23 @@ async def _spent(session: SessionDep, execution_ids: list[UUID]) -> dict[UUID, D
     return {execution_id: total for execution_id, total in rows if execution_id}
 
 
+_COUNTED = {"participants", "participants_total", "evidence_count", "link_count", "spent"}
+
+
 def execution_out(
-    execution: ActivityExecution, spent: Decimal | None, evidence_count: int | None = None
+    execution: ActivityExecution,
+    spent: Decimal | None,
+    evidence_count: int | None = None,
+    link_count: int | None = None,
 ) -> ExecutionOut:
     participants = Participants.model_validate(execution.participants)
     return ExecutionOut.model_validate(
         {
-            **{
-                k: getattr(execution, k)
-                for k in ExecutionOut.model_fields
-                if k not in ("participants", "participants_total", "evidence_count", "spent")
-            },
+            **{k: getattr(execution, k) for k in ExecutionOut.model_fields if k not in _COUNTED},
             "participants": participants,
             "participants_total": participants.total,
             "evidence_count": len(execution.evidence) if evidence_count is None else evidence_count,
+            "link_count": len(execution.links) if link_count is None else link_count,
             "spent": spent or Decimal(0),
         }
     )
@@ -144,7 +151,7 @@ async def _get_execution(
     execution = await session.scalar(
         select(ActivityExecution)
         .where(ActivityExecution.id == execution_id, ActivityExecution.project_id == project.id)
-        .options(selectinload(ActivityExecution.evidence))
+        .options(selectinload(ActivityExecution.evidence), selectinload(ActivityExecution.links))
         .execution_options(populate_existing=True)
     )
     if execution is None:
@@ -179,6 +186,7 @@ async def _detail(session: SessionDep, execution: ActivityExecution) -> Executio
     return ExecutionDetail(
         **base.model_dump(),
         evidence=[evidence_out(e) for e in execution.evidence],
+        links=[ExecutionLinkOut.model_validate(link) for link in execution.links],
         expenses=[ExecutionExpenseOut.model_validate(e) for e in expenses],
         planned=sum((line.planned for line in lines), Decimal(0)),
     )
@@ -217,18 +225,24 @@ async def list_executions(
         .correlate(ActivityExecution)
         .scalar_subquery()
     )
+    link_count = (
+        select(func.count(ExecutionLink.id))
+        .where(ExecutionLink.execution_id == ActivityExecution.id)
+        .correlate(ActivityExecution)
+        .scalar_subquery()
+    )
     rows = (
         await session.execute(
-            select(ActivityExecution, evidence_count)
+            select(ActivityExecution, evidence_count, link_count)
             .where(*where)
             .order_by(ActivityExecution.start_date.desc(), ActivityExecution.created_at.desc())
             .limit(limit)
             .offset(offset)
         )
     ).all()
-    spent = await _spent(session, [e.id for e, _ in rows])
+    spent = await _spent(session, [e.id for e, _, _ in rows])
     return ExecutionPage(
-        items=[execution_out(e, spent.get(e.id), count) for e, count in rows],
+        items=[execution_out(e, spent.get(e.id), count, links) for e, count, links in rows],
         total=total or 0,
         limit=limit,
         offset=offset,
@@ -325,10 +339,12 @@ async def create_execution(
         organization_id=org_id,
         project_id=project.id,
         created_by=member.user_id,
-        **body.model_dump(exclude={"participants"}),
+        **body.model_dump(exclude={"participants", "links"}),
         participants=body.participants.model_dump(),
     )
     session.add(execution)
+    for link in body.links:
+        session.add(_new_link(execution, link, member))
     # Une exécution saisie montre que l'activité a commencé.
     if activity.status == TaskStatus.TODO:
         activity.status = TaskStatus.IN_PROGRESS
@@ -476,6 +492,97 @@ async def delete_execution(
     storage = get_storage()
     for key in keys:
         await storage.delete(key)
+
+
+# --- Liens externes (sources de vérification hébergées ailleurs) -------------------
+
+
+def _new_link(
+    execution: ActivityExecution, body: ExecutionLinkIn, member: Membership
+) -> ExecutionLink:
+    return ExecutionLink(
+        organization_id=execution.organization_id,
+        project_id=execution.project_id,
+        execution=execution,
+        url=body.url,
+        label=body.label,
+        kind=link_kind(body.url),
+        added_by=member.user_id,
+    )
+
+
+MAX_LINKS = 50  # message d'erreur ci-dessous à garder en phase
+
+
+@router.post(
+    "/executions/{execution_id}/links",
+    response_model=ExecutionLinkOut,
+    status_code=status.HTTP_201_CREATED,
+)
+async def add_link(
+    org_id: UUID,
+    project_id: UUID,
+    execution_id: UUID,
+    body: ExecutionLinkIn,
+    member: Collector,
+    session: SessionDep,
+) -> ExecutionLinkOut:
+    """Ajoute un lien (dossier Google Drive, album photo, vidéo…) vers les sources de
+    vérification de l'activité. Trasséo garde l'adresse sans jamais l'ouvrir."""
+    project = await svc.get_project(session, org_id, project_id)
+    execution = await _get_execution(session, project, execution_id)
+    if len(execution.links) >= MAX_LINKS:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, "Nombre maximal de liens atteint pour cette exécution (50)"
+        )
+    if any(link.url == body.url for link in execution.links):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Ce lien est déjà enregistré")
+    link = _new_link(execution, body, member)
+    session.add(link)
+    await session.flush()
+    _log(
+        session,
+        member,
+        "execution.link_added",
+        "activity_execution",
+        execution.id,
+        {"kind": link.kind, "label": link.label},
+    )
+    await session.commit()
+    await session.refresh(link)
+    return ExecutionLinkOut.model_validate(link)
+
+
+@router.delete("/execution-links/{link_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_link(
+    org_id: UUID, project_id: UUID, link_id: UUID, member: Collector, session: SessionDep
+) -> None:
+    project = await svc.get_project(session, org_id, project_id)
+    link = await session.scalar(
+        select(ExecutionLink).where(
+            ExecutionLink.id == link_id, ExecutionLink.project_id == project.id
+        )
+    )
+    if link is None:
+        raise svc.not_found("Lien")
+    # Comme pour les pièces : l'auteur du lien ou un responsable du projet.
+    if link.added_by != member.user_id and member.role not in (
+        Role.ADMIN,
+        Role.PROJECT_MANAGER,
+    ):
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, "Seul l'auteur ou un responsable peut retirer ce lien"
+        )
+    _log(
+        session,
+        member,
+        "execution.link_removed",
+        "activity_execution",
+        link.execution_id,
+        {"kind": link.kind, "label": link.label},
+    )
+    await session.delete(link)
+    await session.commit()
 
 
 # --- Preuves ---------------------------------------------------------------------

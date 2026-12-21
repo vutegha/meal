@@ -80,6 +80,11 @@ class ActivityExecution(IdMixin, TimestampMixin, Base):
     evidence: Mapped[list["Evidence"]] = relationship(
         back_populates="execution", cascade="all, delete-orphan", order_by="Evidence.created_at"
     )
+    links: Mapped[list["ExecutionLink"]] = relationship(
+        back_populates="execution",
+        cascade="all, delete-orphan",
+        order_by="ExecutionLink.created_at",
+    )
 
 
 class Evidence(IdMixin, TimestampMixin, Base):
@@ -124,6 +129,34 @@ class Evidence(IdMixin, TimestampMixin, Base):
     extra: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
 
     execution: Mapped[ActivityExecution] = relationship(back_populates="evidence")
+
+
+class ExecutionLink(IdMixin, TimestampMixin, Base):
+    """Lien vers une source de vérification gardée hors de Trasséo : dossier Google Drive,
+    album Google Photos, OneDrive, Dropbox, vidéo en ligne… Trasséo n'ouvre jamais le lien
+    lui-même : il le garde et l'affiche, l'accès reste réglé par le service qui l'héberge."""
+
+    __tablename__ = "execution_links"
+
+    organization_id: Mapped[UUID] = mapped_column(
+        ForeignKey("organizations.id", ondelete="CASCADE"), index=True
+    )
+    project_id: Mapped[UUID] = mapped_column(
+        ForeignKey("projects.id", ondelete="CASCADE"), index=True
+    )
+    execution_id: Mapped[UUID] = mapped_column(
+        ForeignKey("activity_executions.id", ondelete="CASCADE"), index=True
+    )
+    url: Mapped[str] = mapped_column(String(2000))
+    label: Mapped[str] = mapped_column(String(300), default="")
+    # Service reconnu d'après l'adresse : google_drive, google_photos, onedrive, dropbox,
+    # youtube, kobo, other.
+    kind: Mapped[str] = mapped_column(String(20), default="other")
+    added_by: Mapped[UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+
+    execution: Mapped[ActivityExecution] = relationship(back_populates="links")
 
 
 class Attendance(IdMixin, TimestampMixin, Base):
