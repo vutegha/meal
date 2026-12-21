@@ -145,7 +145,7 @@ export function PricingPage() {
         <section className="px-4 pt-16">
           <SectionTitle title={t("site.pricing.addonsTitle")} />
           <p className="mx-auto mt-3 max-w-2xl text-center text-slate-600">
-            {t("site.pricing.addonsIntro")}
+            {t(free ? "site.pricing.free.addonsIntro" : "site.pricing.addonsIntro")}
           </p>
           <div className="mx-auto mt-8 grid max-w-3xl gap-4">
             {catalog.addons.map((addon) => (

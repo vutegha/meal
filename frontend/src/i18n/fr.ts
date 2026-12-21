@@ -3032,11 +3032,11 @@ export const fr = {
       proposals: "Propositions de Trasséo",
     },
   },
-  free: {
-    badge: "Gratuit",
-    text: "Lancement : Trasséo est gratuit. Toutes les fonctionnalités et l'option Rédaction ProDoc sont ouvertes pour cet espace, sans paiement.",
-  },
   billing: {
+    free: {
+      badge: "Gratuit",
+      text: "Lancement : Trasséo est gratuit. Toutes les fonctionnalités et l'option Rédaction ProDoc sont ouvertes pour cet espace, sans paiement.",
+    },
     currentPlanButton: "Votre formule actuelle",
     renewEarly: "Prolonger d'avance ({{amount}})",
     renewEarlyHint: "Cette formule est déjà active : ce paiement prolonge la période en cours.",

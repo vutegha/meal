@@ -2990,11 +2990,11 @@ export const en: Messages = {
       proposals: "Trasséo proposals",
     },
   },
-  free: {
-    badge: "Free",
-    text: "Launch: Trasséo is free. Every feature and the ProDoc Drafting add-on are open for this space, with no payment.",
-  },
   billing: {
+    free: {
+      badge: "Free",
+      text: "Launch: Trasséo is free. Every feature and the ProDoc Drafting add-on are open for this space, with no payment.",
+    },
     currentPlanButton: "Your current plan",
     renewEarly: "Extend in advance ({{amount}})",
     renewEarlyHint: "This plan is already active: this payment extends the current period.",
