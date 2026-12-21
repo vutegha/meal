@@ -50,6 +50,9 @@ test("du document de projet au rapport narratif validé", async ({ page }) => {
   await expect(page.getByText("Fiche du projet")).toBeVisible();
   await page.getByRole("button", { name: /Enregistrer les \d+ éléments retenus/ }).click();
   await expect(page.getByText("Proposition enregistrée")).toBeVisible();
+  // Crédits Trasséo : les mêmes documents ne sont pas extraits deux fois ; le rapport reste.
+  await expect(page.getByText(/Rapport d'extraction enregistré le/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "✨ Extraire le cadre logique" })).toBeDisabled();
   // Dates du projet complétées depuis le document
   await expect(page.getByText(/janv\. 2026/).first()).toBeVisible();
 

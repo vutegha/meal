@@ -966,6 +966,7 @@ export const projectsApi = {
 export interface SourceDocument {
   id: string;
   filename: string;
+  sha256: string;
   kind: string;
   size_bytes: number;
   status: "uploaded" | "ocr" | "extracted" | "failed";
@@ -1057,10 +1058,19 @@ export interface LogframeProposal {
   currency: string | null;
   project?: ExtractedProject | null;
   documents: string[];
+  // Empreintes des documents lus (absentes des propositions plus anciennes).
+  source_hashes?: string[];
   nodes: ProposedNode[];
   indicators: ProposedIndicator[];
   budget_lines: ProposedBudgetLine[];
   missing_information: string[];
+  // Ce que l'équipe a gardé à l'enregistrement.
+  retained?: {
+    nodes: string[];
+    titles: Record<string, string>;
+    indicators: number[];
+    budget_lines: number[];
+  } | null;
 }
 
 export interface Proposal {
