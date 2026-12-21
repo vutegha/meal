@@ -1232,7 +1232,7 @@ export const fr = {
     validate: {
       title: "Valider le chronogramme",
       intro:
-        "Une fois les activités placées, validez le chronogramme : Trasséo vous propose alors un plan de suivi-évaluation aligné sur ces dates.",
+        "Une fois les dates vérifiées (au besoin avec « Évaluer le chronogramme »), validez le chronogramme : Trasséo vous propose alors un plan de suivi-évaluation aligné sur ces dates.",
       action: "Valider le chronogramme",
       done: "Chronogramme validé le {{date}}",
       doneBy: "Chronogramme validé le {{date}} par {{name}}",
@@ -1321,6 +1321,35 @@ export const fr = {
       autoAssign: "Attribution automatique",
       autoAssignHint:
         "Trasséo désigne seul un responsable, 14 jours avant le début, aux activités qui n'en ont pas, en répartissant la charge dans l'équipe. La personne est prévenue (WhatsApp, SMS ou e-mail).",
+    },
+    review: {
+      title: "Évaluer le chronogramme avec Trasséo",
+      intro:
+        "Les dates extraites d'un document de projet peuvent être fausses. Trasséo évalue le chronogramme et vous propose un chronogramme réaliste, à retenir ligne à ligne avant de le valider.",
+      open: "Évaluer le chronogramme",
+      rules:
+        "Logique de Gantt : dans chaque résultat, les activités s'enchaînent dans l'ordre du cadre logique, chacune démarrant à la fin de la précédente ; les résultats avancent en parallèle. Les durées plausibles sont gardées, le dernier mois du projet reste à l'évaluation finale et à la clôture, les sous-activités tiennent dans leur activité. Une activité commencée ou terminée n'est jamais déplacée. Aucun crédit utilisé.",
+      noDates: "Indiquez le début et la durée du projet : Trasséo pourra alors proposer des dates.",
+      allGood: "Le chronogramme est cohérent : rien à corriger.",
+      summary_one: "{{count}} activité à revoir. Trasséo vous propose les dates suivantes :",
+      summary_other: "{{count}} activités à revoir. Trasséo vous propose les dates suivantes :",
+      window: "Période de travail : du {{start}} au {{end}}.",
+      current: "Dates actuelles",
+      proposed: "Proposition de Trasséo",
+      unchanged: "Inchangées",
+      fixed: "Commencée : non déplacée",
+      apply_one: "Appliquer {{count}} proposition",
+      apply_other: "Appliquer {{count}} propositions",
+      applied_one: "{{count}} activité replanifiée.",
+      applied_other: "{{count}} activités replanifiées.",
+      issues: {
+        missing: "Sans dates",
+        outside_project: "Hors de la période du projet",
+        whole_project: "Toute la durée du projet",
+        outside_parent: "Hors de son activité",
+        order: "Avant l'activité précédente",
+        too_short: "Durée impossible",
+      },
     },
     autoPlan: {
       title: "Planifier et attribuer avec Trasséo",

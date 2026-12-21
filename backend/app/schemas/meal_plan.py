@@ -132,3 +132,35 @@ class MealPlanDraft(BaseModel):
     missing_information: list[str] = Field(
         description="Informations nécessaires au plan mais absentes des sources"
     )
+
+
+# --- Évaluation du chronogramme ------------------------------------------------------
+
+
+class ScheduleReviewItem(BaseModel):
+    node_id: UUID
+    code: str
+    title: str
+    level: str
+    parent_code: str
+    parent_title: str
+    current_start: date | None
+    current_end: date | None
+    proposed_start: date | None
+    proposed_end: date | None
+    # Problèmes repérés : missing, outside_project, whole_project, outside_parent, order,
+    # too_short.
+    issues: list[str]
+    changed: bool
+    # Activité commencée ou terminée : jamais déplacée.
+    fixed: bool
+
+
+class ScheduleReviewOut(BaseModel):
+    items: list[ScheduleReviewItem]
+    # Sans début ni fin du projet, Trasséo signale les problèmes sans proposer de dates.
+    can_propose: bool
+    window_start: date | None
+    window_end: date | None
+    project_start: date | None
+    project_end: date | None

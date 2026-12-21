@@ -4695,6 +4695,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/schedule/review": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Review Schedule
+     * @description Trasséo évalue le chronogramme et propose des dates réalistes (rien n'est enregistré :
+     *     les dates retenues s'appliquent par POST …/auto-plan).
+     */
+    get: operations["review_schedule_api_v1_orgs__org_id__projects__project_id__schedule_review_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/schedule/validate": {
     parameters: {
       query?: never;
@@ -12802,6 +12823,53 @@ export interface components {
      * @enum {string}
      */
     Role: "admin" | "project_manager" | "meal_officer" | "field_agent" | "finance" | "viewer";
+    /** ScheduleReviewItem */
+    ScheduleReviewItem: {
+      /** Changed */
+      changed: boolean;
+      /** Code */
+      code: string;
+      /** Current End */
+      current_end: string | null;
+      /** Current Start */
+      current_start: string | null;
+      /** Fixed */
+      fixed: boolean;
+      /** Issues */
+      issues: string[];
+      /** Level */
+      level: string;
+      /**
+       * Node Id
+       * Format: uuid
+       */
+      node_id: string;
+      /** Parent Code */
+      parent_code: string;
+      /** Parent Title */
+      parent_title: string;
+      /** Proposed End */
+      proposed_end: string | null;
+      /** Proposed Start */
+      proposed_start: string | null;
+      /** Title */
+      title: string;
+    };
+    /** ScheduleReviewOut */
+    ScheduleReviewOut: {
+      /** Can Propose */
+      can_propose: boolean;
+      /** Items */
+      items: components["schemas"]["ScheduleReviewItem"][];
+      /** Project End */
+      project_end: string | null;
+      /** Project Start */
+      project_start: string | null;
+      /** Window End */
+      window_end: string | null;
+      /** Window Start */
+      window_start: string | null;
+    };
     /** ScheduleValidationOut */
     ScheduleValidationOut: {
       /** Plan Id */
@@ -24903,6 +24971,38 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ReportOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  review_schedule_api_v1_orgs__org_id__projects__project_id__schedule_review_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ScheduleReviewOut"];
         };
       };
       /** @description Validation Error */

@@ -18438,6 +18438,188 @@
         "title": "Role",
         "type": "string"
       },
+      "ScheduleReviewItem": {
+        "properties": {
+          "changed": {
+            "title": "Changed",
+            "type": "boolean"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "current_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current End"
+          },
+          "current_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Start"
+          },
+          "fixed": {
+            "title": "Fixed",
+            "type": "boolean"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "node_id": {
+            "format": "uuid",
+            "title": "Node Id",
+            "type": "string"
+          },
+          "parent_code": {
+            "title": "Parent Code",
+            "type": "string"
+          },
+          "parent_title": {
+            "title": "Parent Title",
+            "type": "string"
+          },
+          "proposed_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposed End"
+          },
+          "proposed_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposed Start"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "node_id",
+          "code",
+          "title",
+          "level",
+          "parent_code",
+          "parent_title",
+          "current_start",
+          "current_end",
+          "proposed_start",
+          "proposed_end",
+          "issues",
+          "changed",
+          "fixed"
+        ],
+        "title": "ScheduleReviewItem",
+        "type": "object"
+      },
+      "ScheduleReviewOut": {
+        "properties": {
+          "can_propose": {
+            "title": "Can Propose",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ScheduleReviewItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "project_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project End"
+          },
+          "project_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Start"
+          },
+          "window_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window End"
+          },
+          "window_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window Start"
+          }
+        },
+        "required": [
+          "items",
+          "can_propose",
+          "window_start",
+          "window_end",
+          "project_start",
+          "project_end"
+        ],
+        "title": "ScheduleReviewOut",
+        "type": "object"
+      },
       "ScheduleValidationOut": {
         "properties": {
           "plan_id": {
@@ -41863,6 +42045,65 @@
         "summary": "Transition Report",
         "tags": [
           "rapports"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/schedule/review": {
+      "get": {
+        "description": "Trasséo évalue le chronogramme et propose des dates réalistes (rien n'est enregistré :\nles dates retenues s'appliquent par POST …/auto-plan).",
+        "operationId": "review_schedule_api_v1_orgs__org_id__projects__project_id__schedule_review_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Review Schedule",
+        "tags": [
+          "Plan de suivi-évaluation"
         ]
       }
     },
