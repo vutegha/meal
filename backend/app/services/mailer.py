@@ -150,10 +150,14 @@ def send_now(message: EmailMessage, server: Server | None = None) -> None:
 
 
 def _from(server: Server, profile: Profile | None) -> str:
+    """Expéditeur affiché : le nom choisi par l'espace, sinon celui de SMTP_FROM, sinon
+    « Trasséo » (jamais la seule partie locale de l'adresse, « info », que les messageries
+    affichent quand aucun nom n'est donné)."""
     name, address = parseaddr(server.sender)
     if profile and profile.sender_name:
         name = profile.sender_name
-    return formataddr((name, address)) if name else address
+    name = name or get_settings().app_name
+    return formataddr((name, address)) if address else name
 
 
 def build(
