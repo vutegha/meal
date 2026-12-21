@@ -67,6 +67,7 @@ from app.services import (
     billing,
     form_indicator,
     itt,
+    occurrences,
     planning_mail,
     scoping,
 )
@@ -384,14 +385,22 @@ async def update_node(
     project = await svc.get_project(session, org_id, project_id)
     node = await svc.get_node(session, project, node_id)
     changes = body.model_dump(exclude_unset=True, exclude_none=True)
+    changes.pop("periods", None)
     # Les dates du chronogramme peuvent être effacées (null) ; elles vont toujours par paire.
     schedule = body.model_dump(include={"planned_start", "planned_end"}, exclude_unset=True)
+    if body.periods is not None:
+        # Activité répétée : ses périodes remplacent la période unique.
+        _schedulable(node.level)
+        periods = _normalized([(p.start, p.end) for p in body.periods])
+        occurrences.set_periods(node, periods)
+        changes.update(
+            periods=node.periods, planned_start=node.planned_start, planned_end=node.planned_end
+        )
+        schedule = {}
     if schedule:
-        if node.level not in svc.ACTIVITY_LEVELS:
-            raise HTTPException(
-                status.HTTP_422_UNPROCESSABLE_CONTENT,
-                "Seules les activités se placent au chronogramme",
-            )
+        # Une seule période : l'activité cesse d'être répétée.
+        changes["periods"] = None
+        _schedulable(node.level)
         start = schedule.get("planned_start", node.planned_start)
         end = schedule.get("planned_end", node.planned_end)
         if (start is None) != (end is None):
@@ -440,6 +449,21 @@ async def update_node(
     return node
 
 
+def _schedulable(level: NodeLevel) -> None:
+    if level not in svc.ACTIVITY_LEVELS:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "Seules les activités se placent au chronogramme",
+        )
+
+
+def _normalized(periods: list[tuple[date, date]]) -> list[tuple[date, date]]:
+    try:
+        return occurrences.normalize(periods)
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc)) from exc
+
+
 def _plain(value: Any) -> Any:
     if isinstance(value, date):
         return value.isoformat()
@@ -447,6 +471,8 @@ def _plain(value: Any) -> Any:
         return str(value)
     if isinstance(value, Decimal):
         return float(value)
+    if isinstance(value, list):
+        return [_plain(v) for v in value]
     return value
 
 
@@ -629,8 +655,14 @@ async def apply_auto_plan(
                 "Indiquez à la fois le début et la fin, la fin après le début",
             )
         changed = False
-        if start and end and (start, end) != (node.planned_start, node.planned_end):
+        if choice.periods is not None:
+            periods = _normalized([(p.start, p.end) for p in choice.periods])
+            if periods and periods != occurrences.occurrences(node):
+                occurrences.set_periods(node, periods)
+                changed = True
+        elif start and end and (start, end) != (node.planned_start, node.planned_end):
             node.planned_start, node.planned_end = start, end
+            node.periods = None
             changed = True
         owner = choice.responsible_id
         if owner is not None and owner != node.responsible_id:

@@ -6474,6 +6474,11 @@ export interface components {
        */
       level: "goal" | "outcome" | "output" | "activity" | "sub_activity";
       /**
+       * Month Ranges
+       * @description Activité répétée à des moments séparés (ex. mois 3, puis 10, puis 13) : chaque période séparée, dans l'ordre ; liste vide pour une activité d'un seul tenant
+       */
+      month_ranges?: components["schemas"]["MonthRange"][];
+      /**
        * Parent Ref
        * @description ref du parent ; null pour l'objectif général
        */
@@ -8226,7 +8231,7 @@ export interface components {
        * Source
        * @enum {string}
        */
-      source: "budget" | "type";
+      source: "budget" | "type" | "default";
       /** Type */
       type: string;
       /** Type Max */
@@ -10796,6 +10801,19 @@ export interface components {
        */
       provider_message_id: string;
     };
+    /** MonthRange */
+    MonthRange: {
+      /**
+       * End Month
+       * @description Dernier mois de la période (inclus)
+       */
+      end_month: number;
+      /**
+       * Start Month
+       * @description Premier mois de la période (1 = premier mois)
+       */
+      start_month: number;
+    };
     /** MyDayOut */
     MyDayOut: {
       /** Items */
@@ -10905,6 +10923,11 @@ export interface components {
       level: components["schemas"]["NodeLevel"];
       /** Parent Id */
       parent_id: string | null;
+      /**
+       * Periods
+       * @default []
+       */
+      periods: components["schemas"]["SchedulePeriod"][];
       /** Planned End */
       planned_end: string | null;
       /** Planned Start */
@@ -10945,6 +10968,11 @@ export interface components {
       level: components["schemas"]["NodeLevel"];
       /** Parent Id */
       parent_id: string | null;
+      /**
+       * Periods
+       * @default []
+       */
+      periods: components["schemas"]["SchedulePeriod"][];
       /** Planned End */
       planned_end: string | null;
       /** Planned Start */
@@ -10970,6 +10998,8 @@ export interface components {
       description?: string | null;
       /** Hours Spent */
       hours_spent?: number | null;
+      /** Periods */
+      periods?: components["schemas"]["SchedulePeriod"][] | null;
       /** Planned End */
       planned_end?: string | null;
       /** Planned Start */
@@ -11945,6 +11975,8 @@ export interface components {
        * Format: uuid
        */
       node_id: string;
+      /** Periods */
+      periods?: components["schemas"]["SchedulePeriod"][] | null;
       /** Planned End */
       planned_end?: string | null;
       /** Planned Start */
@@ -12714,6 +12746,20 @@ export interface components {
       config: components["schemas"]["MapConfig"];
       filters?: components["schemas"]["RenderFilters"];
     };
+    /** Repetition */
+    Repetition: {
+      /** Count */
+      count: number;
+      /** Every Months */
+      every_months: number | null;
+      /** Line */
+      line: string;
+      /**
+       * Source
+       * @enum {string}
+       */
+      source: "title" | "budget";
+    };
     /** ReportOut */
     ReportOut: {
       /** Approved At */
@@ -12847,6 +12893,22 @@ export interface components {
      * @enum {string}
      */
     Role: "admin" | "project_manager" | "meal_officer" | "field_agent" | "finance" | "viewer";
+    /**
+     * SchedulePeriod
+     * @description Une occurrence d'une activité répétée.
+     */
+    SchedulePeriod: {
+      /**
+       * End
+       * Format: date
+       */
+      end: string;
+      /**
+       * Start
+       * Format: date
+       */
+      start: string;
+    };
     /** ScheduleReviewItem */
     ScheduleReviewItem: {
       /** Changed */
@@ -12855,6 +12917,11 @@ export interface components {
       code: string;
       /** Current End */
       current_end: string | null;
+      /**
+       * Current Periods
+       * @default []
+       */
+      current_periods: components["schemas"]["SchedulePeriod"][];
       /** Current Start */
       current_start: string | null;
       expected?: components["schemas"]["ExpectedDuration"] | null;
@@ -12875,8 +12942,14 @@ export interface components {
       parent_title: string;
       /** Proposed End */
       proposed_end: string | null;
+      /**
+       * Proposed Periods
+       * @default []
+       */
+      proposed_periods: components["schemas"]["SchedulePeriod"][];
       /** Proposed Start */
       proposed_start: string | null;
+      repetition?: components["schemas"]["Repetition"] | null;
       /** Title */
       title: string;
     };

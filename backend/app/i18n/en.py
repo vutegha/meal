@@ -289,6 +289,9 @@ ERRORS: dict[str, str] = {
     # Projets, cadre logique, budget, indicateurs
     "Un projet porte déjà ce code": "A project already has this code",
     "La date de fin doit suivre la date de début": "The end date must follow the start date",
+    "Les périodes d'une activité répétée ne se chevauchent pas": (
+        "The periods of a repeated activity must not overlap"
+    ),
     "La date de fin précède la date de début": "The end date is before the start date",
     "La fin de la période précède son début": "The end of the period is before its start",
     "Indiquez à la fois le début et la fin de la période": (
@@ -747,6 +750,9 @@ TEXTS: dict[str, str] = {
     "Évaluation finale": "Final evaluation",
     "Atelier de capitalisation et leçons apprises": "Lessons learned and capitalisation workshop",
     "Vérification de la réalisation : {title}": "Completion check: {title}",
+    "Vérification de la réalisation : {title} (occurrence {number}/{count})": (
+        "Completion check: {title} (occurrence {number}/{count})"
+    ),
     "Rapport mensuel au bailleur": "Monthly report to the donor",
     "Rapport trimestriel au bailleur": "Quarterly report to the donor",
     "Rapport annuel au bailleur": "Annual report to the donor",

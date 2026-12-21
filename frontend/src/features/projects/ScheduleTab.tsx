@@ -119,6 +119,12 @@ const periodOf = (node: LogframeNode): Period | null =>
     ? [monthIndex(node.planned_start), monthIndex(node.planned_end)]
     : null;
 
+/** Activité répétée (mars, octobre, puis janvier…) : une barre par occurrence. */
+const repeatedOf = (node: LogframeNode): Period[] =>
+  (node.periods ?? []).length > 1
+    ? (node.periods ?? []).map((p) => [monthIndex(p.start), monthIndex(p.end)])
+    : [];
+
 export function ScheduleTab({ orgId, project }: { orgId: string; project: Project }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -163,16 +169,28 @@ export function ScheduleTab({ orgId, project }: { orgId: string; project: Projec
   const months = Array.from({ length: bounds.last - bounds.first + 1 }, (_, i) => bounds.first + i);
 
   const save = useMutation({
-    mutationFn: ({ id, period, dates }: { id: string; period: Period | null; dates?: Dates }) =>
+    mutationFn: ({
+      id,
+      period,
+      dates,
+      periods,
+    }: {
+      id: string;
+      period: Period | null;
+      dates?: Dates;
+      periods?: Dates[];
+    }) =>
       projectsApi.updateNode(
         orgId,
         project.id,
         id,
-        dates
-          ? { planned_start: dates[0], planned_end: dates[1] }
-          : period
-            ? { planned_start: monthStartIso(period[0]), planned_end: monthEndIso(period[1]) }
-            : { planned_start: null, planned_end: null },
+        periods && periods.length > 1
+          ? { periods: periods.map(([start, end]) => ({ start, end })) }
+          : dates
+            ? { planned_start: dates[0], planned_end: dates[1] }
+            : period
+              ? { planned_start: monthStartIso(period[0]), planned_end: monthEndIso(period[1]) }
+              : { planned_start: null, planned_end: null },
       ),
     onMutate: ({ id, period }) => setPending((p) => ({ ...p, [id]: period })),
     onSettled: async (_data, _error, { id }) => {
@@ -197,7 +215,8 @@ export function ScheduleTab({ orgId, project }: { orgId: string; project: Projec
     if (event.button !== 0) return;
     const handle = (event.target as HTMLElement).closest<HTMLElement>("[data-drag]");
     const current = periodFor(node);
-    if (!canPlan) {
+    // Activité répétée : ses périodes se modifient dans la fiche, pas en glissant.
+    if (!canPlan || repeatedOf(node).length) {
       if (handle) setSelected(node.id);
       return;
     }
@@ -252,7 +271,13 @@ export function ScheduleTab({ orgId, project }: { orgId: string; project: Projec
       setSelected(node.id);
       return;
     }
-    if (!canPlan || !current || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
+    if (
+      !canPlan ||
+      !current ||
+      repeatedOf(node).length ||
+      (event.key !== "ArrowLeft" && event.key !== "ArrowRight")
+    )
+      return;
     event.preventDefault();
     const delta = event.key === "ArrowLeft" ? -1 : 1;
     const period = dragPeriod(
@@ -419,6 +444,7 @@ export function ScheduleTab({ orgId, project }: { orgId: string; project: Projec
                     </div>
                   );
                 const period = periodFor(node);
+                const repeated = node.id in pending || drag?.id === node.id ? [] : repeatedOf(node);
                 const state = stateFor(node);
                 const sub = node.level === "sub_activity";
                 const dragging = drag?.id === node.id;
@@ -472,7 +498,33 @@ export function ScheduleTab({ orgId, project }: { orgId: string; project: Projec
                           style={{ left: todayOffset }}
                         />
                       )}
-                      {period ? (
+                      {repeated.map((occurrence, index) => (
+                        <div
+                          key={index}
+                          data-drag="move"
+                          role="button"
+                          tabIndex={0}
+                          aria-label={t("schedule.occurrenceLabel", {
+                            code: node.code,
+                            title: node.title,
+                            number: index + 1,
+                            count: repeated.length,
+                            period: formatMonth.period(occurrence),
+                          })}
+                          title={`${node.code} ${node.title} · ${index + 1}/${repeated.length} · ${formatMonth.period(occurrence)}`}
+                          onKeyDown={(e) => onKeyDown(e, node)}
+                          className={`absolute top-1/2 flex -translate-y-1/2 cursor-pointer items-center overflow-hidden rounded-md px-1.5 text-xs font-medium shadow-sm ring-brand-800 focus:outline-none focus-visible:ring-2 ${
+                            barStyles[state]
+                          } ${sub ? "h-5 opacity-90" : "h-7"}`}
+                          style={{
+                            left: (occurrence[0] - bounds.first) * COL + 2,
+                            width: (occurrence[1] - occurrence[0] + 1) * COL - 4,
+                          }}
+                        >
+                          <span className="truncate">{node.code || node.title}</span>
+                        </div>
+                      ))}
+                      {repeated.length ? null : period ? (
                         <div
                           data-drag="move"
                           role="button"
@@ -571,18 +623,21 @@ export function ScheduleTab({ orgId, project }: { orgId: string; project: Projec
           parent={selectedNode.parent_id ? byId.get(selectedNode.parent_id) : undefined}
           nodes={byId}
           period={periodFor(selectedNode)}
+          occurrences={repeatedOf(selectedNode)}
           state={stateFor(selectedNode)}
           canPlan={canPlan}
           team={team.data}
           meId={me.id}
           onUnplan={() => save.mutate({ id: selectedNode.id, period: null })}
-          onSetDates={(dates) =>
+          onSetDates={(periods) => {
+            const sorted = [...periods].sort((a, b) => a[0].localeCompare(b[0]));
             save.mutate({
               id: selectedNode.id,
-              period: [monthIndex(dates[0]), monthIndex(dates[1])],
-              dates,
-            })
-          }
+              period: [monthIndex(sorted[0]![0]), monthIndex(sorted.at(-1)![1])],
+              dates: sorted[0],
+              periods: sorted,
+            });
+          }}
           onClose={() => setSelected(null)}
         />
       )}
@@ -825,44 +880,87 @@ function DatesForm({
   onSave,
 }: {
   activity: LogframeNode;
-  onSave: (dates: Dates) => void;
+  onSave: (periods: Dates[]) => void;
 }) {
   const { t } = useTranslation();
-  const [start, setStart] = useState(activity.planned_start ?? "");
-  const [end, setEnd] = useState(activity.planned_end ?? "");
-  const unchanged =
-    start === (activity.planned_start ?? "") && end === (activity.planned_end ?? "");
+  // Une ligne par période ; plusieurs lignes pour une activité répétée.
+  const initial = useMemo<Dates[]>(
+    () =>
+      (activity.periods ?? []).length > 1
+        ? (activity.periods ?? []).map((p) => [p.start, p.end])
+        : [[activity.planned_start ?? "", activity.planned_end ?? ""]],
+    [activity],
+  );
+  const [rows, setRows] = useState<Dates[]>(initial);
+  const unchanged = JSON.stringify(rows) === JSON.stringify(initial);
+  const sorted = [...rows].sort((a, b) => a[0].localeCompare(b[0]));
+  const overlap = sorted.some((row, i) => i > 0 && row[0] && row[0] <= sorted[i - 1]![1]);
+  const setRow = (index: number, value: Dates) =>
+    setRows((all) => all.map((row, i) => (i === index ? value : row)));
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    onSave([start, end]);
+    if (!overlap) onSave(rows);
   };
   return (
-    <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
-      <label className="text-xs text-slate-600">
-        {t("schedule.plannedStart")}
-        <input
-          type="date"
-          required
-          className="mt-1 block rounded-md border border-slate-300 px-2 py-1.5 text-sm"
-          value={start}
-          max={end || undefined}
-          onChange={(e) => setStart(e.target.value)}
-        />
-      </label>
-      <label className="text-xs text-slate-600">
-        {t("schedule.plannedEnd")}
-        <input
-          type="date"
-          required
-          className="mt-1 block rounded-md border border-slate-300 px-2 py-1.5 text-sm"
-          value={end}
-          min={start || undefined}
-          onChange={(e) => setEnd(e.target.value)}
-        />
-      </label>
-      <Button type="submit" variant="ghost" disabled={unchanged}>
-        {t("schedule.saveDates")}
-      </Button>
+    <form onSubmit={submit} className="space-y-2">
+      {rows.length > 1 && (
+        <p className="text-xs text-slate-600">
+          {t("schedule.repeatedHint", { count: rows.length })}
+        </p>
+      )}
+      {rows.map(([start, end], index) => (
+        <div key={index} className="flex flex-wrap items-end gap-2">
+          <label className="text-xs text-slate-600">
+            {rows.length > 1
+              ? t("schedule.occurrenceStart", { number: index + 1 })
+              : t("schedule.plannedStart")}
+            <input
+              type="date"
+              required
+              className="mt-1 block rounded-md border border-slate-300 px-2 py-1.5 text-sm"
+              value={start}
+              max={end || undefined}
+              onChange={(e) => setRow(index, [e.target.value, end])}
+            />
+          </label>
+          <label className="text-xs text-slate-600">
+            {rows.length > 1
+              ? t("schedule.occurrenceEnd", { number: index + 1 })
+              : t("schedule.plannedEnd")}
+            <input
+              type="date"
+              required
+              className="mt-1 block rounded-md border border-slate-300 px-2 py-1.5 text-sm"
+              value={end}
+              min={start || undefined}
+              onChange={(e) => setRow(index, [start, e.target.value])}
+            />
+          </label>
+          {rows.length > 1 && (
+            <button
+              type="button"
+              className="pb-2 text-xs text-slate-500 underline"
+              onClick={() => setRows((all) => all.filter((_, i) => i !== index))}
+            >
+              {t("schedule.removeOccurrence")}
+            </button>
+          )}
+        </div>
+      ))}
+      {overlap && <p className="text-xs text-red-700">{t("schedule.occurrencesOverlap")}</p>}
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => setRows((all) => [...all, ["", ""]])}
+          disabled={rows.length >= 60}
+        >
+          {t("schedule.addOccurrence")}
+        </Button>
+        <Button type="submit" variant="ghost" disabled={unchanged || overlap}>
+          {t("schedule.saveDates")}
+        </Button>
+      </div>
     </form>
   );
 }
@@ -876,6 +974,7 @@ function ActivityPanel({
   parent,
   nodes,
   period,
+  occurrences,
   state,
   canPlan,
   team,
@@ -890,12 +989,13 @@ function ActivityPanel({
   parent: LogframeNode | undefined;
   nodes: Map<string, LogframeNode>;
   period: Period | null;
+  occurrences: Period[];
   state: ActivityState;
   canPlan: boolean;
   team: Team | undefined;
   meId: string;
   onUnplan: () => void;
-  onSetDates: (dates: Dates) => void;
+  onSetDates: (periods: Dates[]) => void;
   onClose: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -958,7 +1058,14 @@ function ActivityPanel({
           <div className="flex flex-wrap items-center gap-3">
             <StateBadge state={state} />
             <span className="text-sm text-slate-700">
-              {period ? formatMonth.period(period) : t("schedule.noPeriod")}
+              {occurrences.length
+                ? t("schedule.occurrencesList", {
+                    count: occurrences.length,
+                    list: occurrences.map((o) => formatMonth.period(o)).join(", "),
+                  })
+                : period
+                  ? formatMonth.period(period)
+                  : t("schedule.noPeriod")}
             </span>
             {canPlan && period && !executed && (
               <button className="text-xs text-slate-500 underline" onClick={onUnplan}>

@@ -48,7 +48,7 @@ from app.models import (
     TorStatus,
     User,
 )
-from app.services import audit, mailer, messaging, sms
+from app.services import audit, mailer, messaging, occurrences, sms
 from app.services import feedback as fb
 
 # Rappel « à rendre bientôt » d'un retour : la veille et le jour de l'échéance.
@@ -308,7 +308,8 @@ async def _activity_reminders(
     for node in nodes:
         project = projects[node.project_id]
         team = teams.get(project.id, set())
-        start, end = node.planned_start, node.planned_end
+        # Activité répétée : on suit l'occurrence en cours ou la prochaine.
+        start, end = occurrences.current_or_next(node, today) or (None, None)
         data = node_data(node, project)
         if (
             start
@@ -333,7 +334,7 @@ async def _activity_reminders(
         assignees = {responsible} if responsible else leads
         if (
             start
-            and node.status == TaskStatus.TODO
+            and (node.status == TaskStatus.TODO or occurrences.repeated(node))
             and today
             <= start
             <= today + timedelta(days=org.reminder_upcoming_days or ACTIVITY_UPCOMING_DAYS)

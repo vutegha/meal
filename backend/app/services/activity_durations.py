@@ -223,3 +223,90 @@ def expected_duration(title: str, lines: Iterable[BudgetLine]) -> dict[str, Any]
         "type_min": kind.min_days,
         "type_max": kind.max_days,
     }
+
+
+# --- Activités répétées -------------------------------------------------------------------
+
+# Rythme écrit dans l'intitulé : tous les N mois.
+RHYTHMS: tuple[tuple[tuple[str, ...], int], ...] = (
+    (("bimestriel", "tous les deux mois", "bimonthly"), 2),
+    (("trimestriel", "chaque trimestre", "par trimestre", "quarterly", "each quarter"), 3),
+    (("semestriel", "chaque semestre", "par semestre", "semi-annual", "biannual", "biannuel"), 6),
+    (("mensuel", "chaque mois", "par mois", "monthly", "each month"), 1),
+    (("annuel", "chaque annee", "par an ", "par annee", "yearly", "annual", "each year"), 12),
+)
+TIMES_IN_TITLE = re.compile(
+    r"(\d+|deux|trois|quatre|cinq|six|two|three|four|five|six)\s+"
+    r"(fois|editions|passages|vagues|rounds|times|cycles)\b"
+)
+NUMBER_WORDS = {
+    "deux": 2,
+    "trois": 3,
+    "quatre": 4,
+    "cinq": 5,
+    "six": 6,
+    "two": 2,
+    "three": 3,
+    "four": 4,
+    "five": 5,
+}
+# Unité d'une ligne de budget comptée par occurrence de l'activité.
+OCCURRENCE_UNITS = ("trimestre", "semestre", "edition", "fois", "passage", "vague", "round")
+MAX_OCCURRENCES = 24
+
+
+def _count(word: str) -> int:
+    return NUMBER_WORDS.get(word) or int(word)
+
+
+def repetition(
+    title: str, lines: Iterable[BudgetLine], window_months: int
+) -> dict[str, Any] | None:
+    """Activité qui revient à des moments séparés (trimestrielle, « 3 fois », ligne de budget
+    comptée par trimestre ou par édition) : {count, every_months, source, line}, ou None."""
+    text = normalize(title)
+    every = next((m for words, m in RHYTHMS if any(w in text for w in words)), None)
+    times = TIMES_IN_TITLE.search(text)
+    sessions = SESSIONS_IN_TITLE.search(text)
+    count, source, line_label = 0, "title", ""
+    if times:
+        count = _count(times.group(1))
+    elif every:
+        # « 4 ateliers trimestriels » : quatre occurrences ; sinon une par période du projet.
+        count = int(sessions.group(1)) if sessions else max(1, window_months // every)
+    else:
+        for line in lines:
+            unit = normalize(line.unit)
+            if any(u in unit for u in OCCURRENCE_UNITS):
+                quantity, frequency = Decimal(line.quantity or 0), Decimal(line.frequency or 1)
+                found = int(frequency if frequency > 1 else quantity)
+                if found > count:
+                    count, source, line_label = found, "budget", line.label[:120]
+    count = min(MAX_OCCURRENCES, count)
+    if count < 2:
+        return None
+    return {"count": count, "every_months": every, "source": source, "line": line_label}
+
+
+def occurrence_duration(title: str, lines: Iterable[BudgetLine], count: int) -> dict[str, Any]:
+    """Durée attendue de chaque occurrence d'une activité répétée."""
+    lines = list(lines)
+    kind = activity_type(title)
+    budget = [days for line in lines if (days := _line_days(line))]
+    if kind is not None:
+        days, low, high = kind.typical_days, kind.min_days, kind.max_days * 2
+        source = "type"
+    elif budget:
+        days = max(1, max(budget) // count)
+        low, high, source = days, max(days * 3, days + 14), "budget"
+    else:
+        days, low, high, source = 7, 1, 31, "default"
+    return {
+        "days": days,
+        "min_days": low,
+        "max_days": high,
+        "source": source,
+        "type": kind.key if kind else "",
+        "line": "",
+        "sessions": 1,
+    }

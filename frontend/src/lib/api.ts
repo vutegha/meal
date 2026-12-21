@@ -797,6 +797,7 @@ export const projectsApi = {
         | "assumptions"
         | "planned_start"
         | "planned_end"
+        | "periods"
         | "responsible_id"
         | "status"
         | "actual_end"
@@ -829,7 +830,9 @@ export const projectsApi = {
   applyAutoPlan: (
     orgId: string,
     projectId: string,
-    items: Pick<AutoPlanItem, "node_id" | "planned_start" | "planned_end" | "responsible_id">[],
+    items: (Pick<AutoPlanItem, "node_id" | "planned_start" | "planned_end" | "responsible_id"> & {
+      periods?: SchedulePeriod[] | null;
+    })[],
   ) =>
     request<{ updated: number }>(`${project(orgId, projectId)}/auto-plan`, json("POST", { items })),
   deleteNode: (orgId: string, projectId: string, nodeId: string) =>
@@ -1201,6 +1204,7 @@ export type MealPlanSection = components["schemas"]["PlanSection"];
 export type MilestoneKind = MealPlanMilestone["kind"];
 export type ScheduleValidation = components["schemas"]["ScheduleValidationOut"];
 export type ScheduleReview = components["schemas"]["ScheduleReviewOut"];
+export type SchedulePeriod = components["schemas"]["SchedulePeriod"];
 export type ScheduleReviewItem = components["schemas"]["ScheduleReviewItem"];
 
 export const mealPlanApi = {

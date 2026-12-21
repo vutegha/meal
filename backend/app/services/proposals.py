@@ -19,6 +19,7 @@ from app.models import (
     Project,
 )
 from app.schemas.ai import ApplyLogframeIn, ApplyNode, ExtractedProject
+from app.services import occurrences
 from app.services import projects as svc
 
 
@@ -51,6 +52,24 @@ def planned_period(origin: date | None, node: ApplyNode) -> tuple[date | None, d
     first = max(first, 1)
     last = max(node.end_month or first, first)
     return month_start(origin, first), month_end(origin, last)
+
+
+def planned_periods(origin: date | None, node: ApplyNode) -> list[tuple[date, date]]:
+    """Périodes d'une activité répétée (mars, octobre, puis janvier…) ; vide sinon."""
+    if origin is None or node.level not in ("activity", "sub_activity"):
+        return []
+    periods = [
+        (
+            month_start(origin, max(r.start_month, 1)),
+            month_end(origin, max(r.end_month, r.start_month, 1)),
+        )
+        for r in node.month_ranges
+    ]
+    try:
+        periods = occurrences.normalize(periods)
+    except ValueError:
+        return []
+    return periods if len(periods) > 1 else []
 
 
 def _iso(value: str | None) -> date | None:
@@ -159,6 +178,8 @@ async def apply_logframe(
             planned_start=planned_start,
             planned_end=planned_end,
         )
+        if periods := planned_periods(project.start_date, node):
+            occurrences.set_periods(created, periods)
         positions[parent_id] += 1
         session.add(created)
         await session.flush()

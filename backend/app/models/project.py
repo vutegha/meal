@@ -128,6 +128,9 @@ class LogframeNode(IdMixin, TimestampMixin, Base):
     # Période prévue au chronogramme (activités et sous-activités).
     planned_start: Mapped[date | None]
     planned_end: Mapped[date | None]
+    # Activité répétée (ex. mars, octobre puis janvier) : ses périodes {"start", "end"} triées.
+    # planned_start/planned_end couvrent alors de la première à la dernière. Vide : une période.
+    periods: Mapped[list[dict[str, str]] | None] = mapped_column(JSONB)
     # Membre qui porte l'activité : reçoit ses rappels (à venir, en retard).
     responsible_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL"), index=True

@@ -20,6 +20,11 @@ class ORMModel(BaseModel):
 # structurées garantissent le mieux.
 
 
+class MonthRange(BaseModel):
+    start_month: int = Field(description="Premier mois de la période (1 = premier mois)")
+    end_month: int = Field(description="Dernier mois de la période (inclus)")
+
+
 class ExtractedNode(BaseModel):
     ref: str = Field(description="Identifiant unique dans cette réponse, ex. OS1, R1.2, A1.2.3")
     parent_ref: str | None = Field(description="ref du parent ; null pour l'objectif général")
@@ -33,6 +38,11 @@ class ExtractedNode(BaseModel):
     )
     end_month: int | None = Field(
         description="Activités : dernier mois prévu au chronogramme (inclus), même convention"
+    )
+    month_ranges: list[MonthRange] = Field(
+        default_factory=list,
+        description="Activité répétée à des moments séparés (ex. mois 3, puis 10, puis 13) : "
+        "chaque période séparée, dans l'ordre ; liste vide pour une activité d'un seul tenant",
     )
     source_document: int | None = Field(description="Numéro du document source (1, 2…)")
     source_page: int | None
