@@ -51,6 +51,7 @@ import {
 
 import { AutoPlanCard } from "./AutoPlanCard";
 import { ScheduleValidationCard } from "./MealPlanTab";
+import { ScheduleReviewCard } from "./ScheduleReviewCard";
 import { HoursField } from "./HoursField";
 import { CommentThread } from "./CommentThread";
 import { TorBadge } from "./TorTab";
@@ -552,6 +553,8 @@ export function ScheduleTab({ orgId, project }: { orgId: string; project: Projec
           )}
         </div>
       </Card>
+
+      {canPlan && <ScheduleReviewCard orgId={orgId} projectId={project.id} />}
 
       {tabAccess("mealPlan", role) && <ScheduleValidationCard orgId={orgId} project={project} />}
 

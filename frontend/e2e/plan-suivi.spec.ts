@@ -82,7 +82,20 @@ test("chronogramme validé : Trasséo propose le plan de suivi-évaluation", asy
     disaggregations: ["sexe du chef de ménage"],
   });
 
+  // Date mal extraite : toute la durée du projet.
+  const extracted = await node("activity", "A1.1.3", "Suivre les AVEC", output);
+  await api(page, "PATCH", `${base}/logframe/nodes/${extracted}`, {
+    planned_start: "2026-01-01",
+    planned_end: "2027-12-31",
+  });
+
   await page.goto(`/orgs/${orgId}/projects/${projectId}?tab=schedule`);
+  await page.getByRole("button", { name: "Évaluer le chronogramme" }).click();
+  await expect(page.getByText("Toute la durée du projet")).toBeVisible();
+  await expect(page.getByText(/activités? à revoir/)).toBeVisible();
+  await shot(page, "0-chronogramme-evalue");
+  await page.getByRole("button", { name: /Appliquer \d+ proposition/ }).click();
+  await expect(page.getByText(/replanifiée/)).toBeVisible();
   const validate = page.getByRole("button", { name: "Valider le chronogramme" });
   await validate.scrollIntoViewIfNeeded();
   await validate.click();

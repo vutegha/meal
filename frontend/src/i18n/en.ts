@@ -1207,7 +1207,7 @@ export const en: Messages = {
     validate: {
       title: "Validate the schedule",
       intro:
-        "Once the activities are placed, validate the schedule: Trasséo then proposes a monitoring and evaluation plan aligned with these dates.",
+        "Once the dates are checked (with “Review the schedule” if needed), validate the schedule: Trasséo then proposes a monitoring and evaluation plan aligned with these dates.",
       action: "Validate the schedule",
       done: "Schedule validated on {{date}}",
       doneBy: "Schedule validated on {{date}} by {{name}}",
@@ -1295,6 +1295,35 @@ export const en: Messages = {
       autoAssign: "Automatic assignment",
       autoAssignHint:
         "Trasséo assigns an owner on its own, 14 days before the start, to activities that have none, spreading the workload across the team. The person is notified (WhatsApp, SMS or email).",
+    },
+    review: {
+      title: "Review the schedule with Trasséo",
+      intro:
+        "Dates extracted from a project document can be wrong. Trasséo reviews the schedule and proposes a realistic one, to keep line by line before validating it.",
+      open: "Review the schedule",
+      rules:
+        "Gantt logic: within each result, activities follow the logframe order, each starting when the previous one ends; results move forward in parallel. Plausible durations are kept, the project's last month is left for the final evaluation and closure, sub-activities fit inside their activity. A started or finished activity is never moved. No credit used.",
+      noDates: "Enter the project's start and duration: Trasséo can then propose dates.",
+      allGood: "The schedule is consistent: nothing to fix.",
+      summary_one: "{{count}} activity to review. Trasséo proposes the following dates:",
+      summary_other: "{{count}} activities to review. Trasséo proposes the following dates:",
+      window: "Working period: {{start}} to {{end}}.",
+      current: "Current dates",
+      proposed: "Trasséo's proposal",
+      unchanged: "Unchanged",
+      fixed: "Started: not moved",
+      apply_one: "Apply {{count}} proposal",
+      apply_other: "Apply {{count}} proposals",
+      applied_one: "{{count}} activity rescheduled.",
+      applied_other: "{{count}} activities rescheduled.",
+      issues: {
+        missing: "No dates",
+        outside_project: "Outside the project period",
+        whole_project: "Whole project duration",
+        outside_parent: "Outside its activity",
+        order: "Before the previous activity",
+        too_short: "Impossible duration",
+      },
     },
     autoPlan: {
       title: "Plan and assign with Trasséo",

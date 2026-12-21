@@ -1200,8 +1200,12 @@ export type MealPlanMilestone = components["schemas"]["PlanMilestone"];
 export type MealPlanSection = components["schemas"]["PlanSection"];
 export type MilestoneKind = MealPlanMilestone["kind"];
 export type ScheduleValidation = components["schemas"]["ScheduleValidationOut"];
+export type ScheduleReview = components["schemas"]["ScheduleReviewOut"];
+export type ScheduleReviewItem = components["schemas"]["ScheduleReviewItem"];
 
 export const mealPlanApi = {
+  reviewSchedule: (orgId: string, projectId: string) =>
+    request<ScheduleReview>(`${project(orgId, projectId)}/schedule/review`),
   validation: (orgId: string, projectId: string) =>
     request<ScheduleValidation>(`${project(orgId, projectId)}/schedule/validation`),
   validateSchedule: (orgId: string, projectId: string) =>

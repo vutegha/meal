@@ -19,10 +19,13 @@ from app.schemas.meal_plan import (
     CompleteIn,
     MealPlanOut,
     MealPlanUpdate,
+    ScheduleReviewItem,
+    ScheduleReviewOut,
     ScheduleValidationOut,
 )
 from app.services import meal_plan as plan_svc
 from app.services import projects as svc
+from app.services import schedule_review
 from app.services.jobs import enqueue
 
 router = APIRouter(prefix="/orgs/{org_id}/projects/{project_id}", tags=["Plan de suivi-évaluation"])
@@ -79,6 +82,26 @@ async def schedule_validation(
 ) -> ScheduleValidationOut:
     project = await svc.get_project(session, org_id, project_id)
     return await _validation(session, project, await plan_svc.get_plan(session, project))
+
+
+@router.get("/schedule/review", response_model=ScheduleReviewOut)
+async def review_schedule(
+    org_id: UUID, project_id: UUID, _: Planner, session: SessionDep
+) -> ScheduleReviewOut:
+    """Trasséo évalue le chronogramme et propose des dates réalistes (rien n'est enregistré :
+    les dates retenues s'appliquent par POST …/auto-plan)."""
+    project = await svc.get_project(session, org_id, project_id)
+    items, can_propose = await schedule_review.review(session, project)
+    parents = {n.id: n for n in await svc.list_nodes(session, project.id)}
+    window = schedule_review.work_window(project)
+    return ScheduleReviewOut(
+        items=[ScheduleReviewItem(**item.out(parents)) for item in items],
+        can_propose=can_propose,
+        window_start=window[0] if window else None,
+        window_end=window[1] if window else None,
+        project_start=project.start_date,
+        project_end=project.end_date,
+    )
 
 
 @router.post("/schedule/validate", response_model=ScheduleValidationOut)
