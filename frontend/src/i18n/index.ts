@@ -7,9 +7,12 @@ import { fr } from "./fr";
 export const LANGUAGES = ["fr", "en", "sw", "ln", "pt"] as const;
 export type Language = (typeof LANGUAGES)[number];
 export const DEFAULT_LANGUAGE: Language = "fr";
-/** Langues du site public et du back-office (entièrement traduits). Swahili, lingala et
- * portugais couvrent les écrans des agents de terrain ; le reste passe à la langue de repli. */
+/** Langues proposées partout (site public, espaces, back-office) : français et anglais
+ * seulement depuis le lancement (choix de Serge, 21 décembre 2026). Les traductions swahili,
+ * lingala et portugais restent dans le code, non proposées tant qu'elles ne sont pas relues ;
+ * les questionnaires de collecte gardent leurs propres langues (`FORM_LANGUAGES`). */
 export const SITE_LANGUAGES: readonly Language[] = ["fr", "en"];
+export const OFFERED_LANGUAGES = SITE_LANGUAGES;
 /** Nom de chaque langue dans sa propre langue, pour le sélecteur. */
 export const LANGUAGE_NAMES: Record<Language, string> = {
   fr: "Français",
@@ -65,7 +68,8 @@ const loaders: Record<string, () => Promise<Record<string, unknown>>> = {
 
 /** Change la langue de l'interface et la retient sur l'appareil. */
 export async function setLanguage(lng: string): Promise<void> {
-  const language = isLanguage(lng) ? lng : DEFAULT_LANGUAGE;
+  // Langue non proposée (ancien choix en swahili, lingala ou portugais) : le français.
+  const language = isLanguage(lng) && OFFERED_LANGUAGES.includes(lng) ? lng : DEFAULT_LANGUAGE;
   // La langue et ses langues de repli (le portugais se replie sur l'anglais).
   for (const code of [language, ...(FALLBACKS[language] ?? [])])
     if (!i18n.hasResourceBundle(code, "translation") && loaders[code])
