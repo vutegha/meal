@@ -93,7 +93,7 @@ async def test_started_activity_is_never_moved_and_rights(client: AsyncClient) -
     nodes = await build_logframe(client, ctx, base)
     h = ctx["headers"]
     a1 = nodes["activity"]
-    a2 = await add_node(
+    await add_node(
         client, ctx, base, "activity", "Distribuer", nodes["output"]["id"], "A1.1.2"
     )
     await dated(client, ctx, base, a1, "2026-01-01", "2027-12-31")
