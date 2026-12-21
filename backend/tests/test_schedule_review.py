@@ -1,6 +1,6 @@
 """Trasséo évalue le chronogramme et propose des dates réalistes (logique Gantt)."""
 
-from datetime import date, timedelta
+from datetime import date
 from typing import Any
 
 from httpx import AsyncClient
