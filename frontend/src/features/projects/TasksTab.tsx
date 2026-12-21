@@ -403,17 +403,20 @@ function TaskOutcome({
 
 const IMAGE = /\.(jpe?g|png|webp|heic)$/i;
 
-/** Terminer une tâche : bref résultat atteint, pièces justificatives au besoin. */
-function CompleteTask({
+/** Terminer une tâche : bref résultat atteint, pièces justificatives au besoin. Sert aussi dans
+ * « Ma journée » (`onCompleted` y rafraîchit la liste de la personne). */
+export function CompleteTask({
   task,
   orgId,
   projectId,
   onClose,
+  onCompleted,
 }: {
   task: ProjectTask;
   orgId: string;
   projectId: string;
   onClose: () => void;
+  onCompleted?: () => void;
 }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -436,6 +439,7 @@ function CompleteTask({
       ),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: tasksQuery(orgId, projectId).queryKey });
+      onCompleted?.();
       onClose();
     },
   });

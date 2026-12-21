@@ -44,6 +44,7 @@ class TaskFileOut(BaseModel):
 
 class TaskOut(BaseModel):
     id: UUID
+    project_id: UUID
     title: str
     assignee_id: UUID | None
     assignee_name: str | None
@@ -65,6 +66,42 @@ class TaskOut(BaseModel):
     # La personne connectée peut modifier ou supprimer la tâche.
     can_edit: bool
     can_delete: bool
+
+
+class MyTaskIn(BaseModel):
+    """Tâche que la personne se donne depuis « Ma journée » : toujours rattachée à une activité
+    d'un projet dont elle fait partie de l'équipe."""
+
+    project_id: UUID
+    activity_id: UUID
+    title: str = Field(min_length=1, max_length=500)
+    due_on: date | None = None
+
+
+class MyTaskOut(TaskOut):
+    project_code: str
+    project_title: str
+
+
+class ActivityChoice(BaseModel):
+    id: UUID
+    code: str
+    title: str
+    level: str
+    planned_start: date | None
+    planned_end: date | None
+    status: str
+    # La personne connectée est responsable de l'activité.
+    mine: bool
+
+
+class ProjectActivities(BaseModel):
+    """Projet où la personne peut se donner une tâche, avec ses activités non terminées."""
+
+    id: UUID
+    code: str
+    title: str
+    activities: list[ActivityChoice]
 
 
 class CommentIn(BaseModel):

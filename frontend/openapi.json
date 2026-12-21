@@ -150,6 +150,71 @@
         "title": "ActivityBudget",
         "type": "object"
       },
+      "ActivityChoice": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          },
+          "planned_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned End"
+          },
+          "planned_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Start"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "title",
+          "level",
+          "planned_start",
+          "planned_end",
+          "status",
+          "mine"
+        ],
+        "title": "ActivityChoice",
+        "type": "object"
+      },
       "ActivityCommitments": {
         "properties": {
           "average_delay_days": {
@@ -13439,6 +13504,251 @@
         "title": "MyOrganizationOut",
         "type": "object"
       },
+      "MyTaskIn": {
+        "description": "Tâche que la personne se donne depuis « Ma journée » : toujours rattachée à une activité\nd'un projet dont elle fait partie de l'équipe.",
+        "properties": {
+          "activity_id": {
+            "format": "uuid",
+            "title": "Activity Id",
+            "type": "string"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "activity_id",
+          "title"
+        ],
+        "title": "MyTaskIn",
+        "type": "object"
+      },
+      "MyTaskOut": {
+        "properties": {
+          "activity_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activity Id"
+          },
+          "activity_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activity Label"
+          },
+          "assigned_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned At"
+          },
+          "assignee_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee Id"
+          },
+          "assignee_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee Name"
+          },
+          "can_delete": {
+            "title": "Can Delete",
+            "type": "boolean"
+          },
+          "can_edit": {
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "comments": {
+            "title": "Comments",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Id"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "done_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done At"
+          },
+          "done_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done By Name"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due On"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/TaskFileOut"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "hours_spent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hours Spent"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "project_code": {
+            "title": "Project Code",
+            "type": "string"
+          },
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "project_title": {
+            "title": "Project Title",
+            "type": "string"
+          },
+          "result": {
+            "title": "Result",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "title",
+          "assignee_id",
+          "assignee_name",
+          "created_by_id",
+          "created_by_name",
+          "due_on",
+          "activity_id",
+          "activity_label",
+          "done_at",
+          "done_by_name",
+          "result",
+          "files",
+          "created_at",
+          "comments",
+          "can_edit",
+          "can_delete",
+          "project_code",
+          "project_title"
+        ],
+        "title": "MyTaskOut",
+        "type": "object"
+      },
       "NodeIn": {
         "properties": {
           "assumptions": {
@@ -16949,6 +17259,39 @@
           "status"
         ],
         "title": "ProgressIn",
+        "type": "object"
+      },
+      "ProjectActivities": {
+        "description": "Projet où la personne peut se donner une tâche, avec ses activités non terminées.",
+        "properties": {
+          "activities": {
+            "items": {
+              "$ref": "#/components/schemas/ActivityChoice"
+            },
+            "title": "Activities",
+            "type": "array"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "title",
+          "activities"
+        ],
+        "title": "ProjectActivities",
         "type": "object"
       },
       "ProjectAnswer": {
@@ -20614,6 +20957,11 @@
             "title": "Id",
             "type": "string"
           },
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          },
           "result": {
             "title": "Result",
             "type": "string"
@@ -20625,6 +20973,7 @@
         },
         "required": [
           "id",
+          "project_id",
           "title",
           "assignee_id",
           "assignee_name",
@@ -31568,6 +31917,59 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/my-day/activities": {
+      "get": {
+        "description": "Projets et activités non terminées entre lesquels choisir en se donnant une tâche ; les\nactivités dont la personne est responsable sont signalées.",
+        "operationId": "my_activities_api_v1_orgs__org_id__my_day_activities_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectActivities"
+                  },
+                  "title": "Response My Activities Api V1 Orgs  Org Id  My Day Activities Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Activities",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/my-day/snooze": {
       "post": {
         "description": "Reporte une proposition d'une semaine.",
@@ -31615,6 +32017,116 @@
           }
         ],
         "summary": "Snooze",
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/my-day/tasks": {
+      "get": {
+        "description": "Tâches confiées à la personne (par elle-même ou par un collègue) et pas encore terminées,\ndans les projets en cours de l'espace, les plus proches de leur échéance d'abord.",
+        "operationId": "my_tasks_api_v1_orgs__org_id__my_day_tasks_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MyTaskOut"
+                  },
+                  "title": "Response My Tasks Api V1 Orgs  Org Id  My Day Tasks Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Tasks",
+        "tags": [
+          "notifications"
+        ]
+      },
+      "post": {
+        "description": "La personne se donne une tâche rattachée à une activité d'un projet de son équipe. Elle\nfigure aussi dans l'onglet « Tâches » du projet et compte dans son timesheet.",
+        "operationId": "give_myself_a_task_api_v1_orgs__org_id__my_day_tasks_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MyTaskIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyTaskOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Give Myself A Task",
         "tags": [
           "notifications"
         ]

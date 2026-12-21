@@ -10,7 +10,7 @@ import re
 from collections import defaultdict
 from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Query, Response, UploadFile, status
@@ -108,6 +108,14 @@ async def _check_person(session: SessionDep, project: Project, user_id: UUID | N
 async def _task_rows(
     session: SessionDep, project: Project, member: Membership, task_id: UUID | None = None
 ) -> list[TaskOut]:
+    conditions = [ProjectTask.project_id == project.id]
+    if task_id is not None:
+        conditions.append(ProjectTask.id == task_id)
+    return await task_rows(session, member, *conditions)
+
+
+async def task_rows(session: SessionDep, member: Membership, *conditions: Any) -> list[TaskOut]:
+    """Tâches répondant aux conditions, avec noms, activité, pièces et droits de la personne."""
     assignee = aliased(User)
     creator = aliased(User)
     finisher = aliased(User)
@@ -131,15 +139,13 @@ async def _task_rows(
         .outerjoin(creator, creator.id == ProjectTask.created_by_id)
         .outerjoin(finisher, finisher.id == ProjectTask.done_by_id)
         .outerjoin(LogframeNode, LogframeNode.id == ProjectTask.activity_id)
-        .where(ProjectTask.project_id == project.id)
+        .where(*conditions)
         .order_by(
             ProjectTask.done_at.is_not(None),
             ProjectTask.due_on.nulls_last(),
             ProjectTask.created_at.desc(),
         )
     )
-    if task_id is not None:
-        query = query.where(ProjectTask.id == task_id)
     rows = (await session.execute(query)).all()
     files: dict[UUID, list[TaskFileOut]] = defaultdict(list)
     if rows:
@@ -161,6 +167,7 @@ async def _task_rows(
     return [
         TaskOut(
             id=task.id,
+            project_id=task.project_id,
             title=task.title,
             assignee_id=task.assignee_id,
             assignee_name=assignee_name,

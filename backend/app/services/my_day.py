@@ -79,7 +79,7 @@ def _label(code: str, title: str) -> str:
     return f"{code} {title}".strip() if code else title
 
 
-async def _projects(
+async def projects_of(
     session: AsyncSession, organization_id: UUID, user_id: UUID
 ) -> tuple[dict[UUID, Project], set[UUID]]:
     """Projets en cours de l'organisation, et ceux dont la personne fait partie de l'équipe (ou
@@ -333,7 +333,7 @@ async def build(
     propositions reportées."""
     today = today or date.today()
     org_id, user_id, role = membership.organization_id, membership.user_id, membership.role
-    projects, mine = await _projects(session, org_id, user_id)
+    projects, mine = await projects_of(session, org_id, user_id)
     manager = role in notes.MANAGERS
     items = await _activities(session, projects, mine, user_id, manager, today)
     items += await _indicators(session, projects, user_id, today)

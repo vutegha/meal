@@ -2598,7 +2598,46 @@ export const myDayApi = {
   get: (orgId: string) => request<MyDay>(`/orgs/${orgId}/my-day`),
   snooze: (orgId: string, key: string) =>
     request<void>(`/orgs/${orgId}/my-day/snooze`, json("POST", { key })),
+  /** Projets de l'équipe et leurs activités non terminées, pour se donner une tâche. */
+  activities: (orgId: string) => request<ProjectActivities[]>(`/orgs/${orgId}/my-day/activities`),
+  /** Tâches confiées à la personne et pas encore terminées. */
+  tasks: (orgId: string) => request<MyTask[]>(`/orgs/${orgId}/my-day/tasks`),
+  addTask: (orgId: string, body: MyTaskInput) =>
+    request<MyTask>(`/orgs/${orgId}/my-day/tasks`, json("POST", body)),
 };
+
+export interface ActivityChoice {
+  id: string;
+  code: string;
+  title: string;
+  level: string;
+  planned_start: string | null;
+  planned_end: string | null;
+  status: string;
+  /** La personne connectée est responsable de l'activité. */
+  mine: boolean;
+}
+
+export interface ProjectActivities {
+  id: string;
+  code: string;
+  title: string;
+  activities: ActivityChoice[];
+}
+
+/** Tâche de « Ma journée » : une tâche de projet, avec le projet. */
+export interface MyTask extends ProjectTask {
+  project_id: string;
+  project_code: string;
+  project_title: string;
+}
+
+export interface MyTaskInput {
+  project_id: string;
+  activity_id: string;
+  title: string;
+  due_on?: string | null;
+}
 
 /** Timesheet mensuel : tâches et activités terminées dans le mois et temps passé. */
 export interface TimesheetEntry {
@@ -2911,6 +2950,7 @@ export interface TaskFile {
 
 export interface ProjectTask {
   id: string;
+  project_id?: string;
   title: string;
   assignee_id: string | null;
   assignee_name: string | null;

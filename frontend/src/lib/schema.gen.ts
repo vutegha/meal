@@ -2607,6 +2607,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/my-day/activities": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * My Activities
+     * @description Projets et activités non terminées entre lesquels choisir en se donnant une tâche ; les
+     *     activités dont la personne est responsable sont signalées.
+     */
+    get: operations["my_activities_api_v1_orgs__org_id__my_day_activities_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/my-day/snooze": {
     parameters: {
       query?: never;
@@ -2621,6 +2642,32 @@ export interface paths {
      * @description Reporte une proposition d'une semaine.
      */
     post: operations["snooze_api_v1_orgs__org_id__my_day_snooze_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/my-day/tasks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * My Tasks
+     * @description Tâches confiées à la personne (par elle-même ou par un collègue) et pas encore terminées,
+     *     dans les projets en cours de l'espace, les plus proches de leur échéance d'abord.
+     */
+    get: operations["my_tasks_api_v1_orgs__org_id__my_day_tasks_get"];
+    put?: never;
+    /**
+     * Give Myself A Task
+     * @description La personne se donne une tâche rattachée à une activité d'un projet de son équipe. Elle
+     *     figure aussi dans l'onglet « Tâches » du projet et compte dans son timesheet.
+     */
+    post: operations["give_myself_a_task_api_v1_orgs__org_id__my_day_tasks_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -5751,6 +5798,28 @@ export interface components {
       planned: string;
       /** Spent */
       spent: string;
+      /** Title */
+      title: string;
+    };
+    /** ActivityChoice */
+    ActivityChoice: {
+      /** Code */
+      code: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Level */
+      level: string;
+      /** Mine */
+      mine: boolean;
+      /** Planned End */
+      planned_end: string | null;
+      /** Planned Start */
+      planned_start: string | null;
+      /** Status */
+      status: string;
       /** Title */
       title: string;
     };
@@ -10847,6 +10916,83 @@ export interface components {
        */
       suspended: boolean;
     };
+    /**
+     * MyTaskIn
+     * @description Tâche que la personne se donne depuis « Ma journée » : toujours rattachée à une activité
+     *     d'un projet dont elle fait partie de l'équipe.
+     */
+    MyTaskIn: {
+      /**
+       * Activity Id
+       * Format: uuid
+       */
+      activity_id: string;
+      /** Due On */
+      due_on?: string | null;
+      /**
+       * Project Id
+       * Format: uuid
+       */
+      project_id: string;
+      /** Title */
+      title: string;
+    };
+    /** MyTaskOut */
+    MyTaskOut: {
+      /** Activity Id */
+      activity_id: string | null;
+      /** Activity Label */
+      activity_label: string | null;
+      /** Assigned At */
+      assigned_at?: string | null;
+      /** Assignee Id */
+      assignee_id: string | null;
+      /** Assignee Name */
+      assignee_name: string | null;
+      /** Can Delete */
+      can_delete: boolean;
+      /** Can Edit */
+      can_edit: boolean;
+      /** Comments */
+      comments: number;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Created By Id */
+      created_by_id: string | null;
+      /** Created By Name */
+      created_by_name: string | null;
+      /** Done At */
+      done_at: string | null;
+      /** Done By Name */
+      done_by_name: string | null;
+      /** Due On */
+      due_on: string | null;
+      /** Files */
+      files: components["schemas"]["TaskFileOut"][];
+      /** Hours Spent */
+      hours_spent?: number | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Project Code */
+      project_code: string;
+      /**
+       * Project Id
+       * Format: uuid
+       */
+      project_id: string;
+      /** Project Title */
+      project_title: string;
+      /** Result */
+      result: string;
+      /** Title */
+      title: string;
+    };
     /** NodeIn */
     NodeIn: {
       /**
@@ -12247,6 +12393,23 @@ export interface components {
       /** Hours Spent */
       hours_spent?: number | null;
       status: components["schemas"]["TaskStatus"];
+    };
+    /**
+     * ProjectActivities
+     * @description Projet où la personne peut se donner une tâche, avec ses activités non terminées.
+     */
+    ProjectActivities: {
+      /** Activities */
+      activities: components["schemas"]["ActivityChoice"][];
+      /** Code */
+      code: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Title */
+      title: string;
     };
     /** ProjectAnswer */
     ProjectAnswer: {
@@ -13669,6 +13832,11 @@ export interface components {
        * Format: uuid
        */
       id: string;
+      /**
+       * Project Id
+       * Format: uuid
+       */
+      project_id: string;
       /** Result */
       result: string;
       /** Title */
@@ -19821,6 +19989,37 @@ export interface operations {
       };
     };
   };
+  my_activities_api_v1_orgs__org_id__my_day_activities_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ProjectActivities"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   snooze_api_v1_orgs__org_id__my_day_snooze_post: {
     parameters: {
       query?: never;
@@ -19842,6 +20041,72 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  my_tasks_api_v1_orgs__org_id__my_day_tasks_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyTaskOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  give_myself_a_task_api_v1_orgs__org_id__my_day_tasks_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MyTaskIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyTaskOut"];
+        };
       };
       /** @description Validation Error */
       422: {

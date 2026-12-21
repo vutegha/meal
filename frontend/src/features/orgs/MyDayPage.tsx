@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Icon, type IconName } from "@/components/icons";
@@ -7,9 +8,11 @@ import { Button, Card, ErrorText, PageHeader } from "@/components/ui";
 import { PROJECT_TABS, type ProjectTab } from "@/features/projects/tabs";
 import { type DayItem, myDayApi, projectsApi, type TaskStatus } from "@/lib/api";
 import { pageAccess } from "@/lib/access";
-import { myDayQuery } from "@/lib/queries";
+import { canWriteTasks } from "@/lib/mentions";
+import { myDayQuery, myTasksQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
+import { GiveMyselfTask, MyTasksCard } from "./MyTasks";
 import { useCurrentOrg } from "./useCurrentOrg";
 
 const GROUPS = ["overdue", "today", "soon"] as const;
@@ -47,6 +50,8 @@ export function MyDayPage() {
   const { orgId, me, role } = useCurrentOrg();
   const queryClient = useQueryClient();
   const day = useQuery(myDayQuery(orgId));
+  const myTasks = useQuery(myTasksQuery(orgId));
+  const [adding, setAdding] = useState(false);
   const refresh = () => queryClient.invalidateQueries({ queryKey: myDayQuery(orgId).queryKey });
   const snooze = useMutation({
     mutationFn: (key: string) => myDayApi.snooze(orgId, key),
@@ -77,16 +82,24 @@ export function MyDayPage() {
             : t("myDay.introEmpty")
         }
         actions={
-          pageAccess("fieldHome", role) && (
-            <Link
-              to="/orgs/$orgId/saisies"
-              params={{ orgId }}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 text-sm font-medium text-white shadow-sm hover:bg-brand-800"
-            >
-              <Icon name="clipboard" />
-              {t("myDay.toFieldHome")}
-            </Link>
-          )
+          <>
+            {canWriteTasks(role) && !adding && (
+              <Button variant="outline" onClick={() => setAdding(true)}>
+                <Icon name="plus" />
+                {t("myDay.tasks.giveMyself")}
+              </Button>
+            )}
+            {pageAccess("fieldHome", role) && (
+              <Link
+                to="/orgs/$orgId/saisies"
+                params={{ orgId }}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 text-sm font-medium text-white shadow-sm hover:bg-brand-800"
+              >
+                <Icon name="clipboard" />
+                {t("myDay.toFieldHome")}
+              </Link>
+            )}
+          </>
         }
       />
       {day.data && items.length > 0 && (
@@ -109,9 +122,10 @@ export function MyDayPage() {
         </div>
       )}
 
+      {adding && <GiveMyselfTask orgId={orgId} onClose={() => setAdding(false)} />}
       <ErrorText error={day.error ?? snooze.error ?? progress.error} />
       {day.isPending && <p className="text-sm text-slate-500">{t("common.loading")}</p>}
-      {day.data && items.length === 0 && (
+      {day.data && items.length === 0 && myTasks.data?.length === 0 && (
         <Card>
           <div className="flex flex-col items-center gap-3 py-8 text-center">
             <span className="inline-flex size-12 items-center justify-center rounded-full bg-brand-50 text-brand-700 ring-1 ring-brand-100">
@@ -142,6 +156,7 @@ export function MyDayPage() {
           </Card>
         );
       })}
+      <MyTasksCard orgId={orgId} />
       {day.data && day.data.snoozed > 0 && (
         <p className="text-xs text-slate-500">
           {t("myDay.snoozedCount", { count: day.data.snoozed })}
