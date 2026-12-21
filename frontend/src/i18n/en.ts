@@ -773,6 +773,12 @@ export const en: Messages = {
     currency: "Currency",
     startDate: "Start",
     endDate: "End",
+    duration: "Duration",
+    durationUnit: "Duration unit",
+    months: "months",
+    days: "days",
+    endDateHint: "Worked out from the start and duration; you can change it.",
+    editDates: "Edit dates",
     create: "Create project",
     status: { draft: "Draft", active: "Ongoing", closed: "Closed" },
     tabs: {

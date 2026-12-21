@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Icon } from "@/components/icons";
-import { Card, ErrorText } from "@/components/ui";
+import { Button, Card, ErrorText } from "@/components/ui";
 import { Button as BaseButton } from "@/components/ui/button";
 import { controlClass } from "@/components/ui/input";
 import { download, projectsApi } from "@/lib/api";
@@ -14,8 +14,9 @@ import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
 import { tabAccess } from "@/lib/access";
 import { hasFeature } from "@/lib/billing";
 import { permissions } from "@/lib/permissions";
-import { projectQuery } from "@/lib/queries";
+import { projectKey, projectQuery } from "@/lib/queries";
 
+import { type ProjectDates, ProjectDatesFields } from "./ProjectDatesFields";
 import { StatusBadge } from "./StatusBadge";
 import { type ProjectTab, TAB_FEATURES, TAB_GROUPS } from "./tabs";
 
@@ -64,6 +65,20 @@ export function ProjectPage() {
       archived ? projectsApi.unarchive(orgId, projectId) : projectsApi.archive(orgId, projectId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["orgs", orgId, "projects"] }),
   });
+  // Début, durée et fin : la fin se recalcule depuis la durée (formulaire sous l'en-tête).
+  const [dates, setDates] = useState<ProjectDates | null>(null);
+  const saveDates = useMutation({
+    mutationFn: (body: ProjectDates) =>
+      projectsApi.update(orgId, projectId, {
+        start_date: body.start_date || null,
+        end_date: body.end_date || null,
+      }),
+    onSuccess: async (updated) => {
+      queryClient.setQueryData(projectKey(orgId, projectId), updated);
+      setDates(null);
+      await queryClient.invalidateQueries({ queryKey: ["orgs", orgId, "projects"] });
+    },
+  });
   const locked = (key: keyof typeof TAB_FEATURES) => {
     const feature = TAB_FEATURES[key];
     return !!feature && !!org && !hasFeature(org, feature);
@@ -83,7 +98,7 @@ export function ProjectPage() {
   const p = project.data;
   // Les exports du cadre logique et du budget ne concernent que ceux qui consultent la planification.
   const exportable = !!tabAccess("logframe", role) || permissions.editBudget(role);
-  const dates = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
+  const dateFormat = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
 
   return (
     <>
@@ -106,7 +121,7 @@ export function ProjectPage() {
                 p.donor,
                 p.currency,
                 p.start_date && p.end_date
-                  ? `${dates.format(new Date(p.start_date))} – ${dates.format(new Date(p.end_date))}`
+                  ? `${dateFormat.format(new Date(p.start_date))} – ${dateFormat.format(new Date(p.end_date))}`
                   : null,
                 p.zones.join(", "),
               ]
@@ -115,6 +130,21 @@ export function ProjectPage() {
             </p>
           </div>
           <StatusBadge status={p.status} />
+          {permissions.manageProjects(role) && !p.archived_at && (
+            <BaseButton
+              variant="outline"
+              size="sm"
+              aria-expanded={!!dates}
+              onClick={() =>
+                setDates(
+                  dates ? null : { start_date: p.start_date ?? "", end_date: p.end_date ?? "" },
+                )
+              }
+            >
+              <Icon name="calendar" className="size-3.5" />
+              {t("projects.editDates")}
+            </BaseButton>
+          )}
           {permissions.manageProjects(role) && (
             <BaseButton
               variant="outline"
@@ -161,12 +191,32 @@ export function ProjectPage() {
             </div>
           )}
         </div>
+        {dates && (
+          <form
+            className="mt-4 space-y-3 border-t border-slate-200 pt-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              saveDates.mutate(dates);
+            }}
+          >
+            <ProjectDatesFields value={dates} onChange={setDates} />
+            <div className="flex gap-2">
+              <Button type="submit" disabled={saveDates.isPending}>
+                {t("common.save")}
+              </Button>
+              <Button type="button" variant="ghost" onClick={() => setDates(null)}>
+                {t("common.cancel")}
+              </Button>
+            </div>
+            <ErrorText error={saveDates.error} />
+          </form>
+        )}
         {p.archived_at && (
           <p
             role="status"
             className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200"
           >
-            {t("projects.archivedNotice", { date: dates.format(new Date(p.archived_at)) })}
+            {t("projects.archivedNotice", { date: dateFormat.format(new Date(p.archived_at)) })}
           </p>
         )}
         <ErrorText error={exportFile.error ?? archive.error} />
