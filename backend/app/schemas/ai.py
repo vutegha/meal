@@ -124,16 +124,27 @@ class ProposedBudgetLine(ExtractedBudgetLine, Verified):
     pass
 
 
+class RetainedSelection(BaseModel):
+    nodes: list[str] = []
+    titles: dict[str, str] = {}
+    indicators: list[int] = []
+    budget_lines: list[int] = []
+
+
 class LogframeProposal(BaseModel):
     summary: str
     currency: str | None
     # Absente des propositions faites avant le chronogramme.
     project: ExtractedProject | None = None
     documents: list[str] = []
+    # Empreintes (sha256) des documents lus : relancer sur les mêmes documents est refusé.
+    source_hashes: list[str] = []
     nodes: list[ProposedNode]
     indicators: list[ProposedIndicator]
     budget_lines: list[ProposedBudgetLine]
     missing_information: list[str]
+    # Ce que l'équipe a retenu à l'enregistrement : le rapport reste consultable ensuite.
+    retained: RetainedSelection | None = None
 
 
 class ApplyNode(ExtractedNode):
@@ -156,6 +167,7 @@ class ApplyLogframeIn(BaseModel):
 class DocumentOut(ORMModel):
     id: UUID
     filename: str
+    sha256: str
     kind: str
     size_bytes: int
     status: DocumentStatus

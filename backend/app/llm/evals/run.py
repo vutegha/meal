@@ -11,6 +11,7 @@ citations vérifiées dans le document. À relancer à chaque modification du pr
 
 import argparse
 import asyncio
+import hashlib
 import json
 import sys
 from dataclasses import dataclass, field
@@ -93,7 +94,10 @@ def score(
     pages = [
         SimpleNamespace(number=p.number, text=p.text) for p in extract_pages(text.encode(), "txt")
     ]
-    proposal = verify(extraction, [SimpleNamespace(filename=filename, pages=pages)])  # type: ignore[list-item]
+    document = SimpleNamespace(
+        filename=filename, sha256=hashlib.sha256(text.encode()).hexdigest(), pages=pages
+    )
+    proposal = verify(extraction, [document])  # type: ignore[list-item]
     items = [*proposal.nodes, *proposal.indicators, *proposal.budget_lines]
     result.quotes_verified = sum(i.verified for i in items) / len(items) if items else 0.0
     return result

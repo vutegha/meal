@@ -266,7 +266,10 @@ async def test_extraction_failures(client: AsyncClient, monkeypatch: pytest.Monk
     set_llm(llm)
     monkeypatch.setattr(get_settings(), "ai_monthly_budget_usd", 0.1)
     try:
-        assert (await extract(client, ctx, base))["status"] == "succeeded"
+        first = await extract(client, ctx, base)
+        assert first["status"] == "succeeded"
+        url = f"{base}/proposals/{first['result']['proposal_id']}"
+        await client.post(f"{url}/reject", headers=ctx["headers"])
         job = await extract(client, ctx, base)
     finally:
         set_llm(None)
@@ -306,3 +309,50 @@ async def test_roles_and_isolation(client: AsyncClient, fake_llm: FakeLLM) -> No
     assert (await client.get(proposal_url, headers=other["headers"])).status_code == 404
     job_url = f"/api/v1/orgs/{other['org_id']}/jobs/{job['id']}"
     assert (await client.get(job_url, headers=other["headers"])).status_code == 404
+
+
+async def test_same_documents_extracted_once(client: AsyncClient, fake_llm: FakeLLM) -> None:
+    """Crédits Trasséo : les mêmes documents ne sont pas extraits deux fois."""
+    ctx, base = await project_with_document(client)
+    job = await extract(client, ctx, base)
+    url = f"{base}/proposals/{job['result']['proposal_id']}"
+    payload = (await client.get(url, headers=ctx["headers"])).json()["payload"]
+    documents = (await client.get(f"{base}/documents", headers=ctx["headers"])).json()
+    assert payload["source_hashes"] == [documents[0]["sha256"]]
+
+    # Proposition en attente : pas de nouvel appel.
+    r = await client.post(f"{base}/ai/logframe-extraction", headers=ctx["headers"])
+    assert r.status_code == 409 and "déjà été extraits" in r.json()["detail"]
+
+    # Enregistrée en partie : refusée aussi, et le rapport garde ce qui a été retenu.
+    kept = [n for n in payload["nodes"] if n["ref"] not in ("R1.2", "A1.2.1")]
+    kept[0]["title"] = "Titre corrigé"
+    r = await client.post(
+        f"{url}/apply",
+        headers=ctx["headers"],
+        json={"nodes": kept, "indicators": payload["indicators"][:1]},
+    )
+    assert r.status_code == 200, r.text
+    retained = r.json()["payload"]["retained"]
+    assert "R1.2" not in retained["nodes"] and "R1.1" in retained["nodes"]
+    assert retained["titles"] == {kept[0]["ref"]: "Titre corrigé"}
+    assert retained["indicators"] == [0]
+    assert retained["budget_lines"] == []
+    r = await client.post(f"{base}/ai/logframe-extraction", headers=ctx["headers"])
+    assert r.status_code == 409
+    assert len(fake_llm.calls) == 1
+
+    # Un nouveau document change l'ensemble : l'extraction est de nouveau possible.
+    await upload(client, ctx, base, "annexe.txt", b"Annexe : budget revu.", "text/plain")
+    assert (await extract(client, ctx, base))["status"] == "succeeded"
+    assert len(fake_llm.calls) == 2
+
+
+async def test_rejected_proposal_allows_new_extraction(
+    client: AsyncClient, fake_llm: FakeLLM
+) -> None:
+    ctx, base = await project_with_document(client)
+    job = await extract(client, ctx, base)
+    url = f"{base}/proposals/{job['result']['proposal_id']}"
+    await client.post(f"{url}/reject", headers=ctx["headers"])
+    assert (await extract(client, ctx, base))["status"] == "succeeded"

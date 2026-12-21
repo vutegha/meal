@@ -1130,6 +1130,13 @@ export const en: Messages = {
       "The logframe, indicators, budget and schedule are pre-filled. Check them in each menu.",
     goSchedule: "See the schedule",
     goLogframe: "See the logframe",
+    goIndicators: "See the indicators",
+    alreadyExtracted:
+      "These documents have already been extracted. Import a new document to run another extraction (Trasséo credits).",
+    report: "Extraction report saved on {{date}}",
+    reportHint:
+      "What Trasséo proposed and what your team kept (ticked boxes), with the quotes. Use it for your manual adjustments.",
+    reportDocuments: "Documents read: {{documents}}.",
     zones: "Areas",
     targetGroups: "Target groups",
   },

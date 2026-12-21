@@ -4719,6 +4719,10 @@
             "title": "Page Count",
             "type": "integer"
           },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
           "size_bytes": {
             "title": "Size Bytes",
             "type": "integer"
@@ -4734,6 +4738,7 @@
         "required": [
           "id",
           "filename",
+          "sha256",
           "kind",
           "size_bytes",
           "status",

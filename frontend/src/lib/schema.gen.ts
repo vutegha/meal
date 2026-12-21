@@ -7625,6 +7625,8 @@ export interface components {
       kind: string;
       /** Page Count */
       page_count: number;
+      /** Sha256 */
+      sha256: string;
       /** Size Bytes */
       size_bytes: number;
       status: components["schemas"]["DocumentStatus"];
