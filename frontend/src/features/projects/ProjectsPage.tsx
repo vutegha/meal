@@ -11,6 +11,7 @@ import { projectsQuery } from "@/lib/queries";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
 
 import { ACCEPT } from "./DocumentsTab";
+import { ProjectDatesFields } from "./ProjectDatesFields";
 import { StatusBadge } from "./StatusBadge";
 
 const emptyForm = { code: "", title: "", donor: "", currency: "USD", start_date: "", end_date: "" };
@@ -113,7 +114,7 @@ export function ProjectsPage() {
                 onChange={set("title")}
               />
             </div>
-            <div className="grid gap-3 sm:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2">
               <Field label={t("projects.donor")} value={form.donor} onChange={set("donor")} />
               <Field
                 label={t("projects.currency")}
@@ -123,19 +124,11 @@ export function ProjectsPage() {
                 value={form.currency}
                 onChange={set("currency")}
               />
-              <Field
-                label={t("projects.startDate")}
-                type="date"
-                value={form.start_date}
-                onChange={set("start_date")}
-              />
-              <Field
-                label={t("projects.endDate")}
-                type="date"
-                value={form.end_date}
-                onChange={set("end_date")}
-              />
             </div>
+            <ProjectDatesFields
+              value={form}
+              onChange={(dates) => setForm((f) => ({ ...f, ...dates }))}
+            />
             <p className="text-xs text-slate-500">{t("projects.setup.optional")}</p>
 
             <div

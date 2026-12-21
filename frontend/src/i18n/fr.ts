@@ -793,6 +793,12 @@ export const fr = {
     currency: "Devise",
     startDate: "Début",
     endDate: "Fin",
+    duration: "Durée",
+    durationUnit: "Unité de la durée",
+    months: "mois",
+    days: "jours",
+    endDateHint: "Calculée depuis le début et la durée ; modifiable.",
+    editDates: "Modifier les dates",
     create: "Créer le projet",
     status: { draft: "Brouillon", active: "En cours", closed: "Clôturé" },
     tabs: {
