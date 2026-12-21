@@ -45,6 +45,12 @@ async def test_monthly_report_links_results_indicators_and_evidence(
         files={"file": ("presence.txt", b"Liste de presence\nAmani\nZawadi\n", "text/plain")},
         data={"kind": "attendance"},
     )
+    r = await client.post(
+        f"{base}/executions/{execution}/links",
+        headers=h,
+        json={"url": "https://drive.google.com/drive/folders/kiwanja", "label": "Album  photos"},
+    )
+    assert r.status_code == 201, r.text
     indicator = (await client.get(f"{base}/indicators", headers=h)).json()[0]["id"]
     await client.post(
         f"{base}/indicators/{indicator}/values",
@@ -82,6 +88,8 @@ async def test_monthly_report_links_results_indicators_and_evidence(
     # Deux photos dont une seule avec consentement.
     assert "(dont 1 diffusable(s))" in preuves
     assert "4 fichier(s) justificatif(s)" in preuves
+    assert "Liens externes vers les sources de vérification" in preuves
+    assert "Album photos – https://drive.google.com/drive/folders/kiwanja" in preuves
 
     url = f"{base}/periodic-reports/{report['id']}"
     r = await client.post(f"{url}/generate", headers=h)
@@ -106,6 +114,7 @@ async def test_monthly_report_links_results_indicators_and_evidence(
     assert not any(n.endswith("visage.jpg") for n in names)
     readme = zipfile.ZipFile(BytesIO(archive.content)).read("LISEZ-MOI.txt").decode()
     assert "sans consentement" in readme and "visage.jpg" in readme
+    assert "Lien externe" in readme and "drive.google.com/drive/folders/kiwanja" in readme
 
     en = await client.get(f"{url}/evidence.zip", headers={**h, "Accept-Language": "en"})
     assert en.status_code == 200

@@ -21,6 +21,7 @@ import { budgetLinesQuery, executionQuery, logframeQuery } from "@/lib/queries";
 import { AttendanceCard } from "./AttendanceCard";
 import { FilePicker } from "./ExecutionForm";
 import { ExecutionBadge } from "./ExecutionBadge";
+import { ExecutionLinks } from "./ExecutionLinks";
 import { ReportPanel } from "./ReportPanel";
 
 /** Image protégée : chargée avec le jeton de l'utilisateur, puis affichée depuis la mémoire. */
@@ -496,6 +497,16 @@ export function ExecutionDetailView({
           </div>
         )}
       </Card>
+
+      <ExecutionLinks
+        orgId={orgId}
+        projectId={project.id}
+        executionId={d.id}
+        links={d.links}
+        canCollect={canCollect}
+        canManage={role === "admin" || role === "project_manager"}
+        onChanged={refresh}
+      />
 
       <Card title={t("execution.costs")}>
         <p className="text-sm text-slate-700">

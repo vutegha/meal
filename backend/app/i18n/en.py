@@ -475,6 +475,16 @@ ERRORS: dict[str, str] = {
     "Sans consentement des personnes photographiées, les visages restent floutés": (
         "Without the consent of the people photographed, faces stay blurred"
     ),
+    "Nombre maximal de liens atteint pour cette exécution (50)": (
+        "Maximum number of links reached for this execution (50)"
+    ),
+    "Ce lien est déjà enregistré": "This link is already recorded",
+    "Seul l'auteur ou un responsable peut retirer ce lien": (
+        "Only the author or a manager can remove this link"
+    ),
+    "Adresse web invalide : elle doit commencer par https://": (
+        "Invalid web address: it must start with https://"
+    ),
     "Seul l'auteur ou un responsable peut retirer cette pièce": (
         "Only the author or a manager can remove this attachment"
     ),
@@ -1209,6 +1219,10 @@ TEXTS: dict[str, str] = {
     "Non incluse (photo sans consentement) : {name}": "Not included (photo without consent): {name}",
     "Non incluse (archive trop lourde) : {name}": "Not included (archive too large): {name}",
     "Incluse : {name}": "Included: {name}",
+    "Lien externe : {name}": "External link: {name}",
+    "**Liens externes vers les sources de vérification :**": (
+        "**External links to sources of verification:**"
+    ),
     "Incluse floutée : {name}": "Included, blurred: {name}",
     "Non incluse (visages, réservée aux responsables) : {name}": (
         "Not included (faces, managers only): {name}"

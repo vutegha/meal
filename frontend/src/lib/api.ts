@@ -1391,15 +1391,46 @@ export interface ExecutionInput {
   notes: string;
   status: ExecutionStatus;
   client_uuid: string;
+  /** Liens vers les sources de vérification hébergées ailleurs (Google Drive, Photos…). */
+  links?: ExecutionLinkInput[];
 }
 
-export interface Execution extends Omit<ExecutionInput, "latitude" | "longitude" | "client_uuid"> {
+export const LINK_KINDS = [
+  "google_drive",
+  "google_photos",
+  "onedrive",
+  "dropbox",
+  "youtube",
+  "kobo",
+  "other",
+] as const;
+export type LinkKind = (typeof LINK_KINDS)[number];
+
+export interface ExecutionLinkInput {
+  url: string;
+  label?: string;
+}
+
+export interface ExecutionLink {
+  id: string;
+  url: string;
+  label: string;
+  kind: LinkKind;
+  added_by: string | null;
+  created_at: string;
+}
+
+export interface Execution extends Omit<
+  ExecutionInput,
+  "latitude" | "longitude" | "client_uuid" | "links"
+> {
   id: string;
   latitude: string | null;
   longitude: string | null;
   client_uuid: string | null;
   participants_total: number;
   evidence_count: number;
+  link_count: number;
   spent: string;
   created_at: string;
 }
@@ -1436,6 +1467,7 @@ export interface ExecutionExpense {
 
 export interface ExecutionDetail extends Execution {
   evidence: Evidence[];
+  links: ExecutionLink[];
   expenses: ExecutionExpense[];
   planned: string;
 }
@@ -1613,6 +1645,13 @@ export const executionsApi = {
     },
   ) =>
     request<Evidence>(`${project(orgId, projectId)}/evidence/${evidenceId}`, json("PATCH", body)),
+  addLink: (orgId: string, projectId: string, executionId: string, body: ExecutionLinkInput) =>
+    request<ExecutionLink>(
+      `${project(orgId, projectId)}/executions/${executionId}/links`,
+      json("POST", body),
+    ),
+  removeLink: (orgId: string, projectId: string, linkId: string) =>
+    request<void>(`${project(orgId, projectId)}/execution-links/${linkId}`, { method: "DELETE" }),
   removeEvidence: (orgId: string, projectId: string, evidenceId: string) =>
     request<void>(`${project(orgId, projectId)}/evidence/${evidenceId}`, { method: "DELETE" }),
   evidencePath: (
