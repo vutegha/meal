@@ -348,6 +348,14 @@ ERRORS: dict[str, str] = {
         "Only the first {limit} scanned pages are read."
     ),
     "Importez d'abord au moins un document lisible": "First import at least one readable document",
+    "Une extraction est déjà en cours pour ce projet": (
+        "An extraction is already running for this project"
+    ),
+    "Ces documents ont déjà été extraits : la proposition est conservée sur la page. "
+    "Importez un nouveau document pour relancer une extraction": (
+        "These documents have already been extracted: the proposal is kept on the page. "
+        "Import a new document to run another extraction"
+    ),
     "Aucun document lisible n'a été importé pour ce projet.": (
         "No readable document has been imported for this project."
     ),

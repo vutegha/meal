@@ -5,7 +5,14 @@ import { useTranslation } from "react-i18next";
 
 import { Button, Card, ErrorText } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
-import { aiApi, type Job, type Project, type SearchHit, type SourceDocument } from "@/lib/api";
+import {
+  aiApi,
+  type Job,
+  type Project,
+  type Proposal,
+  type SearchHit,
+  type SourceDocument,
+} from "@/lib/api";
 import { permissions } from "@/lib/permissions";
 import { documentsQuery, proposalsQuery } from "@/lib/queries";
 
@@ -25,6 +32,23 @@ function formatSize(bytes: number, language: string): string {
     unit += 1;
   }
   return `${new Intl.NumberFormat(language, { maximumFractionDigits: 1 }).format(value)} ${units[unit]}`;
+}
+
+/** Vrai si la proposition a été faite sur exactement ces documents lisibles. */
+function sameDocuments(proposal: Proposal, ready: SourceDocument[]): boolean {
+  const same = (a: string[], b: string[]) =>
+    a.length === b.length && [...a].sort().every((value, i) => value === [...b].sort()[i]);
+  const hashes = proposal.payload.source_hashes;
+  if (hashes?.length)
+    return same(
+      hashes,
+      ready.map((d) => d.sha256),
+    );
+  // Propositions antérieures aux empreintes : comparaison par nom de fichier.
+  return same(
+    proposal.payload.documents ?? [],
+    ready.map((d) => d.filename),
+  );
 }
 
 /** Surligne les passages « … » renvoyés par ts_headline, sans injecter de HTML. */
@@ -187,7 +211,14 @@ export function DocumentsTab({ orgId, project }: { orgId: string; project: Proje
 
   const pending = proposals.data?.find((p) => p.status === "pending");
   const history = proposals.data?.filter((p) => p.status !== "pending") ?? [];
-  const readyCount = documents.data?.filter((d) => d.status === "extracted").length ?? 0;
+  const ready = documents.data?.filter((d) => d.status === "extracted") ?? [];
+  const readyCount = ready.length;
+  // Dernière proposition enregistrée : son rapport reste consultable pour les ajustements.
+  const lastApplied = proposals.data?.find((p) => p.status === "applied");
+  // Crédits Trasséo : une proposition en attente ou enregistrée couvre déjà ces documents.
+  const alreadyExtracted =
+    readyCount > 0 &&
+    (proposals.data ?? []).some((p) => p.status !== "rejected" && sameDocuments(p, ready));
   const [applied, setApplied] = useState(false);
 
   // Création du projet avec ses documents : dès que leur texte est lu (pages scannées
@@ -200,7 +231,7 @@ export function DocumentsTab({ orgId, project }: { orgId: string; project: Proje
   useEffect(() => {
     if (!setup || !canPlan || reading || proposals.isPending || starting) return;
     void navigate({ to: ".", search: (prev) => ({ ...prev, setup: undefined }), replace: true });
-    if (readyCount > 0 && !pending) startExtraction(true);
+    if (readyCount > 0 && !pending && !alreadyExtracted) startExtraction(true);
   }, [
     setup,
     canPlan,
@@ -209,6 +240,7 @@ export function DocumentsTab({ orgId, project }: { orgId: string; project: Proje
     starting,
     readyCount,
     pending,
+    alreadyExtracted,
     startExtraction,
     navigate,
   ]);
@@ -263,7 +295,11 @@ export function DocumentsTab({ orgId, project }: { orgId: string; project: Proje
       <Card title={t("proposal.title")}>
         {canPlan && !pending && (
           <div className="mb-3 flex flex-wrap items-center gap-3">
-            <Button onClick={() => extract.mutate(false)} disabled={running || readyCount === 0}>
+            <Button
+              onClick={() => extract.mutate(false)}
+              disabled={running || readyCount === 0 || alreadyExtracted}
+              title={alreadyExtracted ? t("proposal.alreadyExtracted") : undefined}
+            >
               ✨ {t("proposal.extract")}
             </Button>
             {running && (
@@ -271,6 +307,9 @@ export function DocumentsTab({ orgId, project }: { orgId: string; project: Proje
             )}
             {readyCount === 0 && (
               <span className="text-sm text-slate-500">{t("proposal.needDocument")}</span>
+            )}
+            {alreadyExtracted && !running && (
+              <span className="text-sm text-slate-500">{t("proposal.alreadyExtracted")}</span>
             )}
           </div>
         )}
@@ -312,7 +351,60 @@ export function DocumentsTab({ orgId, project }: { orgId: string; project: Proje
             onApplied={() => setApplied(true)}
           />
         ) : (
-          !running && !applied && <p className="text-sm text-slate-500">{t("proposal.none")}</p>
+          !running &&
+          !applied &&
+          !lastApplied && <p className="text-sm text-slate-500">{t("proposal.none")}</p>
+        )}
+        {lastApplied && (
+          <details
+            key={lastApplied.id}
+            open={!pending}
+            className="mt-4 rounded-md border border-slate-200 p-3"
+          >
+            <summary className="cursor-pointer text-sm font-semibold">
+              {t("proposal.report", {
+                date: dates.format(new Date(lastApplied.reviewed_at ?? lastApplied.created_at)),
+              })}
+            </summary>
+            <p className="mb-3 mt-1 text-xs text-slate-500">
+              {t("proposal.reportHint")}
+              {lastApplied.payload.documents.length > 0 &&
+                ` ${t("proposal.reportDocuments", {
+                  documents: lastApplied.payload.documents.join(", "),
+                })}`}
+            </p>
+            {/* Juste après l'enregistrement, le bandeau ci-dessus porte déjà ces liens. */}
+            {!applied && (
+              <div className="mb-3 flex flex-wrap gap-2">
+                <Button
+                  variant="ghost"
+                  onClick={() => navigate({ to: ".", search: { tab: "logframe" } })}
+                >
+                  {t("proposal.goLogframe")}
+                </Button>
+                <Button
+                  variant="ghost"
+                  onClick={() => navigate({ to: ".", search: { tab: "indicators" } })}
+                >
+                  {t("proposal.goIndicators")}
+                </Button>
+                <Button
+                  variant="ghost"
+                  onClick={() => navigate({ to: ".", search: { tab: "schedule" } })}
+                >
+                  {t("proposal.goSchedule")}
+                </Button>
+              </div>
+            )}
+            <ProposalReview
+              orgId={orgId}
+              projectId={projectId}
+              proposal={lastApplied}
+              currency={lastApplied.payload.currency ?? project.currency}
+              canPlan={false}
+              readOnly
+            />
+          </details>
         )}
         {history.length > 0 && (
           <ul className="mt-4 space-y-1 border-t border-slate-100 pt-3 text-xs text-slate-500">

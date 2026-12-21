@@ -56,8 +56,9 @@ export function ProposalReview({
   projectId,
   proposal,
   currency,
-  canPlan,
+  canPlan: canEdit,
   onApplied,
+  readOnly = false,
 }: {
   orgId: string;
   projectId: string;
@@ -65,7 +66,10 @@ export function ProposalReview({
   currency: string;
   canPlan: boolean;
   onApplied?: () => void;
+  /** Rapport d'une proposition déjà enregistrée : consultation seule, choix d'alors. */
+  readOnly?: boolean;
 }) {
+  const canPlan = canEdit && !readOnly;
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const { nodes, indicators, budget_lines: lines, documents } = proposal.payload;
@@ -82,10 +86,17 @@ export function ProposalReview({
   }, [nodes]);
   const byRef = useMemo(() => new Map(nodes.map((n) => [n.ref, n])), [nodes]);
 
-  const [selected, setSelected] = useState(() => new Set(nodes.map((n) => n.ref)));
-  const [titles, setTitles] = useState<Record<string, string>>({});
-  const [keptIndicators, setKeptIndicators] = useState(() => new Set(indicators.keys()));
-  const [keptLines, setKeptLines] = useState(() => new Set(lines.keys()));
+  const kept = readOnly ? proposal.payload.retained : null;
+  const [selected, setSelected] = useState(
+    () => new Set(kept ? kept.nodes : nodes.map((n) => n.ref)),
+  );
+  const [titles, setTitles] = useState<Record<string, string>>(() => kept?.titles ?? {});
+  const [keptIndicators, setKeptIndicators] = useState(
+    () => new Set(kept ? kept.indicators : indicators.keys()),
+  );
+  const [keptLines, setKeptLines] = useState(
+    () => new Set(kept ? kept.budget_lines : lines.keys()),
+  );
 
   /** Retenir un élément retient ses parents ; l'écarter écarte ses descendants. */
   const toggle = (ref: string) => {

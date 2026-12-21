@@ -1152,6 +1152,13 @@ export const fr = {
       "Le cadre logique, les indicateurs, le budget et le chronogramme sont pré-remplis. Vérifiez-les dans chaque menu.",
     goSchedule: "Voir le chronogramme",
     goLogframe: "Voir le cadre logique",
+    goIndicators: "Voir les indicateurs",
+    alreadyExtracted:
+      "Ces documents ont déjà été extraits. Importez un nouveau document pour relancer une extraction (crédits Trasséo).",
+    report: "Rapport d'extraction enregistré le {{date}}",
+    reportHint:
+      "Ce que Trasséo a proposé et ce que votre équipe a retenu (cases cochées), avec les citations. Servez-vous-en pour vos ajustements manuels.",
+    reportDocuments: "Documents lus : {{documents}}.",
     zones: "Zones",
     targetGroups: "Groupes cibles",
   },

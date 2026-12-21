@@ -186,6 +186,34 @@ async def ask_project(
 # --- Extraction et propositions ---------------------------------------------------
 
 
+EXTRACTION_RUNNING = "Une extraction est déjà en cours pour ce projet"
+ALREADY_EXTRACTED = (
+    "Ces documents ont déjà été extraits : la proposition est conservée sur la page. "
+    "Importez un nouveau document pour relancer une extraction"
+)
+
+
+def same_documents(payload: dict[str, Any], ready: list[Any]) -> bool:
+    """Vrai si la proposition a été faite sur exactement ces documents lisibles."""
+    hashes = payload.get("source_hashes")
+    if hashes:
+        return sorted(hashes) == sorted(row.sha256 for row in ready)
+    # Propositions antérieures aux empreintes : comparaison par nom de fichier.
+    return sorted(payload.get("documents") or []) == sorted(row.filename for row in ready)
+
+
+async def _already_extracted(session: SessionDep, project_id: UUID, ready: list[Any]) -> bool:
+    """Une proposition en attente ou enregistrée couvre déjà ces documents (crédits Trasséo)."""
+    rows: Any = await session.scalars(
+        select(AiProposal.payload).where(
+            AiProposal.project_id == project_id,
+            AiProposal.kind == "logframe",
+            AiProposal.status.in_((ProposalStatus.PENDING, ProposalStatus.APPLIED)),
+        )
+    )
+    return any(same_documents(payload, ready) for payload in rows)
+
+
 @router.post(
     f"{PROJECT}/ai/logframe-extraction", response_model=JobOut, status_code=status.HTTP_202_ACCEPTED
 )
@@ -193,18 +221,33 @@ async def start_logframe_extraction(
     org_id: UUID, project_id: UUID, member: Planner, session: SessionDep
 ) -> Job:
     project = await svc.get_project(session, org_id, project_id)
-    ready = await session.scalar(
-        select(func.count())
-        .select_from(SourceDocument)
-        .where(
-            SourceDocument.project_id == project.id,
-            SourceDocument.status == DocumentStatus.EXTRACTED,
+    ready = list(
+        await session.execute(
+            select(SourceDocument.sha256, SourceDocument.filename).where(
+                SourceDocument.project_id == project.id,
+                SourceDocument.status == DocumentStatus.EXTRACTED,
+            )
         )
     )
     if not ready:
         raise HTTPException(
             status.HTTP_409_CONFLICT, "Importez d'abord au moins un document lisible"
         )
+    running = await session.scalar(
+        select(func.count())
+        .select_from(Job)
+        .where(
+            Job.project_id == project.id,
+            Job.kind == "logframe_extraction",
+            Job.status.in_((JobStatus.QUEUED, JobStatus.RUNNING)),
+            # Une tâche abandonnée (worker arrêté) ne bloque pas le bouton indéfiniment.
+            Job.created_at > datetime.now(UTC) - timedelta(minutes=30),
+        )
+    )
+    if running:
+        raise HTTPException(status.HTTP_409_CONFLICT, EXTRACTION_RUNNING)
+    if await _already_extracted(session, project.id, ready):
+        raise HTTPException(status.HTTP_409_CONFLICT, ALREADY_EXTRACTED)
     job = Job(
         organization_id=org_id,
         project_id=project.id,
@@ -263,6 +306,27 @@ async def get_proposal(
     return await _get_proposal(session, org_id, project_id, proposal_id)
 
 
+def retained(stored: LogframeProposal, body: ApplyLogframeIn) -> dict[str, Any]:
+    """Ce que l'équipe a gardé, pour relire le rapport d'extraction après l'enregistrement."""
+    titles = {n.ref: n.title for n in stored.nodes}
+    kept_indicators = {(i.node_ref, i.code, i.name) for i in body.indicators}
+    kept_lines = {(b.activity_ref, b.label) for b in body.budget_lines}
+    return {
+        "nodes": [n.ref for n in body.nodes],
+        "titles": {n.ref: n.title for n in body.nodes if titles.get(n.ref) != n.title},
+        "indicators": [
+            index
+            for index, i in enumerate(stored.indicators)
+            if (i.node_ref, i.code, i.name) in kept_indicators
+        ],
+        "budget_lines": [
+            index
+            for index, b in enumerate(stored.budget_lines)
+            if (b.activity_ref, b.label) in kept_lines
+        ],
+    }
+
+
 def _ensure_pending(proposal: AiProposal) -> None:
     if proposal.status != ProposalStatus.PENDING:
         raise HTTPException(status.HTTP_409_CONFLICT, "Cette proposition a déjà été traitée")
@@ -282,6 +346,7 @@ async def apply_proposal(
     project = await svc.get_project(session, org_id, project_id)
     stored = LogframeProposal.model_validate(proposal.payload)
     counts = await apply_logframe(session, project, body, stored.project, stored.summary)
+    proposal.payload = {**proposal.payload, "retained": retained(stored, body)}
     proposal.status = ProposalStatus.APPLIED
     proposal.reviewed_by = member.user_id
     proposal.reviewed_at = datetime.now(UTC)
