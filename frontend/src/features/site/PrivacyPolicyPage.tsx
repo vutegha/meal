@@ -2,7 +2,15 @@ import { useTranslation } from "react-i18next";
 
 import { SiteLayout } from "./SiteLayout";
 
-const SECTIONS = ["data", "purposes", "protection", "sensitive", "rights", "contact"] as const;
+const SECTIONS = [
+  "data",
+  "purposes",
+  "protection",
+  "sensitive",
+  "defaults",
+  "rights",
+  "contact",
+] as const;
 
 /** Engagements de confidentialité de la plateforme, en langage simple. */
 export function PrivacyPolicyPage() {

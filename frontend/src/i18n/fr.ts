@@ -147,6 +147,8 @@ export const fr = {
   privacy: {
     title: "Données personnelles",
     adminOnly: "Page réservée aux administrateurs de l'organisation.",
+    individual:
+      "Un compte individuel suit les réglages par défaut de Trasséo, décrits dans les conditions générales d'utilisation (article 7) et sur la page Confidentialité. Les réglages détaillés sont réservés aux formules Équipe et Institution.",
     settings: "Réglages de l'espace",
     aiEnabled:
       "Utiliser l'assistant Trasséo (extraction, rédaction, classement des retours, recherche)",
@@ -2686,6 +2688,10 @@ export const fr = {
         rights: {
           title: "Vos droits",
           text: "Depuis « Mon compte », chacun peut télécharger ses données ou supprimer son compte. Une organisation peut exporter ou effacer les données d'une personne concernée.",
+        },
+        defaults: {
+          title: "Réglages par défaut",
+          text: "L'assistant Trasséo (extraction, rédaction, classement des retours, recherche) est activé : les textes utiles sont transmis à ses fournisseurs, Anthropic et Voyage AI, mais jamais les listes de présence. Qui écrit par SMS ou WhatsApp reçoit un accusé avec sa référence et une phrase sur l'usage de ses données. Les retours clôturés sont effacés (description, contact, réponse, SMS) après 36 mois. Les réponses personnelles aux formulaires sont gardées jusqu'à leur suppression. La double authentification est exigée pour les administrateurs. Un compte individuel suit toujours ces réglages ; dans les formules Équipe et Institution, l'administrateur peut les changer dans « Données personnelles ».",
         },
         contact: {
           title: "Contact",

@@ -144,6 +144,8 @@ export function OrgLayout() {
 
   const visible = (page: OrgPage) => {
     if (!pageAccess(page, role)) return false;
+    // Compte individuel : réglages par défaut décrits dans les CGU, pas de page à régler.
+    if (page === "privacy" && org?.account_type === "individual") return false;
     const feature = PAGE_LINKS[page].feature;
     // Les pages réservées aux organisations n'apparaissent pas dans un compte individuel.
     return !feature || !org || hasFeature(org, feature);

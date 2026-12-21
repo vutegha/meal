@@ -8,6 +8,7 @@ import { Button, Card, ErrorText, Field } from "@/components/ui";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/input";
 import { OrgLogo } from "@/features/orgs/OrgLogo";
+import { CloseCard } from "@/features/orgs/PrivacyPage";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
 import { type OrgProfile, type OrgProfileInput, orgSettingsApi, profilesApi } from "@/lib/api";
 import { orgProfileQuery } from "@/lib/queries";
@@ -153,6 +154,8 @@ export function OrgProfilePage() {
           </Card>
         </div>
       )}
+      {/* Compte individuel : pas de page « Données personnelles », la fermeture vient ici. */}
+      {role === "admin" && org?.account_type === "individual" && <CloseCard orgId={orgId} />}
     </>
   );
 }
