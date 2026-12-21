@@ -60,6 +60,7 @@ TENANT_TABLES = (
     "api_tokens",
     "org_indicators",
     "org_sso",
+    "meal_plans",
 )
 
 POLICY = (

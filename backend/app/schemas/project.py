@@ -111,6 +111,8 @@ class ProjectOut(ORMModel):
     exchange_rates: list[ExchangeRate] = []
     reporting_schedule: list[ReportingDeadline] = []
     created_at: datetime
+    # Chronogramme validé : Trasséo a proposé le plan de suivi-évaluation.
+    schedule_validated_at: datetime | None = None
     # Archivé : lecture seule, hors des listes par défaut. Désarchivable.
     archived_at: datetime | None = None
 

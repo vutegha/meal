@@ -46,7 +46,7 @@ from app.models import (
 from app.schemas.accountability import PeriodicDraft
 from app.schemas.execution import Participants
 from app.schemas.project import NodeTree, PeriodTarget
-from app.services import audit, templates
+from app.services import audit, meal_plan, templates
 from app.services import feedback as fb
 from app.services import projects as svc
 from app.services.ai import call_structured
@@ -976,6 +976,9 @@ async def run_periodic_generation(session: AsyncSession, job: Job) -> dict[str, 
     computed = await computed_sections(session, project, start, end, report.kind)
     sources, blocks = await build_sources(session, project, start, end)
     context = await build_context(session, project, report, computed, blocks)
+    # Plan de suivi-évaluation validé : sources, méthodes et moments prévus sur la période.
+    if follow_up := await meal_plan.periodic_block(session, project, start, end):
+        context = f"{context}\n{follow_up}"
     plan = await plan_for(session, project, report.kind, report.template_id)
     if model := templates.model_block(plan):
         context = f"{context}\n{model}"

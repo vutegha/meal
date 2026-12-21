@@ -16,6 +16,7 @@ from app.schemas.ai import LogframeExtraction, TranslatedDocument
 from app.schemas.dashboard import DashboardSummary
 from app.schemas.drafting import SectionProposal
 from app.schemas.form import DraftField, FormDraft
+from app.schemas.meal_plan import MealPlanDraft
 from app.schemas.question import AnswerDraft
 from app.schemas.report import ReportDraft
 from app.schemas.tor import SectionElaboration, TorDraft
@@ -358,9 +359,42 @@ PROJECT_ANSWER = AnswerDraft(
     unknown=False,
 )
 
+MEAL_PLAN_DRAFT = MealPlanDraft.model_validate(
+    {
+        "sections": [
+            {"key": "approche", "content": "- Enquêtes auprès des ménages\n- Fiches de présence"},
+            {"key": "objectifs", "content": "Texte de Trasséo pour les objectifs."},
+            {"key": "inconnue", "content": "Ignoré."},
+        ],
+        "indicators": [
+            {
+                "ref": "I2",
+                "source": "Registres des AVEC",
+                "method": "Comptage mensuel",
+                "frequency": "Mensuelle",
+                "responsible": "Agent de terrain",
+                "tools": "Fiche de suivi des AVEC",
+            }
+        ],
+        "extra_milestones": [
+            {
+                "kind": "collection",
+                "title": "Suivi post-formation",
+                "date": "2026-07-15",
+                "responsible": "Agent de terrain",
+            },
+            {"kind": "other", "title": "Hors période", "date": "2030-01-01", "responsible": ""},
+            {"kind": "other", "title": "Date illisible", "date": "bientôt", "responsible": ""},
+        ],
+        "missing_information": ["Taille de l'échantillon"],
+    }
+)
+
+
 FIXTURES: dict[type[BaseModel], BaseModel] = {
     AnswerDraft: PROJECT_ANSWER,
     FormDraft: FORM_DRAFT,
+    MealPlanDraft: MEAL_PLAN_DRAFT,
     FeedbackTrendsDraft: FEEDBACK_TRENDS,
     DashboardSummary: DASHBOARD_SUMMARY,
     SectionProposal: SECTION_PROPOSAL,

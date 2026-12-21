@@ -4157,6 +4157,118 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/meal-plan": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Meal Plan */
+    get: operations["get_meal_plan_api_v1_orgs__org_id__projects__project_id__meal_plan_get"];
+    /** Update Meal Plan */
+    put: operations["update_meal_plan_api_v1_orgs__org_id__projects__project_id__meal_plan_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/meal-plan/approve": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Approve Meal Plan
+     * @description Valide le plan : les fiches d'indicateurs vides sont complétées (rien n'est écrasé).
+     */
+    post: operations["approve_meal_plan_api_v1_orgs__org_id__projects__project_id__meal_plan_approve_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/meal-plan/complete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Complete Meal Plan
+     * @description « Compléter avec Trasséo » : parties rédigées, sources et méthodes des indicateurs.
+     */
+    post: operations["complete_meal_plan_api_v1_orgs__org_id__projects__project_id__meal_plan_complete_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/meal-plan/export.{fmt}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Export Meal Plan */
+    get: operations["export_meal_plan_api_v1_orgs__org_id__projects__project_id__meal_plan_export__fmt__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/meal-plan/propose": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Propose Meal Plan
+     * @description Propose le plan, ou le réactualise depuis le chronogramme et les indicateurs (brouillon).
+     */
+    post: operations["propose_meal_plan_api_v1_orgs__org_id__projects__project_id__meal_plan_propose_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/meal-plan/reopen": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Reopen Meal Plan */
+    post: operations["reopen_meal_plan_api_v1_orgs__org_id__projects__project_id__meal_plan_reopen_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/people": {
     parameters: {
       query?: never;
@@ -4577,6 +4689,47 @@ export interface paths {
      * @description submit (rédacteurs) ; approve, return, reopen (chef de projet ou administrateur).
      */
     post: operations["transition_report_api_v1_orgs__org_id__projects__project_id__reports__report_id___action__post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/schedule/validate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Validate Schedule
+     * @description Valide le chronogramme ; Trasséo propose alors le plan de suivi-évaluation.
+     */
+    post: operations["validate_schedule_api_v1_orgs__org_id__projects__project_id__schedule_validate_post"];
+    /**
+     * Reopen Schedule
+     * @description Rouvre le chronogramme ; le plan de suivi-évaluation est gardé.
+     */
+    delete: operations["reopen_schedule_api_v1_orgs__org_id__projects__project_id__schedule_validate_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/schedule/validation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Schedule Validation */
+    get: operations["schedule_validation_api_v1_orgs__org_id__projects__project_id__schedule_validation_get"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -6334,6 +6487,12 @@ export interface components {
        */
       value?: number | string | null;
     };
+    /** ApproveOut */
+    ApproveOut: {
+      /** Indicators Updated */
+      indicators_updated: number;
+      plan: components["schemas"]["MealPlanOut"];
+    };
     /** AttendanceIn */
     AttendanceIn: {
       /** Items */
@@ -7279,6 +7438,15 @@ export interface components {
       target?: string | null;
       /** Unit */
       unit: string;
+    };
+    /** CompleteIn */
+    CompleteIn: {
+      /**
+       * Instructions
+       * @description Consignes de la personne pour la proposition
+       * @default
+       */
+      instructions: string;
     };
     /**
      * Condition
@@ -10323,6 +10491,54 @@ export interface components {
       /** Phone Alerts */
       phone_alerts?: boolean | null;
     };
+    /** MealPlanOut */
+    MealPlanOut: {
+      /** Approved At */
+      approved_at: string | null;
+      /** Approved By Name */
+      approved_by_name?: string | null;
+      /** Calendar */
+      calendar: components["schemas"]["PlanMilestone"][];
+      /** Completed By Traceo At */
+      completed_by_traceo_at: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Indicators */
+      indicators: components["schemas"]["PlanIndicator"][];
+      /** Missing Information */
+      missing_information: string[];
+      /**
+       * Project Id
+       * Format: uuid
+       */
+      project_id: string;
+      /** Sections */
+      sections: components["schemas"]["PlanSection"][];
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "draft" | "approved";
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Version */
+      version: number;
+    };
+    /** MealPlanUpdate */
+    MealPlanUpdate: {
+      /** Calendar */
+      calendar: components["schemas"]["PlanMilestone"][];
+      /** Indicators */
+      indicators: components["schemas"]["PlanIndicator"][];
+      /** Sections */
+      sections: components["schemas"]["PlanSection"][];
+    };
     /** MemberAddedOut */
     MemberAddedOut: {
       /**
@@ -11692,6 +11908,76 @@ export interface components {
       responsible_id?: string | null;
     };
     /**
+     * PlanIndicator
+     * @description Comment un indicateur est suivi : source, méthode, fréquence, responsable de la collecte.
+     */
+    PlanIndicator: {
+      /**
+       * Baseline
+       * @default
+       */
+      baseline: string;
+      /**
+       * Code
+       * @default
+       */
+      code: string;
+      /** Disaggregations */
+      disaggregations?: string[];
+      /**
+       * Frequency
+       * @default
+       */
+      frequency: string;
+      /**
+       * Indicator Id
+       * Format: uuid
+       */
+      indicator_id: string;
+      /**
+       * Level
+       * @default
+       */
+      level: string;
+      /**
+       * Method
+       * @default
+       */
+      method: string;
+      /**
+       * Name
+       * @default
+       */
+      name: string;
+      /**
+       * Responsible
+       * @default
+       */
+      responsible: string;
+      /** Responsible Id */
+      responsible_id?: string | null;
+      /**
+       * Source
+       * @default
+       */
+      source: string;
+      /**
+       * Target
+       * @default
+       */
+      target: string;
+      /**
+       * Tools
+       * @default
+       */
+      tools: string;
+      /**
+       * Unit
+       * @default
+       */
+      unit: string;
+    };
+    /**
      * PlanItemOut
      * @description Proposition de Trasséo pour une activité : dates et/ou responsable, avec les chiffres qui
      *     justifient le choix du responsable.
@@ -11738,6 +12024,43 @@ export interface components {
       /** Projects */
       projects: number | null;
     };
+    /**
+     * PlanMilestone
+     * @description Un moment du suivi-évaluation : collecte, revue, évaluation, rapport, atelier.
+     */
+    PlanMilestone: {
+      /** Activity Id */
+      activity_id?: string | null;
+      /**
+       * Date
+       * Format: date
+       */
+      date: string;
+      /** Key */
+      key: string;
+      /**
+       * Kind
+       * @default other
+       * @enum {string}
+       */
+      kind:
+        | "baseline"
+        | "collection"
+        | "review"
+        | "activity_check"
+        | "data_quality"
+        | "evaluation"
+        | "report"
+        | "learning"
+        | "other";
+      /**
+       * Responsible
+       * @default
+       */
+      responsible: string;
+      /** Title */
+      title: string;
+    };
     /** PlanOut */
     PlanOut: {
       account_type: components["schemas"]["AccountType"];
@@ -11756,6 +12079,18 @@ export interface components {
       credit: string;
       /** Monthly */
       monthly: string;
+    };
+    /** PlanSection */
+    PlanSection: {
+      /**
+       * Content
+       * @default
+       */
+      content: string;
+      /** Key */
+      key: string;
+      /** Title */
+      title: string;
     };
     /** PlatformInvoicingOut */
     PlatformInvoicingOut: {
@@ -12010,6 +12345,8 @@ export interface components {
        * @default []
        */
       reporting_schedule: components["schemas"]["ReportingDeadline"][];
+      /** Schedule Validated At */
+      schedule_validated_at?: string | null;
       /** Start Date */
       start_date: string | null;
       status: components["schemas"]["ProjectStatus"];
@@ -12465,6 +12802,20 @@ export interface components {
      * @enum {string}
      */
     Role: "admin" | "project_manager" | "meal_officer" | "field_agent" | "finance" | "viewer";
+    /** ScheduleValidationOut */
+    ScheduleValidationOut: {
+      /** Plan Id */
+      plan_id?: string | null;
+      /**
+       * Plan Proposed
+       * @default false
+       */
+      plan_proposed: boolean;
+      /** Schedule Validated At */
+      schedule_validated_at: string | null;
+      /** Schedule Validated By Name */
+      schedule_validated_by_name?: string | null;
+    };
     /** SearchHit */
     SearchHit: {
       /**
@@ -23371,6 +23722,239 @@ export interface operations {
       };
     };
   };
+  get_meal_plan_api_v1_orgs__org_id__projects__project_id__meal_plan_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MealPlanOut"] | null;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_meal_plan_api_v1_orgs__org_id__projects__project_id__meal_plan_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["MealPlanUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MealPlanOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  approve_meal_plan_api_v1_orgs__org_id__projects__project_id__meal_plan_approve_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApproveOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  complete_meal_plan_api_v1_orgs__org_id__projects__project_id__meal_plan_complete_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CompleteIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JobOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  export_meal_plan_api_v1_orgs__org_id__projects__project_id__meal_plan_export__fmt__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        fmt: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  propose_meal_plan_api_v1_orgs__org_id__projects__project_id__meal_plan_propose_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MealPlanOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  reopen_meal_plan_api_v1_orgs__org_id__projects__project_id__meal_plan_reopen_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MealPlanOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   list_people_api_v1_orgs__org_id__projects__project_id__people_get: {
     parameters: {
       query?: never;
@@ -24319,6 +24903,102 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ReportOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  validate_schedule_api_v1_orgs__org_id__projects__project_id__schedule_validate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ScheduleValidationOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  reopen_schedule_api_v1_orgs__org_id__projects__project_id__schedule_validate_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ScheduleValidationOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  schedule_validation_api_v1_orgs__org_id__projects__project_id__schedule_validation_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ScheduleValidationOut"];
         };
       };
       /** @description Validation Error */

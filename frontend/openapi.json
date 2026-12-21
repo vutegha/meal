@@ -2235,6 +2235,23 @@
         "title": "ApplySuggestionIn",
         "type": "object"
       },
+      "ApproveOut": {
+        "properties": {
+          "indicators_updated": {
+            "title": "Indicators Updated",
+            "type": "integer"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/MealPlanOut"
+          }
+        },
+        "required": [
+          "plan",
+          "indicators_updated"
+        ],
+        "title": "ApproveOut",
+        "type": "object"
+      },
       "AttendanceIn": {
         "properties": {
           "items": {
@@ -4390,6 +4407,19 @@
           "unit"
         ],
         "title": "CommonMember",
+        "type": "object"
+      },
+      "CompleteIn": {
+        "properties": {
+          "instructions": {
+            "default": "",
+            "description": "Consignes de la personne pour la proposition",
+            "maxLength": 2000,
+            "title": "Instructions",
+            "type": "string"
+          }
+        },
+        "title": "CompleteIn",
         "type": "object"
       },
       "Condition": {
@@ -12626,6 +12656,150 @@
         "title": "MeUpdate",
         "type": "object"
       },
+      "MealPlanOut": {
+        "properties": {
+          "approved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "approved_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved By Name"
+          },
+          "calendar": {
+            "items": {
+              "$ref": "#/components/schemas/PlanMilestone"
+            },
+            "title": "Calendar",
+            "type": "array"
+          },
+          "completed_by_traceo_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed By Traceo At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "indicators": {
+            "items": {
+              "$ref": "#/components/schemas/PlanIndicator"
+            },
+            "title": "Indicators",
+            "type": "array"
+          },
+          "missing_information": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing Information",
+            "type": "array"
+          },
+          "project_id": {
+            "format": "uuid",
+            "title": "Project Id",
+            "type": "string"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/PlanSection"
+            },
+            "title": "Sections",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "approved"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "status",
+          "version",
+          "indicators",
+          "calendar",
+          "sections",
+          "missing_information",
+          "completed_by_traceo_at",
+          "approved_at",
+          "updated_at"
+        ],
+        "title": "MealPlanOut",
+        "type": "object"
+      },
+      "MealPlanUpdate": {
+        "properties": {
+          "calendar": {
+            "items": {
+              "$ref": "#/components/schemas/PlanMilestone"
+            },
+            "maxItems": 500,
+            "title": "Calendar",
+            "type": "array"
+          },
+          "indicators": {
+            "items": {
+              "$ref": "#/components/schemas/PlanIndicator"
+            },
+            "maxItems": 500,
+            "title": "Indicators",
+            "type": "array"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/PlanSection"
+            },
+            "maxItems": 30,
+            "title": "Sections",
+            "type": "array"
+          }
+        },
+        "required": [
+          "indicators",
+          "calendar",
+          "sections"
+        ],
+        "title": "MealPlanUpdate",
+        "type": "object"
+      },
       "MemberAddedOut": {
         "properties": {
           "created_at": {
@@ -15993,6 +16167,107 @@
         "title": "PlanChoice",
         "type": "object"
       },
+      "PlanIndicator": {
+        "description": "Comment un indicateur est suivi : source, méthode, fréquence, responsable de la collecte.",
+        "properties": {
+          "baseline": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Baseline",
+            "type": "string"
+          },
+          "code": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Code",
+            "type": "string"
+          },
+          "disaggregations": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Disaggregations",
+            "type": "array"
+          },
+          "frequency": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Frequency",
+            "type": "string"
+          },
+          "indicator_id": {
+            "format": "uuid",
+            "title": "Indicator Id",
+            "type": "string"
+          },
+          "level": {
+            "default": "",
+            "maxLength": 20,
+            "title": "Level",
+            "type": "string"
+          },
+          "method": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Method",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Name",
+            "type": "string"
+          },
+          "responsible": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Responsible",
+            "type": "string"
+          },
+          "responsible_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsible Id"
+          },
+          "source": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Target",
+            "type": "string"
+          },
+          "tools": {
+            "default": "",
+            "maxLength": 2000,
+            "title": "Tools",
+            "type": "string"
+          },
+          "unit": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "indicator_id"
+        ],
+        "title": "PlanIndicator",
+        "type": "object"
+      },
       "PlanItemOut": {
         "description": "Proposition de Trasséo pour une activité : dates et/ou responsable, avec les chiffres qui\njustifient le choix du responsable.",
         "properties": {
@@ -16134,6 +16409,68 @@
         "title": "PlanLimits",
         "type": "object"
       },
+      "PlanMilestone": {
+        "description": "Un moment du suivi-évaluation : collecte, revue, évaluation, rapport, atelier.",
+        "properties": {
+          "activity_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activity Id"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 80,
+            "title": "Key",
+            "type": "string"
+          },
+          "kind": {
+            "default": "other",
+            "enum": [
+              "baseline",
+              "collection",
+              "review",
+              "activity_check",
+              "data_quality",
+              "evaluation",
+              "report",
+              "learning",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "responsible": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Responsible",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "date"
+        ],
+        "title": "PlanMilestone",
+        "type": "object"
+      },
       "PlanOut": {
         "properties": {
           "account_type": {
@@ -16198,6 +16535,32 @@
           "credit"
         ],
         "title": "PlanPrices",
+        "type": "object"
+      },
+      "PlanSection": {
+        "properties": {
+          "content": {
+            "default": "",
+            "maxLength": 50000,
+            "title": "Content",
+            "type": "string"
+          },
+          "key": {
+            "maxLength": 60,
+            "title": "Key",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title"
+        ],
+        "title": "PlanSection",
         "type": "object"
       },
       "PlatformInvoicingOut": {
@@ -16784,6 +17147,18 @@
             },
             "title": "Reporting Schedule",
             "type": "array"
+          },
+          "schedule_validated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedule Validated At"
           },
           "start_date": {
             "anyOf": [
@@ -18062,6 +18437,55 @@
         ],
         "title": "Role",
         "type": "string"
+      },
+      "ScheduleValidationOut": {
+        "properties": {
+          "plan_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plan Id"
+          },
+          "plan_proposed": {
+            "default": false,
+            "title": "Plan Proposed",
+            "type": "boolean"
+          },
+          "schedule_validated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedule Validated At"
+          },
+          "schedule_validated_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedule Validated By Name"
+          }
+        },
+        "required": [
+          "schedule_validated_at"
+        ],
+        "title": "ScheduleValidationOut",
+        "type": "object"
       },
       "SearchHit": {
         "properties": {
@@ -38972,6 +39396,448 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/meal-plan": {
+      "get": {
+        "operationId": "get_meal_plan_api_v1_orgs__org_id__projects__project_id__meal_plan_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/MealPlanOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Meal Plan Api V1 Orgs  Org Id  Projects  Project Id  Meal Plan Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Meal Plan",
+        "tags": [
+          "Plan de suivi-évaluation"
+        ]
+      },
+      "put": {
+        "operationId": "update_meal_plan_api_v1_orgs__org_id__projects__project_id__meal_plan_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealPlanUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealPlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Meal Plan",
+        "tags": [
+          "Plan de suivi-évaluation"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/meal-plan/approve": {
+      "post": {
+        "description": "Valide le plan : les fiches d'indicateurs vides sont complétées (rien n'est écrasé).",
+        "operationId": "approve_meal_plan_api_v1_orgs__org_id__projects__project_id__meal_plan_approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApproveOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Meal Plan",
+        "tags": [
+          "Plan de suivi-évaluation"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/meal-plan/complete": {
+      "post": {
+        "description": "« Compléter avec Trasséo » : parties rédigées, sources et méthodes des indicateurs.",
+        "operationId": "complete_meal_plan_api_v1_orgs__org_id__projects__project_id__meal_plan_complete_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Complete Meal Plan",
+        "tags": [
+          "Plan de suivi-évaluation"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/meal-plan/export.{fmt}": {
+      "get": {
+        "operationId": "export_meal_plan_api_v1_orgs__org_id__projects__project_id__meal_plan_export__fmt__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "fmt",
+            "required": true,
+            "schema": {
+              "title": "Fmt",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Meal Plan",
+        "tags": [
+          "Plan de suivi-évaluation"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/meal-plan/propose": {
+      "post": {
+        "description": "Propose le plan, ou le réactualise depuis le chronogramme et les indicateurs (brouillon).",
+        "operationId": "propose_meal_plan_api_v1_orgs__org_id__projects__project_id__meal_plan_propose_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealPlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Propose Meal Plan",
+        "tags": [
+          "Plan de suivi-évaluation"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/meal-plan/reopen": {
+      "post": {
+        "operationId": "reopen_meal_plan_api_v1_orgs__org_id__projects__project_id__meal_plan_reopen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealPlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reopen Meal Plan",
+        "tags": [
+          "Plan de suivi-évaluation"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/projects/{project_id}/people": {
       "get": {
         "description": "Personnes que l'on peut citer avec « @ » : l'équipe du projet, sans les lecteurs.",
@@ -40997,6 +41863,180 @@
         "summary": "Transition Report",
         "tags": [
           "rapports"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/schedule/validate": {
+      "delete": {
+        "description": "Rouvre le chronogramme ; le plan de suivi-évaluation est gardé.",
+        "operationId": "reopen_schedule_api_v1_orgs__org_id__projects__project_id__schedule_validate_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleValidationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reopen Schedule",
+        "tags": [
+          "Plan de suivi-évaluation"
+        ]
+      },
+      "post": {
+        "description": "Valide le chronogramme ; Trasséo propose alors le plan de suivi-évaluation.",
+        "operationId": "validate_schedule_api_v1_orgs__org_id__projects__project_id__schedule_validate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleValidationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Validate Schedule",
+        "tags": [
+          "Plan de suivi-évaluation"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/schedule/validation": {
+      "get": {
+        "operationId": "schedule_validation_api_v1_orgs__org_id__projects__project_id__schedule_validation_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleValidationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Schedule Validation",
+        "tags": [
+          "Plan de suivi-évaluation"
         ]
       }
     },
