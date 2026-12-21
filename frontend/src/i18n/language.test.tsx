@@ -110,13 +110,13 @@ it("applique la langue enregistrée dans le profil", async () => {
   expect(await screen.findByRole("heading", { name: "My account" })).toBeInTheDocument();
 });
 
-it("swahili : écrans terrain traduits, le reste en français ; portugais replié sur l'anglais", async () => {
-  const { default: i18n } = await import("@/i18n");
+it("ne propose que le français et l'anglais ; un ancien choix swahili revient au français", async () => {
+  const { default: i18n, OFFERED_LANGUAGES } = await import("@/i18n");
+  expect(OFFERED_LANGUAGES).toEqual(["fr", "en"]);
   await setLanguage("sw");
-  expect(i18n.t("fieldHome.allSent")).toBe("Yote yametumwa");
+  expect(i18n.language).toBe("fr");
   expect(i18n.t("nav.audit")).toBe("Journal d'audit");
   await setLanguage("pt");
-  expect(i18n.t("common.save")).toBe("Guardar");
-  expect(i18n.t("nav.audit")).toBe("Audit log");
+  expect(i18n.language).toBe("fr");
   await setLanguage("fr");
 });
