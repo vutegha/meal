@@ -142,6 +142,8 @@ export const en: Messages = {
   privacy: {
     title: "Personal data",
     adminOnly: "This page is for the organisation's administrators.",
+    individual:
+      "An individual account follows Trasséo's default settings, described in the terms of use (article 7) and on the Privacy page. Detailed settings are available in the Team and Institution plans.",
     settings: "Workspace settings",
     aiEnabled: "Use the Trasséo assistant (extraction, drafting, feedback classification, search)",
     aiHint:
@@ -2646,6 +2648,10 @@ export const en: Messages = {
         rights: {
           title: "Your rights",
           text: 'From "My account", anyone can download their data or delete their account. An organisation can export or erase the data of a data subject.',
+        },
+        defaults: {
+          title: "Default settings",
+          text: 'The Trasséo assistant (extraction, drafting, feedback sorting, search) is on: the relevant texts are sent to its providers, Anthropic and Voyage AI, but attendance lists never are. Anyone who writes by SMS or WhatsApp gets an acknowledgement with their reference and a sentence on how their data is used. Closed feedback is erased (description, contact, reply, SMS) after 36 months. Personal answers to forms are kept until they are deleted. Two-factor authentication is required for administrators. An individual account always follows these settings; in the Team and Institution plans, the administrator can change them in "Personal data".',
         },
         contact: {
           title: "Contact",

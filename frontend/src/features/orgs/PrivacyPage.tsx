@@ -15,8 +15,19 @@ import { asksCode, codeHintKey } from "@/lib/mfa";
 /** Données personnelles : réglages de l'espace et réponse aux demandes des personnes. */
 export function PrivacyPage() {
   const { t } = useTranslation();
-  const { orgId, role } = useCurrentOrg();
+  const { orgId, org, role } = useCurrentOrg();
   if (role !== "admin") return <p className="text-sm text-slate-600">{t("privacy.adminOnly")}</p>;
+  // Compte individuel : les réglages par défaut s'appliquent et sont décrits dans les CGU.
+  if (org?.account_type === "individual")
+    return (
+      <div className="space-y-6">
+        <PageHeader title={t("privacy.title")} />
+        <Card>
+          <p className="text-sm text-slate-600">{t("privacy.individual")}</p>
+        </Card>
+        <CloseCard orgId={orgId} />
+      </div>
+    );
   return (
     <div className="space-y-6">
       <PageHeader title={t("privacy.title")} />
@@ -345,7 +356,7 @@ function PersonCard({ orgId }: { orgId: string }) {
 }
 
 /** Fermer l'espace : tout est effacé, fichiers compris. Deux confirmations. */
-function CloseCard({ orgId }: { orgId: string }) {
+export function CloseCard({ orgId }: { orgId: string }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const navigate = useNavigate();

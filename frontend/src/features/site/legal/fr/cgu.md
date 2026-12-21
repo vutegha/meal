@@ -67,11 +67,20 @@ Le client reste propriétaire de ses contenus et seul responsable de leur licéi
 
 Pour les données personnelles saisies dans un espace, le client est responsable du traitement ; l'Éditeur agit pour son compte et sur ses instructions, en qualité de sous-traitant. Pour les comptes, l'abonnement et la facturation, l'Éditeur est responsable du traitement. Les engagements de l'Éditeur sont décrits sur la page [Confidentialité](/confidentialite) et, pour les organisations, dans l'accord de traitement des données annexé à leur contrat.
 
-Chaque utilisateur peut télécharger ses données ou supprimer son compte depuis la page « Mon compte ». L'administrateur répond aux demandes des personnes concernées depuis la page « Données personnelles ».
+Chaque utilisateur peut télécharger ses données ou supprimer son compte depuis la page « Mon compte ». L'administrateur répond aux demandes des personnes concernées depuis la page « Données personnelles » (formules Équipe et Institution). Le titulaire d'un compte individuel y répond en écrivant à l'Éditeur, qui l'aide à exporter ou effacer les données concernées.
+
+**Réglages par défaut.** Chaque espace applique les réglages suivants. Un compte individuel les suit toujours ; dans les formules Équipe et Institution, l'administrateur peut les modifier depuis la page « Données personnelles ».
+
+- **Assistant Trasséo** : activé pour l'extraction des documents, la rédaction, le classement des retours et la recherche. Les textes nécessaires sont transmis aux fournisseurs de l'assistant (Anthropic et Voyage AI) ; les listes de présence ne leur sont jamais transmises.
+- **Accusé de réception** : la personne qui écrit par SMS ou WhatsApp reçoit sa référence et une phrase sur l'usage de ses données.
+- **Conservation des retours** : trente-six (36) mois après leur clôture, la description, le contact, la réponse et les SMS d'un retour sont effacés.
+- **Conservation des réponses aux formulaires** : les réponses aux questions « Donnée personnelle » et les originaux des photos sont gardés jusqu'à leur suppression par le client.
+- **Suivi des engagements** : chaque membre voit ses activités, valeurs et retours tenus à temps ; l'administrateur et le chef de projet voient ceux de leurs équipes, sans note ni classement.
+- **Double authentification** : exigée pour les administrateurs de l'espace.
 
 ## 8. Intelligence artificielle
 
-Les textes, tableaux et classements proposés par l'intelligence artificielle sont des aides à la décision. Ils peuvent être incomplets ou erronés : l'utilisateur les relit et les valide avant tout usage, notamment avant de les transmettre à un bailleur. La plateforme garde le lien entre chaque élément proposé et sa source pour faciliter cette vérification. L'administrateur peut désactiver l'intelligence artificielle pour son espace.
+Les textes, tableaux et classements proposés par l'intelligence artificielle sont des aides à la décision. Ils peuvent être incomplets ou erronés : l'utilisateur les relit et les valide avant tout usage, notamment avant de les transmettre à un bailleur. La plateforme garde le lien entre chaque élément proposé et sa source pour faciliter cette vérification. Dans les formules Équipe et Institution, l'administrateur peut désactiver l'intelligence artificielle pour son espace.
 
 ## 9. Disponibilité et sécurité
 
@@ -93,7 +102,7 @@ Ces limites ne privent pas un utilisateur agissant à titre personnel des droits
 
 L'Éditeur peut suspendre un compte ou un espace, après mise en demeure restée sans effet pendant huit (8) jours, ou immédiatement en cas d'urgence (atteinte à la sécurité, contenu manifestement illicite, risque pour des personnes). Il en informe l'administrateur et lève la suspension dès que la cause a disparu.
 
-Le client peut fermer son espace à tout moment ; un utilisateur peut supprimer son compte depuis la page « Mon compte ». Après la fin de l'abonnement, l'espace reste consultable et exportable pendant [quatre-vingt-dix (90)] jours, puis ses données sont effacées. Les copies de sauvegarde disparaissent au plus tard quatorze (14) jours plus tard. Les données de facturation sont conservées pendant la durée exigée par la loi [dix (10) ans selon l'Acte uniforme OHADA relatif au droit comptable — à confirmer].
+Le client peut fermer son espace à tout moment (page « Données personnelles », ou page « Organisation » pour un compte individuel) ; un utilisateur peut supprimer son compte depuis la page « Mon compte ». Après la fin de l'abonnement, l'espace reste consultable et exportable pendant [quatre-vingt-dix (90)] jours, puis ses données sont effacées. Les copies de sauvegarde disparaissent au plus tard quatorze (14) jours plus tard. Les données de facturation sont conservées pendant la durée exigée par la loi [dix (10) ans selon l'Acte uniforme OHADA relatif au droit comptable — à confirmer].
 
 ## 12. Modification des CGU
 
