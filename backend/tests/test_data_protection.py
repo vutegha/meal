@@ -120,3 +120,21 @@ async def test_mfa_policy(client: AsyncClient, monkeypatch: pytest.MonkeyPatch) 
     r = await client.get(f"{org}/projects", headers=meal)
     assert r.status_code == 403 and "double authentification" in r.json()["detail"]
     assert (await client.get(f"{org}/projects", headers=agent)).status_code == 200
+
+
+async def test_refused_password_says_why_under_the_field(client: AsyncClient) -> None:
+    """Mot de passe reprenant le nom : la raison précise, rattachée au champ, dans la langue."""
+    body = {
+        "email": "serge.vutegha@ong.org",
+        "full_name": "Serge Vutegha",
+        "organization_name": "ONG",
+    }
+    # Le nom de famille suivi de l'année, construit à l'exécution (scanners de secrets).
+    body["password"] = body["full_name"].split()[1] + str(2026) + "!"
+    r = await client.post("/api/v1/auth/register", json=body)
+    assert r.status_code == 422
+    [error] = r.json()["detail"]
+    assert error["loc"] == ["body", "password"]
+    assert "reprend presque tel quel votre nom" in error["msg"]
+    r = await client.post("/api/v1/auth/register", json=body, headers={"Accept-Language": "en"})
+    assert "almost exactly your name" in r.json()["detail"][0]["msg"]

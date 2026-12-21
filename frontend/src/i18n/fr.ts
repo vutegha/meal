@@ -4,6 +4,7 @@ export const fr = {
   app: { name: "Trasséo", tagline: "Suivi, évaluation, redevabilité et apprentissage" },
   errors: {
     invalid: "Certaines informations ne sont pas valides : vérifiez le formulaire.",
+    passwordTooShort: "Le mot de passe doit compter au moins 8 caractères.",
     invalidField: "Vérifiez le champ « {{field}} ».",
     unauthorized: "Votre session a expiré : reconnectez-vous.",
     forbidden: "Vous n'avez pas les droits pour cette action.",
@@ -124,7 +125,8 @@ export const fr = {
     licenceLink: "licence d'utilisation",
     organizationName: "Nom de votre organisation",
     hasAccount: "Déjà inscrit ?",
-    passwordHint: "8 caractères minimum",
+    passwordHint:
+      "8 caractères minimum, sans reprendre votre nom ni un mot courant : une courte phrase est plus sûre.",
     accountType: "Type de compte",
     individual: "Individuel",
     individualHint: "Pour vous seul : consultant, évaluateur, chargé MEAL indépendant.",
