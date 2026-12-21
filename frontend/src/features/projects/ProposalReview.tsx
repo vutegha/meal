@@ -169,9 +169,19 @@ export function ProposalReview({
             {node.start_month != null && (
               <span className="shrink-0 rounded bg-brand-50 px-1.5 py-0.5 text-[11px] text-brand-800">
                 🗓{" "}
-                {node.end_month != null && node.end_month !== node.start_month
-                  ? t("proposal.months", { start: node.start_month, end: node.end_month })
-                  : t("proposal.month", { start: node.start_month })}
+                {(node.month_ranges ?? []).length > 1
+                  ? t("proposal.repeatedMonths", {
+                      list: (node.month_ranges ?? [])
+                        .map((r) =>
+                          r.end_month !== r.start_month
+                            ? `${r.start_month}–${r.end_month}`
+                            : `${r.start_month}`,
+                        )
+                        .join(", "),
+                    })
+                  : node.end_month != null && node.end_month !== node.start_month
+                    ? t("proposal.months", { start: node.start_month, end: node.end_month })
+                    : t("proposal.month", { start: node.start_month })}
               </span>
             )}
             <input

@@ -18,7 +18,12 @@ puis propose un chronogramme réaliste, sans appel au modèle (aucun crédit) :
   période), sinon reçoit une part égale de ce qui reste ;
 - une sous-activité se place de même dans la période (proposée) de son activité ;
 - une activité sans problème garde ses dates ; une activité commencée ou terminée n'est jamais
-  déplacée.
+  déplacée ;
+- une activité répétée (plusieurs périodes, ou un rythme dans son intitulé ou son budget :
+  « trimestriel », « 3 fois », ligne comptée par trimestre ou par édition) ne s'enchaîne pas avec
+  les autres : chacune de ses occurrences est vérifiée (dans le projet, durée réaliste), et une
+  activité répétée placée en une seule période reçoit ses occurrences, réparties sur la période
+  de travail.
 
 La proposition est appliquée ligne à ligne par le planificateur (POST …/auto-plan).
 """
@@ -33,7 +38,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import BudgetLine, LogframeNode, NodeLevel, Project, TaskStatus
-from app.services.activity_durations import expected_duration
+from app.services.activity_durations import expected_duration, occurrence_duration, repetition
+from app.services.occurrences import Period, occurrences, repeated
 
 ACTIVITY_LEVELS = (NodeLevel.ACTIVITY, NodeLevel.SUB_ACTIVITY)
 MIN_DAYS = 7
@@ -53,6 +59,8 @@ ORDER = "order"
 TOO_SHORT = "too_short"
 # Durée irréaliste pour le type d'activité ou pour ce que le budget prévoit.
 DURATION = "duration"
+# Activité qui revient plusieurs fois (trimestrielle, « 3 fois »…) placée en une seule période.
+REPEATED = "repeated"
 
 
 @dataclass
@@ -63,14 +71,33 @@ class ReviewItem:
     issues: list[str] = field(default_factory=list)
     fixed: bool = False
     # Durée attendue (type d'activité, budget) : voir app/services/activity_durations.py.
+    # Pour une activité répétée, durée de chaque occurrence.
     expected: dict[str, Any] | None = None
+    # Activité répétée : occurrences proposées (vide pour une seule période).
+    proposed_periods: list[Period] = field(default_factory=list)
+    repetition: dict[str, Any] | None = None
+
+    @property
+    def spread(self) -> bool:
+        """Activité répétée : ses occurrences ne s'enchaînent pas avec les autres activités."""
+        return repeated(self.node) or self.repetition is not None
 
     @property
     def changed(self) -> bool:
+        if self.proposed_periods:
+            return self.proposed_periods != occurrences(self.node)
         return (self.proposed_start, self.proposed_end) != (
             self.node.planned_start,
             self.node.planned_end,
         )
+
+    def propose(self, periods: list[Period]) -> None:
+        if len(periods) > 1:
+            self.proposed_periods = periods
+        else:
+            self.proposed_periods = []
+        if periods:
+            self.proposed_start, self.proposed_end = periods[0][0], periods[-1][1]
 
     def out(self, parents: dict[UUID, LogframeNode]) -> dict[str, Any]:
         parent = parents.get(self.node.parent_id) if self.node.parent_id else None
@@ -89,7 +116,14 @@ class ReviewItem:
             "changed": self.changed,
             "fixed": self.fixed,
             "expected": self.expected,
+            "current_periods": _plain(occurrences(self.node)) if repeated(self.node) else [],
+            "proposed_periods": _plain(self.proposed_periods),
+            "repetition": self.repetition,
         }
+
+
+def _plain(periods: list[Period]) -> list[dict[str, date]]:
+    return [{"start": s, "end": e} for s, e in periods]
 
 
 def work_window(project: Project) -> tuple[date, date] | None:
@@ -104,6 +138,14 @@ def work_window(project: Project) -> tuple[date, date] | None:
 
 def _days(start: date, end: date) -> int:
     return (end - start).days + 1
+
+
+def _months(span: tuple[date | None, date | None]) -> int:
+    """Nombre de mois de la période (12 sans dates)."""
+    start, end = span
+    if start is None or end is None or end < start:
+        return 12
+    return max(1, round(_days(start, end) / 30.44))
 
 
 def _lay_out(
@@ -148,6 +190,7 @@ def _follow(
     out: dict[UUID, tuple[date, date]] = {}
     cursor = window[0]
     previous_start: date | None = None
+    group = [n for n in group if not items[n.id].spread]
     for index, n in enumerate(group):
         s, e = n.planned_start, n.planned_end
         # L'activité précédente a été déplacée après celle-ci : l'ordre est à rétablir.
@@ -220,6 +263,89 @@ def _diagnose(
     return issues
 
 
+def _diagnose_repeated(
+    item: ReviewItem,
+    project: Project,
+    parent_period: tuple[date | None, date | None] | None,
+) -> list[str]:
+    """Problèmes d'une activité répétée, occurrence par occurrence."""
+    periods = occurrences(item.node)
+    issues = [] if periods else [MISSING]
+    if item.repetition and len(periods) < 2:
+        issues.append(REPEATED)
+    first, last = project.start_date, project.end_date
+    if first and last and any(s < first or e > last for s, e in periods):
+        issues.append(OUTSIDE_PROJECT)
+    if (
+        parent_period
+        and parent_period[0]
+        and parent_period[1]
+        and any(s < parent_period[0] or e > parent_period[1] for s, e in periods)
+    ):
+        issues.append(OUTSIDE_PARENT)
+    expected = item.expected
+    if (
+        len(periods) > 1
+        and expected
+        and any(not expected["min_days"] <= _days(s, e) <= expected["max_days"] for s, e in periods)
+    ):
+        issues.append(DURATION)
+    return issues
+
+
+def _spread(count: int, span: tuple[date, date], days: int) -> list[Period]:
+    """`count` occurrences de `days` jours, réparties à intervalles égaux dans `span`."""
+    step = _days(*span) / count
+    out = []
+    for i in range(count):
+        start = span[0] + timedelta(days=int(i * step))
+        slot_end = span[0] + timedelta(days=max(int((i + 1) * step) - 1, int(i * step)))
+        out.append((start, min(start + timedelta(days=days - 1), slot_end, span[1])))
+    return out
+
+
+def _every(count: int, months: int, span: tuple[date, date], days: int) -> list[Period]:
+    """Une occurrence tous les `months` mois depuis le début de `span` (trimestrielle : janvier,
+    avril, juillet…) ; repli sur une répartition égale si le rythme déborde de la période."""
+    out: list[Period] = []
+    for i in range(count):
+        index = span[0].year * 12 + span[0].month - 1 + i * months
+        start = span[0].replace(year=index // 12, month=index % 12 + 1, day=1) if i else span[0]
+        if start > span[1]:
+            return _spread(count, span, days)
+        out.append((start, min(start + timedelta(days=days - 1), span[1])))
+    return out
+
+
+def _place_repeated(item: ReviewItem, span: tuple[date, date]) -> None:
+    """Occurrences proposées pour une activité répétée à problème."""
+    days = item.expected["days"] if item.expected else MIN_DAYS
+    periods = occurrences(item.node)
+    if len(periods) < 2:
+        count = item.repetition["count"] if item.repetition else 1
+        every = item.repetition["every_months"] if item.repetition else None
+        item.propose(_every(count, every, span, days) if every else _spread(count, span, days))
+        return
+    placed: list[Period] = []
+    for s, e in periods:
+        own = _days(s, e)
+        length = days if DURATION in item.issues else own
+        if item.expected and item.expected["min_days"] <= own <= item.expected["max_days"]:
+            length = own
+        start = min(
+            max(s, span[0], placed[-1][1] + timedelta(days=1) if placed else span[0]), span[1]
+        )
+        placed.append((start, min(start + timedelta(days=length - 1), span[1])))
+    # Deux occurrences ramenées en fin de période se recouvriraient : on les fusionne.
+    merged: list[Period] = []
+    for s, e in placed:
+        if merged and s <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(e, merged[-1][1]))
+        else:
+            merged.append((s, e))
+    item.propose(merged)
+
+
 async def review(session: AsyncSession, project: Project) -> tuple[list[ReviewItem], bool]:
     """Problèmes du chronogramme et chronogramme proposé. Le booléen dit si Trasséo peut
     proposer des dates (le projet a un début et une fin)."""
@@ -243,9 +369,16 @@ async def review(session: AsyncSession, project: Project) -> tuple[list[ReviewIt
         assert line.activity_id is not None
         lines[line.activity_id].append(line)
     items = {n.id: ReviewItem(node=n) for n in [*activities, *subs]}
+    months = _months(window or (project.start_date, project.end_date))
     for item in items.values():
         item.proposed_start, item.proposed_end = item.node.planned_start, item.node.planned_end
-        item.expected = expected_duration(item.node.title, lines.get(item.node.id, []))
+        own_lines = lines.get(item.node.id, [])
+        item.repetition = repetition(item.node.title, own_lines, months)
+        if item.spread:
+            count = item.repetition["count"] if item.repetition else len(occurrences(item.node))
+            item.expected = occurrence_duration(item.node.title, own_lines, count)
+        else:
+            item.expected = expected_duration(item.node.title, own_lines)
 
     def fixed(n: LogframeNode) -> bool:
         return n.status == TaskStatus.DONE or n.actual_start is not None
@@ -256,11 +389,14 @@ async def review(session: AsyncSession, project: Project) -> tuple[list[ReviewIt
         groups[n.parent_id].append(n)
     for group in groups.values():
         for n in group:
+            if items[n.id].spread:
+                items[n.id].issues = _diagnose_repeated(items[n.id], project, None)
+                continue
             items[n.id].issues = _diagnose(
                 n, window, project, None, len(activities), items[n.id].expected
             )
         # Ordre du cadre logique : une activité qui commence avant la précédente.
-        dated = [n for n in group if n.planned_start]
+        dated = [n for n in group if n.planned_start and not items[n.id].spread]
         for before, after in zip(dated, dated[1:], strict=False):
             assert before.planned_start and after.planned_start
             if after.planned_start < before.planned_start:
@@ -271,6 +407,9 @@ async def review(session: AsyncSession, project: Project) -> tuple[list[ReviewIt
             continue
         for node_id, (s, e) in _follow(group, items, window, fixed).items():
             items[node_id].proposed_start, items[node_id].proposed_end = s, e
+        for n in group:
+            if items[n.id].spread and items[n.id].issues and not fixed(n):
+                _place_repeated(items[n.id], window)
 
     # Sous-activités, dans la période (proposée) de leur activité.
     by_activity: dict[UUID | None, list[LogframeNode]] = defaultdict(list)
@@ -281,6 +420,10 @@ async def review(session: AsyncSession, project: Project) -> tuple[list[ReviewIt
         parent_period = (parent.proposed_start, parent.proposed_end) if parent else (None, None)
         for n in group:
             expected = items[n.id].expected
+            items[n.id].fixed = fixed(n)
+            if items[n.id].spread:
+                items[n.id].issues = _diagnose_repeated(items[n.id], project, parent_period)
+                continue
             # Une sous-activité tient dans son activité : sa durée attendue aussi.
             if expected and parent_period[0] and parent_period[1]:
                 room = _days(parent_period[0], parent_period[1])
@@ -302,10 +445,14 @@ async def review(session: AsyncSession, project: Project) -> tuple[list[ReviewIt
         )
         if span is None:
             continue
-        movable = [n for n in group if not fixed(n)]
+        movable = [n for n in group if not fixed(n) and not items[n.id].spread]
         durations = {n.id: items[n.id].expected for n in movable}
-        for node_id, (s, e) in _lay_out(movable, span, current, durations).items():
-            items[node_id].proposed_start, items[node_id].proposed_end = s, e
+        if movable:
+            for node_id, (s, e) in _lay_out(movable, span, current, durations).items():
+                items[node_id].proposed_start, items[node_id].proposed_end = s, e
+        for n in group:
+            if items[n.id].spread and items[n.id].issues and not fixed(n):
+                _place_repeated(items[n.id], span)
 
     ordered = sorted(
         items.values(),

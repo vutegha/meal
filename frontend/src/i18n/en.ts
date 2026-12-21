@@ -1123,6 +1123,7 @@ export const en: Messages = {
     duration: "{{count}} months",
     months: "months {{start}} to {{end}}",
     month: "month {{start}}",
+    repeatedMonths: "months {{list}} (repeated activity)",
     autoStarted: "Documents uploaded: the analysis started automatically.",
     applied: "Proposal saved",
     appliedNext:
@@ -1302,7 +1303,7 @@ export const en: Messages = {
         "Dates extracted from a project document can be wrong. Trasséo reviews the schedule and proposes a realistic one, to keep line by line before validating it.",
       open: "Review the schedule",
       rules:
-        "Gantt logic: within each result, activities follow the logframe order, each starting when the previous one ends; results move forward in parallel. Each duration is checked against the activity's budget (days, weeks or months costed), otherwise its type (a workshop lasts 1 to 5 days, a training 2 to 10 days, a survey a few weeks, works several months); other plausible durations are kept, the project's last month is left for the final evaluation and closure, sub-activities fit inside their activity. A started or finished activity is never moved. No credit used.",
+        "Gantt logic: within each result, activities follow the logframe order, each starting when the previous one ends; results move forward in parallel. Each duration is checked against the activity's budget (days, weeks or months costed), otherwise its type (a workshop lasts 1 to 5 days, a training 2 to 10 days, a survey a few weeks, works several months); other plausible durations are kept, the project's last month is left for the final evaluation and closure, sub-activities fit inside their activity. A repeated activity (quarterly, “3 times”, budget counted per quarter or per round) keeps its separate occurrences: each one is checked, and Trasséo spreads them over the period when they were entered as a single block. A started or finished activity is never moved. No credit used.",
       noDates: "Enter the project's start and duration: Trasséo can then propose dates.",
       allGood: "The schedule is consistent: nothing to fix.",
       summary_one: "{{count}} activity to review. Trasséo proposes the following dates:",
@@ -1321,7 +1322,18 @@ export const en: Messages = {
         type: "Expected duration: {{count}} days ({{type}}: {{min}} to {{max}} days).",
         sessions:
           "Expected duration: {{count}} days ({{sessions}} {{type}} sessions, about one every two weeks).",
+        occurrence: "Each occurrence: about {{count}} day(s) ({{type}}).",
+        occurrenceBudget: "Each occurrence: about {{count}} day(s), from the budget.",
+        occurrenceDefault: "Each occurrence: about {{count}} day(s).",
       },
+      repetition: {
+        title_one: "Repeated activity: {{count}} time.",
+        title_other: "Repeated activity: {{count}} times.",
+        every: "Repeated activity: {{count}} times, every {{months}} months.",
+        budget: "Repeated activity: {{count}} times, from the budget (“{{line}}”).",
+      },
+      occurrences_one: "{{count}} occurrence",
+      occurrences_other: "{{count}} occurrences",
       types: {
         training: "training",
         workshop: "workshop or meeting",
@@ -1339,6 +1351,7 @@ export const en: Messages = {
         order: "Before the previous activity",
         too_short: "Impossible duration",
         duration: "Unrealistic duration",
+        repeated: "Repeated, but entered as one block",
       },
     },
     autoPlan: {
@@ -1392,6 +1405,17 @@ export const en: Messages = {
     saving: "Saving…",
     period: "Planned period",
     noPeriod: "No period yet: enter its dates below or drag across its row in the schedule.",
+    occurrenceLabel:
+      "{{code}} {{title}}, occurrence {{number}} of {{count}}: {{period}}. Press Enter to open.",
+    repeatedHint:
+      "Repeated activity: {{count}} separate periods (for example March, October then January). Each one shows as a bar on the schedule.",
+    occurrenceStart: "Start of period {{number}}",
+    occurrenceEnd: "End of period {{number}}",
+    removeOccurrence: "Remove",
+    addOccurrence: "+ Add a period (repeated activity)",
+    occurrencesOverlap: "Two periods overlap: separate them.",
+    occurrencesList_one: "{{count}} period: {{list}}",
+    occurrencesList_other: "{{count}} periods: {{list}}",
     plannedStart: "Planned start",
     plannedEnd: "Planned end",
     saveDates: "Save dates",

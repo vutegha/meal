@@ -99,14 +99,32 @@ test("chronogramme validé : Trasséo propose le plan de suivi-évaluation", asy
     planned_end: "2027-12-31",
   });
 
+  // Activité répétée (trimestrielle) saisie en un seul bloc.
+  const meeting = await node("activity", "A1.1.4", "Réunion de coordination trimestrielle", output);
+  await api(page, "PATCH", `${base}/logframe/nodes/${meeting}`, {
+    planned_start: "2026-01-01",
+    planned_end: "2027-12-31",
+  });
+
   await page.goto(`/orgs/${orgId}/projects/${projectId}?tab=schedule`);
   await page.getByRole("button", { name: "Évaluer le chronogramme" }).click();
   await expect(page.getByText("Toute la durée du projet")).toBeVisible();
+  await expect(page.getByText("Répétée, mais saisie en un seul bloc")).toBeVisible();
+  await expect(page.getByText("Activité répétée : 7 fois, tous les 3 mois.")).toBeVisible();
   await expect(page.getByText(/activités? à revoir/)).toBeVisible();
   await expect(page.getByText(/d'après le budget \(« Per diem participants »\)/)).toBeVisible();
   await shot(page, "0-chronogramme-evalue");
   await page.getByRole("button", { name: /Appliquer \d+ proposition/ }).click();
   await expect(page.getByText(/replanifiée/)).toBeVisible();
+  // Une barre par occurrence au chronogramme ; la fiche liste les périodes.
+  await expect(page.getByRole("button", { name: /^A1\.1\.4 .*occurrence \d sur 7/ })).toHaveCount(
+    7,
+  );
+  await page.getByRole("button", { name: /^A1\.1\.4 .*occurrence 2 sur 7/ }).click();
+  await expect(page.getByText(/^7 périodes :/)).toBeVisible();
+  await expect(page.getByLabel("Début de la période 7")).toBeVisible();
+  await shot(page, "6-activite-repetee");
+  await page.getByRole("button", { name: "Fermer" }).first().click();
   const validate = page.getByRole("button", { name: "Valider le chronogramme" });
   await validate.scrollIntoViewIfNeeded();
   await validate.click();

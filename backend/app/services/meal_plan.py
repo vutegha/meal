@@ -34,6 +34,7 @@ from app.schemas.meal_plan import MealPlanDraft
 from app.services import audit
 from app.services import projects as svc
 from app.services.ai import call_structured
+from app.services.occurrences import occurrences
 
 TO_COMPLETE = "[À compléter]"
 
@@ -295,23 +296,35 @@ def build_calendar(
         )
 
     for activity in activities:
-        day = activity.planned_end or activity.planned_start
-        assert day is not None
-        check = day + timedelta(days=7)
-        if end is not None:
-            check = min(check, end)
         title = f"{activity.code} {activity.title}".strip()
-        items.append(
-            _milestone(
-                f"check-{activity.id}",
-                "activity_check",
-                tr("Vérification de la réalisation : {title}", lang, title=title)[:300],
-                check,
-                (names.get(activity.responsible_id) if activity.responsible_id else None)
-                or tr(TEAM, lang),
-                activity.id,
+        periods = occurrences(activity)
+        # Activité répétée : une vérification après chacune de ses occurrences.
+        for number, (_, day) in enumerate(periods, start=1):
+            check = day + timedelta(days=7)
+            if end is not None:
+                check = min(check, end)
+            label = (
+                tr("Vérification de la réalisation : {title}", lang, title=title)
+                if len(periods) == 1
+                else tr(
+                    "Vérification de la réalisation : {title} (occurrence {number}/{count})",
+                    lang,
+                    title=title,
+                    number=number,
+                    count=len(periods),
+                )
             )
-        )
+            items.append(
+                _milestone(
+                    f"check-{activity.id}" + (f"-{number}" if len(periods) > 1 else ""),
+                    "activity_check",
+                    label[:300],
+                    check,
+                    (names.get(activity.responsible_id) if activity.responsible_id else None)
+                    or tr(TEAM, lang),
+                    activity.id,
+                )
+            )
 
     for index, deadline in enumerate(project.reporting_schedule or []):
         label = str(deadline.get("label") or "").strip()
@@ -419,7 +432,11 @@ def build_context(
         "<cadre_logique>",
     ]
     for node in nodes:
-        period = f" ({node.planned_start} → {node.planned_end})" if node.planned_start else ""
+        period = (
+            " (" + " ; ".join(f"{a} → {b}" for a, b in occurrences(node)) + ")"
+            if node.planned_start
+            else ""
+        )
         lines.append(f"- {node.level.value} {node.code} : {node.title}{period}")
     lines += ["</cadre_logique>", "<indicateurs>"]
     for index, row in enumerate(plan.indicators, start=1):

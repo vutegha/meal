@@ -120,6 +120,22 @@ class ProjectOut(ORMModel):
 # --- Cadre logique --------------------------------------------------------
 
 
+class SchedulePeriod(BaseModel):
+    """Une occurrence d'une activité répétée."""
+
+    start: date
+    end: date
+
+    @model_validator(mode="after")
+    def dates(self) -> Self:
+        _check_dates(self.start, self.end)
+        return self
+
+
+def _periods_or_empty(value: Any) -> Any:
+    return value or []
+
+
 class NodeIn(BaseModel):
     parent_id: UUID | None = None
     level: NodeLevel
@@ -151,6 +167,9 @@ class NodeUpdate(BaseModel):
     # Envoyer null retire l'activité du chronogramme.
     planned_start: date | None = None
     planned_end: date | None = None
+    # Activité répétée : toutes ses périodes (remplace planned_start/planned_end). Une liste
+    # d'une seule période en fait une activité ordinaire.
+    periods: list[SchedulePeriod] | None = Field(default=None, max_length=60)
     # Envoyer null retire le responsable.
     responsible_id: UUID | None = None
     status: TaskStatus | None = None
@@ -175,11 +194,15 @@ class NodeOut(ORMModel):
     position: int
     planned_start: date | None
     planned_end: date | None
+    # Occurrences d'une activité répétée ; vide pour une activité à une seule période.
+    periods: list[SchedulePeriod] = []
     responsible_id: UUID | None = None
     status: TaskStatus = TaskStatus.TODO
     actual_end: date | None = None
     actual_start: date | None = None
     hours_spent: float | None = None
+
+    _periods = field_validator("periods", mode="before")(_periods_or_empty)
 
 
 class NodeTree(NodeOut):
@@ -245,6 +268,8 @@ class PlanChoice(BaseModel):
     node_id: UUID
     planned_start: date | None = None
     planned_end: date | None = None
+    # Occurrences proposées pour une activité répétée (remplacent planned_start/planned_end).
+    periods: list[SchedulePeriod] | None = Field(default=None, max_length=60)
     responsible_id: UUID | None = None
 
 

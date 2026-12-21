@@ -1146,6 +1146,7 @@ export const fr = {
     duration: "{{count}} mois",
     months: "mois {{start}} à {{end}}",
     month: "mois {{start}}",
+    repeatedMonths: "mois {{list}} (activité répétée)",
     autoStarted: "Documents importés : l'analyse a démarré automatiquement.",
     applied: "Proposition enregistrée",
     appliedNext:
@@ -1328,7 +1329,7 @@ export const fr = {
         "Les dates extraites d'un document de projet peuvent être fausses. Trasséo évalue le chronogramme et vous propose un chronogramme réaliste, à retenir ligne à ligne avant de le valider.",
       open: "Évaluer le chronogramme",
       rules:
-        "Logique de Gantt : dans chaque résultat, les activités s'enchaînent dans l'ordre du cadre logique, chacune démarrant à la fin de la précédente ; les résultats avancent en parallèle. Chaque durée est vérifiée d'après le budget de l'activité (jours, semaines ou mois chiffrés), sinon d'après son type (un atelier dure 1 à 5 jours, une formation 2 à 10 jours, une enquête quelques semaines, des travaux plusieurs mois) ; les autres durées plausibles sont gardées, le dernier mois du projet reste à l'évaluation finale et à la clôture, les sous-activités tiennent dans leur activité. Une activité commencée ou terminée n'est jamais déplacée. Aucun crédit utilisé.",
+        "Logique de Gantt : dans chaque résultat, les activités s'enchaînent dans l'ordre du cadre logique, chacune démarrant à la fin de la précédente ; les résultats avancent en parallèle. Chaque durée est vérifiée d'après le budget de l'activité (jours, semaines ou mois chiffrés), sinon d'après son type (un atelier dure 1 à 5 jours, une formation 2 à 10 jours, une enquête quelques semaines, des travaux plusieurs mois) ; les autres durées plausibles sont gardées, le dernier mois du projet reste à l'évaluation finale et à la clôture, les sous-activités tiennent dans leur activité. Une activité répétée (trimestrielle, « 3 fois », budget compté par trimestre ou par édition) garde ses occurrences séparées : chacune est vérifiée, et Trasséo les répartit sur la période quand elles ont été saisies en un seul bloc. Une activité commencée ou terminée n'est jamais déplacée. Aucun crédit utilisé.",
       noDates: "Indiquez le début et la durée du projet : Trasséo pourra alors proposer des dates.",
       allGood: "Le chronogramme est cohérent : rien à corriger.",
       summary_one: "{{count}} activité à revoir. Trasséo vous propose les dates suivantes :",
@@ -1347,7 +1348,18 @@ export const fr = {
         type: "Durée attendue : {{count}} jours ({{type}} : {{min}} à {{max}} jours).",
         sessions:
           "Durée attendue : {{count}} jours ({{sessions}} sessions de {{type}}, environ une par quinzaine).",
+        occurrence: "Chaque occurrence : environ {{count}} jour(s) ({{type}}).",
+        occurrenceBudget: "Chaque occurrence : environ {{count}} jour(s), d'après le budget.",
+        occurrenceDefault: "Chaque occurrence : environ {{count}} jour(s).",
       },
+      repetition: {
+        title_one: "Activité répétée : {{count}} fois.",
+        title_other: "Activité répétée : {{count}} fois.",
+        every: "Activité répétée : {{count}} fois, tous les {{months}} mois.",
+        budget: "Activité répétée : {{count}} fois, d'après le budget (« {{line}} »).",
+      },
+      occurrences_one: "{{count}} occurrence",
+      occurrences_other: "{{count}} occurrences",
       types: {
         training: "formation",
         workshop: "atelier ou réunion",
@@ -1365,6 +1377,7 @@ export const fr = {
         order: "Avant l'activité précédente",
         too_short: "Durée impossible",
         duration: "Durée irréaliste",
+        repeated: "Répétée, mais saisie en un seul bloc",
       },
     },
     autoPlan: {
@@ -1420,6 +1433,17 @@ export const fr = {
     period: "Période prévue",
     noPeriod:
       "Pas encore de période : saisissez ses dates ci-dessous ou glissez sur sa ligne dans le chronogramme.",
+    occurrenceLabel:
+      "{{code}} {{title}}, occurrence {{number}} sur {{count}} : {{period}}. Entrée pour ouvrir la fiche.",
+    repeatedHint:
+      "Activité répétée : {{count}} périodes séparées (par exemple mars, octobre puis janvier). Chacune apparaît comme une barre au chronogramme.",
+    occurrenceStart: "Début de la période {{number}}",
+    occurrenceEnd: "Fin de la période {{number}}",
+    removeOccurrence: "Retirer",
+    addOccurrence: "+ Ajouter une période (activité répétée)",
+    occurrencesOverlap: "Deux périodes se chevauchent : séparez-les.",
+    occurrencesList_one: "{{count}} période : {{list}}",
+    occurrencesList_other: "{{count}} périodes : {{list}}",
     plannedStart: "Début prévu",
     plannedEnd: "Fin prévue",
     saveDates: "Enregistrer les dates",

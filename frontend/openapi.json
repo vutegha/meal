@@ -2138,6 +2138,14 @@
             "title": "Level",
             "type": "string"
           },
+          "month_ranges": {
+            "description": "Activité répétée à des moments séparés (ex. mois 3, puis 10, puis 13) : chaque période séparée, dans l'ordre ; liste vide pour une activité d'un seul tenant",
+            "items": {
+              "$ref": "#/components/schemas/MonthRange"
+            },
+            "title": "Month Ranges",
+            "type": "array"
+          },
           "parent_ref": {
             "anyOf": [
               {
@@ -6519,7 +6527,8 @@
           "source": {
             "enum": [
               "budget",
-              "type"
+              "type",
+              "default"
             ],
             "title": "Source",
             "type": "string"
@@ -13407,6 +13416,26 @@
         "title": "MessagingTestOut",
         "type": "object"
       },
+      "MonthRange": {
+        "properties": {
+          "end_month": {
+            "description": "Dernier mois de la période (inclus)",
+            "title": "End Month",
+            "type": "integer"
+          },
+          "start_month": {
+            "description": "Premier mois de la période (1 = premier mois)",
+            "title": "Start Month",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start_month",
+          "end_month"
+        ],
+        "title": "MonthRange",
+        "type": "object"
+      },
       "MyDayOut": {
         "properties": {
           "items": {
@@ -13708,6 +13737,14 @@
             ],
             "title": "Parent Id"
           },
+          "periods": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SchedulePeriod"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
           "planned_end": {
             "anyOf": [
               {
@@ -13849,6 +13886,14 @@
             ],
             "title": "Parent Id"
           },
+          "periods": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SchedulePeriod"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
           "planned_end": {
             "anyOf": [
               {
@@ -13973,6 +14018,21 @@
               }
             ],
             "title": "Hours Spent"
+          },
+          "periods": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SchedulePeriod"
+                },
+                "maxItems": 60,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periods"
           },
           "planned_end": {
             "anyOf": [
@@ -16289,6 +16349,21 @@
             "title": "Node Id",
             "type": "string"
           },
+          "periods": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SchedulePeriod"
+                },
+                "maxItems": 60,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Periods"
+          },
           "planned_end": {
             "anyOf": [
               {
@@ -18322,6 +18397,45 @@
         "title": "RenderIn",
         "type": "object"
       },
+      "Repetition": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "every_months": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Every Months"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "title",
+              "budget"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "count",
+          "every_months",
+          "source",
+          "line"
+        ],
+        "title": "Repetition",
+        "type": "object"
+      },
       "ReportOut": {
         "properties": {
           "approved_at": {
@@ -18603,6 +18717,27 @@
         "title": "Role",
         "type": "string"
       },
+      "SchedulePeriod": {
+        "description": "Une occurrence d'une activité répétée.",
+        "properties": {
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "SchedulePeriod",
+        "type": "object"
+      },
       "ScheduleReviewItem": {
         "properties": {
           "changed": {
@@ -18624,6 +18759,14 @@
               }
             ],
             "title": "Current End"
+          },
+          "current_periods": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SchedulePeriod"
+            },
+            "title": "Current Periods",
+            "type": "array"
           },
           "current_start": {
             "anyOf": [
@@ -18687,6 +18830,14 @@
             ],
             "title": "Proposed End"
           },
+          "proposed_periods": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/SchedulePeriod"
+            },
+            "title": "Proposed Periods",
+            "type": "array"
+          },
           "proposed_start": {
             "anyOf": [
               {
@@ -18698,6 +18849,16 @@
               }
             ],
             "title": "Proposed Start"
+          },
+          "repetition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Repetition"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "title": {
             "title": "Title",

@@ -594,6 +594,8 @@ export interface LogframeNode {
   /** Période au chronogramme (activités et sous-activités), dates AAAA-MM-JJ. */
   planned_start: string | null;
   planned_end: string | null;
+  /** Activité répétée (mars, octobre, puis janvier…) : ses occurrences ; vide sinon. */
+  periods?: { start: string; end: string }[];
   /** Membre qui porte l'activité et reçoit ses rappels. */
   responsible_id?: string | null;
   status?: TaskStatus;
@@ -797,6 +799,7 @@ export const projectsApi = {
         | "assumptions"
         | "planned_start"
         | "planned_end"
+        | "periods"
         | "responsible_id"
         | "status"
         | "actual_end"
@@ -829,7 +832,9 @@ export const projectsApi = {
   applyAutoPlan: (
     orgId: string,
     projectId: string,
-    items: Pick<AutoPlanItem, "node_id" | "planned_start" | "planned_end" | "responsible_id">[],
+    items: (Pick<AutoPlanItem, "node_id" | "planned_start" | "planned_end" | "responsible_id"> & {
+      periods?: SchedulePeriod[] | null;
+    })[],
   ) =>
     request<{ updated: number }>(`${project(orgId, projectId)}/auto-plan`, json("POST", { items })),
   deleteNode: (orgId: string, projectId: string, nodeId: string) =>
@@ -1010,6 +1015,8 @@ export interface ProposedNode extends Sourced {
   /** Mois prévus au chronogramme, comptés depuis le début du projet (1 = premier mois). */
   start_month?: number | null;
   end_month?: number | null;
+  /** Activité répétée : une entrée par période séparée. */
+  month_ranges?: { start_month: number; end_month: number }[];
 }
 
 export interface ProposedIndicator extends Sourced {
@@ -1201,6 +1208,7 @@ export type MealPlanSection = components["schemas"]["PlanSection"];
 export type MilestoneKind = MealPlanMilestone["kind"];
 export type ScheduleValidation = components["schemas"]["ScheduleValidationOut"];
 export type ScheduleReview = components["schemas"]["ScheduleReviewOut"];
+export type SchedulePeriod = components["schemas"]["SchedulePeriod"];
 export type ScheduleReviewItem = components["schemas"]["ScheduleReviewItem"];
 
 export const mealPlanApi = {

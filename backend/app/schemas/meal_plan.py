@@ -6,6 +6,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.project import SchedulePeriod
+
 MilestoneKind = Literal[
     "baseline",
     "collection",
@@ -155,14 +157,20 @@ class ScheduleReviewItem(BaseModel):
     # Activité commencée ou terminée : jamais déplacée.
     fixed: bool
     # Durée attendue d'après le budget ou le type d'activité (app/services/activity_durations).
+    # Pour une activité répétée : durée de chaque occurrence.
     expected: "ExpectedDuration | None" = None
+    # Activité répétée : occurrences actuelles et proposées (vides pour une seule période).
+    current_periods: list[SchedulePeriod] = []
+    proposed_periods: list[SchedulePeriod] = []
+    # Répétition repérée dans l'intitulé ou le budget (trimestrielle, « 3 fois »…).
+    repetition: "Repetition | None" = None
 
 
 class ExpectedDuration(BaseModel):
     days: int
     min_days: int
     max_days: int
-    source: Literal["budget", "type"]
+    source: Literal["budget", "type", "default"]
     # training, workshop, survey, distribution, procurement, awareness, works, ou vide.
     type: str
     # Ligne de budget qui donne la durée.
@@ -170,6 +178,14 @@ class ExpectedDuration(BaseModel):
     sessions: int
     type_min: int | None = None
     type_max: int | None = None
+
+
+class Repetition(BaseModel):
+    count: int
+    # Tous les N mois quand l'intitulé donne un rythme (trimestriel = 3), sinon null.
+    every_months: int | None
+    source: Literal["title", "budget"]
+    line: str
 
 
 class ScheduleReviewOut(BaseModel):
