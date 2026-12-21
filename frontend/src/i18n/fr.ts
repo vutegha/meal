@@ -1580,6 +1580,7 @@ export const fr = {
     docTitle: "Titre des TdR",
     save: "Enregistrer",
     saveFirst: "Enregistrez d'abord vos modifications",
+    saving: "Enregistrement…",
     submit: "Soumettre pour validation",
     approve: "Approuver",
     return: "Renvoyer pour correction",

@@ -16,6 +16,7 @@ export function ElaborateSection({
   torId,
   sectionKey,
   disabledReason,
+  beforeStart,
   onAccept,
 }: {
   orgId: string;
@@ -24,6 +25,8 @@ export function ElaborateSection({
   sectionKey: string;
   /** Raison pour laquelle on ne peut pas lancer (modifications non enregistrées). */
   disabledReason?: string;
+  /** Enregistre d'abord les modifications en cours : Trasséo part du texte enregistré. */
+  beforeStart?: () => Promise<unknown>;
   onAccept: (content: string, mode: "replace" | "append") => void;
 }) {
   const { t } = useTranslation();
@@ -37,7 +40,10 @@ export function ElaborateSection({
     });
   });
   const start = useMutation({
-    mutationFn: () => torApi.elaborate(orgId, projectId, torId, sectionKey, instructions.trim()),
+    mutationFn: async () => {
+      await beforeStart?.();
+      return torApi.elaborate(orgId, projectId, torId, sectionKey, instructions.trim());
+    },
     onSuccess: (started) => {
       setProposal(null);
       job.start(started);

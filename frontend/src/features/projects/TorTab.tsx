@@ -272,8 +272,12 @@ function TorEditor({ orgId, projectId, tor }: { orgId: string; projectId: string
     await queryClient.invalidateQueries({ queryKey: torKnowledgeQuery(orgId).queryKey });
   };
   const save = useMutation({
-    mutationFn: () =>
-      torApi.update(orgId, projectId, tor.id, { title, sections, from_traceo: fromTraceo }),
+    mutationFn: (next?: { sections: TorSection[]; fromTraceo: string[] }) =>
+      torApi.update(orgId, projectId, tor.id, {
+        title,
+        sections: next?.sections ?? sections,
+        from_traceo: next?.fromTraceo ?? fromTraceo,
+      }),
     onSuccess: refreshAll,
   });
   const transition = useMutation({
@@ -328,7 +332,7 @@ function TorEditor({ orgId, projectId, tor }: { orgId: string; projectId: string
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {editable && (
             <>
-              <Button onClick={() => save.mutate()} disabled={!dirty || pending}>
+              <Button onClick={() => save.mutate(undefined)} disabled={!dirty || pending}>
                 {t("tor.save")}
               </Button>
               <Button
@@ -444,23 +448,28 @@ function TorEditor({ orgId, projectId, tor }: { orgId: string; projectId: string
                       projectId={projectId}
                       torId={tor.id}
                       sectionKey={section.key}
-                      disabledReason={dirty ? t("tor.saveFirst") : undefined}
+                      disabledReason={pending ? t("tor.saving") : undefined}
+                      // Modifications en cours : enregistrées avant que Trasséo élabore.
+                      beforeStart={dirty ? () => save.mutateAsync(undefined) : undefined}
                       onAccept={(content, mode) => {
-                        setSections((current) =>
-                          current.map((s, i) =>
-                            i === index
-                              ? {
-                                  ...s,
-                                  content:
-                                    mode === "append" && s.content.trim()
-                                      ? `${s.content.trim()}\n\n${content}`
-                                      : content,
-                                }
-                              : s,
-                          ),
+                        const next = sections.map((s, i) =>
+                          i === index
+                            ? {
+                                ...s,
+                                content:
+                                  mode === "append" && s.content.trim()
+                                    ? `${s.content.trim()}\n\n${content}`
+                                    : content,
+                              }
+                            : s,
                         );
-                        setFromTraceo((keys) => [...new Set([...keys, section.key])]);
+                        const keys = [...new Set([...fromTraceo, section.key])];
+                        setSections(next);
+                        setFromTraceo(keys);
                         setRevisions((r) => ({ ...r, [section.key]: (r[section.key] ?? 0) + 1 }));
+                        // Texte retenu enregistré aussitôt : « Élaborer plus » reste disponible
+                        // pour les autres sections.
+                        save.mutate({ sections: next, fromTraceo: keys });
                       }}
                     />
                   )}

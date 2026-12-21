@@ -1551,6 +1551,7 @@ export const en: Messages = {
     docTitle: "ToR title",
     save: "Save",
     saveFirst: "Save your changes first",
+    saving: "Saving…",
     submit: "Submit for approval",
     approve: "Approve",
     return: "Send back for changes",
