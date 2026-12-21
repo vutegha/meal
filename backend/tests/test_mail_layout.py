@@ -1,5 +1,7 @@
 """Mise en page HTML des e-mails : chaque e-mail part en texte et en HTML aux couleurs Trasséo."""
 
+import pytest
+
 from app.services import mailer
 from app.services.mail_layout import render
 
@@ -37,3 +39,15 @@ def test_layout_escapes_and_detects_english() -> None:
     assert "<script>" not in html and "&lt;script&gt;" in html
     assert 'lang="en"' in html and "Powered by LED Initiatives SARL" in html
     assert "token=a&amp;b=c" in html
+
+
+def test_sender_shows_trasseo_not_the_mailbox_name(monkeypatch: pytest.MonkeyPatch) -> None:
+    """SMTP_FROM sans nom (info@…) : les messageries afficheraient « info »."""
+    from app.core.config import get_settings
+    from app.services import mailer
+
+    monkeypatch.setattr(get_settings(), "smtp_from", "info@ledinitiatives.com")
+    message = mailer.build("a@ong.org", "Objet", "Texte")
+    assert message["From"] == "Trasséo <info@ledinitiatives.com>"
+    monkeypatch.setattr(get_settings(), "smtp_from", "LED <info@ledinitiatives.com>")
+    assert mailer.build("a@ong.org", "Objet", "Texte")["From"] == "LED <info@ledinitiatives.com>"

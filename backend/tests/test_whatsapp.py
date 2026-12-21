@@ -426,4 +426,4 @@ def test_smtp_security(monkeypatch: pytest.MonkeyPatch) -> None:
     assert mailer.security() == "none"
     monkeypatch.setattr(settings, "smtp_user", "compte@exemple.org")
     monkeypatch.setattr(settings, "smtp_from", "")
-    assert mailer.build("a@b.org", "s", "b")["From"] == "compte@exemple.org"
+    assert mailer.build("a@b.org", "s", "b")["From"] == "Trasséo <compte@exemple.org>"
