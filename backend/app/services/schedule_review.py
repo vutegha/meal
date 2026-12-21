@@ -19,6 +19,9 @@ puis propose un chronogramme réaliste, sans appel au modèle (aucun crédit) :
 - une sous-activité se place de même dans la période (proposée) de son activité ;
 - une activité sans problème garde ses dates ; une activité commencée ou terminée n'est jamais
   déplacée ;
+- la date du jour compte : une activité non démarrée dont le début est passé est « en retard »
+  et Trasséo la reprogramme à partir d'aujourd'hui ; aucune date proposée n'est dans le passé.
+  Chaque changement appliqué est gardé dans l'historique du chronogramme (schedule_changes) ;
 - une activité répétée (plusieurs périodes, ou un rythme dans son intitulé ou son budget :
   « trimestriel », « 3 fois », ligne comptée par trimestre ou par édition) ne s'enchaîne pas avec
   les autres : chacune de ses occurrences est vérifiée (dans le projet, durée réaliste), et une
@@ -37,7 +40,14 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import BudgetLine, LogframeNode, NodeLevel, Project, TaskStatus
+from app.models import (
+    ActivityExecution,
+    BudgetLine,
+    LogframeNode,
+    NodeLevel,
+    Project,
+    TaskStatus,
+)
 from app.services.activity_durations import expected_duration, occurrence_duration, repetition
 from app.services.occurrences import Period, occurrences, repeated
 
@@ -61,6 +71,25 @@ TOO_SHORT = "too_short"
 DURATION = "duration"
 # Activité qui revient plusieurs fois (trimestrielle, « 3 fois »…) placée en une seule période.
 REPEATED = "repeated"
+# Début passé et activité pas encore démarrée : à reprogrammer à une date future.
+OVERDUE = "overdue"
+# Projet assez court pour qu'on garde au moins un mois devant soi quand il est presque fini.
+LATE_SPAN_DAYS = 30
+
+
+def today() -> date:
+    """Date du jour (remplaçable dans les tests)."""
+    return date.today()
+
+
+def forward_window(window: tuple[date, date], day: date) -> tuple[date, date]:
+    """Période où reprogrammer : à partir d'aujourd'hui. Projet presque ou déjà fini : un mois
+    devant soi au moins (les dates hors projet restent signalées)."""
+    start = max(window[0], day)
+    end = window[1]
+    if end < start + timedelta(days=LATE_SPAN_DAYS - 1):
+        end = start + timedelta(days=LATE_SPAN_DAYS - 1)
+    return start, end
 
 
 @dataclass
@@ -326,6 +355,12 @@ def _place_repeated(item: ReviewItem, span: tuple[date, date]) -> None:
         every = item.repetition["every_months"] if item.repetition else None
         item.propose(_every(count, every, span, days) if every else _spread(count, span, days))
         return
+    # Occurrences passées d'une activité pas encore démarrée : décalées ensemble à partir
+    # d'aujourd'hui, en gardant leur espacement.
+    past = [p for p in periods if p[0] < span[0]]
+    if past:
+        shift = span[0] - past[0][0]
+        periods = sorted([(s + shift, e + shift) if s < span[0] else (s, e) for s, e in periods])
     placed: list[Period] = []
     for s, e in periods:
         own = _days(s, e)
@@ -380,8 +415,23 @@ async def review(session: AsyncSession, project: Project) -> tuple[list[ReviewIt
         else:
             item.expected = expected_duration(item.node.title, own_lines)
 
+    started = set(
+        await session.scalars(
+            select(ActivityExecution.activity_id).where(ActivityExecution.project_id == project.id)
+        )
+    )
+
     def fixed(n: LogframeNode) -> bool:
-        return n.status == TaskStatus.DONE or n.actual_start is not None
+        # Commencée (avancement, exécution saisie) ou terminée : jamais déplacée.
+        return n.status != TaskStatus.TODO or n.actual_start is not None or n.id in started
+
+    day = today()
+
+    def overdue(n: LogframeNode) -> bool:
+        return not fixed(n) and n.planned_start is not None and n.planned_start < day
+
+    # Les activités à placer partent d'aujourd'hui, jamais du passé.
+    ahead = forward_window(window, day) if window else None
 
     # Activités, groupées par résultat.
     groups: dict[UUID | None, list[LogframeNode]] = defaultdict(list)
@@ -391,10 +441,12 @@ async def review(session: AsyncSession, project: Project) -> tuple[list[ReviewIt
         for n in group:
             if items[n.id].spread:
                 items[n.id].issues = _diagnose_repeated(items[n.id], project, None)
-                continue
-            items[n.id].issues = _diagnose(
-                n, window, project, None, len(activities), items[n.id].expected
-            )
+            else:
+                items[n.id].issues = _diagnose(
+                    n, window, project, None, len(activities), items[n.id].expected
+                )
+            if overdue(n):
+                items[n.id].issues.insert(0, OVERDUE)
         # Ordre du cadre logique : une activité qui commence avant la précédente.
         dated = [n for n in group if n.planned_start and not items[n.id].spread]
         for before, after in zip(dated, dated[1:], strict=False):
@@ -403,13 +455,13 @@ async def review(session: AsyncSession, project: Project) -> tuple[list[ReviewIt
                 items[after.id].issues.append(ORDER)
         for n in group:
             items[n.id].fixed = fixed(n)
-        if window is None:
+        if ahead is None:
             continue
-        for node_id, (s, e) in _follow(group, items, window, fixed).items():
+        for node_id, (s, e) in _follow(group, items, ahead, fixed).items():
             items[node_id].proposed_start, items[node_id].proposed_end = s, e
         for n in group:
             if items[n.id].spread and items[n.id].issues and not fixed(n):
-                _place_repeated(items[n.id], window)
+                _place_repeated(items[n.id], ahead)
 
     # Sous-activités, dans la période (proposée) de leur activité.
     by_activity: dict[UUID | None, list[LogframeNode]] = defaultdict(list)
@@ -435,6 +487,9 @@ async def review(session: AsyncSession, project: Project) -> tuple[list[ReviewIt
                 }
             items[n.id].issues = _diagnose(n, window, project, parent_period, len(group), expected)
             items[n.id].fixed = fixed(n)
+        for n in group:
+            if overdue(n):
+                items[n.id].issues.insert(0, OVERDUE)
         parent_moved = parent is not None and parent.changed
         if not (parent_moved or any(items[n.id].issues for n in group)):
             continue
@@ -445,6 +500,8 @@ async def review(session: AsyncSession, project: Project) -> tuple[list[ReviewIt
         )
         if span is None:
             continue
+        # Jamais dans le passé : la partie à venir de l'activité, sinon à partir d'aujourd'hui.
+        span = (max(span[0], day), span[1]) if span[1] >= day else forward_window(span, day)
         movable = [n for n in group if not fixed(n) and not items[n.id].spread]
         durations = {n.id: items[n.id].expected for n in movable}
         if movable:

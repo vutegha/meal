@@ -834,9 +834,18 @@ export const projectsApi = {
     projectId: string,
     items: (Pick<AutoPlanItem, "node_id" | "planned_start" | "planned_end" | "responsible_id"> & {
       periods?: SchedulePeriod[] | null;
+      reasons?: string[];
     })[],
+    source: "review" | "auto_plan" = "auto_plan",
   ) =>
-    request<{ updated: number }>(`${project(orgId, projectId)}/auto-plan`, json("POST", { items })),
+    request<{ updated: number }>(
+      `${project(orgId, projectId)}/auto-plan`,
+      json("POST", { items, source }),
+    ),
+  scheduleHistory: (orgId: string, projectId: string, nodeId: string) =>
+    request<ScheduleChange[]>(
+      `${project(orgId, projectId)}/logframe/nodes/${nodeId}/schedule-history`,
+    ),
   deleteNode: (orgId: string, projectId: string, nodeId: string) =>
     request<void>(`${project(orgId, projectId)}/logframe/nodes/${nodeId}`, { method: "DELETE" }),
   budgetLines: (orgId: string, projectId: string) =>
@@ -1218,6 +1227,7 @@ export type MealPlanSection = components["schemas"]["PlanSection"];
 export type MilestoneKind = MealPlanMilestone["kind"];
 export type ScheduleValidation = components["schemas"]["ScheduleValidationOut"];
 export type ScheduleReview = components["schemas"]["ScheduleReviewOut"];
+export type ScheduleChange = components["schemas"]["ScheduleChangeOut"];
 export type SchedulePeriod = components["schemas"]["SchedulePeriod"];
 export type ScheduleReviewItem = components["schemas"]["ScheduleReviewItem"];
 

@@ -61,6 +61,7 @@ TENANT_TABLES = (
     "org_indicators",
     "org_sso",
     "meal_plans",
+    "schedule_changes",
     "execution_links",
 )
 

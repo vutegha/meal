@@ -1337,7 +1337,7 @@ export const fr = {
         "Les dates extraites d'un document de projet peuvent être fausses. Trasséo évalue le chronogramme et vous propose un chronogramme réaliste, à retenir ligne à ligne avant de le valider.",
       open: "Évaluer le chronogramme",
       rules:
-        "Logique de Gantt : dans chaque résultat, les activités s'enchaînent dans l'ordre du cadre logique, chacune démarrant à la fin de la précédente ; les résultats avancent en parallèle. Chaque durée est vérifiée d'après le budget de l'activité (jours, semaines ou mois chiffrés), sinon d'après son type (un atelier dure 1 à 5 jours, une formation 2 à 10 jours, une enquête quelques semaines, des travaux plusieurs mois) ; les autres durées plausibles sont gardées, le dernier mois du projet reste à l'évaluation finale et à la clôture, les sous-activités tiennent dans leur activité. Une activité répétée (trimestrielle, « 3 fois », budget compté par trimestre ou par édition) garde ses occurrences séparées : chacune est vérifiée, et Trasséo les répartit sur la période quand elles ont été saisies en un seul bloc. Une activité commencée ou terminée n'est jamais déplacée. Aucun crédit utilisé.",
+        "Logique de Gantt : dans chaque résultat, les activités s'enchaînent dans l'ordre du cadre logique, chacune démarrant à la fin de la précédente ; les résultats avancent en parallèle. Chaque durée est vérifiée d'après le budget de l'activité (jours, semaines ou mois chiffrés), sinon d'après son type (un atelier dure 1 à 5 jours, une formation 2 à 10 jours, une enquête quelques semaines, des travaux plusieurs mois) ; les autres durées plausibles sont gardées, le dernier mois du projet reste à l'évaluation finale et à la clôture, les sous-activités tiennent dans leur activité. Une activité répétée (trimestrielle, « 3 fois », budget compté par trimestre ou par édition) garde ses occurrences séparées : chacune est vérifiée, et Trasséo les répartit sur la période quand elles ont été saisies en un seul bloc. La date du jour compte : une activité non démarrée dont le début est passé est reprogrammée à partir d'aujourd'hui, et aucune date proposée n'est dans le passé ; chaque changement appliqué reste dans l'historique de l'activité. Une activité commencée ou terminée n'est jamais déplacée. Aucun crédit utilisé.",
       noDates: "Indiquez le début et la durée du projet : Trasséo pourra alors proposer des dates.",
       allGood: "Le chronogramme est cohérent : rien à corriger.",
       summary_one: "{{count}} activité à revoir. Trasséo vous propose les dates suivantes :",
@@ -1386,6 +1386,7 @@ export const fr = {
         too_short: "Durée impossible",
         duration: "Durée irréaliste",
         repeated: "Répétée, mais saisie en un seul bloc",
+        overdue: "En retard : début passé, non démarrée",
       },
     },
     autoPlan: {
@@ -1452,6 +1453,15 @@ export const fr = {
     occurrencesOverlap: "Deux périodes se chevauchent : séparez-les.",
     occurrencesList_one: "{{count}} période : {{list}}",
     occurrencesList_other: "{{count}} périodes : {{list}}",
+    history: {
+      title_one: "Historique des dates ({{count}} changement)",
+      title_other: "Historique des dates ({{count}} changements)",
+      source: {
+        review: "Reprogrammée avec Trasséo",
+        auto_plan: "Planifiée avec Trasséo",
+        manual: "Modifiée à la main",
+      },
+    },
     plannedStart: "Début prévu",
     plannedEnd: "Fin prévue",
     saveDates: "Enregistrer les dates",

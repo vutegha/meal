@@ -3,9 +3,11 @@
 from datetime import date
 from typing import Any
 
+import pytest
 from httpx import AsyncClient
 
 from app.schemas.ai import ApplyNode, MonthRange
+from app.services import schedule_review
 from app.services.activity_durations import repetition
 from app.services.proposals import planned_periods
 from tests.conftest import register
@@ -16,6 +18,12 @@ THREE = [
     {"start": "2026-10-05", "end": "2026-10-07"},
     {"start": "2027-01-11", "end": "2027-01-13"},
 ]
+
+
+@pytest.fixture(autouse=True)
+def before_the_project(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Ces tests datent le projet en 2026-2027 : on se place avant son début."""
+    monkeypatch.setattr(schedule_review, "today", lambda: date(2025, 12, 1))
 
 
 async def setup(client: AsyncClient) -> tuple[dict[str, Any], str, dict[str, Any]]:

@@ -110,6 +110,9 @@ test("chronogramme validé : Trasséo propose le plan de suivi-évaluation", asy
   await page.getByRole("button", { name: "Évaluer le chronogramme" }).click();
   await expect(page.getByText("Toute la durée du projet")).toBeVisible();
   await expect(page.getByText("Répétée, mais saisie en un seul bloc")).toBeVisible();
+  // Projet commencé le 1er janvier 2026 : les activités non démarrées déjà passées sont
+  // reprogrammées à partir d'aujourd'hui.
+  await expect(page.getByText("En retard : début passé, non démarrée").first()).toBeVisible();
   await expect(page.getByText("Activité répétée : 7 fois, tous les 3 mois.")).toBeVisible();
   await expect(page.getByText(/activités? à revoir/)).toBeVisible();
   await expect(page.getByText(/d'après le budget \(« Per diem participants »\)/)).toBeVisible();
@@ -124,6 +127,15 @@ test("chronogramme validé : Trasséo propose le plan de suivi-évaluation", asy
   await expect(page.getByText(/^7 périodes :/)).toBeVisible();
   await expect(page.getByLabel("Début de la période 7")).toBeVisible();
   await shot(page, "6-activite-repetee");
+  await page.getByRole("button", { name: "Fermer" }).first().click();
+  // L'historique garde les dates d'origine de la formation reprogrammée.
+  await page
+    .getByRole("button", { name: /^A1\.1\.1 Former 30 AVEC/ })
+    .first()
+    .click();
+  await page.getByText(/Historique des dates \(1 changement\)/).click();
+  await expect(page.getByText("Reprogrammée avec Trasséo", { exact: false })).toBeVisible();
+  await shot(page, "8-historique-reprogrammation");
   await page.getByRole("button", { name: "Fermer" }).first().click();
   const validate = page.getByRole("button", { name: "Valider le chronogramme" });
   await validate.scrollIntoViewIfNeeded();
