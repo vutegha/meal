@@ -75,6 +75,27 @@ export function ScheduleReviewCard({ orgId, projectId }: { orgId: string; projec
     };
   };
 
+  // D'où vient la durée attendue : le budget, ou le type d'activité.
+  const basis = (item: ScheduleReviewItem) => {
+    const expected = item.expected;
+    if (!expected) return null;
+    if (expected.source === "budget")
+      return t("schedule.review.basis.budget", { count: expected.days, line: expected.line });
+    const type = t(`schedule.review.types.${expected.type}`);
+    if (expected.sessions > 1)
+      return t("schedule.review.basis.sessions", {
+        count: expected.days,
+        sessions: expected.sessions,
+        type,
+      });
+    return t("schedule.review.basis.type", {
+      count: expected.days,
+      type,
+      min: expected.type_min,
+      max: expected.type_max,
+    });
+  };
+
   const row = (item: ScheduleReviewItem) => {
     const kept = !skipped.has(item.node_id);
     const current = bar(item.current_start, item.current_end);
@@ -129,6 +150,7 @@ export function ScheduleReviewCard({ orgId, projectId }: { orgId: string; projec
               ? `${format(item.proposed_start)} – ${format(item.proposed_end)}`
               : t("schedule.review.unchanged")}
           </p>
+          {item.expected && <p className="mt-1 text-xs text-slate-500">{basis(item)}</p>}
         </div>
         <div className="relative hidden h-10 rounded-md bg-slate-50 ring-1 ring-slate-100 lg:block">
           {current && (

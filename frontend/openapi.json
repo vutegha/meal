@@ -6398,6 +6398,75 @@
         "title": "ExecutionUpdate",
         "type": "object"
       },
+      "ExpectedDuration": {
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "line": {
+            "title": "Line",
+            "type": "string"
+          },
+          "max_days": {
+            "title": "Max Days",
+            "type": "integer"
+          },
+          "min_days": {
+            "title": "Min Days",
+            "type": "integer"
+          },
+          "sessions": {
+            "title": "Sessions",
+            "type": "integer"
+          },
+          "source": {
+            "enum": [
+              "budget",
+              "type"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "type_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type Max"
+          },
+          "type_min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type Min"
+          }
+        },
+        "required": [
+          "days",
+          "min_days",
+          "max_days",
+          "source",
+          "type",
+          "line",
+          "sessions"
+        ],
+        "title": "ExpectedDuration",
+        "type": "object"
+      },
       "ExpenseIn": {
         "properties": {
           "amount": {
@@ -18471,6 +18540,16 @@
               }
             ],
             "title": "Current Start"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpectedDuration"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "fixed": {
             "title": "Fixed",

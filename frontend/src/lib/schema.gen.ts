@@ -8210,6 +8210,30 @@ export interface components {
       /** Title */
       title?: string | null;
     };
+    /** ExpectedDuration */
+    ExpectedDuration: {
+      /** Days */
+      days: number;
+      /** Line */
+      line: string;
+      /** Max Days */
+      max_days: number;
+      /** Min Days */
+      min_days: number;
+      /** Sessions */
+      sessions: number;
+      /**
+       * Source
+       * @enum {string}
+       */
+      source: "budget" | "type";
+      /** Type */
+      type: string;
+      /** Type Max */
+      type_max?: number | null;
+      /** Type Min */
+      type_min?: number | null;
+    };
     /** ExpenseIn */
     ExpenseIn: {
       /** Amount */
@@ -12833,6 +12857,7 @@ export interface components {
       current_end: string | null;
       /** Current Start */
       current_start: string | null;
+      expected?: components["schemas"]["ExpectedDuration"] | null;
       /** Fixed */
       fixed: boolean;
       /** Issues */

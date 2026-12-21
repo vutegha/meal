@@ -154,6 +154,22 @@ class ScheduleReviewItem(BaseModel):
     changed: bool
     # Activité commencée ou terminée : jamais déplacée.
     fixed: bool
+    # Durée attendue d'après le budget ou le type d'activité (app/services/activity_durations).
+    expected: "ExpectedDuration | None" = None
+
+
+class ExpectedDuration(BaseModel):
+    days: int
+    min_days: int
+    max_days: int
+    source: Literal["budget", "type"]
+    # training, workshop, survey, distribution, procurement, awareness, works, ou vide.
+    type: str
+    # Ligne de budget qui donne la durée.
+    line: str
+    sessions: int
+    type_min: int | None = None
+    type_max: int | None = None
 
 
 class ScheduleReviewOut(BaseModel):
@@ -164,3 +180,6 @@ class ScheduleReviewOut(BaseModel):
     window_end: date | None
     project_start: date | None
     project_end: date | None
+
+
+ScheduleReviewItem.model_rebuild()
