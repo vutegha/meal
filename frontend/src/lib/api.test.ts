@@ -83,4 +83,22 @@ describe("api.request", () => {
     );
     await expect(api.login("a@b.org", "x")).rejects.toThrow("Identifiants invalides");
   });
+
+  it("dit pourquoi un mot de passe est refusé, rattaché au champ", async () => {
+    const msg = "Mot de passe trop facile à deviner : il reprend presque tel quel votre nom.";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        jsonResponse(422, {
+          detail: [{ loc: ["body", "password"], msg: `Value error, ${msg}`, type: "value_error" }],
+        }),
+      ),
+    );
+    const error = await api
+      .register({ email: "a@b.org", full_name: "A", password: "x" })
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).message).toBe(msg);
+    expect((error as ApiError).field).toBe("password");
+  });
 });

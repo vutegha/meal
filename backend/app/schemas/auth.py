@@ -2,7 +2,16 @@ from datetime import datetime
 from typing import Annotated, Any, Literal, Self
 from uuid import UUID
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    ValidationError,
+    model_validator,
+)
+from pydantic_core import InitErrorDetails, PydanticCustomError
 
 from app.models import AccountType
 from app.services import password_policy
@@ -30,10 +39,23 @@ class RegisterIn(BaseModel):
     def _organization_named(self) -> Self:
         if self.account_type == AccountType.ORGANIZATION and not self.organization_name:
             raise ValueError("Le nom de l'organisation est requis")
-        if password_policy.is_weak(
+        reason = password_policy.weak_reason(
             self.password, self.email.split("@")[0], self.full_name, self.organization_name or ""
-        ):
-            raise ValueError(password_policy.WEAK_PASSWORD)
+        )
+        if reason:
+            # Rattachée au champ « password » (et non au formulaire) : l'écran l'affiche dessous.
+            raise ValidationError.from_exception_data(
+                "RegisterIn",
+                [
+                    InitErrorDetails(
+                        type=PydanticCustomError(
+                            "value_error", "Value error, {reason}", {"reason": reason}
+                        ),
+                        loc=("password",),
+                        input=self.password,
+                    )
+                ],
+            )
         return self
 
 

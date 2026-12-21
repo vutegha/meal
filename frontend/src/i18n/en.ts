@@ -5,6 +5,7 @@ export const en: Messages = {
   app: { name: "Trasséo", tagline: "Monitoring, evaluation, accountability and learning" },
   errors: {
     invalid: "Some information is not valid: please check the form.",
+    passwordTooShort: "The password must have at least 8 characters.",
     invalidField: "Please check the “{{field}}” field.",
     unauthorized: "Your session has expired: please sign in again.",
     forbidden: "You do not have permission for this action.",
@@ -120,7 +121,8 @@ export const en: Messages = {
     licenceLink: "licence",
     organizationName: "Your organisation's name",
     hasAccount: "Already registered?",
-    passwordHint: "At least 8 characters",
+    passwordHint:
+      "At least 8 characters, without your name or a common word: a short sentence is safer.",
     accountType: "Account type",
     individual: "Individual",
     individualHint: "Just for you: consultant, evaluator, independent MEAL officer.",

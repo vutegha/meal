@@ -232,6 +232,8 @@ export class ApiError extends Error {
     public otpEmail: string | null = null,
     /** Compte créé mais adresse pas encore confirmée par le lien reçu à l'inscription. */
     public emailUnverified = false,
+    /** Champ en cause (erreur de validation), pour afficher le message sous ce champ. */
+    public field: string | null = null,
   ) {
     super(message);
   }
@@ -284,23 +286,44 @@ const FIELD_NAMES: Record<string, string> = {
   full_name: "common.fullName",
 };
 
-async function errorMessage(response: Response): Promise<string> {
+const VALUE_ERROR = "Value error, ";
+const PASSWORD_FIELDS = ["password", "new_password"];
+
+/** Message d'erreur de l'API et champ en cause, le cas échéant. */
+async function errorDetails(
+  response: Response,
+): Promise<{ message: string; field: string | null }> {
   try {
     const body = (await response.json()) as { detail?: unknown };
-    if (typeof body.detail === "string") return body.detail;
-    // Erreur de validation : jamais le libellé technique (« Unprocessable Content »), mais le
-    // champ en cause, dans la langue de l'interface.
+    if (typeof body.detail === "string") return { message: body.detail, field: null };
+    // Erreur de validation : jamais le libellé technique (« Unprocessable Content »). Le message
+    // d'un validateur du serveur (déjà traduit) dit quoi corriger ; sinon, le champ en cause.
     if (Array.isArray(body.detail) && body.detail.length) {
-      const loc = (body.detail[0] as { loc?: unknown[] }).loc ?? [];
+      const first = body.detail[0] as { loc?: unknown[]; msg?: unknown; type?: unknown };
+      const loc = first.loc ?? [];
       const field = String(loc[loc.length - 1] ?? "");
-      return FIELD_NAMES[field]
-        ? translate("errors.invalidField", { field: translate(FIELD_NAMES[field]) })
-        : translate("errors.invalid");
+      const known = FIELD_NAMES[field] ? field : null;
+      if (typeof first.msg === "string" && first.msg.startsWith(VALUE_ERROR)) {
+        return { message: first.msg.slice(VALUE_ERROR.length), field: known };
+      }
+      if (PASSWORD_FIELDS.includes(field) && first.type === "string_too_short") {
+        return { message: translate("errors.passwordTooShort"), field };
+      }
+      return {
+        message: known
+          ? translate("errors.invalidField", { field: translate(FIELD_NAMES[field]) })
+          : translate("errors.invalid"),
+        field: known,
+      };
     }
   } catch {
     // corps non JSON
   }
-  return statusMessage(response.status);
+  return { message: statusMessage(response.status), field: null };
+}
+
+async function errorMessage(response: Response): Promise<string> {
+  return (await errorDetails(response)).message;
 }
 
 function statusMessage(status: number): string {
@@ -343,13 +366,15 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   if (!response.ok) {
     const otpRequired = response.headers.get("X-OTP-Required") === "1";
     const methods = (response.headers.get("X-MFA-Methods") ?? "").split(",").filter(Boolean);
+    const { message, field } = await errorDetails(response);
     throw new ApiError(
       response.status,
-      await errorMessage(response),
+      message,
       otpRequired,
       methods,
       response.headers.get("X-OTP-Email"),
       response.headers.get("X-Email-Unverified") === "1",
+      field,
     );
   }
   return (response.status === 204 ? undefined : await response.json()) as T;

@@ -4,7 +4,7 @@ import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button, ErrorText, Field, Select } from "@/components/ui";
-import { type AccountType, api } from "@/lib/api";
+import { type AccountType, api, ApiError } from "@/lib/api";
 import { type Cycle, CYCLES } from "@/lib/billing";
 import { useFreeLaunch } from "@/lib/launch";
 import { catalogQuery } from "@/lib/queries";
@@ -45,6 +45,9 @@ export function RegisterPage() {
     setPlan(DEFAULT_PLAN[type]);
   };
 
+  // Mot de passe refusé : la raison s'affiche sous le champ, pas en bas du formulaire.
+  const passwordErrorOf = (error: unknown) =>
+    error instanceof ApiError && error.field === "password" ? error.message : null;
   const register = useMutation({
     mutationFn: () =>
       api.register({
@@ -70,6 +73,7 @@ export function RegisterPage() {
       await navigate({ to: "/" });
     },
   });
+  const passwordError = passwordErrorOf(register.error);
   const [sentTo, setSentTo] = useState<string | null>(null);
 
   const submit = (event: FormEvent) => {
@@ -142,6 +146,7 @@ export function RegisterPage() {
           required
           minLength={8}
           hint={t("auth.passwordHint")}
+          error={passwordError ?? undefined}
           value={form.password}
           onChange={update("password")}
         />
@@ -177,7 +182,7 @@ export function RegisterPage() {
             {t(free ? "site.nav.pricingFree" : "site.nav.pricing")}
           </Link>
         </p>
-        <ErrorText error={register.error} />
+        {!passwordError && <ErrorText error={register.error} />}
         <Button type="submit" className="w-full" disabled={register.isPending}>
           {t("auth.registerSubmit")}
         </Button>
