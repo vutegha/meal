@@ -1328,7 +1328,7 @@ export const fr = {
         "Les dates extraites d'un document de projet peuvent être fausses. Trasséo évalue le chronogramme et vous propose un chronogramme réaliste, à retenir ligne à ligne avant de le valider.",
       open: "Évaluer le chronogramme",
       rules:
-        "Logique de Gantt : dans chaque résultat, les activités s'enchaînent dans l'ordre du cadre logique, chacune démarrant à la fin de la précédente ; les résultats avancent en parallèle. Les durées plausibles sont gardées, le dernier mois du projet reste à l'évaluation finale et à la clôture, les sous-activités tiennent dans leur activité. Une activité commencée ou terminée n'est jamais déplacée. Aucun crédit utilisé.",
+        "Logique de Gantt : dans chaque résultat, les activités s'enchaînent dans l'ordre du cadre logique, chacune démarrant à la fin de la précédente ; les résultats avancent en parallèle. Chaque durée est vérifiée d'après le budget de l'activité (jours, semaines ou mois chiffrés), sinon d'après son type (un atelier dure 1 à 5 jours, une formation 2 à 10 jours, une enquête quelques semaines, des travaux plusieurs mois) ; les autres durées plausibles sont gardées, le dernier mois du projet reste à l'évaluation finale et à la clôture, les sous-activités tiennent dans leur activité. Une activité commencée ou terminée n'est jamais déplacée. Aucun crédit utilisé.",
       noDates: "Indiquez le début et la durée du projet : Trasséo pourra alors proposer des dates.",
       allGood: "Le chronogramme est cohérent : rien à corriger.",
       summary_one: "{{count}} activité à revoir. Trasséo vous propose les dates suivantes :",
@@ -1342,6 +1342,21 @@ export const fr = {
       apply_other: "Appliquer {{count}} propositions",
       applied_one: "{{count}} activité replanifiée.",
       applied_other: "{{count}} activités replanifiées.",
+      basis: {
+        budget: "Durée attendue : {{count}} jour(s), d'après le budget (« {{line}} »).",
+        type: "Durée attendue : {{count}} jours ({{type}} : {{min}} à {{max}} jours).",
+        sessions:
+          "Durée attendue : {{count}} jours ({{sessions}} sessions de {{type}}, environ une par quinzaine).",
+      },
+      types: {
+        training: "formation",
+        workshop: "atelier ou réunion",
+        survey: "enquête ou étude",
+        distribution: "distribution",
+        procurement: "achat ou recrutement",
+        awareness: "sensibilisation",
+        works: "travaux",
+      },
       issues: {
         missing: "Sans dates",
         outside_project: "Hors de la période du projet",
@@ -1349,6 +1364,7 @@ export const fr = {
         outside_parent: "Hors de son activité",
         order: "Avant l'activité précédente",
         too_short: "Durée impossible",
+        duration: "Durée irréaliste",
       },
     },
     autoPlan: {

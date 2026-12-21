@@ -1302,7 +1302,7 @@ export const en: Messages = {
         "Dates extracted from a project document can be wrong. Trasséo reviews the schedule and proposes a realistic one, to keep line by line before validating it.",
       open: "Review the schedule",
       rules:
-        "Gantt logic: within each result, activities follow the logframe order, each starting when the previous one ends; results move forward in parallel. Plausible durations are kept, the project's last month is left for the final evaluation and closure, sub-activities fit inside their activity. A started or finished activity is never moved. No credit used.",
+        "Gantt logic: within each result, activities follow the logframe order, each starting when the previous one ends; results move forward in parallel. Each duration is checked against the activity's budget (days, weeks or months costed), otherwise its type (a workshop lasts 1 to 5 days, a training 2 to 10 days, a survey a few weeks, works several months); other plausible durations are kept, the project's last month is left for the final evaluation and closure, sub-activities fit inside their activity. A started or finished activity is never moved. No credit used.",
       noDates: "Enter the project's start and duration: Trasséo can then propose dates.",
       allGood: "The schedule is consistent: nothing to fix.",
       summary_one: "{{count}} activity to review. Trasséo proposes the following dates:",
@@ -1316,6 +1316,21 @@ export const en: Messages = {
       apply_other: "Apply {{count}} proposals",
       applied_one: "{{count}} activity rescheduled.",
       applied_other: "{{count}} activities rescheduled.",
+      basis: {
+        budget: "Expected duration: {{count}} day(s), from the budget (“{{line}}”).",
+        type: "Expected duration: {{count}} days ({{type}}: {{min}} to {{max}} days).",
+        sessions:
+          "Expected duration: {{count}} days ({{sessions}} {{type}} sessions, about one every two weeks).",
+      },
+      types: {
+        training: "training",
+        workshop: "workshop or meeting",
+        survey: "survey or study",
+        distribution: "distribution",
+        procurement: "procurement or recruitment",
+        awareness: "awareness raising",
+        works: "works",
+      },
       issues: {
         missing: "No dates",
         outside_project: "Outside the project period",
@@ -1323,6 +1338,7 @@ export const en: Messages = {
         outside_parent: "Outside its activity",
         order: "Before the previous activity",
         too_short: "Impossible duration",
+        duration: "Unrealistic duration",
       },
     },
     autoPlan: {

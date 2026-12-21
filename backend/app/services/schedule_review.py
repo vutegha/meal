@@ -9,8 +9,12 @@ puis propose un chronogramme réaliste, sans appel au modèle (aucun crédit) :
   moins six mois : le dernier mois reste à l'évaluation finale et à la clôture ;
 - dans chaque résultat, les activités s'enchaînent dans l'ordre du cadre logique (fin → début,
   comme dans un diagramme de Gantt) ; les résultats avancent en parallèle ;
-- seules les activités à problème bougent : chacune se place à la fin de la précédente et garde
-  sa durée quand elle est plausible (entre une semaine et deux fois sa part de ce qui reste de la
+- la durée attendue de l'activité (son budget en jours, sinon son type : un atelier ou une
+  formation dure quelques jours, voir app/services/activity_durations.py) est vérifiée et
+  sert à la proposition ;
+- seules les activités à problème bougent : chacune se place à la fin de la précédente (une
+  activité dont seule la durée pose problème garde son début) et garde sa durée quand elle est
+  plausible (entre une semaine et deux fois sa part de ce qui reste de la
   période), sinon reçoit une part égale de ce qui reste ;
 - une sous-activité se place de même dans la période (proposée) de son activité ;
 - une activité sans problème garde ses dates ; une activité commencée ou terminée n'est jamais
@@ -28,7 +32,8 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import LogframeNode, NodeLevel, Project, TaskStatus
+from app.models import BudgetLine, LogframeNode, NodeLevel, Project, TaskStatus
+from app.services.activity_durations import expected_duration
 
 ACTIVITY_LEVELS = (NodeLevel.ACTIVITY, NodeLevel.SUB_ACTIVITY)
 MIN_DAYS = 7
@@ -46,6 +51,8 @@ WHOLE_PROJECT = "whole_project"
 OUTSIDE_PARENT = "outside_parent"
 ORDER = "order"
 TOO_SHORT = "too_short"
+# Durée irréaliste pour le type d'activité ou pour ce que le budget prévoit.
+DURATION = "duration"
 
 
 @dataclass
@@ -55,6 +62,8 @@ class ReviewItem:
     proposed_end: date | None = None
     issues: list[str] = field(default_factory=list)
     fixed: bool = False
+    # Durée attendue (type d'activité, budget) : voir app/services/activity_durations.py.
+    expected: dict[str, Any] | None = None
 
     @property
     def changed(self) -> bool:
@@ -79,6 +88,7 @@ class ReviewItem:
             "issues": self.issues,
             "changed": self.changed,
             "fixed": self.fixed,
+            "expected": self.expected,
         }
 
 
@@ -100,6 +110,7 @@ def _lay_out(
     nodes: list[LogframeNode],
     window: tuple[date, date],
     current: dict[UUID, tuple[date | None, date | None]],
+    expected: dict[UUID, dict[str, Any] | None] | None = None,
 ) -> dict[UUID, tuple[date, date]]:
     """Enchaîne `nodes` (dans l'ordre) dans `window`, fin → début."""
     span = _days(*window)
@@ -109,7 +120,8 @@ def _lay_out(
         s, e = current[n.id]
         own = _days(s, e) if s and e else 0
         plausible = MIN_DAYS <= own <= 2 * share and own < span * WHOLE_PROJECT_SHARE
-        durations.append(own if plausible else share)
+        known = (expected or {}).get(n.id)
+        durations.append(known["days"] if known else own if plausible else share)
     total = sum(durations)
     if total > span:
         durations = [max(1, d * span // total) for d in durations]
@@ -160,11 +172,16 @@ def _follow(
         share = max(MIN_DAYS, left // remaining)
         own = _days(s, e) if s and e else 0
         plausible = MIN_DAYS <= own <= 2 * share and own < _days(*window) * WHOLE_PROJECT_SHARE
-        length = own if plausible else share
+        expected = items[n.id].expected
+        length = expected["days"] if expected else own if plausible else share
         start = min(cursor, window[1])
+        # Seule la durée pose problème : l'activité garde son début.
+        if items[n.id].issues == [DURATION] and s is not None and window[0] <= s <= window[1]:
+            start = s
         end = min(start + timedelta(days=length - 1), window[1])
-        if _days(start, end) < min(length, MIN_DAYS):
-            start = max(window[0], end - timedelta(days=min(length, MIN_DAYS) - 1))
+        shortest = min(length, MIN_DAYS if expected is None else 1)
+        if _days(start, end) < shortest:
+            start = max(window[0], end - timedelta(days=shortest - 1))
         out[n.id] = (start, end)
         cursor = end + timedelta(days=1)
         previous_start = start
@@ -177,6 +194,7 @@ def _diagnose(
     project: Project,
     parent_period: tuple[date | None, date | None] | None,
     siblings: int,
+    expected: dict[str, Any] | None = None,
 ) -> list[str]:
     s, e = node.planned_start, node.planned_end
     if s is None or e is None:
@@ -197,6 +215,8 @@ def _diagnose(
         issues.append(OUTSIDE_PARENT)
     if _days(s, e) < 1:
         issues.append(TOO_SHORT)
+    elif expected and not expected["min_days"] <= _days(s, e) <= expected["max_days"]:
+        issues.append(DURATION)
     return issues
 
 
@@ -214,9 +234,18 @@ async def review(session: AsyncSession, project: Project) -> tuple[list[ReviewIt
     subs = [n for n in nodes if n.level == NodeLevel.SUB_ACTIVITY]
     window = work_window(project)
     current = {n.id: (n.planned_start, n.planned_end) for n in nodes}
+    lines: dict[UUID, list[BudgetLine]] = defaultdict(list)
+    for line in await session.scalars(
+        select(BudgetLine).where(
+            BudgetLine.project_id == project.id, BudgetLine.activity_id.is_not(None)
+        )
+    ):
+        assert line.activity_id is not None
+        lines[line.activity_id].append(line)
     items = {n.id: ReviewItem(node=n) for n in [*activities, *subs]}
     for item in items.values():
         item.proposed_start, item.proposed_end = item.node.planned_start, item.node.planned_end
+        item.expected = expected_duration(item.node.title, lines.get(item.node.id, []))
 
     def fixed(n: LogframeNode) -> bool:
         return n.status == TaskStatus.DONE or n.actual_start is not None
@@ -227,7 +256,9 @@ async def review(session: AsyncSession, project: Project) -> tuple[list[ReviewIt
         groups[n.parent_id].append(n)
     for group in groups.values():
         for n in group:
-            items[n.id].issues = _diagnose(n, window, project, None, len(activities))
+            items[n.id].issues = _diagnose(
+                n, window, project, None, len(activities), items[n.id].expected
+            )
         # Ordre du cadre logique : une activité qui commence avant la précédente.
         dated = [n for n in group if n.planned_start]
         for before, after in zip(dated, dated[1:], strict=False):
@@ -249,7 +280,17 @@ async def review(session: AsyncSession, project: Project) -> tuple[list[ReviewIt
         parent = items.get(parent_id) if parent_id else None
         parent_period = (parent.proposed_start, parent.proposed_end) if parent else (None, None)
         for n in group:
-            items[n.id].issues = _diagnose(n, window, project, parent_period, len(group))
+            expected = items[n.id].expected
+            # Une sous-activité tient dans son activité : sa durée attendue aussi.
+            if expected and parent_period[0] and parent_period[1]:
+                room = _days(parent_period[0], parent_period[1])
+                expected = items[n.id].expected = {
+                    **expected,
+                    "days": min(expected["days"], room),
+                    "min_days": min(expected["min_days"], room),
+                    "max_days": min(expected["max_days"], room),
+                }
+            items[n.id].issues = _diagnose(n, window, project, parent_period, len(group), expected)
             items[n.id].fixed = fixed(n)
         parent_moved = parent is not None and parent.changed
         if not (parent_moved or any(items[n.id].issues for n in group)):
@@ -262,7 +303,8 @@ async def review(session: AsyncSession, project: Project) -> tuple[list[ReviewIt
         if span is None:
             continue
         movable = [n for n in group if not fixed(n)]
-        for node_id, (s, e) in _lay_out(movable, span, current).items():
+        durations = {n.id: items[n.id].expected for n in movable}
+        for node_id, (s, e) in _lay_out(movable, span, current, durations).items():
             items[node_id].proposed_start, items[node_id].proposed_end = s, e
 
     ordered = sorted(

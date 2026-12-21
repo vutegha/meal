@@ -64,6 +64,16 @@ test("chronogramme validé : Trasséo propose le plan de suivi-évaluation", asy
       planned_start: start,
       planned_end: end,
     });
+    // Le budget chiffre la formation en jours : Trasséo en tire sa durée.
+    if (code === "A1.1.1")
+      await api(page, "POST", `${base}/budget/lines`, {
+        label: "Per diem participants",
+        activity_id: activity,
+        quantity: "30",
+        unit: "personne/jour",
+        unit_cost: "10",
+        frequency: "4",
+      });
   }
   await api(page, "POST", `${base}/indicators`, {
     node_id: output,
@@ -93,6 +103,7 @@ test("chronogramme validé : Trasséo propose le plan de suivi-évaluation", asy
   await page.getByRole("button", { name: "Évaluer le chronogramme" }).click();
   await expect(page.getByText("Toute la durée du projet")).toBeVisible();
   await expect(page.getByText(/activités? à revoir/)).toBeVisible();
+  await expect(page.getByText(/d'après le budget \(« Per diem participants »\)/)).toBeVisible();
   await shot(page, "0-chronogramme-evalue");
   await page.getByRole("button", { name: /Appliquer \d+ proposition/ }).click();
   await expect(page.getByText(/replanifiée/)).toBeVisible();

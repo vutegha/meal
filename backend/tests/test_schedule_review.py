@@ -46,24 +46,24 @@ async def test_review_flags_extracted_dates_and_proposes_a_gantt(client: AsyncCl
     assert review["can_propose"] is True
     assert review["window_start"] == "2026-01-01" and review["window_end"] == "2027-12-01"
     items = {i["code"]: i for i in review["items"]}
-    assert items["A1.1.1"]["issues"] == ["whole_project"]
+    # Une formation sur deux ans : dates par défaut et durée irréaliste.
+    assert items["A1.1.1"]["issues"] == ["whole_project", "duration"]
+    assert items["A1.1.1"]["expected"]["type"] == "training"
     assert items["A1.1.2"]["issues"] == ["outside_project", "order"]
-    assert items["A1.1.3"]["issues"] == ["order"]  # précédente déplacée après elle
+    assert "A1.1.3" not in {c for c, i in items.items() if i["issues"] or i["changed"]}
     assert items["A1.2.1"]["issues"] == [] and items["A1.2.1"]["changed"] is False
 
-    # Le résultat R1.1 s'enchaîne dans l'ordre du cadre logique, fin → début.
-    p1, p2, p3 = (
+    # Le résultat R1.1 s'enchaîne dans l'ordre du cadre logique, fin → début, avec des durées
+    # réalistes : une formation de 5 jours, une distribution de 2 semaines.
+    p1, p2 = (
         (
             date.fromisoformat(items[c]["proposed_start"]),
             date.fromisoformat(items[c]["proposed_end"]),
         )
-        for c in ("A1.1.1", "A1.1.2", "A1.1.3")
+        for c in ("A1.1.1", "A1.1.2")
     )
-    assert p1[0] == date(2026, 1, 1)
-    assert p2[0] == p1[1] + timedelta(days=1) and p3[0] == p2[1] + timedelta(days=1)
-    assert (p2[1] - p2[0]).days == 30  # durée plausible gardée (31 jours)
-    assert (p3[1] - p3[0]).days == 60
-    assert p3[1] <= date(2027, 12, 1)
+    assert p1 == (date(2026, 1, 1), date(2026, 1, 5))
+    assert p2 == (date(2026, 1, 6), date(2026, 1, 19))
     # La sous-activité suit son activité.
     s = items["A1.1.1.1"]
     assert "outside_parent" in s["issues"]
@@ -82,7 +82,7 @@ async def test_review_flags_extracted_dates_and_proposes_a_gantt(client: AsyncCl
         if i["changed"]
     ]
     r = await client.post(f"{base}/auto-plan", headers=h, json={"items": chosen})
-    assert r.json()["updated"] == 4
+    assert r.json()["updated"] == 3
     again = (await client.get(f"{base}/schedule/review", headers=h)).json()
     assert [i["code"] for i in again["items"] if i["issues"] or i["changed"]] == []
 
@@ -111,3 +111,50 @@ async def test_started_activity_is_never_moved_and_rights(client: AsyncClient) -
     await add_member(client, ctx, "viewer@example.org", "viewer")
     viewer = await login(client, "viewer@example.org")
     assert (await client.get(f"{base}/schedule/review", headers=viewer)).status_code == 403
+
+
+async def test_duration_follows_the_budget_and_the_type(client: AsyncClient) -> None:
+    ctx = await register(client, "pm@example.org")
+    base = f"/api/v1/orgs/{ctx['org_id']}/projects/{await create_project(client, ctx)}"
+    nodes = await build_logframe(client, ctx, base)
+    h = ctx["headers"]
+    output = nodes["output"]["id"]
+    training = nodes["activity"]  # « Former 30 AVEC »
+    workshop = await add_node(
+        client, ctx, base, "activity", "Atelier de lancement", output, "A1.1.2"
+    )
+    series = await add_node(
+        client, ctx, base, "activity", "Organiser 4 ateliers communautaires", output, "A1.1.3"
+    )
+    await dated(client, ctx, base, training, "2026-02-02", "2026-04-30")
+    await dated(client, ctx, base, workshop, "2026-05-04", "2026-05-06")
+    await dated(client, ctx, base, series, "2026-06-01", "2026-08-31")
+    # Le budget dit 4 jours de formation (per diem par personne et par jour × 4).
+    r = await client.post(
+        f"{base}/budget/lines",
+        headers=h,
+        json={
+            "label": "Per diem participants",
+            "activity_id": training["id"],
+            "quantity": "30",
+            "unit": "personne/jour",
+            "unit_cost": "10",
+            "frequency": "4",
+        },
+    )
+    assert r.status_code == 201, r.text
+
+    items = {
+        i["code"]: i
+        for i in (await client.get(f"{base}/schedule/review", headers=h)).json()["items"]
+    }
+    first = items["A1.1.1"]
+    assert first["issues"] == ["duration"]
+    assert first["expected"]["source"] == "budget" and first["expected"]["days"] == 4
+    assert first["expected"]["line"] == "Per diem participants"
+    # Seule la durée pose problème : le début est gardé.
+    assert (first["proposed_start"], first["proposed_end"]) == ("2026-02-02", "2026-02-05")
+    # Un atelier de 3 jours est plausible ; quatre ateliers s'étalent sur trois mois.
+    assert items["A1.1.2"]["issues"] == [] and items["A1.1.2"]["expected"]["days"] == 3
+    assert items["A1.1.3"]["issues"] == []
+    assert items["A1.1.3"]["expected"]["sessions"] == 4
