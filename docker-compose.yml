@@ -258,7 +258,8 @@ services:
       SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
       # Adresse de la démonstration (profil « demo »), ex. demo.traceo.ledinitiatives.com.
       DEMO_SITE_ADDRESS: ${DEMO_SITE_ADDRESS:-http://demo.localhost}
-    ports: ["80:80", "443:443"]
+    # Derrière un autre serveur web (Apache…) : WEB_HTTP_BIND=127.0.0.1:8080 dans .env.
+    ports: ["${WEB_HTTP_BIND:-80}:80", "${WEB_HTTPS_BIND:-443}:443"]
     volumes: [caddy-data:/data]
     depends_on: [api]
 
