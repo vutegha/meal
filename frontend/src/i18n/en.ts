@@ -326,6 +326,7 @@ export const en: Messages = {
     phone: "Phone number",
     phoneHint: "With the country code, e.g. +243 99 000 0000",
     phoneSave: "Save number",
+    phoneSaved: "Number saved: {{phone}}. Tick the box to receive alerts.",
     phoneAlerts: "I agree to receive alerts on WhatsApp or by SMS at this number",
   },
   account: {

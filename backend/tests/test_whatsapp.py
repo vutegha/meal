@@ -305,6 +305,11 @@ async def test_user_phone_alerts(client: AsyncClient, meta: FakeMeta) -> None:
     assert r.status_code == 422
     r = await client.patch("/api/v1/auth/me", headers=h, json={"phone": "pas un numéro"})
     assert r.status_code == 422
+    # Numéro congolais sans indicatif : complété ; autre numéro sans indicatif : refusé.
+    r = await client.patch("/api/v1/auth/me", headers=h, json={"phone": "0992 405 948"})
+    assert r.status_code == 200 and r.json()["phone"] == "+243992405948"
+    r = await client.patch("/api/v1/auth/me", headers=h, json={"phone": "612345678"})
+    assert r.status_code == 422 and "indicatif" in r.json()["detail"]
     r = await client.patch(
         "/api/v1/auth/me", headers=h, json={"phone": "+243 81 222 3333", "phone_alerts": True}
     )
