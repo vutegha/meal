@@ -5,6 +5,7 @@
 #   */15 * * * * /home/traceo/update-docker.sh
 # - Ne déploie que si GitHub a un commit plus récent que le dernier déploiement RÉUSSI
 #   (noté dans $STATE_FILE) : un build raté est retenté au passage suivant.
+# - S'arrête (sans rien casser) si un fichier suivi par git a été modifié sur le serveur.
 # - Sauvegarde la base avant les migrations ; les migrations Alembic sont lancées par le
 #   service « migrate » de docker compose (pas de commande à part).
 # - Un seul passage à la fois (verrou) ; tout est écrit dans $LOG_FILE.
@@ -47,16 +48,14 @@ if ! docker compose run --rm backup now >> "$LOG_FILE" 2>&1; then
     || fail "sauvegarde de la base"
 fi
 
-# 2. Code : les fichiers modifiés à la main sur le serveur sont mis de côté puis remis.
-STASHED=0
+# 2. Code. Un fichier suivi par git modifié à la main sur le serveur bloquerait la mise à jour :
+#    on s'arrête avec un message clair. Les réglages propres au serveur (ports derrière Apache…)
+#    vont dans docker-compose.override.yml, non suivi, que docker compose lit tout seul.
 if ! git diff --quiet || ! git diff --cached --quiet; then
-  git stash push -m "update-docker $(date +%F)" >> "$LOG_FILE" 2>&1 && STASHED=1
+  fail "fichiers modifiés sur le serveur : $(git diff --name-only | tr '\n' ' ')— déplacer ces réglages dans docker-compose.override.yml puis git checkout -- <fichier>"
 fi
 git checkout --quiet "$BRANCH" >> "$LOG_FILE" 2>&1 || fail "git checkout $BRANCH"
 git merge --ff-only FETCH_HEAD >> "$LOG_FILE" 2>&1 || fail "git merge (historique divergent sur le serveur)"
-if [ "$STASHED" = 1 ] && ! git stash pop >> "$LOG_FILE" 2>&1; then
-  fail "modifications locales en conflit avec la nouvelle version (voir git stash list)"
-fi
 
 # 3. Build + redémarrage ; le service migrate applique les migrations avant l'API.
 docker compose up -d --build --remove-orphans >> "$LOG_FILE" 2>&1 || fail "docker compose up --build"
