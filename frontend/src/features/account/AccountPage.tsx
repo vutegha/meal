@@ -270,17 +270,25 @@ function PhoneAlertsCard({ phone, enabled }: { phone: string; enabled: boolean }
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [value, setValue] = useState(phone);
+  // Ce qui vient d'être enregistré, affiché sous le champ (le numéro est remis en forme).
+  const [saved, setSaved] = useState<string | null>(null);
   const save = useMutation({
     mutationFn: (body: { phone?: string; phone_alerts?: boolean }) => api.updateMe(body),
-    onSuccess: (me) => {
+    onSuccess: (me, body) => {
       queryClient.setQueryData(meQuery.queryKey, me);
       setValue(me.phone ?? "");
+      if (body.phone !== undefined)
+        setSaved(me.phone ? t("notifications.phoneSaved", { phone: me.phone }) : null);
     },
   });
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    setSaved(null);
     save.mutate({ phone: value.trim() });
   };
+  // Erreur du numéro : sous le champ ; celle de la case à cocher : sous la case.
+  const phoneError =
+    save.error && save.variables?.phone !== undefined ? (save.error as Error).message : undefined;
   return (
     <Card title={t("notifications.phoneTitle")}>
       <div className="space-y-3">
@@ -294,7 +302,11 @@ function PhoneAlertsCard({ phone, enabled }: { phone: string; enabled: boolean }
               autoComplete="tel"
               inputMode="tel"
               value={value}
-              onChange={(e) => setValue(e.target.value)}
+              error={phoneError}
+              onChange={(e) => {
+                setValue(e.target.value);
+                setSaved(null);
+              }}
             />
           </div>
           <Button type="submit" disabled={save.isPending || value === phone}>
@@ -311,7 +323,12 @@ function PhoneAlertsCard({ phone, enabled }: { phone: string; enabled: boolean }
           />
           <span>{t("notifications.phoneAlerts")}</span>
         </label>
-        <ErrorText error={save.error} />
+        {saved && (
+          <p role="status" className="text-sm text-emerald-700">
+            {saved}
+          </p>
+        )}
+        {!phoneError && <ErrorText error={save.error} />}
       </div>
     </Card>
   );

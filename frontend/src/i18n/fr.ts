@@ -336,6 +336,7 @@ export const fr = {
     phone: "Numéro de téléphone",
     phoneHint: "Avec l'indicatif du pays, ex. +243 99 000 0000",
     phoneSave: "Enregistrer le numéro",
+    phoneSaved: "Numéro enregistré : {{phone}}. Cochez la case pour recevoir les alertes.",
     phoneAlerts: "J'accepte de recevoir les alertes sur WhatsApp ou par SMS à ce numéro",
   },
   account: {

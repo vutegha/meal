@@ -1,5 +1,6 @@
 import base64
 import io
+import re
 import secrets
 from datetime import UTC, datetime
 from uuid import UUID
@@ -921,6 +922,11 @@ async def update_me(body: MeUpdate, user: CurrentUser, session: SessionDep) -> M
         user.email_planning = body.email_planning
     if body.phone is not None:
         phone = sms.normalize_phone(body.phone) if body.phone.strip() else ""
+        # Numéro congolais écrit sans indicatif (0992405948) : WhatsApp exige l'indicatif.
+        if phone and re.fullmatch(r"0[89]\d{8}", phone):
+            phone = "+243" + phone[1:]
+        elif phone and not phone.startswith("+"):
+            phone = None
         if phone is None:
             raise HTTPException(
                 status.HTTP_422_UNPROCESSABLE_CONTENT,
