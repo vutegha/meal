@@ -594,6 +594,8 @@ export interface LogframeNode {
   /** Période au chronogramme (activités et sous-activités), dates AAAA-MM-JJ. */
   planned_start: string | null;
   planned_end: string | null;
+  /** Activité répétée (mars, octobre, puis janvier…) : ses occurrences ; vide sinon. */
+  periods?: { start: string; end: string }[];
   /** Membre qui porte l'activité et reçoit ses rappels. */
   responsible_id?: string | null;
   status?: TaskStatus;
@@ -1013,6 +1015,8 @@ export interface ProposedNode extends Sourced {
   /** Mois prévus au chronogramme, comptés depuis le début du projet (1 = premier mois). */
   start_month?: number | null;
   end_month?: number | null;
+  /** Activité répétée : une entrée par période séparée. */
+  month_ranges?: { start_month: number; end_month: number }[];
 }
 
 export interface ProposedIndicator extends Sourced {
