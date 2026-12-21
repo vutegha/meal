@@ -47,14 +47,14 @@ export const SEO_PAGES: Record<string, Record<SeoLanguage, PageSeo>> = {
   },
   "/tarifs": {
     fr: {
-      title: "Tarifs · Trasséo, logiciel MEAL pour ONG",
+      title: "Formules · Trasséo, logiciel MEAL pour ONG",
       description:
-        "Formules Trasséo pour consultants, ONG et entreprises : au mois, à l'année ou à l'usage, avec 14 jours d'essai gratuit. Prix en dollars US.",
+        "Formules Trasséo pour consultants, ONG et entreprises : Solo, Équipe et Institution, gratuites pendant le lancement, toutes fonctionnalités comprises.",
     },
     en: {
-      title: "Pricing · Trasséo, MEAL software for NGOs",
+      title: "Plans · Trasséo, MEAL software for NGOs",
       description:
-        "Trasséo plans for consultants, NGOs and companies: monthly, yearly or pay as you go, with a 14-day free trial. Prices in US dollars.",
+        "Trasséo plans for consultants, NGOs and companies: Solo, Team and Institution, free during the launch, every feature included.",
     },
   },
   "/securite": {

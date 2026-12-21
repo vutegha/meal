@@ -17,6 +17,9 @@ os.environ["ERASURE_LOG_PATH"] = os.path.join(
 os.environ["DRAFTING_ADDON_MONTHLY_USD"] = "30"
 os.environ["DRAFTING_ADDON_ANNUAL_USD"] = "300"
 os.environ["DRAFTING_ADDON_MONTHLY_CREDITS"] = "3"
+# Lancement gratuit coupé : les tests des formules vérifient prix, limites et paiements ;
+# tests/test_free_launch.py l'active lui-même.
+os.environ["FREE_LAUNCH"] = "false"
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -27,7 +30,7 @@ from app.core import rls
 from app.core.config import get_settings
 from app.core.db import Base, engine
 from app.main import app
-from app.services import ratelimit
+from app.services import billing, ratelimit
 
 # Propriétaire des tables (sans changement de rôle) : schéma, RLS et nettoyage entre tests.
 owner_engine = create_async_engine(get_settings().database_url)
@@ -73,6 +76,7 @@ async def database() -> AsyncIterator[None]:
 
 @pytest.fixture(autouse=True)
 async def clean_tables() -> AsyncIterator[None]:
+    billing.reset_launch_cache()
     yield
     ratelimit.clear_memory()
     tables = ", ".join(t.name for t in Base.metadata.sorted_tables)

@@ -30,7 +30,8 @@ class PlanPrices(BaseModel):
 class PlanOut(BaseModel):
     id: str
     account_type: AccountType
-    prices: PlanPrices
+    # Vide pendant le lancement gratuit : aucun prix n'est publié.
+    prices: PlanPrices | None
     limits: PlanLimits
     features: list[str]
 
@@ -64,6 +65,8 @@ class Catalog(BaseModel):
     payment_instructions: str
     # Mobile money payé en ligne (demande envoyée sur le téléphone) plutôt qu'annoncé.
     mobile_money_online: bool = False
+    # Lancement gratuit : prix et paiements masqués, toutes les fonctions ouvertes.
+    free_launch: bool = False
 
 
 class BillingUsage(BaseModel):
@@ -98,6 +101,17 @@ class SubscriptionOut(BaseModel):
     features: list[str]
     usage: BillingUsage
     addons: list[SubscriptionAddonOut]
+    free_launch: bool = False
+
+
+class LaunchSettings(BaseModel):
+    # Lancement gratuit en cours, et sa valeur par défaut (variable FREE_LAUNCH).
+    free: bool
+    default: bool = True
+
+
+class LaunchSettingsIn(BaseModel):
+    free: bool
 
 
 MobileOperator = Literal["mpesa", "airtel", "orange"]

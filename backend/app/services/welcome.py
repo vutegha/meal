@@ -10,12 +10,12 @@ from app.core.config import get_settings
 from app.i18n import tr
 from app.models import Membership, Organization, User
 from app.services import mailer
-from app.services.billing import PLAN_NAMES
+from app.services.billing import PLAN_NAMES, free_launch
 
 
 def _trial_line(org: Organization, language: str) -> str:
     sub = org.subscription
-    if sub is None or sub.status != "trialing" or sub.trial_ends_at is None:
+    if free_launch() or sub is None or sub.status != "trialing" or sub.trial_ends_at is None:
         return ""
     fmt = "%d/%m/%Y" if language == "fr" else "%Y-%m-%d"
     line = tr(

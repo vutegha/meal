@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Logo } from "@/components/Logo";
 import { buttonVariants } from "@/components/ui/button";
 import { demoAddress, demoQuery } from "@/lib/demo";
+import { useFreeLaunch } from "@/lib/launch";
 import { SERVICES } from "@/lib/services";
 import { caseStudiesQuery } from "@/lib/showcase";
 import { publisherQuery } from "@/lib/publisher";
@@ -42,6 +43,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   const site = publisher?.website || "www.ledinitiatives.com";
   const website = /^https?:\/\//.test(site) ? site : `https://${site}`;
   const demo = useQuery(demoQuery).data;
+  const free = useFreeLaunch();
 
   const links = (
     <>
@@ -49,7 +51,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         {t("site.nav.features")}
       </Link>
       <Link to="/tarifs" className={navLink} onClick={() => setOpen(false)}>
-        {t("site.nav.pricing")}
+        {t(free ? "site.nav.pricingFree" : "site.nav.pricing")}
       </Link>
       <Link to="/pour-qui" className={navLink} onClick={() => setOpen(false)}>
         {t("site.nav.audience")}
@@ -137,7 +139,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               </li>
               <li>
                 <Link to="/tarifs" className="hover:text-brand-700">
-                  {t("site.nav.pricing")}
+                  {t(free ? "site.nav.pricingFree" : "site.nav.pricing")}
                 </Link>
               </li>
               <li>

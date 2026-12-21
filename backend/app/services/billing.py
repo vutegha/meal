@@ -17,9 +17,17 @@ PDF (`services/receipts.py`).
 Une **option** (`ADDONS`) s'ajoute à n'importe quelle formule et se paie à part, au mois ou à
 l'année, avec sa propre période et ses propres crédits. Elle ouvre ses fonctions tant que sa
 période court et que la formule de l'espace n'a pas expiré.
+
+**Lancement gratuit** (`free_launch`, décision de Serge du 21 décembre 2026) : tant qu'il est
+actif, aucun prix n'est affiché ni demandé. Chaque espace a toutes les fonctions de son type de
+compte et toutes les options, sans limite de projets ni de membres et sans échéance ; seuls les
+plafonds IA du mois restent (ceux de la formule Équipe, ou d'Institution pour un espace
+Institution) pour protéger le budget. Les prix restent dans le code et le back-office : couper le
+lancement gratuit les rétablit tels quels.
 """
 
 import secrets
+import time
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -203,6 +211,94 @@ PLANS: dict[str, Plan] = {
 DEFAULT_PLAN = {AccountType.INDIVIDUAL: "solo", AccountType.ORGANIZATION: "team"}
 
 
+# --- Lancement gratuit -------------------------------------------------------------------------
+
+LAUNCH_SETTINGS_KEY = "launch"
+# Fonctions sans objet pour un compte individuel (une seule personne).
+ORGANIZATION_ONLY_FEATURES = ("team", "sso")
+# Relecture du réglage par chaque processus (API, tâches de fond) au plus toutes les 30 s.
+LAUNCH_REFRESH_SECONDS = 30.0
+_launch: dict[str, Any] = {}
+
+
+def free_launch() -> bool:
+    """Lancement gratuit en cours : réglage du back-office, sinon de la configuration."""
+    value = _launch.get("free")
+    return get_settings().free_launch if value is None else bool(value)
+
+
+async def load_launch_mode(session: AsyncSession) -> bool:
+    row = await session.scalar(
+        select(PlatformSetting).where(PlatformSetting.key == LAUNCH_SETTINGS_KEY)
+    )
+    stored = (row.value or {}).get("free") if row is not None else None
+    _launch["free"] = None if stored is None else bool(stored)
+    _launch["loaded_at"] = time.monotonic()
+    return free_launch()
+
+
+async def refresh_launch_mode() -> None:
+    """Relit le réglage s'il date de plus de 30 s (appelé à chaque requête de l'API)."""
+    loaded_at = _launch.get("loaded_at")
+    if loaded_at is not None and time.monotonic() - loaded_at < LAUNCH_REFRESH_SECONDS:
+        return
+    async with SessionLocal() as session:
+        await load_launch_mode(session)
+
+
+async def save_launch_mode(session: AsyncSession, free: bool) -> bool:
+    row = await session.scalar(
+        select(PlatformSetting).where(PlatformSetting.key == LAUNCH_SETTINGS_KEY)
+    )
+    if row is None:
+        row = PlatformSetting(key=LAUNCH_SETTINGS_KEY, value={})
+        session.add(row)
+    row.value = {**(row.value or {}), "free": free}
+    await session.flush()
+    _launch["free"] = free
+    _launch["loaded_at"] = time.monotonic()
+    return free
+
+
+def reset_launch_cache() -> None:
+    """Oublie le réglage lu (tests)."""
+    _launch.clear()
+
+
+def free_features(account_type: AccountType) -> tuple[str, ...]:
+    """Fonctions ouvertes pendant le lancement gratuit : toutes celles du type de compte."""
+    if account_type == AccountType.INDIVIDUAL:
+        return tuple(f for f in ALL_FEATURES if f not in ORGANIZATION_ONLY_FEATURES)
+    return ALL_FEATURES
+
+
+def quota_plan(plan_id: str) -> Plan:
+    """Formule dont les plafonds IA s'appliquent : pendant le lancement gratuit, au moins ceux
+    de la formule Équipe."""
+    plan = PLANS[plan_id]
+    if free_launch() and plan.monthly_credits < PLANS["team"].monthly_credits:
+        return PLANS["team"]
+    return plan
+
+
+def max_projects(plan_id: str) -> int | None:
+    return None if free_launch() else PLANS[plan_id].max_projects
+
+
+def max_members(plan_id: str) -> int | None:
+    plan = PLANS[plan_id]
+    if free_launch() and plan.account_type == AccountType.ORGANIZATION:
+        return None
+    return plan.max_members
+
+
+def free_launch_refusal() -> HTTPException:
+    return HTTPException(
+        status.HTTP_409_CONFLICT,
+        "Pendant le lancement, toutes les formules sont gratuites : aucun paiement n'est demandé.",
+    )
+
+
 # --- Options -----------------------------------------------------------------------------------
 
 DRAFTING = "project_drafting"
@@ -365,7 +461,11 @@ def new_subscription(organization_id: UUID, plan_id: str, cycle: str) -> Subscri
 
 
 def effective_status(sub: Subscription, now: datetime | None = None) -> str:
-    """trialing, active, canceled (jusqu'à la fin de la période payée) ou expired."""
+    """trialing, active, canceled (jusqu'à la fin de la période payée) ou expired.
+
+    Pendant le lancement gratuit, tout espace est actif."""
+    if free_launch():
+        return "active"
     now = now or datetime.now(UTC)
     if sub.cycle == "usage" and sub.status != "trialing":
         return "active"
@@ -395,6 +495,8 @@ def addon_status(sub: Subscription, addon_id: str, now: datetime | None = None) 
 
 
 def active_addons(sub: Subscription, now: datetime | None = None) -> list[str]:
+    if free_launch():
+        return list(addons())
     return [
         addon_id
         for addon_id in addons()
@@ -407,8 +509,11 @@ def features_of(sub: Subscription | None) -> list[str]:
     if sub is None:
         return []
     catalog = addons()
+    plan_features = (
+        free_features(PLANS[sub.plan].account_type) if free_launch() else PLANS[sub.plan].features
+    )
     return [
-        *PLANS[sub.plan].features,
+        *plan_features,
         *(feature for addon_id in active_addons(sub) for feature in catalog[addon_id].features),
     ]
 
@@ -422,6 +527,7 @@ async def get_subscription(
 ) -> Subscription:
     """`for_update` : abonnement verrouillé jusqu'à la fin de la transaction (crédits ou échéance
     modifiés), pour que deux encaissements simultanés s'additionnent au lieu de s'écraser."""
+    await load_launch_mode(session)
     query = select(Subscription).where(Subscription.organization_id == org_id)
     sub = await session.scalar(query.with_for_update() if for_update else query)
     if sub is None:
@@ -488,7 +594,7 @@ async def count_members(session: AsyncSession, org_id: UUID) -> int:
 
 async def ensure_can_create_project(session: AsyncSession, org_id: UUID) -> None:
     sub = await require_active(session, org_id)
-    limit = PLANS[sub.plan].max_projects
+    limit = max_projects(sub.plan)
     if limit is not None and await count_projects(session, org_id) >= limit:
         raise payment_required(
             f"Votre formule permet {limit} projets. Passez à une formule supérieure pour en "
@@ -499,7 +605,7 @@ async def ensure_can_create_project(session: AsyncSession, org_id: UUID) -> None
 async def ensure_can_add_member(session: AsyncSession, org_id: UUID) -> None:
     sub = await require_feature(session, org_id, "team")
     await require_active(session, org_id)
-    limit = PLANS[sub.plan].max_members
+    limit = max_members(sub.plan)
     if limit is not None and await count_members(session, org_id) >= limit:
         raise payment_required(
             f"Votre formule permet {limit} membres. Passez à une formule supérieure pour en "
@@ -515,7 +621,8 @@ async def ai_cap(session: AsyncSession, org_id: UUID) -> Decimal | None:
         caps.append(server_cap)
     sub = await session.scalar(select(Subscription).where(Subscription.organization_id == org_id))
     if sub is not None:
-        caps.append(PLANS[sub.plan].ai_monthly_budget_usd)
+        await load_launch_mode(session)
+        caps.append(quota_plan(sub.plan).ai_monthly_budget_usd)
     return min(caps) if caps else None
 
 
@@ -588,6 +695,7 @@ async def ai_block_reason(session: AsyncSession, org_id: UUID, purpose: str) -> 
     sub = await session.scalar(select(Subscription).where(Subscription.organization_id == org_id))
     if sub is None:
         return None
+    await load_launch_mode(session)
     if effective_status(sub) == "expired":
         return (
             "L'abonnement de cet espace a expiré : renouvelez-le depuis la page Abonnement "
@@ -611,8 +719,13 @@ async def ai_block_reason(session: AsyncSession, org_id: UUID, purpose: str) -> 
             )
         return None
     if purpose in ASSISTANT_PURPOSES:
-        allowed = PLANS[sub.plan].monthly_assistant_calls
+        allowed = quota_plan(sub.plan).monthly_assistant_calls
         if await assistant_calls_this_month(session, org_id) >= allowed:
+            if free_launch():
+                return (
+                    f"Les {allowed} appels à l'assistant Trasséo du mois sont utilisés : ils se "
+                    "renouvellent le 1er du mois."
+                )
             return (
                 f"Les {allowed} appels à l'assistant Trasséo compris ce mois dans votre formule "
                 "sont utilisés : ils se renouvellent le 1er du mois, ou passez à une formule "
@@ -622,7 +735,7 @@ async def ai_block_reason(session: AsyncSession, org_id: UUID, purpose: str) -> 
     if purpose not in CREDIT_PURPOSES:
         return None
     cost = credit_cost(purpose)
-    if sub.cycle == "usage":
+    if sub.cycle == "usage" and not free_launch():
         if sub.credits <= 0:
             return "Plus de crédits disponibles : achetez un pack depuis la page Abonnement."
         if sub.credits < cost:
@@ -631,9 +744,14 @@ async def ai_block_reason(session: AsyncSession, org_id: UUID, purpose: str) -> 
                 "la page Abonnement."
             )
         return None
-    quota = PLANS[sub.plan].monthly_credits
+    quota = quota_plan(sub.plan).monthly_credits
     used = await credits_used_this_month(session, org_id)
     left = quota - used
+    if free_launch() and left < cost:
+        return (
+            f"Les {quota} crédits Trasséo du mois sont utilisés : ils se renouvellent le 1er du "
+            "mois."
+        )
     if 0 < left < cost:
         return (
             f"L'extraction du cadre logique demande {cost} crédits et il en reste {left} "
@@ -653,7 +771,7 @@ async def spend_credit(org_id: UUID, purpose: str) -> None:
     transaction : ils restent consommés même si la suite du traitement échoue (l'appel au
     modèle, lui, a eu lieu)."""
     cost = credit_cost(purpose)
-    if not cost:
+    if not cost or free_launch():
         return
     async with SessionLocal() as session:
         await session.execute(
@@ -792,6 +910,8 @@ async def checkout_addon(
     method: str = "online",
 ) -> Payment:
     """Achat ou renouvellement d'une option, par les mêmes moyens de paiement qu'une formule."""
+    if free_launch():
+        raise free_launch_refusal()
     await load_addon_prices(session)
     addon = get_addon(addon_id)
     if cycle not in ADDON_CYCLES:
@@ -850,6 +970,8 @@ async def checkout(
 ) -> Payment:
     """Paiement en ligne (prestataire simulé, encaissé tout de suite) ou annonce d'un virement
     ou d'un envoi mobile money, qui reste en attente jusqu'à sa confirmation."""
+    if free_launch():
+        raise free_launch_refusal()
     plan = get_plan(plan_id)
     await _ensure_members_fit(session, sub.organization_id, plan)
     payment = new_payment(

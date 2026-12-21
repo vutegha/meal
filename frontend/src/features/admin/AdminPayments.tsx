@@ -395,7 +395,10 @@ export function RecordPayment({ row, catalog }: { row: AdminRow; catalog: Catalo
   const [saved, setSaved] = useState<string | null>(null);
   const chosen = catalog.plans.find((p) => p.id === plan) ?? catalog.plans[0];
   const listPrice =
-    cycle === "usage" ? Number(chosen.prices.credit) * pack : Number(chosen.prices[cycle]);
+    // Sans prix publiés (lancement gratuit), le montant se saisit à la main.
+    cycle === "usage"
+      ? Number(chosen.prices?.credit ?? 0) * pack
+      : Number(chosen.prices?.[cycle] ?? 0);
 
   const record = useMutation({
     mutationFn: () =>

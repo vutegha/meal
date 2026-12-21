@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { buttonVariants } from "@/components/ui/button";
 import { demoAddress, demoQuery } from "@/lib/demo";
+import { useFreeLaunch } from "@/lib/launch";
 import { catalogQuery } from "@/lib/queries";
 import { type Service, SERVICES } from "@/lib/services";
 import { cn } from "@/lib/utils";
@@ -16,11 +17,14 @@ import { cta, SectionTitle, SiteLayout } from "./SiteLayout";
 const STEPS = ["plan", "prepare", "collect", "report"] as const;
 const TRUST = ["validation", "offline", "security"] as const;
 const FAQ = ["security", "offline", "payment", "donor"] as const;
+// Questions sur le paiement retirées pendant le lancement gratuit.
+const PAYMENT_FAQ: readonly string[] = ["payment", "donor"];
 
 export function HomePage() {
   const { t } = useTranslation();
   const { data: catalog } = useQuery(catalogQuery);
   const trialDays = catalog?.trial_days ?? 14;
+  const free = useFreeLaunch();
   const demo = useQuery(demoQuery).data;
 
   return (
@@ -46,7 +50,7 @@ export function HomePage() {
               </Link>
             </div>
             <p className="mt-3 text-sm text-slate-500">
-              {t("site.home.trialNote", { days: trialDays })}
+              {free ? t("site.home.freeNote") : t("site.home.trialNote", { days: trialDays })}
             </p>
             <a
               href={demoAddress(demo)}
@@ -204,7 +208,7 @@ export function HomePage() {
       <section className="px-4 pt-16">
         <SectionTitle title={t("site.home.faqTitle")} />
         <div className="mx-auto mt-8 max-w-3xl divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
-          {FAQ.map((key) => (
+          {FAQ.filter((key) => !free || !PAYMENT_FAQ.includes(key)).map((key) => (
             <details key={key} className="group p-5">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-slate-900">
                 {t(`site.home.faq.${key}.q`)}
@@ -221,7 +225,7 @@ export function HomePage() {
         </div>
         <p className="mt-4 text-center">
           <Link to="/tarifs" className="text-sm font-medium text-brand-700 hover:underline">
-            {t("site.home.offer.seePricing")} →
+            {t(free ? "site.home.offer.seePlans" : "site.home.offer.seePricing")} →
           </Link>
         </p>
       </section>

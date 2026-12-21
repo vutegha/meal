@@ -36,6 +36,8 @@ x-backend-env: &backend-env
   # Application Android (docs/android/guide.md) : servis dans /.well-known/assetlinks.json.
   ANDROID_PACKAGE: ${ANDROID_PACKAGE:-com.ledinitiatives.trasseo}
   ANDROID_SHA256_FINGERPRINTS: ${ANDROID_SHA256_FINGERPRINTS:-}
+  # Lancement gratuit (prix masqués, tout ouvert) ; le back-office peut le couper.
+  FREE_LAUNCH: ${FREE_LAUNCH:-true}
   # Option « Rédaction de projets » : vide = annoncée mais pas encore en vente.
   DRAFTING_ADDON_MONTHLY_USD: ${DRAFTING_ADDON_MONTHLY_USD:-}
   DRAFTING_ADDON_ANNUAL_USD: ${DRAFTING_ADDON_ANNUAL_USD:-}

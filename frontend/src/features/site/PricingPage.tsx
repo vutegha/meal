@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { buttonVariants } from "@/components/ui/button";
 import { type Cycle, FEATURES, formatPrice } from "@/lib/billing";
+import { useFreeLaunch } from "@/lib/launch";
 import { catalogQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
@@ -18,18 +19,24 @@ export function PricingPage() {
   const [cycle, setCycle] = useState<Cycle>("monthly");
   const { data: catalog, error } = useQuery(catalogQuery);
   const plans = catalog?.plans ?? [];
+  // Lancement gratuit : formules sans prix, ni cycle de paiement, ni questions sur le paiement.
+  const free = useFreeLaunch();
 
   return (
     <SiteLayout>
       <section className="bg-gradient-to-b from-brand-50 to-white px-4 pt-14 pb-10">
         <div className="mx-auto max-w-3xl text-center">
           <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            {t("site.pricing.title")}
+            {t(free ? "site.pricing.free.title" : "site.pricing.title")}
           </h1>
-          <p className="mt-4 text-lg text-slate-600">{t("site.pricing.subtitle")}</p>
-          <div className="mt-8">
-            <CycleToggle value={cycle} onChange={setCycle} />
-          </div>
+          <p className="mt-4 text-lg text-slate-600">
+            {t(free ? "site.pricing.free.subtitle" : "site.pricing.subtitle")}
+          </p>
+          {!free && (
+            <div className="mt-8">
+              <CycleToggle value={cycle} onChange={setCycle} />
+            </div>
+          )}
         </div>
       </section>
 
@@ -53,7 +60,11 @@ export function PricingPage() {
                 action={
                   <Link
                     to="/register"
-                    search={{ type: plan.account_type, plan: plan.id, cycle }}
+                    search={{
+                      type: plan.account_type,
+                      plan: plan.id,
+                      ...(free ? {} : { cycle }),
+                    }}
                     className={cn(
                       buttonVariants({
                         variant: plan.id === "team" ? "default" : "outline",
@@ -146,13 +157,21 @@ export function PricingPage() {
                   {t(`billing.addons.descriptions.${addon.id}`)}
                 </p>
                 <p className="mt-3 text-sm font-medium text-slate-900">
-                  {addon.available && addon.prices.monthly !== null && addon.prices.annual !== null
-                    ? t("billing.addons.price", {
-                        monthly: formatPrice(addon.prices.monthly, catalog.currency, i18n.language),
-                        annual: formatPrice(addon.prices.annual, catalog.currency, i18n.language),
-                        count: addon.monthly_credits ?? 0,
-                      })
-                    : t("billing.addons.soon")}
+                  {free
+                    ? t("billing.addons.includedFree")
+                    : addon.available &&
+                        addon.prices.monthly !== null &&
+                        addon.prices.annual !== null
+                      ? t("billing.addons.price", {
+                          monthly: formatPrice(
+                            addon.prices.monthly,
+                            catalog.currency,
+                            i18n.language,
+                          ),
+                          annual: formatPrice(addon.prices.annual, catalog.currency, i18n.language),
+                          count: addon.monthly_credits ?? 0,
+                        })
+                      : t("billing.addons.soon")}
                 </p>
               </div>
             ))}
@@ -160,7 +179,7 @@ export function PricingPage() {
         </section>
       )}
 
-      <section className="px-4 py-16">
+      <section className={cn("px-4 py-16", free && "hidden")}>
         <SectionTitle title={t("site.pricing.faqTitle")} />
         <div className="mx-auto mt-8 max-w-3xl divide-y divide-slate-200 rounded-xl border border-slate-200">
           {FAQ.map((key) => (

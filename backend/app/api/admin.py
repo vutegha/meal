@@ -39,7 +39,13 @@ from app.schemas.admin import (
     AdminSubscriptionUpdate,
     AdminSummary,
 )
-from app.schemas.billing import AddonPricesIO, AdminAddonOut, PaymentOut
+from app.schemas.billing import (
+    AddonPricesIO,
+    AdminAddonOut,
+    LaunchSettings,
+    LaunchSettingsIn,
+    PaymentOut,
+)
 from app.services import audit, invoicing, mfa
 from app.services import billing as svc
 from app.services.csv_export import csv_response
@@ -699,3 +705,31 @@ async def update_addon(
     )
     await session.commit()
     return _admin_addon(addon)
+
+
+# --- Lancement gratuit ---------------------------------------------------------------------------
+
+
+@router.get("/launch", response_model=LaunchSettings)
+async def get_launch(_: PlatformAdmin, session: SessionDep) -> LaunchSettings:
+    return LaunchSettings(
+        free=await svc.load_launch_mode(session), default=get_settings().free_launch
+    )
+
+
+@router.put("/launch", response_model=LaunchSettings)
+async def update_launch(
+    body: LaunchSettingsIn, admin: PlatformOwner, session: SessionDep
+) -> LaunchSettings:
+    """Active ou coupe le lancement gratuit. Coupé, les prix réapparaissent et chaque espace
+    retrouve sa formule : prolongez d'abord les essais depuis cette page si besoin."""
+    free = await svc.save_launch_mode(session, body.free)
+    audit.platform(
+        session,
+        actor_id=admin.id,
+        action="launch.update",
+        entity_type="platform",
+        data={"free": free},
+    )
+    await session.commit()
+    return LaunchSettings(free=free, default=get_settings().free_launch)

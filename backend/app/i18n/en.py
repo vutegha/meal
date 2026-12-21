@@ -620,6 +620,16 @@ ERRORS: dict[str, str] = {
         "A logframe extraction needs {cost} credits and {left} are left this month: they renew on "
         "the 1st of the month, or upgrade from the Subscription page."
     ),
+    "Les {quota} crédits Trasséo du mois sont utilisés : ils se renouvellent le 1er du mois.": (
+        "This month's {quota} Trasséo credits are used up: they renew on the 1st of the month."
+    ),
+    "Les {allowed} appels à l'assistant Trasséo du mois sont utilisés : ils se renouvellent le 1er du mois.": (
+        "This month's {allowed} Trasséo assistant requests are used up: they renew on the 1st of "
+        "the month."
+    ),
+    "Pendant le lancement, toutes les formules sont gratuites : aucun paiement n'est demandé.": (
+        "During the launch, every plan is free: no payment is requested."
+    ),
     "Les {quota} crédits Trasséo du mois sont utilisés : ils se renouvellent le 1er du mois, ou passez "
     "à une formule supérieure depuis la page Abonnement.": (
         "This month's {quota} Trasséo credits are used up: they renew on the 1st of the month, or "

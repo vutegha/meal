@@ -32,40 +32,49 @@ router = APIRouter(tags=["abonnements"])
 
 def _limits(plan: svc.Plan) -> PlanLimits:
     return PlanLimits(
-        projects=plan.max_projects,
-        members=plan.max_members,
-        monthly_credits=plan.monthly_credits,
+        projects=svc.max_projects(plan.id),
+        members=svc.max_members(plan.id),
+        monthly_credits=svc.quota_plan(plan.id).monthly_credits,
     )
 
 
 @router.get("/billing/plans", response_model=Catalog)
 async def catalog(session: SessionDep) -> Catalog:
-    """Formules et tarifs, publics : la page Tarifs du site les affiche sans connexion."""
+    """Formules et tarifs, publics : la page Tarifs du site les affiche sans connexion.
+
+    Pendant le lancement gratuit, aucun prix ni moyen de paiement n'est publié, et chaque
+    formule annonce les fonctions réellement ouvertes."""
     await svc.load_addon_prices(session)
+    free = await svc.load_launch_mode(session)
     return Catalog(
         currency=svc.CURRENCY,
         trial_days=svc.TRIAL_DAYS,
         welcome_credits=svc.WELCOME_CREDITS,
         credit_packs=list(svc.CREDIT_PACKS),
-        payment_instructions=svc.payment_instructions(),
-        mobile_money_online=mobile_money.enabled(),
+        payment_instructions="" if free else svc.payment_instructions(),
+        mobile_money_online=not free and mobile_money.enabled(),
+        free_launch=free,
         plans=[
             PlanOut(
                 id=plan.id,
                 account_type=plan.account_type,
-                prices=PlanPrices(monthly=plan.monthly, annual=plan.annual, credit=plan.credit),
+                prices=None
+                if free
+                else PlanPrices(monthly=plan.monthly, annual=plan.annual, credit=plan.credit),
                 limits=_limits(plan),
-                features=list(plan.features),
+                features=list(svc.free_features(plan.account_type) if free else plan.features),
             )
             for plan in svc.PLANS.values()
         ],
         addons=[
             AddonOut(
                 id=addon.id,
-                prices=AddonPrices(monthly=addon.monthly, annual=addon.annual),
+                prices=AddonPrices(monthly=None, annual=None)
+                if free
+                else AddonPrices(monthly=addon.monthly, annual=addon.annual),
                 monthly_credits=addon.monthly_credits,
                 features=list(addon.features),
-                available=addon.available,
+                available=free or addon.available,
             )
             for addon in svc.addons().values()
         ],
@@ -116,6 +125,7 @@ async def _out(session: SessionDep, sub: Subscription) -> SubscriptionOut:
             credits_used_this_month=await svc.credits_used_this_month(session, org_id),
         ),
         addons=await _addons_out(session, sub),
+        free_launch=svc.free_launch(),
     )
 
 

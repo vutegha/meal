@@ -154,6 +154,10 @@ class Settings(BaseSettings):
     # Option « Rédaction de projets » : prix (USD) et crédits de rédaction compris chaque mois.
     # À FIXER avant la mise en vente : tant qu'une de ces valeurs est vide, l'option est annoncée
     # dans le catalogue mais ne s'achète pas.
+    # Lancement gratuit (décision de Serge, 21 décembre 2026) : prix et paiements masqués, toutes
+    # les fonctions ouvertes. Valeur par défaut tant que le back-office ne l'a pas réglé
+    # (Back-office > Abonnements > Lancement gratuit).
+    free_launch: bool = True
     drafting_addon_monthly_usd: Decimal | None = None
     drafting_addon_annual_usd: Decimal | None = None
     drafting_addon_monthly_credits: int | None = None

@@ -25,7 +25,7 @@ describe("référencement du site public", () => {
   });
 
   it("trouve la page publique, même avec une barre finale", () => {
-    expect(pageSeo("/tarifs/", "en")?.title).toMatch(/^Pricing/);
+    expect(pageSeo("/tarifs/", "en")?.title).toMatch(/^Plans/);
     expect(pageSeo("/orgs/x", "fr")).toBeNull();
   });
 });
