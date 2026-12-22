@@ -1275,6 +1275,7 @@ export const fr = {
     approved_one: "Plan validé : {{count}} fiche d'indicateur complétée.",
     approved_other: "Plan validé : {{count}} fiches d'indicateurs complétées.",
     reopenPlan: "Repasser en brouillon",
+    exportExcel: "Excel",
     exportWord: "Word",
     exportPdf: "PDF",
     missing: "Informations à compléter",

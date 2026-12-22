@@ -246,7 +246,7 @@ function PlanEditor({ orgId, project, plan }: { orgId: string; project: Project;
     onSuccess: (fresh) => reload(fresh),
   });
   const exportFile = useMutation({
-    mutationFn: (format: "docx" | "pdf") =>
+    mutationFn: (format: "xlsx" | "docx" | "pdf") =>
       download(
         mealPlanApi.exportPath(orgId, project.id, format),
         `plan-suivi-evaluation-${project.code}.${format}`,
@@ -327,6 +327,10 @@ function PlanEditor({ orgId, project, plan }: { orgId: string; project: Project;
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
+            <Button onClick={() => exportFile.mutate("xlsx")}>
+              <Icon name="download" />
+              {t("mealPlan.exportExcel")}
+            </Button>
             <Button variant="outline" onClick={() => exportFile.mutate("docx")}>
               <Icon name="download" />
               {t("mealPlan.exportWord")}

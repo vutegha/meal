@@ -19,8 +19,9 @@ from datetime import date, timedelta
 from decimal import Decimal
 
 from openpyxl import Workbook
-from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.worksheet import Worksheet
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -262,7 +263,21 @@ SUB = PatternFill("solid", fgColor="E8F1EC")
 STATUS_FILL = {"on_track": "C6EFCE", "watch": "FFEB9C", "late": "FFC7CE"}
 
 
+THIN = Side(style="thin", color="C9D3D1")
+GRID = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
+
+
 def workbook(project: Project, itt: IttOut) -> bytes:
+    wb = Workbook()
+    ws = wb.active
+    assert ws is not None
+    tracking_sheet(ws, project, itt)
+    return save_as_text(wb)
+
+
+def tracking_sheet(ws: Worksheet, project: Project, itt: IttOut) -> None:
+    """Remplit une feuille avec le tableau de suivi des indicateurs, mis en forme pour
+    l'écran et l'impression (bordures, en-têtes répétés, paysage sur une page de large)."""
     language = project.language
 
     def say(text: str) -> str:
@@ -275,10 +290,7 @@ def workbook(project: Project, itt: IttOut) -> bytes:
         "no_data": say("Pas de valeur"),
         "not_due": say("Rien d'attendu encore"),
     }
-    wb = Workbook()
-    ws = wb.active
-    assert ws is not None
-    ws.title = say("Suivi des indicateurs")
+    ws.title = say("Suivi des indicateurs")[:31]
     ws.append([f"{project.code} · {project.title}"])
     ws.append([say("Tableau de suivi des indicateurs (ITT)")])
     ws["A1"].font = Font(bold=True, size=13)
@@ -393,7 +405,21 @@ def workbook(project: Project, itt: IttOut) -> bytes:
         for wrapped_cell in wrapped:
             wrapped_cell.alignment = Alignment(wrap_text=True, vertical="top")
     ws.freeze_panes = f"C{top + 2}"
+    last_col = last_fixed + len(trailing)
+    for bordered in ws.iter_rows(min_row=top, max_row=ws.max_row, max_col=last_col):
+        for bordered_cell in bordered:
+            bordered_cell.border = GRID
+    for numeric in ws.iter_rows(min_row=top + 2, min_col=6, max_col=last_col - 2):
+        for numeric_cell in numeric:
+            numeric_cell.alignment = Alignment(horizontal="right", vertical="top")
+    ws.row_dimensions[top].height = 30
+    ws.print_title_rows = f"{top}:{top + 1}"
+    # Beaucoup de périodes : on garde une taille lisible et on répète code et indicateur
+    # sur chaque page plutôt que de tout réduire sur une seule largeur.
+    ws.print_title_cols = "A:B"
+    ws.page_setup.orientation = "landscape"
+    ws.page_setup.paperSize = ws.PAPERSIZE_A4
+    ws.page_setup.scale = 70
     if itt.truncated:
         ws.append([])
         ws.append([say("Seules les 60 dernières périodes sont affichées.")])
-    return save_as_text(wb)
