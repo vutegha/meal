@@ -9,10 +9,12 @@ import { PROJECT_TABS, type ProjectTab } from "@/features/projects/tabs";
 import { type DayItem, myDayApi, projectsApi, type TaskStatus } from "@/lib/api";
 import { pageAccess } from "@/lib/access";
 import { canWriteTasks } from "@/lib/mentions";
+import { useOpenProject } from "@/lib/openProject";
 import { myDayQuery, myTasksQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
 import { GiveMyselfTask, MyTasksCard } from "./MyTasks";
+import { OpenProjectNotice } from "./OpenProjectNotice";
 import { useCurrentOrg } from "./useCurrentOrg";
 
 const GROUPS = ["overdue", "today", "soon"] as const;
@@ -62,7 +64,10 @@ export function MyDayPage() {
       projectsApi.updateProgress(orgId, item.project_id, item.entity_id!, QUICK[item.kind]!),
     onSuccess: refresh,
   });
-  const items = day.data?.items ?? [];
+  // Projet ouvert : seulement ce qui le concerne.
+  const open = useOpenProject(orgId);
+  const items = (day.data?.items ?? []).filter((i) => !open || i.project_id === open.id);
+  const openTasks = (myTasks.data ?? []).filter((x) => !open || x.project_id === open.id);
   const longDate = day.data
     ? new Date(`${day.data.today}T12:00:00`).toLocaleDateString(i18n.language, {
         weekday: "long",
@@ -122,10 +127,13 @@ export function MyDayPage() {
         </div>
       )}
 
-      {adding && <GiveMyselfTask orgId={orgId} onClose={() => setAdding(false)} />}
+      {open && <OpenProjectNotice orgId={orgId} project={open} />}
+      {adding && (
+        <GiveMyselfTask orgId={orgId} projectId={open?.id} onClose={() => setAdding(false)} />
+      )}
       <ErrorText error={day.error ?? snooze.error ?? progress.error} />
       {day.isPending && <p className="text-sm text-slate-500">{t("common.loading")}</p>}
-      {day.data && items.length === 0 && myTasks.data?.length === 0 && (
+      {day.data && items.length === 0 && myTasks.data && openTasks.length === 0 && (
         <Card>
           <div className="flex flex-col items-center gap-3 py-8 text-center">
             <span className="inline-flex size-12 items-center justify-center rounded-full bg-brand-50 text-brand-700 ring-1 ring-brand-100">
@@ -156,7 +164,7 @@ export function MyDayPage() {
           </Card>
         );
       })}
-      <MyTasksCard orgId={orgId} />
+      <MyTasksCard orgId={orgId} projectId={open?.id} />
       {day.data && day.data.snoozed > 0 && (
         <p className="text-xs text-slate-500">
           {t("myDay.snoozedCount", { count: day.data.snoozed })}

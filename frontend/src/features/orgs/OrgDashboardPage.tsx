@@ -14,6 +14,7 @@ import {
 } from "@/lib/api";
 import { formatMoney, formatNumber } from "@/lib/format";
 import { orgDashboardQuery } from "@/lib/queries";
+import { useOpenProject } from "@/lib/openProject";
 
 import { CommonIndicators, PlacesMap, PortfolioIndicators } from "./PortfolioCards";
 
@@ -126,6 +127,8 @@ export function OrgDashboardPage() {
   const lang = i18n.language;
   const { orgId } = useParams({ from: "/orgs/$orgId" });
   const [filters, setFilters] = useState<DashboardFilters>({});
+  // Le tableau de bord garde tous les projets ; un projet ouvert y est proposé comme filtre.
+  const open = useOpenProject(orgId);
   const dashboard = useQuery({
     ...orgDashboardQuery(orgId, filters),
     placeholderData: keepPreviousData,
@@ -162,7 +165,21 @@ export function OrgDashboardPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title={t("orgDashboard.title")} />
+      <PageHeader
+        title={t("orgDashboard.title")}
+        description={t("orgDashboard.allProjectsIntro")}
+        actions={
+          open &&
+          filters.project_id !== open.id && (
+            <Button
+              variant="outline"
+              onClick={() => setFilters((f) => ({ ...f, project_id: open.id }))}
+            >
+              {t("orgDashboard.onlyOpen", { code: open.code })}
+            </Button>
+          )
+        }
+      />
       <Card>
         <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <Select label={t("orgDashboard.year")} value={filters.year ?? ""} onChange={set("year")}>

@@ -10,6 +10,7 @@ import { NAV_GROUPS, ORG_PAGES, ORG_SECTION, type OrgPage, pageAccess } from "@/
 import { type Organization } from "@/lib/api";
 import { type Feature, hasFeature } from "@/lib/billing";
 import { DRAFTING } from "@/lib/drafting";
+import { useOpenProject } from "@/lib/openProject";
 
 import { useDraftingSoon } from "../drafting/DraftingLocked";
 import { countPending } from "@/lib/outbox";
@@ -21,6 +22,7 @@ import { useOutboxSync } from "@/lib/useOutboxSync";
 import { initials } from "@/lib/schedule";
 import { cn } from "@/lib/utils";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { OpenProjectBadge } from "./OpenProjectNotice";
 import { OrgLogo } from "./OrgLogo";
 import { NotificationBell } from "@/features/notifications/NotificationBell";
 
@@ -151,6 +153,7 @@ export function OrgLayout() {
     return !feature || !org || hasFeature(org, feature);
   };
 
+  const openProject = useOpenProject(orgId);
   const sidebar = (
     <div className="flex h-full flex-col gap-5 overflow-y-auto px-3 py-5">
       {/* Le logo est déjà dans la barre du haut sur téléphone ; la cloche y est sur tout écran. */}
@@ -160,6 +163,7 @@ export function OrgLayout() {
         </Link>
       </div>
       <OrgSwitcher orgs={me.organizations} current={org} />
+      {openProject && <OpenProjectBadge orgId={orgId} project={openProject} />}
       <nav aria-label={t("nav.main")} className="flex flex-col gap-4">
         {NAV_GROUPS.map((group) => {
           const pages = group.pages.filter(visible);

@@ -27,6 +27,88 @@ async function api(page: Page, method: string, path: string, body?: unknown) {
   return result.json;
 }
 
+test("projet ouvert : les pages de l'espace s'y limitent, le tableau de bord garde tout", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/register");
+  await page.getByLabel("Nom complet").fill("Serge Agent");
+  await page.getByLabel("Nom de votre organisation").fill("ONG projets");
+  await page.getByLabel("Adresse e-mail").fill(`ouvert-${Date.now()}@wemeal.org`);
+  await page.getByLabel("Mot de passe").fill("motdepasse-e2e");
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await expect(page.getByRole("heading", { name: "Projets" })).toBeVisible();
+  const orgId = /\/orgs\/([^/]+)/.exec(page.url())![1]!;
+  const me = (await api(page, "GET", "/auth/me")).id;
+
+  const ids: string[] = [];
+  for (const [code, title] of [
+    ["RES-NK", "Résilience communautaire au Nord-Kivu"],
+    ["EDU-SK", "Éducation de base au Sud-Kivu"],
+  ]) {
+    const projectId = (
+      await api(page, "POST", `/orgs/${orgId}/projects`, {
+        code,
+        title,
+        start_date: "2026-01-01",
+        end_date: "2027-12-31",
+      })
+    ).id;
+    ids.push(projectId);
+    const base = `/orgs/${orgId}/projects/${projectId}`;
+    const node = async (level: string, c: string, t: string, parent?: string) =>
+      (
+        await api(page, "POST", `${base}/logframe/nodes`, {
+          level,
+          code: c,
+          title: t,
+          parent_id: parent,
+        })
+      ).id;
+    const goal = await node("goal", "OG", "Objectif général");
+    const outcome = await node("outcome", "OS1", "Objectif spécifique", goal);
+    const output = await node("output", "R1.1", "Résultat", outcome);
+    const activity = await node("activity", "A1.1.1", `Activité de ${code}`, output);
+    await api(page, "PATCH", `${base}/logframe/nodes/${activity}`, { responsible_id: me });
+    await api(page, "POST", `/orgs/${orgId}/my-day/tasks`, {
+      project_id: projectId,
+      activity_id: activity,
+      title: `Tâche de ${code}`,
+    });
+  }
+
+  // Sans projet ouvert : les tâches des deux projets.
+  await page.goto(`/orgs/${orgId}/ma-journee`);
+  await expect(page.getByText("Mes tâches (2)")).toBeVisible();
+
+  // On ouvre RES-NK : Ma journée ne montre plus que lui, le menu le rappelle.
+  await page.goto(`/orgs/${orgId}/projects/${ids[0]}`);
+  await expect(
+    page.getByRole("heading", { name: "Résilience communautaire au Nord-Kivu" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Ma journée" }).first().click();
+  await expect(page.getByText("Affiché pour le projet ouvert")).toBeVisible();
+  await expect(page.getByText("Mes tâches (1)")).toBeVisible();
+  await expect(page.getByText("Tâche de EDU-SK")).toHaveCount(0);
+  await page.getByRole("button", { name: "Me donner une tâche" }).click();
+  await expect(page.locator("select").first()).toContainText("RES-NK");
+  await expect(page.locator("select").first()).not.toContainText("EDU-SK");
+  await shot(page, "5-projet-ouvert-ma-journee");
+
+  // Le tableau de bord garde tous les projets, avec un raccourci vers le projet ouvert.
+  await page.getByRole("link", { name: "Tableau de bord" }).first().click();
+  await expect(page.getByRole("button", { name: "Voir seulement RES-NK" })).toBeVisible();
+  await shot(page, "6-tableau-de-bord-tous-les-projets");
+  await page.getByRole("button", { name: "Voir seulement RES-NK" }).click();
+  await expect(page.getByLabel("Projet", { exact: true })).toHaveValue(ids[0]!);
+  await shot(page, "7-tableau-de-bord-filtre-projet");
+
+  // « Voir tous les projets » referme le projet.
+  await page.getByRole("link", { name: "Ma journée" }).first().click();
+  await page.getByRole("button", { name: "Voir tous les projets" }).click();
+  await expect(page.getByText("Mes tâches (2)")).toBeVisible();
+});
+
 test("Ma journée : se donner une tâche liée à une activité", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/register");

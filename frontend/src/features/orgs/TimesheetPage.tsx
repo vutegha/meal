@@ -7,12 +7,14 @@ import { Icon } from "@/components/icons";
 import { Button, ErrorText, PageHeader } from "@/components/ui";
 import { download, type Timesheet, type TimesheetEntry, timesheetApi } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { useOpenProject } from "@/lib/openProject";
 import { timesheetQuery } from "@/lib/queries";
 import { defaultMonth, monthKey } from "@/lib/timesheet";
 import { initials } from "@/lib/schedule";
 
 import { ProjectLogos } from "@/features/projects/ProjectLogos";
 
+import { OpenProjectNotice } from "./OpenProjectNotice";
 import { useCurrentOrg } from "./useCurrentOrg";
 
 /** Les 12 derniers mois, le plus récent d'abord. */
@@ -41,7 +43,10 @@ export function TimesheetPage({ projectId }: { projectId?: string }) {
   const { orgId, me, role } = useCurrentOrg();
   const [month, setMonth] = useState(defaultMonth);
   const [userId, setUserId] = useState("");
-  const filter = { month, userId: userId || undefined, projectId };
+  // Dans l'espace, un projet ouvert limite le timesheet à ce projet.
+  const open = useOpenProject(orgId);
+  const scope = projectId ?? open?.id;
+  const filter = { month, userId: userId || undefined, projectId: scope };
   const data = useQuery({ ...timesheetQuery(orgId, filter), placeholderData: keepPreviousData });
   const [exporting, setExporting] = useState<"xlsx" | "pdf" | null>(null);
   const [exportError, setExportError] = useState<unknown>(null);
@@ -86,6 +91,7 @@ export function TimesheetPage({ projectId }: { projectId?: string }) {
   return (
     <div className="space-y-5">
       {header}
+      {!projectId && open && <OpenProjectNotice orgId={orgId} project={open} />}
       <div className="flex flex-wrap items-center gap-2">
         <label className="inline-flex items-center gap-2 text-sm">
           <span className="text-slate-600">{t("timesheet.month")}</span>
@@ -154,7 +160,7 @@ export function TimesheetPage({ projectId }: { projectId?: string }) {
             orgId={orgId}
             sheet={sheet}
             own={sheet.user_id === me.id}
-            showProject={!projectId}
+            showProject={!scope}
           />
         ))}
       </ul>
