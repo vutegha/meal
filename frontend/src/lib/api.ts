@@ -1265,7 +1265,7 @@ export const mealPlanApi = {
     }),
   reopen: (orgId: string, projectId: string) =>
     request<MealPlan>(`${project(orgId, projectId)}/meal-plan/reopen`, { method: "POST" }),
-  exportPath: (orgId: string, projectId: string, format: "docx" | "pdf") =>
+  exportPath: (orgId: string, projectId: string, format: "xlsx" | "docx" | "pdf") =>
     `${project(orgId, projectId)}/meal-plan/export.${format}`,
 };
 

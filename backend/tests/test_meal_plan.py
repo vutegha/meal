@@ -1,9 +1,11 @@
 """Plan de suivi-évaluation proposé par Trasséo après la validation du chronogramme."""
 
-from datetime import date
+import io
+from datetime import date, datetime
 from typing import Any
 
 from httpx import AsyncClient
+from openpyxl import load_workbook
 from sqlalchemy import select
 
 from app.core.db import system_session
@@ -116,7 +118,17 @@ async def test_validation_proposes_plan_then_completion_and_approval(
     assert [m["date"] for m in plan["calendar"]] == sorted(m["date"] for m in plan["calendar"])
     sections = {s["key"]: s for s in plan["sections"]}
     assert sections["objectifs"]["content"].startswith("Suivre l'avancement des 2 indicateurs")
-    assert sections["approche"]["content"] == "[À compléter]"
+    # Parties rédigées pré-remplies par règles, à partir des données du projet.
+    assert sections["approche"]["content"].startswith(
+        "Les 2 indicateurs sont suivis avec les méthodes suivantes"
+    )
+    assert "Enquête ménages" in sections["approche"]["content"]
+    assert "ventilées par sexe" in sections["approche"]["content"]
+    assert all(
+        "[À compléter]" not in sections[key]["content"]
+        for key in ("qualite", "redevabilite", "apprentissage", "roles", "ethique")
+    )
+    assert "Évaluation à mi-parcours" in sections["apprentissage"]["content"]
     assert "proposed" not in sections["approche"]
 
     # L'équipe modifie : objectifs réécrits, outil d'un indicateur, moment ajouté à la main.
@@ -206,10 +218,27 @@ async def test_validation_proposes_plan_then_completion_and_approval(
     assert "Revue trimestrielle du suivi n° 2" in block
     assert "Étude de référence" not in block
 
-    for fmt in ("docx", "pdf"):
+    for fmt in ("docx", "pdf", "xlsx"):
         r = await client.get(f"{base}/meal-plan/export.{fmt}", headers=h)
         assert r.status_code == 200, r.text
         assert "plan-suivi-evaluation-P1-v" in r.headers["content-disposition"]
+    # Excel : le tableau des indicateurs, le calendrier en vraies dates, les parties rédigées.
+    book = load_workbook(io.BytesIO(r.content))
+    assert book.sheetnames == [
+        "Indicateurs",
+        "Suivi des indicateurs",
+        "Calendrier",
+        "Parties rédigées",
+    ]
+    tracking = list(book["Suivi des indicateurs"].iter_rows(values_only=True))
+    assert tracking[1][0] == "Tableau de suivi des indicateurs (ITT)"
+    assert any(row[0] == "IR1" for row in tracking)
+    assert book["Suivi des indicateurs"].print_title_rows
+    table = list(book["Indicateurs"].iter_rows(values_only=True))
+    assert table[0][:3] == ("Niveau", "Code", "Indicateur")
+    assert any(row[1] == "IR1" and row[6] == "Registres des AVEC" for row in table[1:])
+    first_date = book["Calendrier"]["A2"].value
+    assert isinstance(first_date, datetime)
 
     r = await client.post(f"{base}/meal-plan/reopen", headers=h)
     assert r.json()["status"] == "draft" and r.json()["approved_at"] is None

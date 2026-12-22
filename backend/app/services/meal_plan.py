@@ -16,12 +16,16 @@ et le plan validé sert de repère aux rapports périodiques (app/services/perio
 """
 
 import calendar as calendar_module
+import io
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 from uuid import UUID
 
-from sqlalchemy import select
+from openpyxl import Workbook
+from openpyxl.worksheet.properties import PageSetupProperties
+from openpyxl.worksheet.worksheet import Worksheet
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -29,11 +33,23 @@ from app.documents.render import RenderedDocument, Section
 from app.i18n import tr
 from app.llm.client import LLMError
 from app.llm.prompts import meal_plan as prompt
-from app.models import Indicator, Job, LogframeNode, MealPlan, NodeLevel, Project, User
+from app.models import (
+    CollectionForm,
+    FeedbackEntry,
+    Indicator,
+    Job,
+    LogframeNode,
+    MealPlan,
+    NodeLevel,
+    Project,
+    User,
+)
 from app.schemas.meal_plan import MealPlanDraft
+from app.schemas.project import IttOut
 from app.services import audit
 from app.services import projects as svc
 from app.services.ai import call_structured
+from app.services.itt import GRID, tracking_sheet
 from app.services.occurrences import occurrences
 
 TO_COMPLETE = "[À compléter]"
@@ -349,11 +365,170 @@ REPORT_TITLES = {
 }
 
 
-def default_sections(
-    project: Project, indicators: list[Indicator], activities: int
-) -> list[dict[str, Any]]:
+CHANNELS = {
+    "hotline": "une ligne verte",
+    "suggestion_box": "une boîte à suggestions",
+    "community_meeting": "les réunions communautaires",
+    "field_visit": "les visites de terrain",
+    "sms": "les SMS",
+    "email": "l'e-mail",
+    "other": "d'autres canaux",
+}
+
+
+def _listing(items: list[str], language: str) -> str:
+    """« a, b et c » (« a, b and c » en anglais)."""
+    items = [i for i in dict.fromkeys(items) if i]
+    if len(items) <= 1:
+        return "".join(items)
+    return f"{', '.join(items[:-1])} {tr('et', language)} {items[-1]}"
+
+
+def drafted_sections(
+    project: Project,
+    indicators: list[Indicator],
+    activities: int,
+    rows: list[dict[str, Any]],
+    calendar: list[dict[str, Any]],
+    forms: int = 0,
+    channels: list[str] | None = None,
+) -> dict[str, str]:
+    """Parties rédigées proposées par règles, à partir des données du projet (aucun crédit).
+    « Compléter avec Trasséo » peut ensuite les enrichir."""
     lang = project.language
-    filled = {
+    blank = to_complete(lang)
+    kinds = [str(m.get("kind")) for m in calendar]
+    reviews, quality = kinds.count("review"), kinds.count("data_quality")
+    learning = kinds.count("learning")
+    evaluations = [str(m.get("title")) for m in calendar if m.get("kind") == "evaluation"]
+    methods = [str(r.get("method") or "") for r in rows if not _blank(str(r.get("method")), lang)]
+    sources = [str(r.get("source") or "") for r in rows if not _blank(str(r.get("source")), lang)]
+    frequencies = [str(r.get("frequency") or "") for r in rows]
+    disaggregations = [d for r in rows for d in r.get("disaggregations") or []]
+    owners = [str(r.get("responsible") or "") for r in rows if r.get("responsible_id")]
+
+    approche = [
+        tr(
+            "Les {count} indicateurs sont suivis avec les méthodes suivantes : {methods}.",
+            lang,
+            count=len(indicators),
+            methods=_listing(methods[:6], lang) or blank,
+        )
+    ]
+    if sources:
+        approche.append(
+            tr(
+                "Principales sources de vérification : {sources}.",
+                lang,
+                sources=_listing(sources[:6], lang),
+            )
+        )
+    approche.append(
+        tr(
+            "Fréquences de collecte : {frequencies}.",
+            lang,
+            frequencies=_listing(frequencies[:6], lang) or blank,
+        )
+    )
+    approche.append(
+        tr(
+            "{forms} formulaire(s) de collecte numérique sont prêts dans Trasséo, utilisables "
+            "hors ligne sur le terrain.",
+            lang,
+            forms=forms,
+        )
+        if forms
+        else tr(
+            "Les formulaires de collecte numérique sont à créer dans Trasséo (utilisables hors "
+            "ligne sur le terrain).",
+            lang,
+        )
+    )
+    if disaggregations:
+        approche.append(
+            tr(
+                "Les données sont ventilées par {items}.",
+                lang,
+                items=_listing(disaggregations[:5], lang),
+            )
+        )
+
+    qualite = tr(
+        "{quality} contrôle(s) de la qualité des données sont prévus au calendrier, en plus des "
+        "{reviews} revues trimestrielles. Chaque valeur d'indicateur est vérifiée par une "
+        "seconde personne avant validation ; les réponses aux formulaires sont revues (validées "
+        "ou rejetées) et les doublons probables signalés. Une fois un rapport approuvé, les "
+        "valeurs de sa période sont verrouillées. Les écarts entre la valeur attendue à date et "
+        "la valeur réalisée sont analysés lors des revues.",
+        lang,
+        quality=quality,
+        reviews=reviews,
+    )
+
+    used = [tr(CHANNELS.get(c, CHANNELS["other"]), lang) for c in channels or []]
+    redevabilite = tr(
+        "Les retours des communautés passent par {channels}. Chaque plainte ou suggestion est "
+        "enregistrée dans Trasséo, traitée, suivie jusqu'à sa clôture et donne lieu à une "
+        "réponse ; les tendances sont présentées lors des revues trimestrielles. Les résultats "
+        "du suivi sont restitués aux communautés et aux autorités locales{zones}.",
+        lang,
+        channels=_listing(used, lang)
+        or tr(
+            "une ligne verte, une boîte à suggestions et les réunions communautaires (à confirmer)",
+            lang,
+        ),
+        zones=f" ({', '.join(project.zones)})" if project.zones else "",
+    )
+
+    apprentissage = tr(
+        "Les résultats du suivi sont discutés avec l'équipe lors des {reviews} revues "
+        "trimestrielles. {learning} atelier(s) d'apprentissage sont prévus, après {evaluations}. "
+        "Les leçons apprises sont consignées dans Trasséo et servent à ajuster les activités, à "
+        "préparer les rapports au bailleur et à concevoir les projets suivants.",
+        lang,
+        reviews=reviews,
+        learning=learning,
+        evaluations=_listing(evaluations, lang) or tr("les évaluations", lang),
+    )
+
+    roles = " ".join(
+        [
+            tr(
+                "Chef·fe de projet : pilote le plan, valide les rapports et décide des "
+                "ajustements.",
+                lang,
+            ),
+            tr(
+                "Chargé·e de suivi-évaluation : tient le plan, organise la collecte, contrôle "
+                "la qualité des données et prépare les revues.",
+                lang,
+            ),
+            tr(
+                "Responsables d'activité{names} : saisissent l'avancement et les exécutions, "
+                "avec leurs pièces justificatives.",
+                lang,
+                names=f" ({_listing(owners[:5], lang)})" if owners else "",
+            ),
+            tr("Agents de terrain : collectent les données avec les formulaires.", lang),
+            tr(
+                "Évaluateur·rice externe : conduit les évaluations prévues au calendrier.",
+                lang,
+            )
+            if evaluations
+            else "",
+        ]
+    ).strip()
+
+    ethique = tr(
+        "La collecte respecte le consentement éclairé des personnes et le principe « ne pas "
+        "nuire ». Seules les données nécessaires sont collectées ; les listes de présence sont "
+        "codées (sans noms) et les informations personnelles sont masquées dans Trasséo, toute "
+        "consultation étant tracée. Les photos sont partagées sans données de localisation et "
+        "avec l'accord des personnes. Les données sont conservées selon la politique de "
+        "conservation de l'organisation, puis supprimées.",
+        lang,
+    )
+    return {
         "objectifs": tr(
             "Suivre l'avancement des {count} indicateurs du cadre logique et des {activities} "
             "activités planifiées, rendre compte au bailleur et aux communautés, et tirer les "
@@ -362,14 +537,31 @@ def default_sections(
             count=len(indicators),
             activities=activities,
         ),
+        "approche": " ".join(approche),
+        "qualite": qualite,
+        "redevabilite": redevabilite,
+        "apprentissage": apprentissage,
+        "roles": roles,
+        "ethique": ethique,
     }
+
+
+def default_sections(project: Project, filled: dict[str, str]) -> list[dict[str, Any]]:
+    lang = project.language
     sections = []
     for key, title in SECTIONS:
         content = filled.get(key, to_complete(lang))
         # `proposed` : dernier texte proposé par Trasséo. Tant que l'équipe ne l'a pas modifié,
         # « Compléter avec Trasséo » peut le remplacer ; un texte de l'équipe est gardé.
         sections.append(
-            {"key": key, "title": tr(title, lang), "content": content, "proposed": content}
+            {
+                "key": key,
+                "title": tr(title, lang),
+                "content": content,
+                "proposed": content,
+                # Texte proposé par règles : remplacé à la réactualisation tant qu'il est intact.
+                "drafted": content,
+            }
         )
     return sections
 
@@ -383,14 +575,39 @@ async def propose(
     sont gardés ; le calendrier est recalculé, les moments ajoutés à la main sont gardés."""
     nodes, indicators, names = await _project_data(session, project)
     calendar = build_calendar(project, nodes, indicators, names)
+    rows = indicator_rows(
+        indicators, nodes, names, project.language, plan.indicators if plan else None
+    )
+    forms = await session.scalar(
+        select(func.count())
+        .select_from(CollectionForm)
+        .where(CollectionForm.project_id == project.id)
+    )
+    channels = list(
+        await session.scalars(
+            select(FeedbackEntry.channel)
+            .where(FeedbackEntry.project_id == project.id)
+            .group_by(FeedbackEntry.channel)
+            .order_by(func.count().desc())
+        )
+    )
+    drafted = drafted_sections(
+        project,
+        indicators,
+        len(dated_activities(nodes)),
+        rows,
+        calendar,
+        forms or 0,
+        [str(c) for c in channels],
+    )
     if plan is None:
         plan = MealPlan(
             organization_id=project.organization_id,
             project_id=project.id,
             created_by=user_id,
-            indicators=indicator_rows(indicators, nodes, names, project.language),
+            indicators=rows,
             calendar=calendar,
-            sections=default_sections(project, indicators, len(dated_activities(nodes))),
+            sections=default_sections(project, drafted),
             missing_information=[],
         )
         session.add(plan)
@@ -403,9 +620,21 @@ async def propose(
             and m["key"] not in generated
         ]
         plan.calendar = sorted([*calendar, *manual], key=lambda m: (m["date"], m["key"]))
-        plan.indicators = indicator_rows(
-            indicators, nodes, names, project.language, plan.indicators
-        )
+        plan.indicators = rows
+        # Parties que l'équipe n'a pas touchées : la proposition suit les données du projet.
+        lang = project.language
+        plan.sections = [
+            {
+                **section,
+                "content": drafted[section["key"]],
+                "proposed": drafted[section["key"]],
+                "drafted": drafted[section["key"]],
+            }
+            if section.get("key") in drafted
+            and (_blank(section["content"], lang) or section["content"] == section.get("drafted"))
+            else section
+            for section in plan.sections
+        ]
         plan.version += 1
     await session.flush()
     return plan
@@ -647,6 +876,108 @@ def calendar_markdown(milestones: list[dict[str, Any]], language: str) -> str:
         ]
         lines.append("| " + " | ".join(_cell(v) for v in values) + " |")
     return "\n".join(lines)
+
+
+def _finish(sheet: Worksheet) -> None:
+    """Bordures, filtre et mise en page d'impression communes aux feuilles du plan."""
+    for row in sheet.iter_rows():
+        for cell in row:
+            cell.border = GRID
+    sheet.auto_filter.ref = sheet.dimensions
+    sheet.print_title_rows = "1:1"
+    sheet.page_setup.orientation = "landscape"
+    sheet.page_setup.fitToWidth = 1
+    sheet.page_setup.fitToHeight = 0
+    sheet.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
+
+
+def workbook(project: Project, plan: MealPlan, itt: IttOut | None = None) -> bytes:
+    """Plan de suivi-évaluation en Excel : le tableau des indicateurs (une colonne par
+    information, filtrable), le tableau de suivi des indicateurs (cible, réalisé, écart
+    par période), le calendrier en vraies dates et les parties rédigées."""
+    from app.services.export import LEVEL_LABELS, _sheet, _wrap
+
+    lang = project.language
+    book = Workbook()
+    sheet = book.active
+    assert sheet is not None
+    sheet.title = tr("Indicateurs", lang)[:31]
+    _sheet(
+        sheet,
+        [
+            tr(h, lang)
+            for h in (
+                "Niveau",
+                "Code",
+                "Indicateur",
+                "Unité",
+                "Référence",
+                "Cible",
+                "Source de vérification",
+                "Méthode de collecte",
+                "Outils",
+                "Fréquence",
+                "Responsable",
+                "Ventilations",
+            )
+        ],
+        [14, 10, 48, 12, 12, 12, 32, 36, 24, 18, 24, 24],
+    )
+    for row in plan.indicators:
+        level = str(row.get("level") or "")
+        sheet.append(
+            [
+                tr(LEVEL_LABELS[level], lang) if level in LEVEL_LABELS else level,
+                row.get("code") or "",
+                row.get("name") or "",
+                row.get("unit") or "",
+                row.get("baseline") or "",
+                row.get("target") or "",
+                row.get("source") or "",
+                row.get("method") or "",
+                row.get("tools") or "",
+                row.get("frequency") or "",
+                row.get("responsible") or "",
+                ", ".join(row.get("disaggregations") or []),
+            ]
+        )
+    _wrap(sheet)
+    _finish(sheet)
+
+    if itt is not None:
+        tracking_sheet(book.create_sheet(), project, itt)
+
+    agenda = book.create_sheet(tr("Calendrier", lang)[:31])
+    _sheet(
+        agenda,
+        [tr(h, lang) for h in ("Date", "Étape", "Type", "Responsable")],
+        [14, 60, 22, 28],
+    )
+    for m in plan.calendar:
+        agenda.append(
+            [
+                date.fromisoformat(m["date"]),
+                m.get("title") or "",
+                tr(KIND_LABELS.get(m.get("kind", "other"), "Autre"), lang),
+                m.get("responsible") or "",
+            ]
+        )
+    _wrap(agenda)
+    for (cell,) in agenda.iter_rows(min_row=2, max_col=1):
+        cell.number_format = "DD/MM/YYYY" if lang == "fr" else "YYYY-MM-DD"
+    _finish(agenda)
+
+    parts = book.create_sheet(tr("Parties rédigées", lang)[:31])
+    _sheet(parts, [tr("Partie", lang), tr("Texte", lang)], [34, 110])
+    for section in plan.sections:
+        parts.append([section.get("title") or "", section.get("content") or ""])
+    _wrap(parts)
+    _finish(parts)
+    parts.auto_filter.ref = None
+
+    buffer = io.BytesIO()
+    book.save(buffer)
+    return buffer.getvalue()
 
 
 async def render_document(

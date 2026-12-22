@@ -1250,6 +1250,7 @@ export const en: Messages = {
     approved_one: "Plan approved: {{count}} indicator sheet completed.",
     approved_other: "Plan approved: {{count}} indicator sheets completed.",
     reopenPlan: "Set back to draft",
+    exportExcel: "Excel",
     exportWord: "Word",
     exportPdf: "PDF",
     missing: "Information to complete",
