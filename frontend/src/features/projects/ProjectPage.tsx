@@ -13,6 +13,7 @@ import { NotForRole } from "@/features/orgs/RoleGate";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
 import { tabAccess } from "@/lib/access";
 import { hasFeature } from "@/lib/billing";
+import { setOpenProject } from "@/lib/openProject";
 import { permissions } from "@/lib/permissions";
 import { projectKey, projectQuery } from "@/lib/queries";
 
@@ -55,9 +56,15 @@ export function ProjectPage() {
   const { tab } = useSearch({ from: "/orgs/$orgId/projects/$projectId" });
   const project = useQuery(projectQuery(orgId, projectId));
   const projectCode = project.data?.code;
+  const projectTitle = project.data?.title;
   useEffect(() => {
     if (projectCode) document.title = `${projectCode} · Trasséo`;
   }, [projectCode]);
+  // Le projet ouvert devient le contexte des pages de l'espace (sauf le tableau de bord).
+  useEffect(() => {
+    if (projectCode !== undefined && projectTitle !== undefined)
+      setOpenProject(orgId, { id: projectId, code: projectCode, title: projectTitle });
+  }, [orgId, projectId, projectCode, projectTitle]);
   const { org, role } = useCurrentOrg();
   const queryClient = useQueryClient();
   // Un projet ne se supprime pas : il s'archive (lecture seule) et se désarchive.

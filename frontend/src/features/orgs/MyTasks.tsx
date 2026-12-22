@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Icon } from "@/components/icons";
@@ -18,11 +18,20 @@ const LABEL = "mb-1 block text-xs font-medium text-slate-600";
 
 /** « Me donner une tâche » : la personne choisit un projet de son équipe, puis une activité, et
  * se confie une tâche. Elle figure aussi dans l'onglet « Tâches » du projet. */
-export function GiveMyselfTask({ orgId, onClose }: { orgId: string; onClose: () => void }) {
+export function GiveMyselfTask({
+  orgId,
+  projectId: openProjectId,
+  onClose,
+}: {
+  orgId: string;
+  /** Projet ouvert : seul proposé. */
+  projectId?: string;
+  onClose: () => void;
+}) {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const choices = useQuery(myActivitiesQuery(orgId));
-  const projects = choices.data ?? [];
+  const projects = (choices.data ?? []).filter((p) => !openProjectId || p.id === openProjectId);
   const [projectId, setProjectId] = useState("");
   const [activityId, setActivityId] = useState("");
   const [title, setTitle] = useState("");
@@ -30,9 +39,8 @@ export function GiveMyselfTask({ orgId, onClose }: { orgId: string; onClose: () 
   // Un seul projet : il est choisi d'office.
   const project =
     projects.find((p) => p.id === projectId) ?? (projects.length === 1 ? projects[0] : undefined);
-  const activities = useMemo(
-    () => [...(project?.activities ?? [])].sort((a, b) => Number(b.mine) - Number(a.mine)),
-    [project],
+  const activities = [...(project?.activities ?? [])].sort(
+    (a, b) => Number(b.mine) - Number(a.mine),
   );
   const activity = activities.find((a) => a.id === activityId);
   const add = useMutation({
@@ -152,12 +160,12 @@ export function GiveMyselfTask({ orgId, onClose }: { orgId: string; onClose: () 
 }
 
 /** Tâches confiées à la personne (par elle-même ou par un collègue), pas encore terminées. */
-export function MyTasksCard({ orgId }: { orgId: string }) {
+export function MyTasksCard({ orgId, projectId }: { orgId: string; projectId?: string }) {
   const { t } = useTranslation();
   const tasks = useQuery(myTasksQuery(orgId));
   const queryClient = useQueryClient();
   const [closing, setClosing] = useState<string | null>(null);
-  const list = tasks.data ?? [];
+  const list = (tasks.data ?? []).filter((x) => !projectId || x.project_id === projectId);
   if (tasks.isPending || (list.length === 0 && !tasks.error)) return null;
   return (
     <Card title={t("myDay.tasks.title", { count: list.length })}>

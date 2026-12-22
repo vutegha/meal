@@ -1813,6 +1813,9 @@ export const en: Messages = {
     updateCounts: "Replace the activity's head counts with the list's",
   },
   orgDashboard: {
+    allProjectsIntro:
+      "All projects in the space. Filter by project, period, place or audience below.",
+    onlyOpen: "Show only {{code}}",
     summary: {
       title: "Summary",
       intro:
@@ -3477,6 +3480,12 @@ export const en: Messages = {
     tors: "ToR submitted",
     reports: "reports submitted",
     member: "Member",
+  },
+  openProject: {
+    label: "Open project",
+    close: "Leave the open project and go back to all projects",
+    only: "Showing the open project only:",
+    showAll: "See all projects",
   },
   myDay: {
     title: "Hello {{name}}",

@@ -9,10 +9,12 @@ import { StatusBadge } from "@/features/projects/StatusBadge";
 import { tabAccess } from "@/lib/access";
 import { hasFeature } from "@/lib/billing";
 import { countPending } from "@/lib/outbox";
+import { useOpenProject } from "@/lib/openProject";
 import { projectsQuery } from "@/lib/queries";
 import { useOnline } from "@/lib/useOnline";
 
 import { useCurrentOrg } from "./useCurrentOrg";
+import { OpenProjectNotice } from "./OpenProjectNotice";
 
 /** Raccourcis de saisie proposés pour chaque projet, dans l'ordre d'usage sur le terrain. */
 const SHORTCUTS: ProjectTab[] = ["execution", "forms", "indicators", "feedback"];
@@ -42,7 +44,10 @@ export function FieldHomePage() {
   const shortcuts = SHORTCUTS.filter(
     (tab) => tabAccess(tab, role) && (tab !== "forms" || hasFeature(org, "forms")),
   );
-  const active = (projects.data ?? []).filter((p) => p.status !== "closed");
+  const open = useOpenProject(orgId);
+  const active = (projects.data ?? []).filter(
+    (p) => p.status !== "closed" && (!open || p.id === open.id),
+  );
 
   return (
     <>
@@ -72,6 +77,7 @@ export function FieldHomePage() {
         </div>
       </Card>
 
+      {open && <OpenProjectNotice orgId={orgId} project={open} />}
       <ErrorText error={projects.error} />
       {projects.isPending && <p className="text-sm text-slate-500">{t("common.loading")}</p>}
       {projects.data && active.length === 0 && (

@@ -4,7 +4,10 @@ import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Card, ErrorText, PageHeader } from "@/components/ui";
+import { useOpenProject } from "@/lib/openProject";
 import { lessonsQuery, projectsQuery } from "@/lib/queries";
+
+import { OpenProjectNotice } from "./OpenProjectNotice";
 
 /** Leçons apprises de tous les projets de l'organisation : recherche, étiquettes, projet. */
 export function OrgLessonsPage() {
@@ -18,7 +21,10 @@ export function OrgLessonsPage() {
   const all = useQuery(lessonsQuery(orgId, null));
   const projects = useQuery(projectsQuery(orgId));
   const titles = new Map((projects.data ?? []).map((p) => [p.id, p.title]));
-  const shown = (lessons.data ?? []).filter((l) => !projectId || l.project_id === projectId);
+  // Projet ouvert : ses leçons seulement (le filtre par projet sert quand aucun n'est ouvert).
+  const open = useOpenProject(orgId);
+  const only = open?.id ?? projectId;
+  const shown = (lessons.data ?? []).filter((l) => !only || l.project_id === only);
   const tagCounts = new Map<string, number>();
   for (const lesson of all.data ?? [])
     for (const item of lesson.tags) tagCounts.set(item, (tagCounts.get(item) ?? 0) + 1);
@@ -27,6 +33,7 @@ export function OrgLessonsPage() {
   return (
     <div className="space-y-4">
       <PageHeader title={t("lessons.title")} />
+      {open && <OpenProjectNotice orgId={orgId} project={open} />}
       <Card>
         <p className="mb-3 text-sm text-slate-600">{t("lessons.orgIntro")}</p>
         <div className="mb-3 flex flex-wrap items-center gap-2">

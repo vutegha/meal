@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { type DragEvent, type FormEvent, useRef, useState } from "react";
+import { type DragEvent, type FormEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Icon } from "@/components/icons";
 import { Button, Card, ErrorText, Field, PageHeader } from "@/components/ui";
 import { aiApi, projectsApi } from "@/lib/api";
+import { setOpenProject } from "@/lib/openProject";
 import { permissions } from "@/lib/permissions";
 import { projectsQuery } from "@/lib/queries";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
@@ -21,6 +22,8 @@ export function ProjectsPage() {
   const { orgId, role } = useCurrentOrg();
   const queryClient = useQueryClient();
   const projects = useQuery(projectsQuery(orgId));
+  // La liste de tous les projets ferme le projet ouvert.
+  useEffect(() => setOpenProject(orgId, null), [orgId]);
   const [form, setForm] = useState(emptyForm);
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();

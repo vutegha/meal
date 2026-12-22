@@ -1845,6 +1845,9 @@ export const fr = {
     updateCounts: "Remplacer les effectifs de l'activité par ceux de la liste",
   },
   orgDashboard: {
+    allProjectsIntro:
+      "Tous les projets de l'espace. Filtrez par projet, période, lieu ou public ci-dessous.",
+    onlyOpen: "Voir seulement {{code}}",
     summary: {
       title: "Synthèse",
       intro:
@@ -3522,6 +3525,12 @@ export const fr = {
     tors: "TdR soumis",
     reports: "rapports soumis",
     member: "Membre",
+  },
+  openProject: {
+    label: "Projet ouvert",
+    close: "Quitter le projet ouvert et revenir à tous les projets",
+    only: "Affiché pour le projet ouvert :",
+    showAll: "Voir tous les projets",
   },
   myDay: {
     title: "Bonjour {{name}}",
