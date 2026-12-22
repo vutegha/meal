@@ -142,7 +142,7 @@ test("du document de projet au rapport narratif validé", async ({ page }) => {
 
   await page.getByRole("link", { name: "Leçons apprises" }).click();
   await expect(page.getByText("Vérifier la taille des salles")).toBeVisible();
-  await page.getByRole("link", { name: "E2E-01" }).click();
+  await page.getByRole("link", { name: "E2E-01", exact: true }).click();
 
   // Plaintes et retours : classement proposé par l'IA, puis saisie sans réseau
   await page.getByRole("button", { name: "Plaintes et retours", exact: true }).click();

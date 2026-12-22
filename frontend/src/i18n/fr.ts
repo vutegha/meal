@@ -3527,7 +3527,7 @@ export const fr = {
   },
   openProject: {
     label: "Projet ouvert",
-    close: "Fermer le projet et revenir à tous les projets",
+    close: "Quitter le projet ouvert et revenir à tous les projets",
     only: "Affiché pour le projet ouvert :",
     showAll: "Voir tous les projets",
   },

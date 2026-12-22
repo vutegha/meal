@@ -21,7 +21,7 @@ test("l'application se rouvre sans réseau puis vide la file à la déconnexion"
   await page.getByLabel("Intitulé").fill("Projet de terrain");
   await page.getByLabel("Devise").fill("USD");
   await page.getByRole("button", { name: "Créer le projet" }).click();
-  await page.getByText("Projet de terrain").click();
+  await expect(page.getByRole("heading", { name: "Projet de terrain" })).toBeVisible();
   await page.getByRole("button", { name: "Plaintes et retours", exact: true }).click();
   await expect(page.getByRole("button", { name: "+ Enregistrer un retour" })).toBeVisible();
 

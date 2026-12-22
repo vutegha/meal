@@ -3482,7 +3482,7 @@ export const en: Messages = {
   },
   openProject: {
     label: "Open project",
-    close: "Close the project and go back to all projects",
+    close: "Leave the open project and go back to all projects",
     only: "Showing the open project only:",
     showAll: "See all projects",
   },
