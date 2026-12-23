@@ -30,7 +30,6 @@ import {
   blankField,
   collectPhotos,
   type Draft,
-  emptyDraft,
   emptyEntry,
   FORM_LANGUAGES,
   formatAnswer,
@@ -42,11 +41,19 @@ import {
   type PhotoDraft,
   shownText,
   toAnswers,
+  toDrafts,
   withKeys,
   withOptions,
 } from "@/lib/forms";
 import { preparePhoto } from "@/lib/media";
-import { discard, newId, queueSubmission, syncOutbox, usePending } from "@/lib/outbox";
+import {
+  discard,
+  newId,
+  type PendingSubmission,
+  queueSubmission,
+  syncOutbox,
+  usePending,
+} from "@/lib/outbox";
 import { permissions } from "@/lib/permissions";
 import {
   formQuery,
@@ -818,23 +825,30 @@ function PhotoInput({
   );
 }
 
-function FillForm({
+export function FillForm({
   orgId,
   projectId,
   form,
+  draft,
   onDone,
 }: {
   orgId: string;
   projectId: string;
   form: CollectionForm;
+  /** Réponse refusée par le serveur, reprise pour être corrigée. */
+  draft?: PendingSubmission;
   onDone: (result: "sent" | "queued" | null) => void;
 }) {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
-  const initial = () => Object.fromEntries(form.fields.map((f) => [f.key, emptyDraft(f)]));
+  const initial = () => toDrafts(form.fields, draft?.body.answers ?? {}, draft?.photos ?? []);
   const [drafts, setDrafts] = useState<Record<string, Draft>>(initial);
-  const [location, setLocation] = useState("");
-  const [position, setPosition] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [location, setLocation] = useState(draft?.body.location ?? "");
+  const [position, setPosition] = useState<{ latitude: number; longitude: number } | null>(
+    draft?.body.latitude != null && draft.body.longitude != null
+      ? { latitude: draft.body.latitude, longitude: draft.body.longitude }
+      : null,
+  );
   const [locating, setLocating] = useState(false);
   const [error, setError] = useState("");
   // Questionnaire multilingue : la langue de l'interface si le formulaire y est traduit.
@@ -873,8 +887,8 @@ function FillForm({
           location,
           latitude: position?.latitude ?? null,
           longitude: position?.longitude ?? null,
-          collected_at: new Date().toISOString(),
-          client_uuid: newId(),
+          collected_at: draft?.body.collected_at ?? new Date().toISOString(),
+          client_uuid: draft?.client_uuid ?? newId(),
           form_version: form.version,
         },
         collectPhotos(form.fields, drafts),

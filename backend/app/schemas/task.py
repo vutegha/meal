@@ -110,6 +110,8 @@ class CommentIn(BaseModel):
     body: str = Field(min_length=1, max_length=4000)
     # Personnes citées avec « @ » : elles reçoivent le commentaire elles aussi.
     mention_ids: list[UUID] = Field(default_factory=list, max_length=20)
+    # Donné par l'application : renvoyer le même commentaire ne crée pas de doublon.
+    client_uuid: UUID | None = None
 
     @model_validator(mode="after")
     def _one_target(self) -> Self:

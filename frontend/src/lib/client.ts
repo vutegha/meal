@@ -1,5 +1,6 @@
 import createClient from "openapi-fetch";
 
+import { API_ORIGIN } from "./agentApp";
 import { ApiError, authFetch, detailMessage } from "./api";
 import type { paths } from "./schema.gen";
 
@@ -10,7 +11,8 @@ import type { paths } from "./schema.gen";
 export const client = createClient<paths>({
   fetch: authFetch,
   // Même origine que la page, en URL absolue : les tests (Node) refusent les chemins relatifs.
-  baseUrl: globalThis.location?.origin,
+  // Application mobile : les fichiers sont dans le téléphone, l'API est sur le serveur.
+  baseUrl: API_ORIGIN || globalThis.location?.origin,
 });
 
 /** Données de la réponse, ou ApiError avec le message du serveur. */

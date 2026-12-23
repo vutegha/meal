@@ -591,6 +591,8 @@ class IndicatorEntryIn(BaseModel):
     breakdown: dict[str, dict[str, Decimal]] = Field(default_factory=dict, max_length=10)
     numerator: Decimal | None = Field(default=None, ge=0)
     denominator: Decimal | None = Field(default=None, gt=0)
+    # Donné par l'application : renvoyer la même saisie ne crée pas de doublon.
+    client_uuid: UUID | None = None
 
     @model_validator(mode="before")
     @classmethod

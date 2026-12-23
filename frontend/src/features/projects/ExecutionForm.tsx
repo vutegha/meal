@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { ActivityPicker } from "@/components/ActivityPicker";
 import { Button, Field, Select } from "@/components/ui";
 import {
+  type AttendanceItem,
   CONSENT_METHODS,
   type ConsentMethod,
   EVIDENCE_KINDS,
@@ -16,8 +17,17 @@ import {
 import { flattenTree } from "@/lib/format";
 import { mediaKind, preparePhoto } from "@/lib/media";
 import { parseLinks } from "@/lib/links";
-import { type FileToSend, newId, queueExecution, syncOutbox } from "@/lib/outbox";
+import {
+  type FileToSend,
+  newId,
+  type PendingExecutionDraft,
+  queueAction,
+  queueExecution,
+  syncOutbox,
+} from "@/lib/outbox";
 import { logframeQuery } from "@/lib/queries";
+
+import { AttendanceEditor } from "./AttendanceCard";
 
 const PARTICIPANT_KEYS: (keyof Participants)[] = [
   "women",
@@ -260,12 +270,15 @@ export function ExecutionForm({
   orgId,
   projectId,
   activity,
+  draft,
   onDone,
 }: {
   orgId: string;
   projectId: string;
   /** Exécution de cette activité seulement : le choix de l'activité est fixé. */
   activity?: string;
+  /** Saisie refusée par le serveur, reprise pour être corrigée. */
+  draft?: PendingExecutionDraft;
   onDone: (outcome: "sent" | "queued" | null) => void;
 }) {
   const { t } = useTranslation();
@@ -273,24 +286,27 @@ export function ExecutionForm({
   const logframe = useQuery(logframeQuery(orgId, projectId));
   const all = activitiesOf(logframe.data ?? []);
   const activities = activity ? all.filter((a) => a.id === activity) : all;
-  const [activityId, setActivityId] = useState(activity ?? "");
-  const [title, setTitle] = useState("");
-  const [startDate, setStartDate] = useState(today);
-  const [endDate, setEndDate] = useState("");
-  const [location, setLocation] = useState("");
-  const [position, setPosition] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [activityId, setActivityId] = useState(activity ?? draft?.body.activity_id ?? "");
+  const [title, setTitle] = useState(draft?.body.title ?? "");
+  const [startDate, setStartDate] = useState(draft?.body.start_date ?? today);
+  const [endDate, setEndDate] = useState(draft?.body.end_date ?? "");
+  const [location, setLocation] = useState(draft?.body.location ?? "");
+  const [position, setPosition] = useState<{ latitude: number; longitude: number } | null>(
+    draft?.body.latitude != null && draft.body.longitude != null
+      ? { latitude: draft.body.latitude, longitude: draft.body.longitude }
+      : null,
+  );
   const [locating, setLocating] = useState(false);
-  const [participants, setParticipants] = useState<Participants>({
-    women: 0,
-    men: 0,
-    girls: 0,
-    boys: 0,
-    with_disability: 0,
-  });
-  const [notes, setNotes] = useState("");
-  const [status, setStatus] = useState<ExecutionStatus>("completed");
-  const [files, setFiles] = useState<FileToSend[]>([]);
-  const [linksText, setLinksText] = useState("");
+  const [participants, setParticipants] = useState<Participants>(
+    draft?.body.participants ?? { women: 0, men: 0, girls: 0, boys: 0, with_disability: 0 },
+  );
+  const [attendance, setAttendance] = useState<AttendanceItem[]>(draft?.attendance ?? []);
+  const [notes, setNotes] = useState(draft?.body.notes ?? "");
+  const [status, setStatus] = useState<ExecutionStatus>(draft?.body.status ?? "completed");
+  const [files, setFiles] = useState<FileToSend[]>(draft?.files ?? []);
+  const [linksText, setLinksText] = useState(() =>
+    (draft?.body.links ?? []).map((l) => l.url).join("\n"),
+  );
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -322,6 +338,21 @@ export function ExecutionForm({
     setError("");
     setSaving(true);
     try {
+      const clientUuid = draft?.body.client_uuid ?? newId();
+      // La liste d'abord : l'exécution, une fois envoyée, lui donne sa destination.
+      if (attendance.length || draft?.attendanceUuid)
+        await queueAction({
+          client_uuid: draft?.attendanceUuid,
+          orgId,
+          projectId,
+          label: title || (all.find((a) => a.id === activityId)?.title ?? ""),
+          payload: {
+            kind: "attendance",
+            executionClientUuid: clientUuid,
+            items: attendance,
+            updateCounts: true,
+          },
+        });
       await queueExecution(
         orgId,
         projectId,
@@ -336,7 +367,7 @@ export function ExecutionForm({
           participants,
           notes,
           status,
-          client_uuid: newId(),
+          client_uuid: clientUuid,
           ...(links.length ? { links } : {}),
         },
         files,
@@ -398,6 +429,14 @@ export function ExecutionForm({
         </div>
       </div>
       <ParticipantsFields value={participants} onChange={setParticipants} />
+      <details className="rounded-md border border-slate-200 p-3" open={attendance.length > 0}>
+        <summary className="cursor-pointer text-sm font-medium text-slate-700">
+          {t("attendance.title")}
+          {attendance.length > 0 && ` (${attendance.length})`}
+        </summary>
+        <p className="my-2 text-xs text-slate-500">{t("attendance.inForm")}</p>
+        <AttendanceEditor rows={attendance} onChange={setAttendance} />
+      </details>
       <label className="block text-sm font-medium text-slate-700">
         {t("execution.notes")}
         <textarea

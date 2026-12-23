@@ -6,10 +6,12 @@ import { useTranslation } from "react-i18next";
 import { Icon, type IconName } from "@/components/icons";
 import { Button, Card, ErrorText, PageHeader } from "@/components/ui";
 import { PROJECT_TABS, type ProjectTab } from "@/features/projects/tabs";
-import { type DayItem, myDayApi, projectsApi, type TaskStatus } from "@/lib/api";
+import { WaitingNote } from "@/features/projects/WaitingNote";
+import { type DayItem, myDayApi, type TaskStatus } from "@/lib/api";
 import { pageAccess } from "@/lib/access";
 import { canWriteTasks } from "@/lib/mentions";
 import { useOpenProject } from "@/lib/openProject";
+import { type PendingAction, sendOrQueue, usePendingActions } from "@/lib/outbox";
 import { myDayQuery, myTasksQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
@@ -60,10 +62,22 @@ export function MyDayPage() {
     onSuccess: refresh,
   });
   const progress = useMutation({
+    networkMode: "always",
     mutationFn: (item: DayItem) =>
-      projectsApi.updateProgress(orgId, item.project_id, item.entity_id!, QUICK[item.kind]!),
+      sendOrQueue({
+        orgId,
+        projectId: item.project_id,
+        label: item.label,
+        payload: {
+          kind: "progress",
+          activityId: item.entity_id!,
+          status: QUICK[item.kind]!,
+          hours: null,
+        },
+      }),
     onSuccess: refresh,
   });
+  const waiting = usePendingActions();
   // Projet ouvert : seulement ce qui le concerne.
   const open = useOpenProject(orgId);
   const items = (day.data?.items ?? []).filter((i) => !open || i.project_id === open.id);
@@ -158,6 +172,10 @@ export function MyDayPage() {
                   busy={snooze.isPending || progress.isPending}
                   onSnooze={() => snooze.mutate(item.key)}
                   onQuick={QUICK[item.kind] ? () => progress.mutate(item) : undefined}
+                  waiting={waiting.find(
+                    ({ payload }) =>
+                      payload.kind === "progress" && payload.activityId === item.entity_id,
+                  )}
                 />
               ))}
             </ul>
@@ -181,6 +199,7 @@ function DayRow({
   busy,
   onSnooze,
   onQuick,
+  waiting,
 }: {
   tone: string;
   orgId: string;
@@ -188,6 +207,7 @@ function DayRow({
   busy: boolean;
   onSnooze: () => void;
   onQuick?: () => void;
+  waiting?: PendingAction;
 }) {
   const { t, i18n } = useTranslation();
   const tab = PROJECT_TABS.includes(item.tab as ProjectTab) ? (item.tab as ProjectTab) : undefined;
@@ -213,10 +233,11 @@ function DayRow({
             <span className="font-mono text-slate-600">{item.project_code}</span> ·{" "}
             {item.project_title}
           </p>
+          <WaitingNote action={waiting} />
         </div>
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-2 pl-12 sm:pl-0">
-        {onQuick && (
+        {onQuick && !waiting && (
           <Button size="sm" disabled={busy} onClick={onQuick}>
             {t(`myDay.quick.${item.kind}`)}
           </Button>

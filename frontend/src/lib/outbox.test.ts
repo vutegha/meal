@@ -3,11 +3,17 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ExecutionInput } from "./api";
 import {
   countPending,
+  discard,
+  executionDraft,
+  listOutbox,
   newId,
   outbox,
   purgeOutbox,
+  queueAction,
   queueExecution,
   queueFeedback,
+  retry,
+  sendOrQueue,
   syncOutbox,
 } from "./outbox";
 import { tokenStore } from "./tokens";
@@ -38,6 +44,7 @@ beforeEach(async () => {
   await outbox.evidence.clear();
   await outbox.feedback.clear();
   await outbox.submissions.clear();
+  await outbox.actions.clear();
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -144,5 +151,98 @@ it("empties the whole queue when the session ends", async () => {
   });
   expect(await countPending()).toBe(3);
   await purgeOutbox();
+  expect(await countPending()).toBe(0);
+});
+
+it("lists the queue without the content of complaints, and retries a refused entry", async () => {
+  await queueFeedback("o", "p", {
+    received_on: "2026-03-17",
+    channel: "hotline",
+    category: "fraud",
+    description: "Signalement confidentiel",
+    location: "",
+    activity_id: null,
+    anonymous: true,
+    contact: "",
+    client_uuid: "fb-1",
+  });
+  await outbox.feedback.update("fb-1", { error: "Projet archivé" });
+  const [item] = await listOutbox();
+  expect(item).toMatchObject({ kind: "feedback", id: "fb-1", error: "Projet archivé" });
+  expect(JSON.stringify(item)).not.toContain("confidentiel");
+  await retry("feedback", "fb-1");
+  expect((await listOutbox())[0].error).toBeUndefined();
+});
+
+const comment = {
+  orgId: "o",
+  projectId: "p",
+  label: "École fermée",
+  payload: {
+    kind: "comment" as const,
+    target: { task_id: "t1" },
+    text: "École fermée",
+    mentionIds: [],
+  },
+};
+
+it("keeps an action when the network drops, and resends it under the same identity", async () => {
+  const fetch = vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("Failed to fetch"));
+  expect(await sendOrQueue(comment)).toEqual({ sent: false });
+  const first = JSON.parse(fetch.mock.calls[0][1]!.body as string);
+  expect((await listOutbox())[0]).toMatchObject({ kind: "comment", label: "École fermée" });
+
+  fetch.mockClear();
+  fetch.mockResolvedValue(new Response(JSON.stringify({ id: "c1" }), { status: 200 }));
+  expect(await syncOutbox()).toEqual({ sent: 1, rejected: 0, offline: false });
+  const again = JSON.parse(fetch.mock.calls[0][1]!.body as string);
+  expect(again.client_uuid).toBe(first.client_uuid);
+  expect(await countPending()).toBe(0);
+});
+
+it("shows a refusal at once, but keeps the entry when the server is only busy", async () => {
+  const answer = (status: number) =>
+    vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response(JSON.stringify({ detail: "Refusé" }), { status }));
+  answer(422);
+  await expect(sendOrQueue(comment)).rejects.toThrow("Refusé");
+  expect(await countPending()).toBe(0);
+  answer(429);
+  expect(await sendOrQueue(comment)).toEqual({ sent: false });
+  await syncOutbox();
+  expect((await listOutbox())[0].error).toBeUndefined();
+});
+
+it("sends an attendance list once its execution has reached the server", async () => {
+  const execution = body();
+  const attendance = {
+    orgId: "o",
+    projectId: "p",
+    label: "Formation",
+    payload: {
+      kind: "attendance" as const,
+      executionClientUuid: execution.client_uuid,
+      items: [{ code: "KW-1", category: "women" as const, with_disability: false }],
+      updateCounts: true,
+    },
+  };
+  await queueAction(attendance);
+  await queueExecution("o", "p", execution, [photo()]);
+  const draft = await executionDraft(execution.client_uuid);
+  expect(draft).toMatchObject({ attendance: attendance.payload.items, body: execution });
+  expect(draft?.files).toHaveLength(1);
+
+  const fetch = vi
+    .spyOn(globalThis, "fetch")
+    .mockImplementation(async () => new Response(JSON.stringify({ id: "exe-1" }), { status: 201 }));
+  expect(await syncOutbox()).toMatchObject({ sent: 3 });
+  expect(fetch.mock.calls.map(([url]) => url).at(-1)).toBe(
+    "/api/v1/orgs/o/projects/p/executions/exe-1/attendance",
+  );
+
+  await queueAction(attendance);
+  await queueExecution("o", "p", execution, []);
+  await discard("executions", execution.client_uuid);
   expect(await countPending()).toBe(0);
 });

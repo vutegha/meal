@@ -6,9 +6,11 @@ import { Button, ErrorText } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
 import { type CommentTarget, type ProjectPerson, tasksApi } from "@/lib/api";
 import { canWriteTasks, mentionedIds } from "@/lib/mentions";
+import { sendOrQueue, sentComment, usePendingActions } from "@/lib/outbox";
 import { commentsQuery, peopleQuery, projectKey } from "@/lib/queries";
 
 import { MentionInput } from "./MentionInput";
+import { WaitingNote } from "./WaitingNote";
 
 /** Le texte avec les « @Prénom Nom » des personnes de l'équipe mis en valeur. */
 export function WithMentions({ text, people }: { text: string; people: ProjectPerson[] }) {
@@ -59,19 +61,31 @@ export function CommentThread({
     void queryClient.invalidateQueries({ queryKey: [...projectKey(orgId, projectId), "tasks"] });
   };
   const post = useMutation({
-    mutationFn: () =>
-      tasksApi.comment(
-        orgId,
-        projectId,
-        target,
-        text.trim(),
-        mentionedIds(text, people.data ?? []),
+    networkMode: "always",
+    // Sans réseau, le commentaire attend sur l'appareil et part à son retour.
+    mutationFn: async () =>
+      sentComment(
+        await sendOrQueue({
+          orgId,
+          projectId,
+          label: text.trim().slice(0, 80),
+          payload: {
+            kind: "comment",
+            target,
+            text: text.trim(),
+            mentionIds: mentionedIds(text, people.data ?? []),
+          },
+        }),
       ),
     onSuccess: () => {
       setText("");
       refresh();
     },
   });
+  const waiting = usePendingActions(projectId).filter(
+    ({ payload }) =>
+      payload.kind === "comment" && JSON.stringify(payload.target) === JSON.stringify(target),
+  );
   const remove = useMutation({
     mutationFn: (id: string) => tasksApi.removeComment(orgId, projectId, id),
     onSuccess: refresh,
@@ -94,7 +108,7 @@ export function CommentThread({
       </h3>
       {comments.isPending ? (
         <p className="text-sm text-slate-500">{t("common.loading")}</p>
-      ) : comments.data && comments.data.length === 0 ? (
+      ) : comments.data && comments.data.length === 0 && waiting.length === 0 ? (
         <p className="text-sm text-slate-500">{t("comments.empty")}</p>
       ) : (
         <ul className="space-y-2">
@@ -123,6 +137,14 @@ export function CommentThread({
               </p>
             </li>
           ))}
+          {waiting.map((action) => (
+            <li key={action.client_uuid} className="rounded-md bg-slate-50 px-3 py-2">
+              <p className="text-sm whitespace-pre-line text-slate-900">
+                {action.payload.kind === "comment" && action.payload.text}
+              </p>
+              <WaitingNote action={action} />
+            </li>
+          ))}
         </ul>
       )}
       {canWrite && (
@@ -144,7 +166,7 @@ export function CommentThread({
             </Button>
             <p className="text-xs text-slate-500">{t("comments.help")}</p>
           </div>
-          {post.isSuccess && (
+          {post.data && (
             <p role="status" className="text-xs text-emerald-700">
               {post.data.notified > 0
                 ? t("comments.notified", { count: post.data.notified })

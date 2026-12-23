@@ -347,5 +347,7 @@ class IndicatorValue(IdMixin, TimestampMixin, Base):
     execution_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("activity_executions.id", ondelete="SET NULL"), index=True
     )
+    # Saisie de l'application mobile (ligne du total) : un renvoi ne crée pas de doublon.
+    client_uuid: Mapped[UUID | None] = mapped_column(unique=True)
 
     indicator: Mapped[Indicator] = relationship(back_populates="values")

@@ -24,6 +24,7 @@ import {
 } from "@/lib/api";
 import { flattenTree, formatNumber, formatRate } from "@/lib/format";
 import { tabAccess } from "@/lib/access";
+import { sendOrQueue, usePendingActions } from "@/lib/outbox";
 import { permissions } from "@/lib/permissions";
 import {
   executionsQuery,
@@ -59,6 +60,7 @@ import { CommentThread } from "./CommentThread";
 import { TorBadge } from "./TorTab";
 import { JobProgress } from "./JobProgress";
 import { useJob } from "./useJob";
+import { WaitingNote } from "./WaitingNote";
 
 /** Largeur d'un mois dans le diagramme, en pixels. */
 const COL = 44;
@@ -680,7 +682,7 @@ export function ScheduleTab({ orgId, project }: { orgId: string; project: Projec
 const STATUSES: TaskStatus[] = ["todo", "in_progress", "done"];
 
 /** Responsable et avancement d'une activité. Le responsable tient lui-même l'avancement. */
-function TaskSection({
+export function TaskSection({
   orgId,
   projectId,
   activity,
@@ -699,25 +701,38 @@ function TaskSection({
   const queryClient = useQueryClient();
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: logframeQuery(orgId, projectId).queryKey });
+  // Avancement choisi sans réseau : un seul en attente par activité, le dernier compte.
+  const waiting = usePendingActions(projectId).find(
+    ({ payload }) => payload.kind === "progress" && payload.activityId === activity.id,
+  );
+  const sendProgress = (status: TaskStatus, hours: number | null = null) =>
+    sendOrQueue({
+      client_uuid: waiting?.client_uuid,
+      orgId,
+      projectId,
+      label: `${activity.code} ${activity.title}`.trim(),
+      payload: { kind: "progress", activityId: activity.id, status, hours },
+    });
   const assign = useMutation({
     mutationFn: (responsible: string | null) =>
       projectsApi.updateNode(orgId, projectId, activity.id, { responsible_id: responsible }),
     onSuccess: refresh,
   });
   const progress = useMutation({
-    mutationFn: (status: TaskStatus) =>
-      projectsApi.updateProgress(orgId, projectId, activity.id, status),
+    networkMode: "always",
+    mutationFn: (status: TaskStatus) => sendProgress(status),
     onSuccess: refresh,
   });
   const hours = useMutation({
-    mutationFn: (value: number | null) =>
-      projectsApi.updateProgress(orgId, projectId, activity.id, "done", value),
+    networkMode: "always",
+    mutationFn: (value: number | null) => sendProgress("done", value),
     onSuccess: refresh,
   });
   const members = (team?.members ?? []).filter((m) => !team?.defined || m.in_team);
   const responsible = team?.members.find((m) => m.user_id === activity.responsible_id);
   const canTrack = canPlan || activity.responsible_id === meId;
-  const status = activity.status ?? "todo";
+  const status =
+    waiting?.payload.kind === "progress" ? waiting.payload.status : (activity.status ?? "todo");
   return (
     <section className="space-y-3 rounded-lg border border-slate-200 p-3">
       <h3 className="text-sm font-semibold">{t("schedule.task")}</h3>
@@ -786,6 +801,7 @@ function TaskSection({
           onSave={(value) => hours.mutate(value)}
         />
       )}
+      <WaitingNote action={waiting} />
       <p className="text-xs text-slate-500">{t("schedule.taskHelp")}</p>
       <ErrorText error={assign.error ?? progress.error ?? hours.error} />
     </section>

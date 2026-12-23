@@ -6,9 +6,16 @@ import { useTranslation } from "react-i18next";
 import { ActivityPicker } from "@/components/ActivityPicker";
 import { Icon } from "@/components/icons";
 import { Button, Card, ErrorText } from "@/components/ui";
-import { CommentsButton, CompleteTask, TaskPanel } from "@/features/projects/TasksTab";
+import {
+  CommentsButton,
+  completionOf,
+  CompleteTask,
+  TaskPanel,
+} from "@/features/projects/TasksTab";
+import { WaitingNote } from "@/features/projects/WaitingNote";
 import { type MyTask, myDayApi } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { type PendingAction, usePendingActions } from "@/lib/outbox";
 import { myActivitiesQuery, myDayQuery, myTasksQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
@@ -160,6 +167,7 @@ export function MyTasksCard({ orgId, projectId }: { orgId: string; projectId?: s
   const queryClient = useQueryClient();
   const [closing, setClosing] = useState<string | null>(null);
   const [opened, setOpened] = useState<string | null>(null);
+  const waiting = usePendingActions();
   const list = (tasks.data ?? []).filter((x) => !projectId || x.project_id === projectId);
   const openTask = opened ? list.find((x) => x.id === opened) : undefined;
   if (tasks.isPending || (list.length === 0 && !tasks.error)) return null;
@@ -173,6 +181,7 @@ export function MyTasksCard({ orgId, projectId }: { orgId: string; projectId?: s
             orgId={orgId}
             task={task}
             closing={closing === task.id}
+            waiting={completionOf(waiting, task.id)}
             onClose={(open) => setClosing(open ? task.id : null)}
             onOpen={() => setOpened(task.id)}
             onCompleted={() =>
@@ -205,6 +214,7 @@ function MyTaskRow({
   orgId,
   task,
   closing,
+  waiting,
   onClose,
   onOpen,
   onCompleted,
@@ -212,6 +222,7 @@ function MyTaskRow({
   orgId: string;
   task: MyTask;
   closing: boolean;
+  waiting?: PendingAction;
   onClose: (open: boolean) => void;
   onOpen: () => void;
   onCompleted: () => void;
@@ -225,8 +236,8 @@ function MyTaskRow({
           <input
             type="checkbox"
             className="mt-1 h-4 w-4 shrink-0 accent-brand-700"
-            checked={closing}
-            disabled={!task.can_edit}
+            checked={closing || !!waiting}
+            disabled={!task.can_edit || !!waiting}
             onChange={(e) => onClose(e.target.checked)}
             aria-label={t("tasks.markDone")}
           />
@@ -269,7 +280,8 @@ function MyTaskRow({
           </Link>
         </div>
       </div>
-      {closing && (
+      <WaitingNote action={waiting} />
+      {closing && !waiting && (
         <CompleteTask
           task={task}
           orgId={orgId}

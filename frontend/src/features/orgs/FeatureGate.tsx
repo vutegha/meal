@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { Card } from "@/components/ui";
 import { buttonVariants } from "@/components/ui/button";
+import { AGENT_APP } from "@/lib/agentApp";
 import { type Feature, hasFeature, lowestPlanWith } from "@/lib/billing";
 import { catalogQuery } from "@/lib/queries";
 
@@ -24,8 +25,15 @@ export function FeatureGate({
 }) {
   const { t } = useTranslation();
   const { orgId, org } = useCurrentOrg();
-  const { data: catalog } = useQuery(catalogQuery);
+  const { data: catalog } = useQuery({ ...catalogQuery, enabled: !AGENT_APP });
   if (hasFeature(org, feature)) return <>{children}</>;
+  // Ni prix ni invitation à changer de formule dans l'application mobile (règles d'Apple).
+  if (AGENT_APP)
+    return (
+      <Card>
+        <p className="text-sm text-slate-600">{t("agent.notOpen")}</p>
+      </Card>
+    );
   const lowest = lowestPlanWith(catalog, feature);
   const plan = lowest ? t(`billing.plans.${lowest.id}`) : "";
   const name = t(`billing.features.${feature}`);

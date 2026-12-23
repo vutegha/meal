@@ -1,0 +1,25 @@
+/* Application mobile : bords de l'écran (encoche, barre de gestes). Capacitor renseigne les
+   variables --safe-area-inset-* sur Android, où env() reste parfois à zéro. */
+:root {
+  --agent-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --agent-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+.agent-top {
+  padding-top: var(--agent-top);
+}
+.agent-bottom {
+  padding-bottom: var(--agent-bottom);
+}
+.agent-main {
+  padding-bottom: calc(5.5rem + var(--agent-bottom));
+}
+body {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+/* iPhone agrandit la page quand un champ de moins de 16 px reçoit le curseur. */
+input,
+select,
+textarea {
+  font-size: 16px !important;
+}
