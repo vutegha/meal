@@ -3229,3 +3229,60 @@ export const sharedApi = {
   reportPath: (token: string, reportId: string) =>
     `/public/share/${encodeURIComponent(token)}/reports/${reportId}.pdf`,
 };
+
+// --- Enregistrements audio des activités (transcrits sur le serveur, analysés par Trasséo) ------
+
+export type ActivityRecording = components["schemas"]["RecordingOut"];
+export type RecordingAnalysis = components["schemas"]["RecordingAnalysis"];
+export type RecordingUpdate = components["schemas"]["RecordingUpdate"];
+
+export interface RecordingInput {
+  file: Blob;
+  filename: string;
+  title: string;
+  recorded_on: string;
+  language: string;
+  consent_given: boolean;
+  analyze_after: boolean;
+  /** Durée mesurée pendant l'enregistrement dans la fiche (le fichier ne la porte pas toujours). */
+  duration_seconds?: number;
+}
+
+export const recordingsApi = {
+  list: (orgId: string, projectId: string, activityId: string) =>
+    request<ActivityRecording[]>(
+      `${project(orgId, projectId)}/activities/${activityId}/recordings`,
+    ),
+  add: (orgId: string, projectId: string, activityId: string, input: RecordingInput) => {
+    const body = new FormData();
+    body.append("file", input.file, input.filename);
+    body.append("title", input.title);
+    body.append("recorded_on", input.recorded_on);
+    body.append("language", input.language);
+    body.append("consent_given", String(input.consent_given));
+    body.append("analyze_after", String(input.analyze_after));
+    if (input.duration_seconds !== undefined)
+      body.append("duration_seconds", String(Math.round(input.duration_seconds)));
+    return request<ActivityRecording>(
+      `${project(orgId, projectId)}/activities/${activityId}/recordings`,
+      { method: "POST", body },
+    );
+  },
+  filePath: (orgId: string, projectId: string, recordingId: string) =>
+    `${project(orgId, projectId)}/recordings/${recordingId}/file`,
+  update: (orgId: string, projectId: string, recordingId: string, body: RecordingUpdate) =>
+    request<ActivityRecording>(
+      `${project(orgId, projectId)}/recordings/${recordingId}`,
+      json("PATCH", body),
+    ),
+  transcribe: (orgId: string, projectId: string, recordingId: string) =>
+    request<Job>(`${project(orgId, projectId)}/recordings/${recordingId}/transcribe`, {
+      method: "POST",
+    }),
+  analyze: (orgId: string, projectId: string, recordingId: string) =>
+    request<Job>(`${project(orgId, projectId)}/recordings/${recordingId}/analyze`, {
+      method: "POST",
+    }),
+  remove: (orgId: string, projectId: string, recordingId: string) =>
+    request<void>(`${project(orgId, projectId)}/recordings/${recordingId}`, { method: "DELETE" }),
+};

@@ -22,6 +22,7 @@ from app.llm.client import LLMError
 from app.llm.prompts import periodic_report as prompt
 from app.models import (
     ActivityExecution,
+    ActivityRecording,
     Aggregation,
     BudgetLine,
     CollectionForm,
@@ -50,6 +51,7 @@ from app.schemas.project import NodeTree, PeriodTarget
 from app.services import audit, meal_plan, templates
 from app.services import feedback as fb
 from app.services import projects as svc
+from app.services import recordings as recordings_svc
 from app.services.ai import call_structured
 from app.services.report import COMPUTED as REPORT_COMPUTED
 from app.services.report import MAX_FIGURES, STATUS_LABELS, _to_jpeg, check_refs
@@ -432,6 +434,20 @@ def tasks_markdown(done: list[tuple[ProjectTask, str, list[TaskFile]]], language
     return "\n".join(lines)
 
 
+def recordings_markdown(items: list[tuple[ActivityRecording, LogframeNode]], language: str) -> str:
+    """Enregistrements analysés de la période : ce qui s'y est dit d'utile, par activité."""
+    if not items:
+        return ""
+    lines = [tr("**Enregistrements audio analysés :**", language)]
+    for recording, activity in items:
+        summary = " ".join(str((recording.analysis or {}).get("summary", "")).split())
+        name = f"{activity.code} {activity.title}".strip()
+        lines.append(
+            f"- {day(recording.recorded_on)} · {name} · « {recording.title} » : {summary or '–'}"
+        )
+    return "\n".join(lines)
+
+
 async def computed_sections(
     session: AsyncSession,
     project: Project,
@@ -446,6 +462,8 @@ async def computed_sections(
     activities = activities_markdown(executions, nodes, reports, project.language)
     if done:
         activities += "\n\n" + tasks_markdown(done, project.language)
+    if heard := await recordings_svc.analyses_in(session, project, start, end):
+        activities += "\n\n" + recordings_markdown(heard, project.language)
     computed = {
         "activites": activities,
         "budget": await budget_markdown(session, project, start, end),
@@ -904,6 +922,14 @@ async def build_sources(
                 + (f" [pièces : {', '.join(f.filename for f in files)}]" if files else "")
                 for task, person, files in done
             ),
+        )
+
+    # Analyses des enregistrements audio (réunions, ateliers, entretiens), relues par l'équipe.
+    for recording, activity in await recordings_svc.analyses_in(session, project, start, end):
+        add(
+            tr("Enregistrement audio : {title}", lang, title=recording.title),
+            "enregistrement",
+            recordings_svc.report_text(recording, activity),
         )
 
     entries = list(

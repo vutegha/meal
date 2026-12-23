@@ -20,7 +20,15 @@ from app.core.config import get_settings
 from app.core.db import bind_org, system_session
 from app.llm.client import LLMError
 from app.models import Job, JobStatus, Project
-from app.services import drafting, meal_plan, notifications, ocr, translation, trends
+from app.services import (
+    drafting,
+    meal_plan,
+    notifications,
+    ocr,
+    recordings,
+    translation,
+    trends,
+)
 from app.services.extraction import run_logframe_extraction
 from app.services.periodic import run_periodic_generation
 from app.services.report import run_report_generation
@@ -42,15 +50,26 @@ HANDLERS: dict[str, Handler] = {
     "feedback_trends": trends.run_feedback_trends,
     "document_translation": translation.run_translation,
     "meal_plan_generation": meal_plan.run_completion,
+    "recording_transcription": recordings.run_transcription,
+    "recording_analysis": recordings.run_analysis,
 }
 # Ce qu'il faut remettre d'aplomb quand une tâche est abandonnée sans avoir pu finir.
-ON_ABANDON: dict[str, Abandon] = {"document_ocr": ocr.abandon}
+ON_ABANDON: dict[str, Abandon] = {
+    "document_ocr": ocr.abandon,
+    "recording_transcription": recordings.abandon,
+    "recording_analysis": recordings.abandon,
+}
 
 # Durée maximale d'une tâche (les extractions sur de longs documents durent plusieurs minutes).
 JOB_TIMEOUT = timedelta(minutes=30)
+# Types plus longs : une transcription audio dure à peu près la durée de l'enregistrement.
+KIND_TIMEOUTS: dict[str, timedelta] = {"recording_transcription": timedelta(hours=2)}
+# Délai donné au worker ARQ : celui du type le plus long (chaque type a ensuite le sien).
+MAX_JOB_TIMEOUT = max([JOB_TIMEOUT, *KIND_TIMEOUTS.values()])
 # Au-delà, une tâche « en cours » a été perdue (worker arrêté net) ; une tâche « en attente »
 # ne sera plus attendue par personne.
-RUNNING_TOO_LONG = JOB_TIMEOUT + timedelta(minutes=5)
+LOST_AFTER = timedelta(minutes=5)
+RUNNING_TOO_LONG = JOB_TIMEOUT + LOST_AFTER
 QUEUED_TOO_LONG = timedelta(hours=2)
 
 INTERRUPTED = "Tâche interrompue (délai dépassé ou arrêt du serveur). Relancez-la."
@@ -70,6 +89,8 @@ DEFAULT_SECONDS: dict[str, int] = {
     "feedback_trends": 30,
     "document_translation": 90,
     "meal_plan_generation": 60,
+    "recording_transcription": 300,
+    "recording_analysis": 45,
 }
 # Nombre de tâches terminées prises en compte pour l'estimation.
 HISTORY = 20
@@ -100,6 +121,10 @@ async def expected_seconds(session: AsyncSession, organization_id: Any, kind: st
     return max(1, round(durations[len(durations) // 2]))
 
 
+def timeout_of(kind: str) -> timedelta:
+    return KIND_TIMEOUTS.get(kind, JOB_TIMEOUT)
+
+
 class QueueUnavailable(Exception):
     """La tâche n'a pas pu être confiée au worker (Redis injoignable) ; elle est en échec."""
 
@@ -119,8 +144,14 @@ async def run_job(job_id: UUID) -> None:
         await bind_org(session, claimed)
         job = await session.get_one(Job, job_id)
         try:
-            job.result = await HANDLERS[job.kind](session, job)
+            job.result = await asyncio.wait_for(
+                HANDLERS[job.kind](session, job), timeout_of(job.kind).total_seconds()
+            )
             job.status = JobStatus.SUCCEEDED
+        except TimeoutError:
+            await session.rollback()
+            await abandon(job_id, INTERRUPTED)
+            return
         except asyncio.CancelledError:
             # Délai d'ARQ dépassé ou arrêt du worker : la tâche ne reste pas « en cours ».
             await asyncio.shield(abandon(job_id, INTERRUPTED))
@@ -149,6 +180,8 @@ JOB_TABS = {
     "periodic_generation": "reports",
     "feedback_trends": "feedback",
     "meal_plan_generation": "mealPlan",
+    "recording_transcription": "schedule",
+    "recording_analysis": "schedule",
 }
 # Onglet selon le document traduit.
 TRANSLATION_TABS = {"tor": "tor", "report": "execution", "periodic": "reports"}
@@ -204,7 +237,7 @@ async def fail_stale() -> int:
     async with system_session() as session:
         lost = (
             await session.execute(
-                select(Job.id, Job.status).where(
+                select(Job.id, Job.status, Job.kind, Job.started_at).where(
                     or_(
                         and_(
                             Job.status == JobStatus.RUNNING,
@@ -219,7 +252,13 @@ async def fail_stale() -> int:
             )
         ).all()
     count = 0
-    for job_id, job_status in lost:
+    for job_id, job_status, kind, started_at in lost:
+        if (
+            job_status == JobStatus.RUNNING
+            and started_at is not None
+            and started_at >= now - timeout_of(kind) - LOST_AFTER
+        ):
+            continue  # type plus long : pas encore perdue
         message = INTERRUPTED if job_status == JobStatus.RUNNING else NOT_STARTED
         count += await abandon(job_id, message)
     return count

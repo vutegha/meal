@@ -95,6 +95,29 @@
         "title": "AccountType",
         "type": "string"
       },
+      "ActionItem": {
+        "properties": {
+          "due": {
+            "default": "",
+            "title": "Due",
+            "type": "string"
+          },
+          "owner_role": {
+            "default": "",
+            "title": "Owner Role",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "ActionItem",
+        "type": "object"
+      },
       "ActivityBudget": {
         "properties": {
           "activity_id": {
@@ -2580,6 +2603,66 @@
           "name"
         ],
         "title": "Body_add_logo_api_v1_orgs__org_id__projects__project_id__logos_post",
+        "type": "object"
+      },
+      "Body_add_recording_api_v1_orgs__org_id__projects__project_id__activities__node_id__recordings_post": {
+        "properties": {
+          "analyze_after": {
+            "default": true,
+            "title": "Analyze After",
+            "type": "boolean"
+          },
+          "consent_given": {
+            "title": "Consent Given",
+            "type": "boolean"
+          },
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Seconds"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          },
+          "language": {
+            "default": "",
+            "maxLength": 8,
+            "title": "Language",
+            "type": "string"
+          },
+          "recorded_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded On"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "consent_given"
+        ],
+        "title": "Body_add_recording_api_v1_orgs__org_id__projects__project_id__activities__node_id__recordings_post",
         "type": "object"
       },
       "Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post": {
@@ -8203,6 +8286,29 @@
         "title": "FieldTranslation",
         "type": "object"
       },
+      "Figure": {
+        "properties": {
+          "indicator_ref": {
+            "default": "",
+            "title": "Indicator Ref",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "Figure",
+        "type": "object"
+      },
       "FilterField": {
         "properties": {
           "form_id": {
@@ -9502,6 +9608,24 @@
           "name"
         ],
         "title": "IndicatorIn",
+        "type": "object"
+      },
+      "IndicatorObservation": {
+        "properties": {
+          "indicator_ref": {
+            "title": "Indicator Ref",
+            "type": "string"
+          },
+          "observation": {
+            "title": "Observation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "indicator_ref",
+          "observation"
+        ],
+        "title": "IndicatorObservation",
         "type": "object"
       },
       "IndicatorOut": {
@@ -18674,6 +18798,314 @@
         "title": "PublisherOut",
         "type": "object"
       },
+      "Quote": {
+        "properties": {
+          "start": {
+            "default": 0,
+            "title": "Start",
+            "type": "number"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "Quote",
+        "type": "object"
+      },
+      "RecordingAnalysis": {
+        "description": "Analyse proposée par Trasséo (sortie du modèle, puis enregistrée telle quelle).",
+        "properties": {
+          "action_items": {
+            "items": {
+              "$ref": "#/components/schemas/ActionItem"
+            },
+            "title": "Action Items",
+            "type": "array"
+          },
+          "community_feedback": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Community Feedback",
+            "type": "array"
+          },
+          "decisions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Decisions",
+            "type": "array"
+          },
+          "figures": {
+            "items": {
+              "$ref": "#/components/schemas/Figure"
+            },
+            "title": "Figures",
+            "type": "array"
+          },
+          "indicator_observations": {
+            "items": {
+              "$ref": "#/components/schemas/IndicatorObservation"
+            },
+            "title": "Indicator Observations",
+            "type": "array"
+          },
+          "issues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "key_points": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Key Points",
+            "type": "array"
+          },
+          "quotes": {
+            "items": {
+              "$ref": "#/components/schemas/Quote"
+            },
+            "title": "Quotes",
+            "type": "array"
+          },
+          "report_paragraph": {
+            "default": "",
+            "title": "Report Paragraph",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary"
+        ],
+        "title": "RecordingAnalysis",
+        "type": "object"
+      },
+      "RecordingOut": {
+        "properties": {
+          "activity_id": {
+            "format": "uuid",
+            "title": "Activity Id",
+            "type": "string"
+          },
+          "analysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordingAnalysis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "analysis_error": {
+            "title": "Analysis Error",
+            "type": "string"
+          },
+          "analysis_status": {
+            "title": "Analysis Status",
+            "type": "string"
+          },
+          "analyze_after": {
+            "title": "Analyze After",
+            "type": "boolean"
+          },
+          "analyzed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analyzed At"
+          },
+          "can_edit": {
+            "title": "Can Edit",
+            "type": "boolean"
+          },
+          "content_type": {
+            "title": "Content Type",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "detected_language": {
+            "title": "Detected Language",
+            "type": "string"
+          },
+          "duration_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Seconds"
+          },
+          "error": {
+            "title": "Error",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "indicator_refs": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Indicator Refs",
+            "type": "object"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "recorded_on": {
+            "format": "date",
+            "title": "Recorded On",
+            "type": "string"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/Segment"
+            },
+            "title": "Segments",
+            "type": "array"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "transcript": {
+            "title": "Transcript",
+            "type": "string"
+          },
+          "transcript_edited_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcript Edited At"
+          },
+          "uploaded_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uploaded By Name"
+          }
+        },
+        "required": [
+          "id",
+          "activity_id",
+          "title",
+          "recorded_on",
+          "filename",
+          "content_type",
+          "size_bytes",
+          "duration_seconds",
+          "language",
+          "detected_language",
+          "status",
+          "error",
+          "transcript",
+          "segments",
+          "transcript_edited_at",
+          "analyze_after",
+          "analysis_status",
+          "analysis",
+          "analysis_error",
+          "analyzed_at",
+          "uploaded_by_name",
+          "created_at",
+          "can_edit"
+        ],
+        "title": "RecordingOut",
+        "type": "object"
+      },
+      "RecordingUpdate": {
+        "properties": {
+          "recorded_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recorded On"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "transcript": {
+            "anyOf": [
+              {
+                "maxLength": 200000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transcript"
+          }
+        },
+        "title": "RecordingUpdate",
+        "type": "object"
+      },
       "RecoveryCodesOut": {
         "description": "Codes de secours, montrés une seule fois : seule leur empreinte est gardée.",
         "properties": {
@@ -19807,6 +20239,29 @@
           "created_at"
         ],
         "title": "SectionVersionOut",
+        "type": "object"
+      },
+      "Segment": {
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "number"
+          },
+          "start": {
+            "title": "Start",
+            "type": "number"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "text"
+        ],
+        "title": "Segment",
         "type": "object"
       },
       "ServiceRequestCreated": {
@@ -34234,6 +34689,155 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/activities/{node_id}/recordings": {
+      "get": {
+        "operationId": "list_recordings_api_v1_orgs__org_id__projects__project_id__activities__node_id__recordings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Node Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecordingOut"
+                  },
+                  "title": "Response List Recordings Api V1 Orgs  Org Id  Projects  Project Id  Activities  Node Id  Recordings Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Recordings",
+        "tags": [
+          "enregistrements"
+        ]
+      },
+      "post": {
+        "description": "Dépose un enregistrement (fait dans la fiche ou téléversé) puis lance sa transcription,\nsuivie, si demandé, de l'analyse par Trasséo.",
+        "operationId": "add_recording_api_v1_orgs__org_id__projects__project_id__activities__node_id__recordings_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "node_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Node Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_recording_api_v1_orgs__org_id__projects__project_id__activities__node_id__recordings_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Recording",
+        "tags": [
+          "enregistrements"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/projects/{project_id}/ai/logframe-extraction": {
       "post": {
         "operationId": "start_logframe_extraction_api_v1_orgs__org_id__projects__project_id__ai_logframe_extraction_post",
@@ -43074,6 +43678,348 @@
         "summary": "Reject Proposal",
         "tags": [
           "documents et IA"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/recordings/{recording_id}": {
+      "delete": {
+        "operationId": "delete_recording_api_v1_orgs__org_id__projects__project_id__recordings__recording_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "recording_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recording Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Recording",
+        "tags": [
+          "enregistrements"
+        ]
+      },
+      "patch": {
+        "description": "Titre, date ou transcription corrigée à la main.",
+        "operationId": "update_recording_api_v1_orgs__org_id__projects__project_id__recordings__recording_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "recording_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recording Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordingUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update Recording",
+        "tags": [
+          "enregistrements"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/recordings/{recording_id}/analyze": {
+      "post": {
+        "description": "« Analyser avec Trasséo » : résumé, décisions, actions, chiffres et retours (1 crédit).",
+        "operationId": "analyze_recording_api_v1_orgs__org_id__projects__project_id__recordings__recording_id__analyze_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "recording_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recording Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Analyze Recording",
+        "tags": [
+          "enregistrements"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/recordings/{recording_id}/file": {
+      "get": {
+        "operationId": "recording_file_api_v1_orgs__org_id__projects__project_id__recordings__recording_id__file_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "recording_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recording Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Recording File",
+        "tags": [
+          "enregistrements"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/recordings/{recording_id}/transcribe": {
+      "post": {
+        "description": "Relance la transcription (après un échec, ou dans une autre langue).",
+        "operationId": "transcribe_recording_api_v1_orgs__org_id__projects__project_id__recordings__recording_id__transcribe_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "recording_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recording Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Transcribe Recording",
+        "tags": [
+          "enregistrements"
         ]
       }
     },

@@ -18,6 +18,7 @@ from app.schemas.drafting import SectionProposal
 from app.schemas.form import DraftField, FormDraft
 from app.schemas.meal_plan import MealPlanDraft
 from app.schemas.question import AnswerDraft
+from app.schemas.recording import RecordingAnalysis
 from app.schemas.report import ReportDraft
 from app.schemas.tor import SectionElaboration, TorDraft
 from app.services.ocr import OcrPage
@@ -391,7 +392,27 @@ MEAL_PLAN_DRAFT = MealPlanDraft.model_validate(
 )
 
 
+RECORDING_ANALYSIS = RecordingAnalysis.model_validate(
+    {
+        "summary": "Réunion de lancement des AVEC avec 32 participantes.",
+        "key_points": ["Les AVEC se réuniront chaque semaine"],
+        "decisions": ["Cotisation fixée à 500 FC par semaine"],
+        "action_items": [
+            {"title": "Acheter les kits AVEC", "owner_role": "Animateur", "due": "fin du mois"}
+        ],
+        "figures": [{"label": "Participantes", "value": "32", "indicator_ref": "I1"}],
+        "indicator_observations": [
+            {"indicator_ref": "I1", "observation": "Deux nouvelles AVEC sont en formation."}
+        ],
+        "issues": ["Les kits ne sont pas encore arrivés"],
+        "community_feedback": ["Les participantes demandent des séances le samedi"],
+        "quotes": [{"text": "Nous voulons épargner ensemble", "start": 12.5}],
+        "report_paragraph": "La réunion de lancement a réuni 32 participantes autour des AVEC.",
+    }
+)
+
 FIXTURES: dict[type[BaseModel], BaseModel] = {
+    RecordingAnalysis: RECORDING_ANALYSIS,
     AnswerDraft: PROJECT_ANSWER,
     FormDraft: FORM_DRAFT,
     MealPlanDraft: MEAL_PLAN_DRAFT,
