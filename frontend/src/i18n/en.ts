@@ -55,6 +55,14 @@ export const en: Messages = {
     text: "This address does not match any Trasséo page. The link may be old or mistyped.",
     home: "Back to home",
   },
+  activitySearch: {
+    label: "Search for an activity",
+    placeholder: "Search by title, code or no. (e.g. 1.1.2)",
+    none: "No activity matches.",
+    required: "Choose an activity from the list.",
+    count_one: "{{count}} activity out of {{total}}",
+    count_other: "{{count}} activities out of {{total}}",
+  },
   common: {
     newVersion: "A new version of Trasséo is online: reloading the page…",
     email: "Email address",

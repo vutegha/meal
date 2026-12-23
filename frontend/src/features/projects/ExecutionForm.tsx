@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ActivityPicker } from "@/components/ActivityPicker";
 import { Button, Field, Select } from "@/components/ui";
 import {
   CONSENT_METHODS,
@@ -353,20 +354,14 @@ export function ExecutionForm({
   return (
     <form onSubmit={submit} className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
-        <Select
+        <ActivityPicker
           label={t("execution.activity")}
+          activities={activities}
           required
           value={activityId}
           disabled={!!activity}
-          onChange={(e) => setActivityId(e.target.value)}
-        >
-          {!activity && <option value="">–</option>}
-          {activities.map((activity) => (
-            <option key={activity.id} value={activity.id}>
-              {activity.code} {activity.title}
-            </option>
-          ))}
-        </Select>
+          onChange={setActivityId}
+        />
         <Field
           label={t("execution.title")}
           placeholder={t("execution.titlePlaceholder")}

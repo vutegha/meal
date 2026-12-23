@@ -3,6 +3,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ActivityPicker } from "@/components/ActivityPicker";
 import { Badge, Button, Card, ErrorText, Field, Select } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
 import {
@@ -473,18 +474,13 @@ function FormBuilder({
           value={draft.title}
           onChange={(e) => setDraft({ ...draft, title: e.target.value })}
         />
-        <Select
+        <ActivityPicker
           label={t("execution.activity")}
+          activities={activities}
+          emptyLabel="–"
           value={draft.activity_id ?? ""}
-          onChange={(e) => setDraft({ ...draft, activity_id: e.target.value || null })}
-        >
-          <option value="">–</option>
-          {activities.map((activity) => (
-            <option key={activity.id} value={activity.id}>
-              {activity.code} {activity.title}
-            </option>
-          ))}
-        </Select>
+          onChange={(id) => setDraft({ ...draft, activity_id: id || null })}
+        />
       </div>
       <label className="block text-sm font-medium text-slate-700">
         {t("forms.description")}
@@ -1587,18 +1583,13 @@ function FormAssistant({
           onChange={(e) => setRequest(e.target.value)}
         />
       </label>
-      <Select
+      <ActivityPicker
         label={t("forms.ai.activity")}
+        activities={activities}
+        emptyLabel="–"
         value={activityId}
-        onChange={(e) => setActivityId(e.target.value)}
-      >
-        <option value="">–</option>
-        {activities.map((activity) => (
-          <option key={activity.id} value={activity.id}>
-            {activity.code} {activity.title}
-          </option>
-        ))}
-      </Select>
+        onChange={setActivityId}
+      />
       <p className="text-xs text-slate-500">{t("forms.ai.hint")}</p>
       {generate.isPending && (
         <p role="status" className="text-sm text-slate-600">

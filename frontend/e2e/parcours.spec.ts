@@ -109,7 +109,9 @@ test("du document de projet au rapport narratif validé", async ({ page }) => {
   // Exécution sur le terrain
   await page.getByRole("button", { name: "Exécution", exact: true }).click();
   await page.getByRole("button", { name: "+ Nouvelle exécution" }).click();
-  await page.getByLabel("Activité").selectOption({ index: 1 });
+  // Choix de l'activité par recherche : son numéro suffit.
+  await page.getByRole("combobox", { name: "Activité" }).fill("1.1.1");
+  await page.getByRole("option").first().click();
   await page.getByLabel("Intitulé (facultatif)").fill("Formation AVEC de Kiwanja");
   await page.getByLabel("Début").fill("2026-03-14");
   await page.getByLabel("Fin").fill("2026-03-16");

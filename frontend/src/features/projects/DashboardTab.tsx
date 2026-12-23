@@ -3,6 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ActivitySearch } from "@/components/ActivityPicker";
+import { searchActivities } from "@/lib/activitySearch";
 import { Card } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
 import { permissions } from "@/lib/permissions";
@@ -66,6 +68,7 @@ export function DashboardTab({ orgId, project }: { orgId: string; project: Proje
   const executions = useQuery(executionsSummaryQuery(orgId, project.id));
   const tors = useQuery(torsQuery(orgId, project.id));
   const feedback = useQuery(feedbackStatsQuery(orgId, project.id));
+  const [query, setQuery] = useState("");
 
   if ([logframe, budget, indicators, executions, tors].some((q) => q.isPending))
     return <p className="text-sm text-slate-500">{t("common.loading")}</p>;
@@ -75,6 +78,7 @@ export function DashboardTab({ orgId, project }: { orgId: string; project: Proje
   );
   // Bilan par activité calculé par le serveur : aucune exécution n'est chargée une à une.
   const runs = executions.data ?? [];
+  const shown = searchActivities(activities, query);
   const runsByActivity = new Map(runs.map((r) => [r.activity_id, r]));
   const done = new Set(runs.filter((r) => r.completed > 0).map((r) => r.activity_id));
   const people = runs.reduce(
@@ -223,6 +227,15 @@ export function DashboardTab({ orgId, project }: { orgId: string; project: Proje
       </Card>
 
       <Card title={t("dashboard.byActivity")}>
+        {activities.length > 0 && (
+          <ActivitySearch
+            className="mb-2"
+            value={query}
+            onChange={setQuery}
+            count={shown.length}
+            total={activities.length}
+          />
+        )}
         {activities.length ? (
           <div className="-mx-5 overflow-x-auto px-5">
             <table className="w-full text-sm sm:min-w-[36rem]">
@@ -238,7 +251,7 @@ export function DashboardTab({ orgId, project }: { orgId: string; project: Proje
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {activities.map((activity) => {
+                {shown.map((activity) => {
                   const tor = torByActivity.get(activity.id);
                   const count = runsByActivity.get(activity.id)?.count ?? 0;
                   const line = budgetByActivity.get(activity.id);

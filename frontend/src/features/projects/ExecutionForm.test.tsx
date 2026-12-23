@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { type LogframeNode, projectsApi } from "@/lib/api";
@@ -32,9 +32,26 @@ it("ouverte depuis la fiche d'une activité : seule cette activité est proposé
       <ExecutionForm orgId="o1" projectId="p1" activity="a2" onDone={() => undefined} />
     </QueryClientProvider>,
   );
-  const select = await screen.findByRole("combobox", { name: /activité/i });
-  await screen.findByRole("option", { name: "A1.1.2 Distribuer les kits" });
-  expect(select).toBeDisabled();
-  expect(screen.queryByRole("option", { name: "A1.1.1 Former 30 AVEC" })).toBeNull();
-  expect((select as HTMLSelectElement).value).toBe("a2");
+  const picker = await screen.findByRole("combobox", { name: /activité/i });
+  await waitFor(() => expect(picker).toHaveValue("A1.1.2 Distribuer les kits"));
+  expect(picker).toBeDisabled();
+});
+
+it("recherche une activité par son numéro et la choisit", async () => {
+  vi.spyOn(projectsApi, "logframe").mockResolvedValue([
+    node("a1", "A1.1.1", "Former 30 AVEC"),
+    node("a2", "A1.1.2", "Distribuer les kits"),
+  ]);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <ExecutionForm orgId="o1" projectId="p1" onDone={() => undefined} />
+    </QueryClientProvider>,
+  );
+  const picker = await screen.findByRole("combobox", { name: /activité/i });
+  fireEvent.focus(picker);
+  await screen.findByRole("option", { name: /Former 30 AVEC/ });
+  fireEvent.change(picker, { target: { value: "1.1.2" } });
+  expect(screen.queryByRole("option", { name: /Former 30 AVEC/ })).toBeNull();
+  fireEvent.keyDown(picker, { key: "Enter" });
+  expect(picker).toHaveValue("A1.1.2 Distribuer les kits");
 });

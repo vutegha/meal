@@ -2,6 +2,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ActivitySearch } from "@/components/ActivityPicker";
+import { searchTree } from "@/lib/activitySearch";
 import { Button, Card, ErrorText } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
 import { CHILD_LEVEL, type LogframeNode, type NodeLevel, projectsApi } from "@/lib/api";
@@ -213,6 +215,7 @@ export function LogframeTab({ orgId, projectId }: Props) {
   const indicators = useQuery(indicatorsQuery(orgId, projectId));
   const [addingGoal, setAddingGoal] = useState(false);
 
+  const [query, setQuery] = useState("");
   const indicatorCounts = new Map<string, number>();
   for (const indicator of indicators.data ?? []) {
     indicatorCounts.set(indicator.node_id, (indicatorCounts.get(indicator.node_id) ?? 0) + 1);
@@ -224,18 +227,24 @@ export function LogframeTab({ orgId, projectId }: Props) {
         {logframe.isPending ? (
           <p className="text-sm text-slate-500">{t("common.loading")}</p>
         ) : logframe.data?.length ? (
-          <ul>
-            {logframe.data.map((node) => (
-              <NodeItem
-                key={node.id}
-                node={node}
-                orgId={orgId}
-                projectId={projectId}
-                indicatorCounts={indicatorCounts}
-                canPlan={canPlan}
-              />
-            ))}
-          </ul>
+          <>
+            <ActivitySearch className="mb-3" value={query} onChange={setQuery} />
+            {query.trim() && !searchTree(logframe.data, query).length && (
+              <p className="text-sm text-slate-500">{t("activitySearch.none")}</p>
+            )}
+            <ul>
+              {searchTree(logframe.data, query).map((node) => (
+                <NodeItem
+                  key={node.id}
+                  node={node}
+                  orgId={orgId}
+                  projectId={projectId}
+                  indicatorCounts={indicatorCounts}
+                  canPlan={canPlan}
+                />
+              ))}
+            </ul>
+          </>
         ) : (
           <p className="text-sm text-slate-500">{t("logframe.empty")}</p>
         )}

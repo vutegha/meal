@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ActivityPicker } from "@/components/ActivityPicker";
 import { Button, Card, ErrorText, Field, Pager, Select } from "@/components/ui";
 import { FeatureGate } from "@/features/orgs/FeatureGate";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
@@ -194,18 +195,13 @@ function FeedbackForm({
           value={entry.location}
           onChange={(e) => set({ location: e.target.value })}
         />
-        <Select
+        <ActivityPicker
           label={t("feedback.activity")}
+          activities={activities}
+          emptyLabel="–"
           value={entry.activity_id ?? ""}
-          onChange={(e) => set({ activity_id: e.target.value || null })}
-        >
-          <option value="">–</option>
-          {activities.map((activity) => (
-            <option key={activity.id} value={activity.id}>
-              {activity.code} {activity.title}
-            </option>
-          ))}
-        </Select>
+          onChange={(id) => set({ activity_id: id || null })}
+        />
       </div>
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex items-center gap-2 pb-2 text-sm">

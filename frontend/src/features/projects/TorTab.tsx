@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ActivitySearch } from "@/components/ActivityPicker";
+import { searchActivities } from "@/lib/activitySearch";
 import { Markdown } from "@/components/Markdown";
 import { LazyRichEditor as RichEditor } from "@/components/LazyRichEditor";
 import { Button, Card, ErrorText } from "@/components/ui";
@@ -105,6 +107,7 @@ function TorList({ orgId, projectId }: { orgId: string; projectId: string }) {
   const logframe = useQuery(logframeQuery(orgId, projectId));
   const tors = useQuery(torsQuery(orgId, projectId));
   const [asking, setAsking] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const open = (torId: string) => navigate({ to: ".", search: { tab: "tor", tor: torId } });
 
   const job = useJob(orgId, async (result) => {
@@ -222,7 +225,18 @@ function TorList({ orgId, projectId }: { orgId: string; projectId: string }) {
       {busy && <JobProgress className="mb-2" label={t("tor.running")} job={job.job} />}
       <ErrorText error={generate.error ?? job.error ?? create.error} />
       {activities.length ? (
-        <ul className="@container divide-y divide-slate-100">{activities.map(row)}</ul>
+        <>
+          <ActivitySearch
+            className="mt-3"
+            value={query}
+            onChange={setQuery}
+            count={searchActivities(activities, query).length}
+            total={activities.length}
+          />
+          <ul className="@container divide-y divide-slate-100">
+            {searchActivities(activities, query).map(row)}
+          </ul>
+        </>
       ) : (
         <p className="text-sm text-slate-500">{t("tor.noActivity")}</p>
       )}
