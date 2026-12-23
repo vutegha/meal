@@ -4063,6 +4063,163 @@
         "title": "ChannelCount",
         "type": "object"
       },
+      "ChatMatch": {
+        "description": "Message de la discussion de groupe qui cite la personne, ou qu'elle a écrit.",
+        "properties": {
+          "author_name": {
+            "title": "Author Name",
+            "type": "string"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "author_name",
+          "created_at",
+          "body"
+        ],
+        "title": "ChatMatch",
+        "type": "object"
+      },
+      "ChatMessageIn": {
+        "properties": {
+          "body": {
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "mention_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Mention Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "ChatMessageIn",
+        "type": "object"
+      },
+      "ChatMessageOut": {
+        "properties": {
+          "author_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Id"
+          },
+          "author_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Name"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "can_delete": {
+            "title": "Can Delete",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "author_id",
+          "author_name",
+          "body",
+          "created_at",
+          "can_delete"
+        ],
+        "title": "ChatMessageOut",
+        "type": "object"
+      },
+      "ChatPage": {
+        "description": "Messages du plus ancien au plus récent.",
+        "properties": {
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChatMessageOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "last_read_at": {
+            "format": "date-time",
+            "title": "Last Read At",
+            "type": "string"
+          },
+          "retention_months": {
+            "title": "Retention Months",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "has_more",
+          "last_read_at",
+          "retention_months"
+        ],
+        "title": "ChatPage",
+        "type": "object"
+      },
+      "ChatReadIn": {
+        "properties": {
+          "message_id": {
+            "format": "uuid",
+            "title": "Message Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message_id"
+        ],
+        "title": "ChatReadIn",
+        "type": "object"
+      },
       "CheckoutIn": {
         "properties": {
           "cycle": {
@@ -5446,6 +5603,15 @@
       },
       "ErasureIn": {
         "properties": {
+          "chat_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Chat Ids",
+            "type": "array"
+          },
           "feedback_ids": {
             "items": {
               "format": "uuid",
@@ -5479,6 +5645,11 @@
       },
       "ErasureOut": {
         "properties": {
+          "chat": {
+            "default": 0,
+            "title": "Chat",
+            "type": "integer"
+          },
           "feedback": {
             "title": "Feedback",
             "type": "integer"
@@ -16631,6 +16802,13 @@
       },
       "PersonalDataResult": {
         "properties": {
+          "chat": {
+            "items": {
+              "$ref": "#/components/schemas/ChatMatch"
+            },
+            "title": "Chat",
+            "type": "array"
+          },
           "evidence": {
             "items": {
               "$ref": "#/components/schemas/EvidenceMatch"
@@ -16661,7 +16839,8 @@
           "query",
           "feedback",
           "submissions",
-          "evidence"
+          "evidence",
+          "chat"
         ],
         "title": "PersonalDataResult",
         "type": "object"
@@ -17254,6 +17433,13 @@
             "title": "Ai Enabled",
             "type": "boolean"
           },
+          "chat_retention_months": {
+            "default": 12,
+            "maximum": 240.0,
+            "minimum": 0.0,
+            "title": "Chat Retention Months",
+            "type": "integer"
+          },
           "feedback_retention_months": {
             "maximum": 240.0,
             "minimum": 0.0,
@@ -17313,6 +17499,19 @@
               }
             ],
             "title": "Ai Enabled"
+          },
+          "chat_retention_months": {
+            "anyOf": [
+              {
+                "maximum": 240.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Retention Months"
           },
           "feedback_retention_months": {
             "anyOf": [
@@ -29298,6 +29497,346 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/chat/messages": {
+      "get": {
+        "description": "Les derniers messages, ou ceux qui précèdent le message `before`.",
+        "operationId": "list_messages_api_v1_orgs__org_id__chat_messages_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Messages",
+        "tags": [
+          "discussion"
+        ]
+      },
+      "post": {
+        "description": "Publie un message ; les membres cités avec « @ » sont prévenus.",
+        "operationId": "post_message_api_v1_orgs__org_id__chat_messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatMessageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatMessageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post Message",
+        "tags": [
+          "discussion"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/chat/messages/{message_id}": {
+      "delete": {
+        "operationId": "delete_message_api_v1_orgs__org_id__chat_messages__message_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Message Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Message",
+        "tags": [
+          "discussion"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/chat/people": {
+      "get": {
+        "description": "Membres que l'on peut citer avec « @ ».",
+        "operationId": "list_people_api_v1_orgs__org_id__chat_people_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PersonOut"
+                  },
+                  "title": "Response List People Api V1 Orgs  Org Id  Chat People Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List People",
+        "tags": [
+          "discussion"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/chat/read": {
+      "post": {
+        "description": "La personne a lu jusqu'à ce message.",
+        "operationId": "mark_read_api_v1_orgs__org_id__chat_read_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatReadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mark Read",
+        "tags": [
+          "discussion"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/chat/unread": {
+      "get": {
+        "description": "Messages non lus, pour la pastille du menu (requête légère, interrogée régulièrement).",
+        "operationId": "unread_count_api_v1_orgs__org_id__chat_unread_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnreadCount"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unread Count",
+        "tags": [
+          "discussion"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/close": {
       "post": {
         "description": "Ferme l'espace : projets, preuves, retours, réponses, journal et fichiers sont effacés.",
@@ -32925,7 +33464,7 @@
     },
     "/api/v1/orgs/{org_id}/personal-data/erase": {
       "post": {
-        "description": "Efface le contenu des retours choisis (et leurs SMS) et supprime les réponses choisies.",
+        "description": "Efface le contenu des retours choisis (et leurs SMS) et supprime les réponses et messages\nde discussion choisis.",
         "operationId": "erase_person_api_v1_orgs__org_id__personal_data_erase_post",
         "parameters": [
           {

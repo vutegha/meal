@@ -34,6 +34,7 @@ class PrivacySettings(ORMModel):
     privacy_contact: str = Field(max_length=200)
     member_tracking: bool = True
     form_personal_retention_months: int = Field(default=0, ge=0, le=240)
+    chat_retention_months: int = Field(default=12, ge=0, le=240)
     mfa_policy: MfaPolicy = "admins"
 
 
@@ -53,6 +54,7 @@ class PrivacyUpdate(BaseModel):
     privacy_contact: str | None = Field(default=None, max_length=200)
     member_tracking: bool | None = None
     form_personal_retention_months: int | None = Field(default=None, ge=0, le=240)
+    chat_retention_months: int | None = Field(default=None, ge=0, le=240)
     mfa_policy: MfaPolicy | None = None
 
 

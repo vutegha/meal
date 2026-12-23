@@ -148,6 +148,17 @@ function SettingsCard({ orgId }: { orgId: string }) {
             <p className="mt-1 text-xs text-slate-500">{t("privacy.mfaPolicyHint")}</p>
           </div>
         </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field
+            label={t("privacy.chatRetention")}
+            hint={t("privacy.chatRetentionHint")}
+            type="number"
+            min={0}
+            max={240}
+            value={value.chat_retention_months ?? 12}
+            onChange={(e) => setDraft({ ...draft, chat_retention_months: Number(e.target.value) })}
+          />
+        </div>
         <ErrorText error={save.error} />
         {save.isSuccess && (
           <p role="status" className="text-sm text-emerald-700">
@@ -184,6 +195,7 @@ function PersonCard({ orgId }: { orgId: string }) {
         new Set([
           ...data.feedback.filter((f) => !f.anonymized).map((f) => f.id),
           ...data.submissions.map((s) => s.id),
+          ...data.chat.map((m) => m.id),
         ]),
       ),
   });
@@ -193,6 +205,7 @@ function PersonCard({ orgId }: { orgId: string }) {
       return api.erasePerson(orgId, {
         feedback_ids: data.feedback.filter((f) => selected.has(f.id)).map((f) => f.id),
         submission_ids: data.submissions.filter((s) => selected.has(s.id)).map((s) => s.id),
+        chat_ids: data.chat.filter((m) => selected.has(m.id)).map((m) => m.id),
         reason,
       });
     },
@@ -209,7 +222,9 @@ function PersonCard({ orgId }: { orgId: string }) {
       return next;
     });
   const data = search.data;
-  const found = data ? data.feedback.length + data.submissions.length + data.evidence.length : 0;
+  const found = data
+    ? data.feedback.length + data.submissions.length + data.evidence.length + data.chat.length
+    : 0;
 
   return (
     <Card title={t("privacy.person")}>
@@ -293,6 +308,29 @@ function PersonCard({ orgId }: { orgId: string }) {
               </ul>
             </section>
           )}
+          {data.chat.length > 0 && (
+            <section>
+              <h3 className="text-sm font-semibold">{t("privacy.chat")}</h3>
+              <ul className="divide-y divide-slate-100">
+                {data.chat.map((m) => (
+                  <li key={m.id} className="flex gap-2 py-2 text-sm">
+                    <input
+                      type="checkbox"
+                      aria-label={`${m.author_name} ${m.created_at.slice(0, 10)}`}
+                      checked={selected.has(m.id)}
+                      onChange={() => toggle(m.id)}
+                    />
+                    <div className="min-w-0">
+                      <p className="font-medium">
+                        {m.author_name} · {m.created_at.slice(0, 10)}
+                      </p>
+                      <p className="line-clamp-2 text-slate-600">{m.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {data.evidence.length > 0 && (
             <section>
               <h3 className="text-sm font-semibold">{t("privacy.evidence")}</h3>
@@ -336,6 +374,7 @@ function PersonCard({ orgId }: { orgId: string }) {
                     {t("privacy.erased", {
                       feedback: erase.data.feedback,
                       submissions: erase.data.submissions,
+                      chat: erase.data.chat,
                     })}
                   </p>
                 )}

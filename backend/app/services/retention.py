@@ -16,6 +16,7 @@ from app.documents.storage import get_storage
 from app.models import (
     AccountEvent,
     AuditLog,
+    ChatMessage,
     CollectionForm,
     FeedbackEntry,
     FeedbackStatus,
@@ -124,6 +125,23 @@ async def purge(session: AsyncSession, today: date | None = None) -> dict[str, A
         if count:
             purged[str(org_id)] = count
     counts["form_personal"] = purged
+
+    counts["chat_messages"] = 0
+    for org_id, months in (
+        await session.execute(
+            select(Organization.id, Organization.chat_retention_months).where(
+                Organization.chat_retention_months > 0
+            )
+        )
+    ).all():
+        result = await session.execute(
+            delete(ChatMessage).where(
+                ChatMessage.organization_id == org_id,
+                ChatMessage.created_at
+                < datetime.combine(_months_ago(today, months), time.min, UTC),
+            )
+        )
+        counts["chat_messages"] += result.rowcount  # type: ignore[attr-defined]
 
     stale = now - timedelta(days=CREDENTIALS_DAYS)
     result = await session.execute(

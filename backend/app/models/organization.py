@@ -58,6 +58,8 @@ class Organization(IdMixin, TimestampMixin, Base):
     # Réponses aux formulaires collectées depuis plus de N mois : réponses aux questions
     # « Donnée personnelle » effacées et originaux des photos avec visages supprimés (0 = jamais).
     form_personal_retention_months: Mapped[int] = mapped_column(default=0, server_default="0")
+    # Messages de la discussion de groupe effacés après N mois (0 = jamais).
+    chat_retention_months: Mapped[int] = mapped_column(default=12, server_default="12")
     # Double authentification exigée : administrateurs (défaut), rôles qui voient des données
     # sensibles (administrateur, chef de projet, chargé MEAL) ou tous les membres.
     mfa_policy: Mapped[str] = mapped_column(String(20), default="admins", server_default="admins")

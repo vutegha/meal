@@ -1,9 +1,10 @@
-import { keepPreviousData, queryOptions } from "@tanstack/react-query";
+import { infiniteQueryOptions, keepPreviousData, queryOptions } from "@tanstack/react-query";
 
 import {
   accountabilityApi,
   aiApi,
   api,
+  chatApi,
   type CommentTarget,
   dashboardApi,
   type DashboardFilters,
@@ -397,6 +398,37 @@ export const notificationCountQuery = (orgId: string) =>
     refetchInterval: 120_000,
     refetchIntervalInBackground: false,
     staleTime: 60_000,
+  });
+
+/** Discussion ouverte : relue toutes les cinq secondes, la page la plus récente d'abord. Arrêtée
+ * quand l'onglet n'est plus à l'écran. */
+export const chatMessagesQuery = (orgId: string) =>
+  infiniteQueryOptions({
+    queryKey: ["orgs", orgId, "chat", "messages"],
+    queryFn: ({ pageParam }) => chatApi.messages(orgId, pageParam),
+    initialPageParam: null as string | null,
+    getNextPageParam: (page) => (page.has_more ? page.items[0]?.id : undefined),
+    refetchInterval: 5_000,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: "always",
+    // Rouvrir la discussion repart de la dernière page.
+    gcTime: 0,
+  });
+
+export const chatPeopleQuery = (orgId: string) =>
+  queryOptions({
+    queryKey: ["orgs", orgId, "chat-people"],
+    queryFn: () => chatApi.people(orgId),
+    staleTime: 60_000,
+  });
+
+export const chatUnreadQuery = (orgId: string) =>
+  queryOptions({
+    queryKey: ["orgs", orgId, "chat", "unread"],
+    queryFn: () => chatApi.unread(orgId),
+    refetchInterval: 30_000,
+    refetchIntervalInBackground: false,
+    staleTime: 15_000,
   });
 
 export const peopleQuery = (orgId: string, projectId: string) =>

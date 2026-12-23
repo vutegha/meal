@@ -167,6 +167,21 @@ e-mail, ni contenu saisi.
   *Données personnelles*.
 - **Information** : `[note d'information aux membres de l'équipe, à diffuser avant activation]`.
 
+## 10. Discussion de groupe de l'organisation
+
+- **Finalité** : échanges de travail entre les membres d'un espace, dans une conversation commune.
+- **Base légale** : intérêt légitime de l'organisation (coordination des équipes).
+- **Personnes** : membres de l'espace ; toute personne qu'un message citerait. L'écran rappelle de
+  ne pas y écrire le nom ni le contact d'un plaignant ou d'un bénéficiaire.
+- **Données** : auteur, date et texte des messages ; pour chaque membre, date du dernier message lu
+  (sert à compter ses non lus, jamais montrée aux autres).
+- **Destinataires** : les membres actifs de l'espace. Un membre cité avec « @ » reçoit une alerte
+  qui dit qui l'a cité, sans le texte du message. Rien n'est transmis aux fournisseurs d'IA.
+- **Durée** : 12 mois (réglable dans *Données personnelles*, 0 = jamais), puis suppression chaque
+  nuit. L'auteur et l'administrateur suppriment un message à tout moment ; le retrait par un
+  administrateur est inscrit au journal, sans le texte.
+- **Droits** : les messages figurent dans « Demande d'une personne » (copie et effacement).
+
 ## Exercice des droits
 
 Accès, rectification, effacement : page *Données personnelles*, « Demande d'une personne »

@@ -63,6 +63,8 @@ TENANT_TABLES = (
     "meal_plans",
     "schedule_changes",
     "execution_links",
+    "chat_messages",
+    "chat_reads",
 )
 
 POLICY = (

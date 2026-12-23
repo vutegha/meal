@@ -35,6 +35,15 @@ export const ORG_PAGES = {
     viewer: "edit",
   },
   fieldHome: { field_agent: "edit" },
+  // Discussion de groupe : tout le monde lit et écrit, sauf le lecteur qui lit.
+  chat: {
+    admin: "edit",
+    project_manager: "edit",
+    meal_officer: "edit",
+    finance: "edit",
+    field_agent: "edit",
+    viewer: "read",
+  },
   commitments: {
     admin: "read",
     project_manager: "read",
@@ -91,7 +100,7 @@ export type OrgPage = keyof typeof ORG_PAGES;
 
 /** Groupes du menu latéral, dans l'ordre d'affichage. */
 export const NAV_GROUPS: { key: string; pages: OrgPage[] }[] = [
-  { key: "work", pages: ["myDay", "fieldHome", "commitments", "timesheet"] },
+  { key: "work", pages: ["myDay", "fieldHome", "chat", "commitments", "timesheet"] },
   { key: "steering", pages: ["projects", "dashboard"] },
   { key: "learning", pages: ["lessons"] },
   { key: "tools", pages: ["drafting"] },

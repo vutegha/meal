@@ -29,6 +29,7 @@ from app.models.billing import (
     PaymentStatus,
     Subscription,
 )
+from app.models.chat import ChatMessage, ChatRead
 from app.models.drafting import (
     Draft,
     DraftKind,
@@ -189,6 +190,8 @@ __all__ = [
     "UserSession",
     "Passkey",
     "PasswordReset",
+    "ChatMessage",
+    "ChatRead",
     "Comment",
     "ProjectTask",
     "TaskFile",

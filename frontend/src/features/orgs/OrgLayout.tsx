@@ -15,7 +15,7 @@ import { useOpenProject } from "@/lib/openProject";
 import { useDraftingSoon } from "../drafting/DraftingLocked";
 import { countPending } from "@/lib/outbox";
 import { permissions } from "@/lib/permissions";
-import { meQuery, subscriptionQuery } from "@/lib/queries";
+import { chatUnreadQuery, meQuery, subscriptionQuery } from "@/lib/queries";
 import { endSession } from "@/lib/session";
 import { useOnline } from "@/lib/useOnline";
 import { useOutboxSync } from "@/lib/useOutboxSync";
@@ -33,6 +33,7 @@ const PAGE_LINKS: Record<
 > = {
   myDay: { to: "/orgs/$orgId/ma-journee", label: "nav.myDay", icon: "sun" },
   fieldHome: { to: "/orgs/$orgId/saisies", label: "nav.fieldHome", icon: "clipboard" },
+  chat: { to: "/orgs/$orgId/discussion", label: "nav.chat", icon: "comment", feature: "team" },
   commitments: { to: "/orgs/$orgId/engagements", label: "nav.commitments", icon: "target" },
   timesheet: { to: "/orgs/$orgId/timesheet", label: "nav.timesheet", icon: "clock" },
   projects: { to: "/orgs/$orgId", label: "nav.projects", icon: "folder" },
@@ -153,6 +154,13 @@ export function OrgLayout() {
     return !feature || !org || hasFeature(org, feature);
   };
 
+  const usable = !!org && !org.suspended && !org.access_suspended;
+  const { data: chat } = useQuery({
+    ...chatUnreadQuery(orgId),
+    enabled: online && usable && visible("chat"),
+  });
+  const chatUnread = chat?.unread ?? 0;
+
   const openProject = useOpenProject(orgId);
   const sidebar = (
     <div className="flex h-full flex-col gap-5 overflow-y-auto px-3 py-5">
@@ -209,6 +217,7 @@ export function OrgLayout() {
                       )}
                     />
                     <span className="flex-1 truncate">{t(link.label)}</span>
+                    {page === "chat" && <ChatBadge unread={chatUnread} />}
                     {page === "drafting" && org && !org.features.includes(DRAFTING) ? (
                       <span className="rounded bg-mango-50 px-1 py-0.5 text-[10px] font-semibold text-mango-700 uppercase">
                         {t(draftingSoon ? "drafting.soon" : "drafting.option")}
@@ -364,7 +373,13 @@ export function OrgLayout() {
           )}
         </main>
       </div>
-      <BottomNav orgId={orgId} active={active} path={path} visible={visible} />
+      <BottomNav
+        orgId={orgId}
+        active={active}
+        path={path}
+        visible={visible}
+        chatUnread={chatUnread}
+      />
     </div>
   );
 }
@@ -420,17 +435,36 @@ function OrgSectionTabs({
   );
 }
 
-/** Téléphone : les quatre destinations du quotidien, toujours à portée de pouce. */
+/** Messages non lus de la discussion de groupe. */
+function ChatBadge({ unread, className }: { unread: number; className?: string }) {
+  const { t } = useTranslation();
+  if (unread === 0) return null;
+  return (
+    <span
+      className={cn(
+        "min-w-[1.1rem] rounded-full bg-red-600 px-1 text-center text-[10px] leading-[1.1rem] font-semibold text-white",
+        className,
+      )}
+    >
+      <span aria-hidden="true">{unread > 99 ? "99+" : unread}</span>
+      <span className="sr-only">{t("chat.unread", { count: unread })}</span>
+    </span>
+  );
+}
+
+/** Téléphone : les destinations du quotidien, toujours à portée de pouce. */
 function BottomNav({
   orgId,
   active,
   path,
   visible,
+  chatUnread,
 }: {
   orgId: string;
   active: OrgPage | null;
   path: string;
   visible: (page: OrgPage) => boolean;
+  chatUnread: number;
 }) {
   const { t } = useTranslation();
   const third: OrgPage | null = visible("fieldHome")
@@ -438,7 +472,7 @@ function BottomNav({
     : visible("dashboard")
       ? "dashboard"
       : null;
-  const pages = (["myDay", "projects", third] as (OrgPage | null)[]).filter(
+  const pages = (["myDay", "projects", third, "chat"] as (OrgPage | null)[]).filter(
     (page): page is OrgPage => !!page && visible(page),
   );
   const item = (current: boolean) =>
@@ -470,8 +504,14 @@ function BottomNav({
           aria-current={active === page ? "page" : undefined}
           className={item(active === page)}
         >
-          {icon(PAGE_LINKS[page].icon, active === page)}
-          {t(PAGE_LINKS[page].label)}
+          <span className="relative inline-flex">
+            {icon(PAGE_LINKS[page].icon, active === page)}
+            {page === "chat" && (
+              <ChatBadge unread={chatUnread} className="absolute -top-0.5 right-1" />
+            )}
+          </span>
+          {/* Cinq entrées : le libellé long ne tient pas sur un petit téléphone. */}
+          {t(page === "dashboard" ? "nav.dashboardShort" : PAGE_LINKS[page].label)}
         </Link>
       ))}
       <Link

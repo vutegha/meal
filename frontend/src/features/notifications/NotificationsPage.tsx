@@ -186,6 +186,16 @@ function NotificationRow({
               {t("notifications.open")}
             </Link>
           )}
+          {item.kind === "chat_mention" && (
+            <Link
+              to="/orgs/$orgId/discussion"
+              params={{ orgId }}
+              onClick={() => !item.read_at && onRead()}
+              className="rounded-md border border-slate-300 px-2.5 py-1 text-sm font-medium text-brand-800 hover:bg-brand-50"
+            >
+              {t("notifications.open")}
+            </Link>
+          )}
           {!item.read_at && (
             <Button size="sm" variant="ghost" onClick={onRead}>
               {t("notifications.markRead")}

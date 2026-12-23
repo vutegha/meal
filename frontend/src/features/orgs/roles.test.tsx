@@ -90,6 +90,7 @@ it("montre tout le menu à l'administrateur, regroupé par usage", async () => {
   setup("admin", "/orgs/org-1");
   expect(await menu()).toEqual([
     "Ma journée",
+    "Discussion",
     "Engagements",
     "Timesheet",
     "Projets",
@@ -135,6 +136,7 @@ it("envoie l'agent de terrain sur ses saisies, sans les pages de gestion", async
   expect(await menu()).toEqual([
     "Ma journée",
     "Mes saisies",
+    "Discussion",
     "Engagements",
     "Timesheet",
     "Projetslecture",

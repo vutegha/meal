@@ -90,6 +90,8 @@ KINDS: dict[str, str] = {
     "task_done": "tasks",
     # Commentaire : onglet donné par sa cible (data["tab"] : schedule ou tasks).
     "comment_added": "",
+    # Cité dans la discussion de l'organisation : la page Discussion, hors projet.
+    "chat_mention": "",
     "activity_upcoming": "schedule",
     "activity_overdue": "schedule",
     "activity_overdue_escalated": "schedule",
@@ -110,6 +112,7 @@ URGENT_KINDS = {
     "activity_assigned",
     "task_assigned",
     "comment_added",
+    "chat_mention",
     "feedback_sensitive",
     "feedback_overdue",
     "activity_upcoming",
@@ -912,6 +915,12 @@ def render(kind: str, data: dict[str, Any], language: str) -> str:
                 person=d.get("person", ""),
                 target=target,
                 comment=d.get("excerpt", ""),
+            )
+        case "chat_mention":
+            return tr(
+                "{person} vous a cité dans la discussion de l'organisation.",
+                language,
+                person=d.get("person", ""),
             )
         case "activity_upcoming":
             return tr(

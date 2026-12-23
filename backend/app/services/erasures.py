@@ -29,7 +29,7 @@ from app.core.config import get_settings
 
 logger = logging.getLogger(__name__)
 
-Kind = Literal["feedback", "submission", "user", "organization"]
+Kind = Literal["feedback", "submission", "chat", "user", "organization"]
 _PENDING = "pending_erasures"
 # Session qui rejoue le registre : ses effacements y sont déjà.
 REPLAYING = "replaying_erasures"
