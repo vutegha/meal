@@ -664,6 +664,8 @@ const projectRoute = createRoute({
   ): {
     tab: ProjectTab;
     tor?: string;
+    /** Tâche dont la fiche (détails et commentaires) est ouverte dans l'onglet Tâches. */
+    task?: string;
     execution?: string;
     /** Nouvelle exécution de cette activité (bouton « Saisir une exécution » d'une fiche). */
     activity?: string;
@@ -673,6 +675,7 @@ const projectRoute = createRoute({
   } => ({
     tab: PROJECT_TABS.includes(search.tab as ProjectTab) ? (search.tab as ProjectTab) : "dashboard",
     tor: typeof search.tor === "string" ? search.tor : undefined,
+    task: typeof search.task === "string" ? search.task : undefined,
     execution: typeof search.execution === "string" ? search.execution : undefined,
     activity: typeof search.activity === "string" ? search.activity : undefined,
     periodic: typeof search.periodic === "string" ? search.periodic : undefined,

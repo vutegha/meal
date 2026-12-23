@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useNavigate, useSearch } from "@tanstack/react-router";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ActivityPicker } from "@/components/ActivityPicker";
@@ -41,7 +42,16 @@ export function TasksTab({ orgId, project }: { orgId: string; project: Project }
   const [title, setTitle] = useState("");
   const [due, setDue] = useState("");
   const [activity, setActivity] = useState("");
-  const [openId, setOpenId] = useState<string | null>(null);
+  // Fiche ouverte : choisie dans la liste ou reçue par un lien (notification, Ma journée).
+  const { task: linked } = useSearch({ from: "/orgs/$orgId/projects/$projectId" });
+  const navigate = useNavigate();
+  const [picked, setPicked] = useState<string | null>(null);
+  const openId = picked ?? linked ?? null;
+  const closePanel = () => {
+    setPicked(null);
+    if (linked) void navigate({ to: ".", search: { tab: "tasks" }, replace: true });
+  };
+  const [completing, setCompleting] = useState<string | null>(null);
 
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: tasksQuery(orgId, project.id).queryKey });
@@ -76,6 +86,7 @@ export function TasksTab({ orgId, project }: { orgId: string; project: Project }
   };
 
   const all = tasks.data ?? [];
+  const openTask = openId ? all.find((task) => task.id === openId) : undefined;
   const shown = all.filter((task) =>
     filter === "open"
       ? !task.done_at
@@ -179,8 +190,9 @@ export function TasksTab({ orgId, project }: { orgId: string; project: Project }
                 projectId={project.id}
                 people={people.data ?? []}
                 language={i18n.language}
-                open={openId === task.id}
-                onToggleComments={() => setOpenId(openId === task.id ? null : task.id)}
+                onOpen={() => setPicked(task.id)}
+                closing={completing === task.id}
+                onClosing={(on) => setCompleting(on ? task.id : null)}
                 onDone={(done) => update.mutate({ id: task.id, done })}
                 onAssign={(assigneeId) => update.mutate({ id: task.id, assignee_id: assigneeId })}
                 onDelete={() => remove.mutate(task.id)}
@@ -190,6 +202,21 @@ export function TasksTab({ orgId, project }: { orgId: string; project: Project }
           </ul>
         )}
       </Card>
+      {openTask && (
+        <TaskPanel
+          orgId={orgId}
+          projectId={project.id}
+          task={openTask}
+          onClose={closePanel}
+          onDone={() => {
+            if (openTask.done_at) update.mutate({ id: openTask.id, done: false });
+            else {
+              setCompleting(openTask.id);
+              closePanel();
+            }
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -200,8 +227,9 @@ function TaskRow({
   projectId,
   people,
   language,
-  open,
-  onToggleComments,
+  onOpen,
+  closing,
+  onClosing,
   onDone,
   onAssign,
   onDelete,
@@ -212,21 +240,20 @@ function TaskRow({
   projectId: string;
   people: ProjectPerson[];
   language: string;
-  open: boolean;
-  onToggleComments: () => void;
+  onOpen: () => void;
+  closing: boolean;
+  onClosing: (on: boolean) => void;
   onDone: (done: boolean) => void;
   onAssign: (assigneeId: string | null) => void;
   onDelete: () => void;
   busy: boolean;
 }) {
   const { t } = useTranslation();
-  const [closing, setClosing] = useState(false);
+  const setClosing = onClosing;
   const late = !task.done_at && !!task.due_on && task.due_on < today();
   const actions = (
     <>
-      <Button size="sm" variant="ghost" aria-expanded={open} onClick={onToggleComments}>
-        {t("tasks.comments", { count: task.comments })}
-      </Button>
+      <CommentsButton count={task.comments} onClick={onOpen} />
       {task.can_delete && (
         <Button size="sm" variant="ghost" disabled={busy} onClick={onDelete}>
           {t("tasks.delete")}
@@ -246,11 +273,16 @@ function TaskRow({
           aria-label={task.done_at ? t("tasks.markOpen") : t("tasks.markDone")}
         />
         <div className="min-w-0 flex-1">
-          <p
-            className={cn("text-sm text-slate-900", task.done_at && "text-slate-500 line-through")}
+          <button
+            type="button"
+            onClick={onOpen}
+            className={cn(
+              "text-left text-sm text-slate-900 hover:text-brand-800 hover:underline",
+              task.done_at && "text-slate-500 line-through",
+            )}
           >
             <WithMentions text={task.title} people={people} />
-          </p>
+          </button>
           <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
             {task.can_edit ? (
               <select
@@ -303,11 +335,6 @@ function TaskRow({
           projectId={projectId}
           onClose={() => setClosing(false)}
         />
-      )}
-      {open && (
-        <div className="mt-3 rounded-lg sm:ml-7 border border-slate-200 p-3">
-          <CommentThread orgId={orgId} projectId={projectId} target={{ task_id: task.id }} />
-        </div>
       )}
     </li>
   );
@@ -532,5 +559,156 @@ export function CompleteTask({
       </div>
       <ErrorText error={complete.error} />
     </form>
+  );
+}
+
+/**
+ * Fiche d'une tâche, à la manière de Todoist : on clique la tâche et un panneau s'ouvre avec
+ * ses détails, son résultat et le fil de commentaires (saisie avec @ en bas).
+ */
+export function TaskPanel({
+  orgId,
+  projectId,
+  task,
+  projectLabel,
+  onClose,
+  onDone,
+}: {
+  orgId: string;
+  projectId: string;
+  task: ProjectTask;
+  /** Projet de la tâche, affiché quand la fiche est ouverte depuis Ma journée. */
+  projectLabel?: string;
+  onClose: () => void;
+  /** Cocher la tâche depuis la fiche (terminer ouvre la saisie du résultat). */
+  onDone?: () => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const people = useQuery(peopleQuery(orgId, projectId));
+  const close = useRef<HTMLButtonElement>(null);
+  const late = !task.done_at && !!task.due_on && task.due_on < today();
+
+  useEffect(() => {
+    close.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const detail = (label: string, value: ReactNode) => (
+    <div className="grid grid-cols-[7.5rem_1fr] gap-2 py-1.5 text-sm">
+      <dt className="text-slate-500">{label}</dt>
+      <dd className="min-w-0 text-slate-900">{value}</dd>
+    </div>
+  );
+
+  return (
+    <div
+      className="fixed inset-0 z-40 flex justify-end"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="task-title"
+    >
+      <button
+        type="button"
+        aria-label={t("schedule.close")}
+        className="absolute inset-0 bg-slate-900/20"
+        onClick={onClose}
+        tabIndex={-1}
+      />
+      <aside className="relative flex h-full w-full max-w-lg flex-col bg-white shadow-xl">
+        <div className="flex items-start gap-3 border-b border-slate-200 p-4">
+          {onDone && (
+            <input
+              type="checkbox"
+              className="mt-1 h-4 w-4 shrink-0 accent-brand-700"
+              checked={!!task.done_at}
+              disabled={!task.can_edit}
+              onChange={onDone}
+              aria-label={task.done_at ? t("tasks.markOpen") : t("tasks.markDone")}
+            />
+          )}
+          <div className="min-w-0 flex-1">
+            {projectLabel && <p className="text-xs text-slate-500">{projectLabel}</p>}
+            <h2
+              id="task-title"
+              className={cn(
+                "text-base font-semibold text-slate-900",
+                task.done_at && "text-slate-500 line-through",
+              )}
+            >
+              <WithMentions text={task.title} people={people.data ?? []} />
+            </h2>
+          </div>
+          <button
+            ref={close}
+            type="button"
+            onClick={onClose}
+            aria-label={t("schedule.close")}
+            className="rounded-md px-2 py-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+          >
+            ✕
+          </button>
+        </div>
+        <div className="flex-1 space-y-5 overflow-y-auto p-4">
+          <dl className="divide-y divide-slate-100">
+            {detail(
+              t("tasks.assignee"),
+              task.assignee_name ?? <span className="text-slate-500">{t("tasks.unassigned")}</span>,
+            )}
+            {detail(
+              t("tasks.due"),
+              task.due_on ? (
+                <span className={cn(late && "font-semibold text-red-700")}>
+                  {formatDate(task.due_on, i18n.language)}
+                  {late && ` · ${t("tasks.panel.late")}`}
+                </span>
+              ) : (
+                <span className="text-slate-500">–</span>
+              ),
+            )}
+            {detail(
+              t("tasks.activity"),
+              task.activity_label ?? (
+                <span className="text-slate-500">{t("tasks.noActivity")}</span>
+              ),
+            )}
+            {task.created_by_name &&
+              detail(
+                t("tasks.panel.createdBy"),
+                `${task.created_by_name} · ${formatDate(task.created_at.slice(0, 10), i18n.language)}`,
+              )}
+          </dl>
+          {task.done_at && (
+            <TaskOutcome task={task} orgId={orgId} projectId={projectId} language={i18n.language} />
+          )}
+          <div className="border-t border-slate-200 pt-4">
+            <CommentThread orgId={orgId} projectId={projectId} target={{ task_id: task.id }} />
+          </div>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+/** Pastille de commentaires d'une tâche (bulle et nombre), qui ouvre sa fiche. */
+export function CommentsButton({ count, onClick }: { count: number; onClick: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={t("tasks.comments", { count })}
+      title={t("tasks.comments", { count })}
+      className={cn(
+        "inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-xs hover:bg-slate-100",
+        count > 0 ? "font-medium text-brand-800" : "text-slate-500",
+      )}
+    >
+      <Icon name="comment" className="size-4" />
+      {count > 0 && <span className="tabular-nums">{count}</span>}
+    </button>
   );
 }

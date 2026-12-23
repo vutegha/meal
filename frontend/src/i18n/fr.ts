@@ -292,6 +292,10 @@ export const fr = {
     markOpen: "Rouvrir la tâche",
     delete: "Supprimer",
     mentionList: "Membres de l'équipe",
+    panel: {
+      late: "en retard",
+      createdBy: "Créée par",
+    },
     outcome: {
       title: "Résultat atteint",
       by: "par {{name}} le {{date}}",

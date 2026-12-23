@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { ActivityPicker } from "@/components/ActivityPicker";
 import { Icon } from "@/components/icons";
 import { Button, Card, ErrorText } from "@/components/ui";
-import { CompleteTask } from "@/features/projects/TasksTab";
+import { CommentsButton, CompleteTask, TaskPanel } from "@/features/projects/TasksTab";
 import { type MyTask, myDayApi } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { myActivitiesQuery, myDayQuery, myTasksQuery } from "@/lib/queries";
@@ -159,7 +159,9 @@ export function MyTasksCard({ orgId, projectId }: { orgId: string; projectId?: s
   const tasks = useQuery(myTasksQuery(orgId));
   const queryClient = useQueryClient();
   const [closing, setClosing] = useState<string | null>(null);
+  const [opened, setOpened] = useState<string | null>(null);
   const list = (tasks.data ?? []).filter((x) => !projectId || x.project_id === projectId);
+  const openTask = opened ? list.find((x) => x.id === opened) : undefined;
   if (tasks.isPending || (list.length === 0 && !tasks.error)) return null;
   return (
     <Card title={t("myDay.tasks.title", { count: list.length })}>
@@ -172,12 +174,29 @@ export function MyTasksCard({ orgId, projectId }: { orgId: string; projectId?: s
             task={task}
             closing={closing === task.id}
             onClose={(open) => setClosing(open ? task.id : null)}
+            onOpen={() => setOpened(task.id)}
             onCompleted={() =>
               void queryClient.invalidateQueries({ queryKey: myTasksQuery(orgId).queryKey })
             }
           />
         ))}
       </ul>
+      {openTask && (
+        <TaskPanel
+          orgId={orgId}
+          projectId={openTask.project_id}
+          task={openTask}
+          projectLabel={`${openTask.project_code} · ${openTask.project_title}`}
+          onClose={() => {
+            setOpened(null);
+            void queryClient.invalidateQueries({ queryKey: myTasksQuery(orgId).queryKey });
+          }}
+          onDone={() => {
+            setClosing(openTask.id);
+            setOpened(null);
+          }}
+        />
+      )}
     </Card>
   );
 }
@@ -187,12 +206,14 @@ function MyTaskRow({
   task,
   closing,
   onClose,
+  onOpen,
   onCompleted,
 }: {
   orgId: string;
   task: MyTask;
   closing: boolean;
   onClose: (open: boolean) => void;
+  onOpen: () => void;
   onCompleted: () => void;
 }) {
   const { t, i18n } = useTranslation();
@@ -210,7 +231,13 @@ function MyTaskRow({
             aria-label={t("tasks.markDone")}
           />
           <div className="min-w-0">
-            <p className="text-sm font-medium text-slate-900">{task.title}</p>
+            <button
+              type="button"
+              onClick={onOpen}
+              className="text-left text-sm font-medium text-slate-900 hover:text-brand-800 hover:underline"
+            >
+              {task.title}
+            </button>
             <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
               <span>
                 <span className="font-mono text-slate-600">{task.project_code}</span>
@@ -229,11 +256,12 @@ function MyTaskRow({
             </p>
           </div>
         </div>
-        <div className="flex shrink-0 gap-2 pl-7 sm:pl-0">
+        <div className="flex shrink-0 items-center gap-2 pl-7 sm:pl-0">
+          <CommentsButton count={task.comments} onClick={onOpen} />
           <Link
             to="/orgs/$orgId/projects/$projectId"
             params={{ orgId, projectId: task.project_id }}
-            search={{ tab: "tasks" }}
+            search={{ tab: "tasks", task: task.id }}
             className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50"
           >
             {t("myDay.open")}
