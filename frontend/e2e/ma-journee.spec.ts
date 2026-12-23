@@ -233,3 +233,50 @@ test("Ma journée : « Ouvrir » ouvre la fiche de l'activité", async ({ page }
   await expect(panel).toBeHidden();
   expect(page.url()).not.toContain("activity=");
 });
+
+test("Tâches : la fiche d'une tâche montre ses détails et ses commentaires", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/register");
+  await page.getByLabel("Nom complet").fill("Serge Agent");
+  await page.getByLabel("Nom de votre organisation").fill("ONG commentaires");
+  await page.getByLabel("Adresse e-mail").fill(`commentaires-${Date.now()}@wemeal.org`);
+  await page.getByLabel("Mot de passe").fill("motdepasse-e2e");
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await expect(page.getByRole("heading", { name: "Projets" })).toBeVisible();
+  const orgId = /\/orgs\/([^/]+)/.exec(page.url())![1]!;
+  const me = (await api(page, "GET", "/auth/me")).id;
+  const projectId = (
+    await api(page, "POST", `/orgs/${orgId}/projects`, {
+      code: "COM",
+      title: "Projet commentaires",
+      start_date: "2026-01-01",
+      end_date: "2027-12-31",
+    })
+  ).id;
+  await api(page, "POST", `/orgs/${orgId}/projects/${projectId}/tasks`, {
+    title: "Préparer les listes de présence",
+    assignee_id: me,
+    due_on: "2027-01-08",
+  });
+
+  await page.goto(`/orgs/${orgId}/projects/${projectId}?tab=tasks`);
+  await page.getByRole("button", { name: "Préparer les listes de présence" }).click();
+  const panel = page.getByRole("dialog", { name: "Préparer les listes de présence" });
+  await expect(panel.getByText("Aucun commentaire pour l'instant.")).toBeVisible();
+  await panel.getByLabel("Votre commentaire").fill("Les listes sont prêtes à 80 %.");
+  await panel.getByRole("button", { name: "Commenter" }).click();
+  await expect(panel.getByText("Les listes sont prêtes à 80 %.")).toBeVisible();
+  await shot(page, "6-fiche-tache-commentaires");
+  await panel.getByRole("button", { name: "Fermer" }).first().click();
+  await expect(page.getByRole("button", { name: "1 commentaire" })).toBeVisible();
+
+  // Depuis Ma journée : la même fiche, avec le projet.
+  await page.goto(`/orgs/${orgId}/ma-journee`);
+  await page.getByRole("button", { name: "1 commentaire" }).click();
+  await expect(
+    page
+      .getByRole("dialog", { name: "Préparer les listes de présence" })
+      .getByText("COM · Projet commentaires"),
+  ).toBeVisible();
+  await shot(page, "7-fiche-tache-ma-journee");
+});

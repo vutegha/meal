@@ -283,6 +283,10 @@ export const en: Messages = {
     markOpen: "Reopen task",
     delete: "Delete",
     mentionList: "Team members",
+    panel: {
+      late: "overdue",
+      createdBy: "Created by",
+    },
     outcome: {
       title: "Result achieved",
       by: "by {{name}} on {{date}}",
