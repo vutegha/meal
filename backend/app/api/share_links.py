@@ -7,7 +7,6 @@ données personnelles (plaintes, réponses aux formulaires, listes de présence,
 consultation est inscrite au journal de l'organisation ; le lien expire et se révoque.
 """
 
-import asyncio
 import secrets
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
@@ -36,7 +35,7 @@ from app.schemas.share import (
     ShareLinkCreated,
     ShareLinkOut,
 )
-from app.services import audit, itt, itt_document, ratelimit
+from app.services import audit, itt, ratelimit
 from app.services import projects as svc
 
 router = APIRouter(
@@ -237,24 +236,17 @@ async def shared_view(
     return view
 
 
-@public_router.get("/{token}/itt.{kind}", response_class=Response)
+@public_router.get("/{token}/itt.xlsx", response_class=Response)
 async def shared_itt(
-    token: str,
-    kind: itt_document.IttFormat,
-    request: Request,
-    session: SessionDep,
-    step: IttStep = "quarter",
+    token: str, request: Request, session: SessionDep, step: IttStep = "quarter"
 ) -> Response:
     link, project = await _open(request, session, token)
-    organization = await session.get_one(Organization, project.organization_id)
-    table = await itt.build(session, project, step)
-    content = await asyncio.to_thread(itt_document.export, project, table, organization.name, kind)
-    name = itt_document.filename(project, step, kind)
+    content = itt.workbook(project, await itt.build(session, project, step))
     await _viewed(session, link, "itt_downloaded")
     return Response(
         content,
-        media_type=itt_document.MEDIA_TYPES[kind],
-        headers={"Content-Disposition": f'attachment; filename="{name}"'},
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="itt-{project.code}-{step}.xlsx"'},
     )
 
 

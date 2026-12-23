@@ -1105,7 +1105,7 @@ export const en: Messages = {
     month: "Months",
     quarter: "Quarters",
     year: "Years",
-    export: "Export the tracking table:",
+    export: "Export the tracking table (Excel)",
     intro:
       "Target and actual for each period, with the breakdown entered. The status compares the actual with what is expected by now.",
     finalTarget: "Final target",

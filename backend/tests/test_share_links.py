@@ -60,8 +60,6 @@ async def test_share_link_read_only_view(client: AsyncClient, fake_llm: FakeLLM)
     assert view["itt"]["rows"][0]["code"] == "I1"
     assert [x["id"] for x in view["reports"]] == [approved["id"]]
     assert view["budget"] is None
-    r = await client.get(f"/api/v1/public/share/{token}/itt.pdf")
-    assert r.status_code == 200 and r.content.startswith(b"%PDF")
     r = await client.get(f"/api/v1/public/share/{token}/itt.xlsx")
     assert r.status_code == 200 and r.content[:2] == b"PK"
     r = await client.get(f"/api/v1/public/share/{token}/reports/{approved['id']}.pdf")
@@ -70,7 +68,7 @@ async def test_share_link_read_only_view(client: AsyncClient, fake_llm: FakeLLM)
     assert r.status_code == 404
 
     links = (await client.get(f"{base}/share-links", headers=h)).json()
-    assert links[0]["view_count"] == 4 and links[0]["last_viewed_at"]
+    assert links[0]["view_count"] == 3 and links[0]["last_viewed_at"]
     async with system_session() as session:
         actions = set(
             await session.scalars(

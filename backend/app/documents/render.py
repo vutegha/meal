@@ -29,8 +29,6 @@ class Block:
 class Section:
     title: str
     content: str
-    # Commence sur une nouvelle page.
-    new_page: bool = False
 
 
 @dataclass
@@ -149,7 +147,7 @@ def _apply_layout(word: object, layout: Layout) -> None:
 
 def to_docx(document: RenderedDocument) -> bytes:
     import docx
-    from docx.shared import Cm, Pt
+    from docx.shared import Pt
 
     word = docx.Document()
     style = word.styles["Normal"]
@@ -157,14 +155,6 @@ def to_docx(document: RenderedDocument) -> bytes:
     style.font.size = Pt(11)
 
     _apply_layout(word, document.layout)
-    if document.landscape:
-        from docx.enum.section import WD_ORIENT
-
-        page = word.sections[0]
-        page.orientation = WD_ORIENT.LANDSCAPE
-        page.page_width, page.page_height = Cm(29.7), Cm(21)
-        page.left_margin = page.right_margin = Cm(1.5)
-        style.font.size = Pt(9)
     word.add_heading(document.title, level=0)
     if document.subtitle:
         word.add_paragraph(document.subtitle).italic = True  # type: ignore[attr-defined]
@@ -177,8 +167,7 @@ def to_docx(document: RenderedDocument) -> bytes:
             cells[0].paragraphs[0].runs[0].bold = True
 
     for number, section in enumerate(document.sections, start=1):
-        heading = word.add_heading(f"{number}. {section.title}", level=1)
-        heading.paragraph_format.page_break_before = section.new_page
+        word.add_heading(f"{number}. {section.title}", level=1)
         for block in parse(section.content):
             if block.kind == "heading":
                 word.add_heading(block.text, level=min(block.level + 1, 4))
@@ -199,16 +188,9 @@ def to_docx(document: RenderedDocument) -> bytes:
                         if row_index == 0:
                             for run in cell.paragraphs[0].runs:
                                 run.bold = True
-                if document.landscape and width > 1:
-                    # Première colonne (intitulés) plus large que les colonnes de chiffres.
-                    first = 9.0
-                    table.autofit = False
-                    for index, column in enumerate(table.columns):
-                        size = first if index == 0 else (26.7 - first) / (width - 1)
-                        column.width = Cm(size)
-                        for cell in column.cells:
-                            cell.width = Cm(size)
     if document.figures:
+        from docx.shared import Cm
+
         word.add_heading(f"{len(document.sections) + 1}. {document.figures_title}", level=1)
         for figure in document.figures:
             word.add_picture(BytesIO(figure.data), width=Cm(12))
@@ -257,8 +239,7 @@ def to_html(document: RenderedDocument) -> str:
         )
         parts.append(f"<table class='meta'>{rows}</table>")
     for number, section in enumerate(document.sections, start=1):
-        tag = "h2 class='new-page'" if section.new_page else "h2"
-        parts.append(f"<{tag}>{number}. {html.escape(section.title)}</h2>")
+        parts.append(f"<h2>{number}. {html.escape(section.title)}</h2>")
         for block in parse(section.content):
             if block.kind == "heading":
                 parts.append(f"<h3>{_inline(block.text)}</h3>")
@@ -292,13 +273,11 @@ body { font-family: sans-serif; font-size: 10.5pt; line-height: 1.35; }
 h1 { font-size: 18pt; color: #0f5b52; margin-bottom: 4pt; }
 h2 { font-size: 13pt; color: #0f5b52; margin-top: 14pt; }
 h3 { font-size: 11pt; }
-.new-page { page-break-before: always; }
 .subtitle { font-style: italic; color: #555; }
 .caption { font-style: italic; color: #555; font-size: 9pt; }
 table { border-collapse: collapse; width: 100%; margin: 6pt 0; }
 th, td { border: 0.5pt solid #999; padding: 3pt 5pt; text-align: left; vertical-align: top; }
-/* Pas de fond : MuPDF redessine celui des en-têtes sur les pages suivantes. */
-th { color: #0f5b52; }
+th { background-color: #eef4f3; }
 p.logos { margin: 0 0 8pt 0; }
 """
 

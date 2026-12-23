@@ -1509,18 +1509,6 @@ TEXTS: dict[str, str] = {
     "Rien d'attendu encore": "Nothing due yet",
     "Ventilation non saisie : ": "Breakdown not entered: ",
     "Seules les 60 dernières périodes sont affichées.": "Only the last 60 periods are shown.",
-    "Vue d'ensemble": "Overview",
-    "Détail par période": "Detail by period",
-    "Aucun indicateur.": "No indicators.",
-    "Chaque case donne le réalisé et, si elle est fixée, la cible de la période avec le taux.": (
-        "Each cell gives the actual and, if set, the period target with the rate."
-    ),
-    "{period} (suite)": "{period} (continued)",
-    "Les périodes sans cible ni valeur ne sont pas affichées.": (
-        "Periods without a target or a value are not shown."
-    ),
-    "Ventilations non saisies": "Breakdowns not entered",
-    "Date d'édition": "Issue date",
 }
 
 EN: dict[str, str] = {**ERRORS, **TEXTS}

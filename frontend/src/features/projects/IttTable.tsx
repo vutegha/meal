@@ -4,42 +4,23 @@ import { useTranslation } from "react-i18next";
 
 import { Icon } from "@/components/icons";
 import { Button, ErrorText, Select } from "@/components/ui";
-import type { Itt, IttFormat, IttStep } from "@/lib/api";
+import type { Itt, IttStep } from "@/lib/api";
 import { formatNumber, formatRate } from "@/lib/format";
 
 import { type IttSource, projectIttSource } from "./ittSource";
 import { ProgressBadge } from "./ProgressBadge";
 import { TrendChart } from "./TrendChart";
 
-const FORMATS: { format: IttFormat; label: string }[] = [
-  { format: "xlsx", label: "Excel" },
-  { format: "docx", label: "Word" },
-  { format: "pdf", label: "PDF" },
-];
-
-/** Boutons d'export du tableau de suivi, pour la liste des indicateurs et pour le tableau. */
+/** Bouton d'export du tableau de suivi, pour la liste des indicateurs et pour le tableau. */
 export function IttExport({ source, step }: { source: IttSource; step: IttStep }) {
   const { t } = useTranslation();
-  const exportFile = useMutation({
-    mutationFn: (format: IttFormat) => source.exportFile(step, format),
-  });
+  const exportFile = useMutation({ mutationFn: () => source.exportFile(step) });
   return (
     <div>
-      <div role="group" aria-label={t("itt.export")} className="flex flex-wrap items-center gap-2">
-        <span className="text-sm text-slate-600">{t("itt.export")}</span>
-        {FORMATS.map(({ format, label }) => (
-          <Button
-            key={format}
-            type="button"
-            variant={format === "xlsx" ? "primary" : "outline"}
-            onClick={() => exportFile.mutate(format)}
-            disabled={exportFile.isPending}
-          >
-            <Icon name="download" />
-            {label}
-          </Button>
-        ))}
-      </div>
+      <Button type="button" onClick={() => exportFile.mutate()} disabled={exportFile.isPending}>
+        <Icon name="download" />
+        {t("itt.export")}
+      </Button>
       <ErrorText error={exportFile.error} />
     </div>
   );
@@ -47,7 +28,7 @@ export function IttExport({ source, step }: { source: IttSource; step: IttStep }
 
 /**
  * Tableau de suivi des indicateurs (ITT) : pour chaque période, cible, réalisé, taux et écart,
- * puis la ventilation saisie (sexe, âge…). Le même tableau s'exporte en Excel, Word ou PDF.
+ * puis la ventilation saisie (sexe, âge…). Le même tableau s'exporte en Excel pour le bailleur.
  */
 export function IttTable({
   orgId,

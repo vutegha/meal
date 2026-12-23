@@ -111,11 +111,8 @@ export function SharedProjectPage() {
                 source={{
                   queryKey: ["shared", token, "itt"],
                   load: async (step: IttStep) => (await sharedApi.view(token, step)).itt,
-                  exportFile: (step, format) =>
-                    download(
-                      sharedApi.ittPath(token, step, format),
-                      `itt-${data.project.code}.${format}`,
-                    ),
+                  exportFile: (step: IttStep) =>
+                    download(sharedApi.ittPath(token, step), `itt-${data.project.code}.xlsx`),
                 }}
               />
             </section>

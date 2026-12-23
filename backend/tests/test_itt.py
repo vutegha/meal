@@ -6,8 +6,6 @@ from io import BytesIO
 from types import SimpleNamespace
 from typing import Any
 
-import docx
-import pymupdf
 from httpx import AsyncClient
 from openpyxl import load_workbook
 
@@ -174,23 +172,6 @@ async def test_entry_with_breakdown_and_itt(client: AsyncClient) -> None:
     cells = [str(c) for line in sheet.iter_rows(values_only=True) for c in line if c is not None]
     assert "2026" in cells and "Sexe : Femmes" in cells
     assert any(c.startswith("Ventilation non saisie") for c in cells)
-
-    # Le même tableau en Word et en PDF, avec les seules périodes renseignées.
-    r = await client.get(f"{base}/itt.docx?step=quarter", headers=ctx["headers"])
-    assert r.status_code == 200 and "itt-" in r.headers["content-disposition"]
-    word = docx.Document(BytesIO(r.content))
-    written = [c.text for t in word.tables for line in t.rows for c in line.cells]
-    assert "T1 2026" in written and "T4 2027" not in written
-    assert "90 / 100 (90\u00a0%)" in written and "— Sexe : Femmes" in written
-
-    r = await client.get(f"{base}/itt.pdf?step=quarter", headers=ctx["headers"])
-    assert r.status_code == 200 and r.headers["content-type"] == "application/pdf"
-    with pymupdf.open(stream=r.content, filetype="pdf") as pdf:  # type: ignore[no-untyped-call]
-        assert pdf[0].rect.width > pdf[0].rect.height
-        text = "".join(page.get_text() for page in pdf)
-    assert "Sur la bonne voie" in text or "En retard" in text or "surveiller" in text
-
-    assert (await client.get(f"{base}/itt.odt", headers=ctx["headers"])).status_code == 422
 
 
 async def test_values_lock_once_the_period_report_is_approved(
