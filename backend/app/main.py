@@ -47,6 +47,7 @@ from app.api import (
     profiles,
     project_logos,
     projects,
+    push,
     recordings,
     reports,
     services,
@@ -173,6 +174,7 @@ api = APIRouter(
     dependencies=[Depends(refuse_outside_team), Depends(refuse_archived_writes)],
 )
 api.include_router(auth.router)
+api.include_router(push.router)
 api.include_router(billing.router)
 api.include_router(organizations.router)
 api.include_router(dashboard.router)
@@ -233,30 +235,6 @@ async def metrics() -> Response:
     """Mesures Prometheus ; joignable seulement depuis le réseau Docker (Caddy ne le sert pas)."""
     payload, content_type = metrics_payload()
     return Response(payload, media_type=content_type)
-
-
-@app.get("/.well-known/assetlinks.json", include_in_schema=False)
-async def asset_links() -> list[dict[str, object]]:
-    """Lien entre le site et l'application Android (Trusted Web Activity).
-
-    Android n'ouvre l'application en plein écran, sans barre d'adresse, que si ce fichier cite
-    le paquet et l'empreinte de sa clé de signature.
-    """
-    fingerprints = [
-        f.strip().upper() for f in settings.android_sha256_fingerprints.split(",") if f.strip()
-    ]
-    if not fingerprints or not settings.android_package:
-        return []
-    return [
-        {
-            "relation": ["delegate_permission/common.handle_all_urls"],
-            "target": {
-                "namespace": "android_app",
-                "package_name": settings.android_package,
-                "sha256_cert_fingerprints": fingerprints,
-            },
-        }
-    ]
 
 
 @app.get("/health", tags=["système"])

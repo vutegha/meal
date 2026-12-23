@@ -174,6 +174,24 @@ async def notify_comment(
 async def send_alerts_soon() -> None:
     """Demande au worker d'envoyer les alertes en attente tout de suite. Sans worker joignable,
     son passage des 10 minutes s'en charge."""
+    # Une demande par tranche de 20 secondes, lancée à la fin de la tranche : plusieurs
+    # commentaires d'affilée partent ensemble, sans double envoi.
+    now = time.time()
+    slot = int(now // 20)
+    await _enqueue(
+        "alert_emails_task", _job_id=f"alert-emails-{slot}", _defer_by=(slot + 1) * 20 - now
+    )
+
+
+async def push_chat_soon(message_id: UUID) -> None:
+    """Demande au worker de prévenir les téléphones d'un nouveau message de la discussion."""
+    from app.services import push
+
+    if push.platforms():
+        await _enqueue("push_chat_task", str(message_id))
+
+
+async def _enqueue(task: str, *args: Any, **options: Any) -> None:
     if get_settings().jobs_inline:
         return
     from arq import create_pool
@@ -184,15 +202,7 @@ async def send_alerts_soon() -> None:
         redis.conn_retries = 1
         pool = await create_pool(redis)
         try:
-            # Une demande par tranche de 20 secondes, lancée à la fin de la tranche : plusieurs
-            # commentaires d'affilée partent ensemble, sans double envoi.
-            now = time.time()
-            slot = int(now // 20)
-            await pool.enqueue_job(
-                "alert_emails_task",
-                _job_id=f"alert-emails-{slot}",
-                _defer_by=(slot + 1) * 20 - now,
-            )
+            await pool.enqueue_job(task, *args, **options)
         finally:
             await pool.aclose()
     except Exception:  # noqa: BLE001 - Redis injoignable : le passage suivant enverra

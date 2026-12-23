@@ -1179,6 +1179,30 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/auth/push-device": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Register Device
+     * @description Notifications activées sur ce téléphone, tant que sa session reste ouverte.
+     */
+    put: operations["register_device_api_v1_auth_push_device_put"];
+    post?: never;
+    /**
+     * Forget Device
+     * @description Notifications coupées sur ce téléphone.
+     */
+    delete: operations["forget_device_api_v1_auth_push_device_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/auth/refresh": {
     parameters: {
       query?: never;
@@ -1742,6 +1766,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/app-sessions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List App Sessions
+     * @description Membres connectés dans l'application mobile, et leur dernier passage.
+     */
+    get: operations["list_app_sessions_api_v1_orgs__org_id__app_sessions_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/audit": {
     parameters: {
       query?: never;
@@ -1966,6 +2010,47 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/chat/blocks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Blocks
+     * @description Personnes dont on ne voit plus les messages.
+     */
+    get: operations["list_blocks_api_v1_orgs__org_id__chat_blocks_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/chat/blocks/{user_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Block Person
+     * @description Ne plus voir les messages de cette personne ; elle n'en est pas informée.
+     */
+    put: operations["block_person_api_v1_orgs__org_id__chat_blocks__user_id__put"];
+    post?: never;
+    /** Unblock Person */
+    delete: operations["unblock_person_api_v1_orgs__org_id__chat_blocks__user_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/chat/messages": {
     parameters: {
       query?: never;
@@ -2007,6 +2092,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/chat/messages/{message_id}/report": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Report Message
+     * @description Signale un message aux administrateurs de l'espace, prévenus sans attendre.
+     */
+    post: operations["report_message_api_v1_orgs__org_id__chat_messages__message_id__report_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/chat/messages/{message_id}/reports/dismiss": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Dismiss Reports
+     * @description L'administrateur garde le message : ses signalements sont clos.
+     */
+    post: operations["dismiss_reports_api_v1_orgs__org_id__chat_messages__message_id__reports_dismiss_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/chat/people": {
     parameters: {
       query?: never;
@@ -2041,6 +2166,26 @@ export interface paths {
      * @description La personne a lu jusqu'à ce message.
      */
     post: operations["mark_read_api_v1_orgs__org_id__chat_read_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/chat/reports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Reports
+     * @description Messages signalés à examiner. Qui les a signalés n'est pas dit.
+     */
+    get: operations["list_reports_api_v1_orgs__org_id__chat_reports_get"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -2628,6 +2773,27 @@ export interface paths {
     head?: never;
     /** Update Member */
     patch: operations["update_member_api_v1_orgs__org_id__members__member_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/members/{member_id}/app-sessions/revoke": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Revoke App Sessions
+     * @description Téléphone perdu ou volé : ferme à distance l'application mobile du membre. Il se reconnecte
+     *     ensuite avec son mot de passe sur un autre téléphone.
+     */
+    post: operations["revoke_app_sessions_api_v1_orgs__org_id__members__member_id__app_sessions_revoke_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/v1/orgs/{org_id}/members/{member_id}/reactivate": {
@@ -6781,6 +6947,24 @@ export interface components {
       use_count: number;
     };
     /**
+     * AppSessionsOut
+     * @description Sessions d'un membre ouvertes dans l'application mobile.
+     */
+    AppSessionsOut: {
+      /**
+       * Last Seen At
+       * Format: date-time
+       */
+      last_seen_at: string;
+      /**
+       * Member Id
+       * Format: uuid
+       */
+      member_id: string;
+      /** Sessions */
+      sessions: number;
+    };
+    /**
      * ApplyLogframeIn
      * @description Sous-ensemble (éventuellement corrigé) de la proposition retenu par l'utilisateur.
      */
@@ -7668,6 +7852,16 @@ export interface components {
       /** Status */
       status: string;
     };
+    /** ChatBlockedOut */
+    ChatBlockedOut: {
+      /** Full Name */
+      full_name: string;
+      /**
+       * User Id
+       * Format: uuid
+       */
+      user_id: string;
+    };
     /**
      * ChatMatch
      * @description Message de la discussion de groupe qui cite la personne, ou qu'elle a écrit.
@@ -7715,6 +7909,11 @@ export interface components {
        * Format: uuid
        */
       id: string;
+      /**
+       * Reported
+       * @default false
+       */
+      reported: boolean;
     };
     /**
      * ChatPage
@@ -7740,6 +7939,28 @@ export interface components {
        * Format: uuid
        */
       message_id: string;
+    };
+    /** ChatReportIn */
+    ChatReportIn: {
+      /**
+       * Reason
+       * @enum {string}
+       */
+      reason: "abuse" | "personal_data" | "spam" | "other";
+    };
+    /**
+     * ChatReportOut
+     * @description Message signalé, vu par un administrateur.
+     */
+    ChatReportOut: {
+      message: components["schemas"]["ChatMessageOut"];
+      /** Reasons */
+      reasons: ("abuse" | "personal_data" | "spam" | "other")[];
+      /**
+       * Reported At
+       * Format: date-time
+       */
+      reported_at: string;
     };
     /** CheckoutIn */
     CheckoutIn: {
@@ -11685,6 +11906,11 @@ export interface components {
     OAuthTicketIn: {
       /** Ticket */
       ticket: string;
+      /**
+       * Verifier
+       * @default
+       */
+      verifier: string;
     };
     /** OrgDashboard */
     OrgDashboard: {
@@ -13254,6 +13480,16 @@ export interface components {
       tax_number: string | null;
       /** Website */
       website: string | null;
+    };
+    /** PushDeviceIn */
+    PushDeviceIn: {
+      /**
+       * Platform
+       * @enum {string}
+       */
+      platform: "android" | "ios";
+      /** Token */
+      token: string;
     };
     /** Quote */
     Quote: {
@@ -17768,6 +18004,55 @@ export interface operations {
       };
     };
   };
+  register_device_api_v1_auth_push_device_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PushDeviceIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  forget_device_api_v1_auth_push_device_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   refresh_api_v1_auth_refresh_post: {
     parameters: {
       query?: never;
@@ -18731,6 +19016,37 @@ export interface operations {
       };
     };
   };
+  list_app_sessions_api_v1_orgs__org_id__app_sessions_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AppSessionsOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   list_audit_api_v1_orgs__org_id__audit_get: {
     parameters: {
       query?: {
@@ -19159,6 +19475,97 @@ export interface operations {
       };
     };
   };
+  list_blocks_api_v1_orgs__org_id__chat_blocks_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChatBlockedOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  block_person_api_v1_orgs__org_id__chat_blocks__user_id__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  unblock_person_api_v1_orgs__org_id__chat_blocks__user_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   list_messages_api_v1_orgs__org_id__chat_messages_get: {
     parameters: {
       query?: {
@@ -19258,6 +19665,70 @@ export interface operations {
       };
     };
   };
+  report_message_api_v1_orgs__org_id__chat_messages__message_id__report_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        message_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChatReportIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  dismiss_reports_api_v1_orgs__org_id__chat_messages__message_id__reports_dismiss_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        message_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   list_people_api_v1_orgs__org_id__chat_people_get: {
     parameters: {
       query?: never;
@@ -19310,6 +19781,37 @@ export interface operations {
           [name: string]: unknown;
         };
         content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_reports_api_v1_orgs__org_id__chat_reports_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChatReportOut"][];
+        };
       };
       /** @description Validation Error */
       422: {
@@ -20743,6 +21245,36 @@ export interface operations {
         content: {
           "application/json": components["schemas"]["MemberOut"];
         };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  revoke_app_sessions_api_v1_orgs__org_id__members__member_id__app_sessions_revoke_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        member_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       /** @description Validation Error */
       422: {

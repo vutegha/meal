@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Button, ErrorText, Field } from "@/components/ui";
 import { api, ApiError, BASE, type SsoProvider } from "@/lib/api";
 import { AGENT_APP } from "@/lib/agentApp";
+import { openDirectory } from "@/lib/directory";
 import { demoQuery } from "@/lib/demo";
 import { getPasskey, passkeyCancelled, passkeySupported } from "@/lib/passkey";
 import { startSession } from "@/lib/session";
@@ -84,10 +85,11 @@ function OrgDirectoryButton({ email }: { email: string }) {
     setBusy(true);
     try {
       const found = await api.ssoLookup(email.trim());
-      if (found.sso)
-        return window.location.assign(
-          `${BASE}/auth/sso/start?email=${encodeURIComponent(email.trim())}`,
-        );
+      if (found.sso) {
+        await openDirectory(email.trim());
+        // Le site a quitté la page ; dans l'application, elle attend derrière le navigateur.
+        return AGENT_APP && setBusy(false);
+      }
       setNote(t("sso.directory.none"));
     } catch {
       setNote(t("sso.errors.failed"));
@@ -143,7 +145,7 @@ export function LoginPage() {
   const providers = useQuery({
     queryKey: ["sso-providers"],
     queryFn: api.ssoProviders,
-    // Retour de Google / Microsoft : sur le site seulement.
+    // Sur le site seulement : l'App Store demande, avec ces boutons, une autre connexion privée.
     enabled: !isDemo && !AGENT_APP,
     staleTime: 5 * 60_000,
   }).data?.providers;
@@ -161,7 +163,10 @@ export function LoginPage() {
     }
   };
   // Retour de Google / Microsoft : ticket à usage unique dans le fragment de l'adresse.
-  const sso = useMutation({ mutationFn: api.ssoExchange, onSuccess: enter });
+  const sso = useMutation({
+    mutationFn: (ticket: string) => api.ssoExchange(ticket),
+    onSuccess: enter,
+  });
   const ssoStarted = useRef(false);
   useEffect(() => {
     const ticket = window.location.hash.startsWith("#sso=")
@@ -330,7 +335,7 @@ export function LoginPage() {
           <SsoButtons providers={providers ?? []} email={email} />
         </div>
       )}
-      {!isDemo && !needsOtp && !AGENT_APP && (
+      {!isDemo && !needsOtp && (
         <div className="mt-2">
           <OrgDirectoryButton email={email} />
         </div>

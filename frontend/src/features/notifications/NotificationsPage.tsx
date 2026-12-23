@@ -186,7 +186,7 @@ function NotificationRow({
               {t("notifications.open")}
             </Link>
           )}
-          {item.kind === "chat_mention" && (
+          {["chat_mention", "chat_reported"].includes(item.kind) && (
             <Link
               to="/orgs/$orgId/discussion"
               params={{ orgId }}

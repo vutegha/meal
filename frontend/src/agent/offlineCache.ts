@@ -2,11 +2,15 @@ import Dexie, { type Table } from "dexie";
 
 import { tokenStore } from "@/lib/tokens";
 import type { Transport } from "@/lib/transport";
+import { openRow, sealRow } from "@/lib/vault";
+
+import { renewKey } from "./secure";
 
 /**
  * Hors connexion de l'application mobile : chaque lecture réussie de l'API est gardée sur le
  * téléphone et resservie quand le réseau manque. Même règle que le service worker du site
- * (vite.config.ts) ; un changement ici est à reporter là-bas, et inversement.
+ * (vite.config.ts) ; un changement ici est à reporter là-bas, et inversement. Le contenu des
+ * réponses est chiffré sur le téléphone (lib/vault.ts).
  */
 
 interface CachedResponse {
@@ -67,19 +71,18 @@ const keyOf = (userId: string, language: string | null, url: string) =>
 async function store(key: string, userId: string, response: Response) {
   const contentType = response.headers.get("Content-Type") ?? "";
   if (!response.ok || !contentType.includes("application/json")) return;
-  await cacheDb.responses.put({
-    key,
-    userId,
-    body: await response.text(),
-    contentType,
-    at: Date.now(),
-  });
+  const body = await response.text();
+  await cacheDb.responses.put(
+    await sealRow({ key, userId, body, contentType, at: Date.now() }, ["body"]),
+  );
 }
 
 async function saved(key: string): Promise<Response | null> {
   const entry = await cacheDb.responses.get(key).catch(() => undefined);
   if (!entry || Date.now() - entry.at > MAX_AGE_MS) return null;
-  return new Response(entry.body, { headers: { "Content-Type": entry.contentType } });
+  // Clé remplacée depuis (déconnexion pendant l'écriture) : comme si rien n'était gardé.
+  const opened = await openRow(entry).catch(() => null);
+  return opened && new Response(opened.body, { headers: { "Content-Type": opened.contentType } });
 }
 
 const wait = (ms: number) => new Promise<null>((resolve) => setTimeout(() => resolve(null), ms));
@@ -101,6 +104,8 @@ export async function downloading<T>(work: () => Promise<T>): Promise<T> {
 
 const cachedFetch: typeof fetch = async (input, init) => {
   const request = new Request(input, init);
+  // Le serveur ouvre une session plus longue à l'application, que le téléphone verrouille.
+  request.headers.set("X-Trasseo-App", "1");
   const userId = tokenStore.userId();
   if (!userId || !cacheable(request.method, request.url)) return fetch(request);
   const key = keyOf(userId, request.headers.get("Accept-Language"), request.url);
@@ -130,6 +135,7 @@ export const offlineTransport: Transport = {
   clear: async () => {
     await Promise.all([cacheDb.responses.clear(), cacheDb.prepared.clear()]);
   },
+  forget: renewKey,
 };
 
 /** Au démarrage : efface les réponses trop anciennes. */

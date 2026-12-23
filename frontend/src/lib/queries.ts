@@ -422,6 +422,20 @@ export const chatPeopleQuery = (orgId: string) =>
     staleTime: 60_000,
   });
 
+export const chatBlocksQuery = (orgId: string) =>
+  queryOptions({
+    queryKey: ["orgs", orgId, "chat", "blocks"],
+    queryFn: () => chatApi.blocks(orgId),
+    staleTime: 60_000,
+  });
+
+export const chatReportsQuery = (orgId: string) =>
+  queryOptions({
+    queryKey: ["orgs", orgId, "chat", "reports"],
+    queryFn: () => chatApi.reports(orgId),
+    staleTime: 30_000,
+  });
+
 export const chatUnreadQuery = (orgId: string) =>
   queryOptions({
     queryKey: ["orgs", orgId, "chat", "unread"],

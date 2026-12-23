@@ -45,6 +45,8 @@ class Notification(IdMixin, TimestampMixin, Base):
     read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Alerte ou résumé envoyé (le nom date de l'époque où seul l'e-mail existait).
     emailed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Alerte traitée pour les téléphones de la personne (application mobile).
+    pushed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Canal par lequel l'alerte est partie : whatsapp, sms ou email.
     sent_channel: Mapped[str] = mapped_column(String(20), default="", server_default="")
 

@@ -180,6 +180,8 @@ class UserSession(IdMixin, TimestampMixin, Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     user_agent: Mapped[str] = mapped_column(String(200), default="")
+    # Ouverte dans l'application mobile : dure plus longtemps, un administrateur peut la fermer.
+    from_app: Mapped[bool] = mapped_column(default=False, server_default=text("false"))
 
 
 class Passkey(IdMixin, TimestampMixin, Base):

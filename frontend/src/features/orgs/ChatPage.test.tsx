@@ -23,6 +23,7 @@ function setup(role: Role, accountType = "organization") {
       body: "Réunion à 9 h",
       created_at: "2026-12-23T07:00:00.000000Z",
       can_delete: true,
+      reported: false,
     },
     {
       id: "m2",
@@ -31,6 +32,7 @@ function setup(role: Role, accountType = "organization") {
       body: "@Amani Kahindo voir https://exemple.org/plan",
       created_at: "2026-12-23T09:00:00.000000Z",
       can_delete: false,
+      reported: false,
     },
   ];
   const calls: { path: string; body: unknown }[] = [];
@@ -74,6 +76,7 @@ function setup(role: Role, accountType = "organization") {
           body: sent.body,
           created_at: "2026-12-23T09:05:00.000000Z",
           can_delete: true,
+          reported: false,
         };
         items.push(posted);
         body = posted;

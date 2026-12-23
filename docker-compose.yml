@@ -38,9 +38,11 @@ x-backend-env: &backend-env
   FLEXPAY_MERCHANT: ${FLEXPAY_MERCHANT:-}
   PAWAPAY_API_TOKEN: ${PAWAPAY_API_TOKEN:-}
   PAWAPAY_BASE_URL: ${PAWAPAY_BASE_URL:-https://api.sandbox.pawapay.io}
-  # Application Android (docs/android/guide.md) : servis dans /.well-known/assetlinks.json.
-  ANDROID_PACKAGE: ${ANDROID_PACKAGE:-com.ledinitiatives.trasseo}
-  ANDROID_SHA256_FINGERPRINTS: ${ANDROID_SHA256_FINGERPRINTS:-}
+  # Notifications de l'application mobile (docs/mobile/guide.md) : vides = aucun envoi.
+  FIREBASE_SERVICE_ACCOUNT: ${FIREBASE_SERVICE_ACCOUNT:-}
+  APNS_KEY: ${APNS_KEY:-}
+  APNS_KEY_ID: ${APNS_KEY_ID:-}
+  APNS_TEAM_ID: ${APNS_TEAM_ID:-}
   # Lancement gratuit (prix masqués, tout ouvert) ; le back-office peut le couper.
   FREE_LAUNCH: ${FREE_LAUNCH:-true}
   # Option « Rédaction de projets » : vide = annoncée mais pas encore en vente.
@@ -109,6 +111,9 @@ x-demo-env: &demo-env
   # Jamais de vrai paiement depuis la démonstration.
   PAWAPAY_API_TOKEN: ""
   FLEXPAY_TOKEN: ""
+  # Ni de vraie notification.
+  FIREBASE_SERVICE_ACCOUNT: ""
+  APNS_KEY: ""
   PUBLIC_URL: ${DEMO_PUBLIC_URL:-http://demo.localhost}
   DEMO_EMAIL: ${DEMO_EMAIL:-demo@traceo.com}
   # Mot de passe public du compte de démonstration (affiché sur sa page de connexion).

@@ -131,6 +131,14 @@ class MemberUserOut(ORMModel):
     is_active: bool
 
 
+class AppSessionsOut(BaseModel):
+    """Sessions d'un membre ouvertes dans l'application mobile."""
+
+    member_id: UUID
+    sessions: int
+    last_seen_at: datetime
+
+
 class MemberOut(ORMModel):
     id: UUID
     role: Role

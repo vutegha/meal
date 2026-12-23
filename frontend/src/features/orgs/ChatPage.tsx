@@ -6,7 +6,7 @@ import { Icon } from "@/components/icons";
 import { Button, ErrorText } from "@/components/ui";
 import { WithMentions } from "@/features/projects/CommentThread";
 import { MentionInput } from "@/features/projects/MentionInput";
-import { chatApi, type ChatMessage, type ProjectPerson } from "@/lib/api";
+import { chatApi, type ChatMessage, type ProjectPerson, type ReportReason } from "@/lib/api";
 import { byDay, type ChatGroup, firstNew, flatten, splitLinks } from "@/lib/chat";
 import { canWriteTasks, mentionedIds } from "@/lib/mentions";
 import { chatMessagesQuery, chatPeopleQuery, chatUnreadQuery, meQuery } from "@/lib/queries";
@@ -14,6 +14,7 @@ import { initials } from "@/lib/schedule";
 import { useOnline } from "@/lib/useOnline";
 import { cn } from "@/lib/utils";
 
+import { BlockedPeople, MessageMenu, ReportedMessages } from "./ChatModeration";
 import { useCurrentOrg } from "./useCurrentOrg";
 
 /** À moins de cette distance du bas, un nouveau message fait défiler la discussion. */
@@ -99,6 +100,16 @@ function Conversation({ orgId }: { orgId: string }) {
     onSuccess: refresh,
   });
 
+  const report = useMutation({
+    mutationFn: ({ id, reason }: { id: string; reason: ReportReason }) =>
+      chatApi.report(orgId, id, reason),
+    onSuccess: refresh,
+  });
+  const block = useMutation({
+    mutationFn: (userId: string) => chatApi.block(orgId, userId),
+    onSuccess: refresh,
+  });
+
   const dayLabel = (day: string) => {
     const date = new Date(`${day}T12:00:00`);
     const distance = Math.round((new Date().setHours(12, 0, 0, 0) - date.getTime()) / 86_400_000);
@@ -126,6 +137,8 @@ function Conversation({ orgId }: { orgId: string }) {
             latest.retention_months > 0 &&
             ` · ${t("chat.retention", { count: latest.retention_months })}`}
         </p>
+        <BlockedPeople orgId={orgId} onChange={refresh} />
+        {org?.role === "admin" && <ReportedMessages orgId={orgId} onChange={refresh} />}
       </header>
 
       <div className="relative min-h-0 flex-1">
@@ -182,6 +195,10 @@ function Conversation({ orgId }: { orgId: string }) {
                     mine={group.authorId === myId}
                     people={people.data ?? []}
                     removing={remove.isPending}
+                    onReport={(id, reason) => report.mutate({ id, reason })}
+                    onBlock={(userId, name) => {
+                      if (window.confirm(t("chat.blockConfirm", { name }))) block.mutate(userId);
+                    }}
                     onRemove={(id) => {
                       if (window.confirm(t("chat.deleteConfirm"))) remove.mutate(id);
                     }}
@@ -207,7 +224,7 @@ function Conversation({ orgId }: { orgId: string }) {
 
       <footer className="space-y-2 border-t border-slate-200/80 px-3 py-3 sm:px-4">
         {!online && <p className="text-xs text-mango-700">{t("chat.offline")}</p>}
-        {(chat.error || remove.error) && <ErrorText error={chat.error ?? remove.error} />}
+        <ErrorText error={chat.error ?? remove.error ?? report.error ?? block.error} />
         {canWriteTasks(role) ? (
           <Composer
             orgId={orgId}
@@ -246,12 +263,16 @@ function Group({
   people,
   removing,
   onRemove,
+  onReport,
+  onBlock,
 }: {
   group: ChatGroup;
   mine: boolean;
   people: ProjectPerson[];
   removing: boolean;
   onRemove: (id: string) => void;
+  onReport: (id: string, reason: ReportReason) => void;
+  onBlock: (userId: string, name: string) => void;
 }) {
   const { t, i18n } = useTranslation();
   const name = group.authorName ?? t("comments.formerMember");
@@ -291,6 +312,14 @@ function Group({
             >
               <Body message={m} people={people} />
             </p>
+            {!mine && (
+              <MessageMenu
+                reported={!!m.reported}
+                name={name}
+                onReport={(reason) => onReport(m.id, reason)}
+                onBlock={group.authorId ? () => onBlock(group.authorId!, name) : undefined}
+              />
+            )}
             {m.can_delete && (
               <button
                 type="button"

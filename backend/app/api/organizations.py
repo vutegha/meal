@@ -13,9 +13,10 @@ from app.api.deps import AnyMember, CurrentUser, OrgAdmin, SessionDep
 from app.core.config import get_settings
 from app.core.security import hash_password
 from app.i18n import tr
-from app.models import AuditLog, Membership, Organization, Role, User
+from app.models import AuditLog, Membership, Organization, Role, User, UserSession
 from app.schemas.auth import ResetLinkOut
 from app.schemas.organization import (
+    AppSessionsOut,
     AuditLogOut,
     MemberAddedOut,
     MemberIn,
@@ -30,7 +31,7 @@ from app.schemas.organization import (
     PrivacyUpdate,
     my_organization,
 )
-from app.services import accounts, audit, billing, mailer, passwords
+from app.services import accounts, audit, billing, mailer, passwords, sessions
 from app.services.csv_export import csv_response
 from app.services.organizations import PLATFORM_ADMIN_NOT_MEMBER, create_organization
 
@@ -436,6 +437,55 @@ async def suspend_member(
         )
         await session.commit()
     return membership
+
+
+@router.get("/{org_id}/app-sessions", response_model=list[AppSessionsOut])
+async def list_app_sessions(org_id: UUID, _: OrgAdmin, session: SessionDep) -> list[AppSessionsOut]:
+    """Membres connectés dans l'application mobile, et leur dernier passage."""
+    rows = await session.execute(
+        select(
+            Membership.id,
+            func.count(UserSession.id),
+            func.max(func.coalesce(UserSession.rotated_at, UserSession.created_at)),
+        )
+        .join(UserSession, UserSession.user_id == Membership.user_id)
+        .where(
+            Membership.organization_id == org_id,
+            UserSession.from_app.is_(True),
+            UserSession.revoked_at.is_(None),
+            UserSession.expires_at > datetime.now(UTC),
+        )
+        .group_by(Membership.id)
+    )
+    return [
+        AppSessionsOut(member_id=mid, sessions=count, last_seen_at=seen)
+        for mid, count, seen in rows.all()
+    ]
+
+
+@router.post(
+    "/{org_id}/members/{member_id}/app-sessions/revoke", status_code=status.HTTP_204_NO_CONTENT
+)
+async def revoke_app_sessions(
+    org_id: UUID, member_id: UUID, admin: OrgAdmin, session: SessionDep
+) -> None:
+    """Téléphone perdu ou volé : ferme à distance l'application mobile du membre. Il se reconnecte
+    ensuite avec son mot de passe sur un autre téléphone."""
+    membership = await _get_member(session, org_id, member_id)
+    demo.protect_demo_account(membership.user.email)
+    count = await sessions.revoke_app(session, membership.user_id)
+    if count:
+        audit.record(
+            session,
+            organization_id=org_id,
+            actor_id=admin.user_id,
+            action="member.app_sessions_revoked",
+            entity_type="membership",
+            entity_id=membership.id,
+            data={"email": membership.user.email, "sessions": count},
+        )
+        audit.security(session, membership.user_id, "app_sessions_revoked")
+    await session.commit()
 
 
 @router.post("/{org_id}/members/{member_id}/reactivate", response_model=MemberOut)

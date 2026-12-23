@@ -92,6 +92,8 @@ KINDS: dict[str, str] = {
     "comment_added": "",
     # Cité dans la discussion de l'organisation : la page Discussion, hors projet.
     "chat_mention": "",
+    # Message signalé aux administrateurs : même page.
+    "chat_reported": "",
     "activity_upcoming": "schedule",
     "activity_overdue": "schedule",
     "activity_overdue_escalated": "schedule",
@@ -113,6 +115,7 @@ URGENT_KINDS = {
     "task_assigned",
     "comment_added",
     "chat_mention",
+    "chat_reported",
     "feedback_sensitive",
     "feedback_overdue",
     "activity_upcoming",
@@ -922,6 +925,11 @@ def render(kind: str, data: dict[str, Any], language: str) -> str:
                 language,
                 person=d.get("person", ""),
             )
+        case "chat_reported":
+            return tr(
+                "Un message de la discussion a été signalé : à vérifier par un administrateur.",
+                language,
+            )
         case "activity_upcoming":
             return tr(
                 "{project} : votre activité {activity} commence le {date}.",
@@ -1119,7 +1127,7 @@ async def _email_possible(session: AsyncSession) -> bool:
     ) is not None
 
 
-def _active_member() -> Any:
+def active_member() -> Any:
     """La personne est encore membre, non suspendue, de l'organisation de la notification."""
     return (
         select(Membership.id)
@@ -1147,7 +1155,7 @@ async def send_alert_emails(session: AsyncSession) -> int:
             Notification.read_at.is_(None),
             or_(User.email_alerts.is_(True), User.phone_alerts.is_(True)),
             User.is_active.is_(True),
-            _active_member(),
+            active_member(),
         )
         .order_by(Notification.created_at)
     )
@@ -1220,7 +1228,7 @@ async def send_weekly_digest(session: AsyncSession, now: datetime | None = None)
             Notification.created_at >= now - timedelta(days=7),
             User.email_digest.is_(True),
             User.is_active.is_(True),
-            _active_member(),
+            active_member(),
         )
         .order_by(Notification.urgent.desc(), Notification.created_at)
     )

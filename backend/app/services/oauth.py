@@ -40,6 +40,8 @@ from app.core.config import get_settings
 PROVIDERS = ("google", "microsoft")
 COOKIE = "traceo_oauth"
 COOKIE_PATH = "/api/v1/auth/oauth"
+# Retour dans l'application mobile : le téléphone l'ouvre à cette adresse.
+APP_LOGIN = "trasseo://login"
 STATE_SECONDS = 600
 TICKET_SECONDS = 60
 TIMEOUT = httpx.Timeout(15.0)
@@ -136,6 +138,13 @@ def start(p: Provider, login_hint: str = "") -> tuple[str, str]:
     return f"{p.authorize_url}?{urlencode(params)}", cookie
 
 
+def app_challenge(cookie: str | None) -> str:
+    """Défi de l'application mobile gardé dans le cookie d'état de l'annuaire ; vide : le site."""
+    raw = crypto.decrypt(cookie) if cookie else None
+    data = json.loads(raw) if raw else None
+    return str(data.get("app_challenge", "")) if isinstance(data, dict) else ""
+
+
 def read_cookie(value: str | None, name: str, state: str) -> dict[str, Any]:
     raw = crypto.decrypt(value) if value else None
     data = json.loads(raw) if raw else None
@@ -227,7 +236,7 @@ async def verified_emails(p: Provider, code: str, state: dict[str, Any]) -> list
     return emails
 
 
-def make_ticket(user_id: UUID, name: str) -> str:
+def make_ticket(user_id: UUID, name: str, challenge: str = "") -> str:
     return crypto.encrypt(
         json.dumps(
             {
@@ -236,19 +245,27 @@ def make_ticket(user_id: UUID, name: str) -> str:
                 "provider": name,
                 "exp": int(time.time()) + TICKET_SECONDS,
                 "jti": secrets.token_urlsafe(12),
+                "app_challenge": challenge,
             }
         )
     )
 
 
-def read_ticket(ticket: str) -> tuple[UUID, str, str] | None:
-    """(compte, fournisseur, identifiant unique du ticket), ou None."""
+def read_ticket(ticket: str, verifier: str = "") -> tuple[UUID, str, str] | None:
+    """(compte, fournisseur, identifiant unique du ticket), ou None. Un ticket remis à
+    l'application mobile ne vaut qu'avec le secret du téléphone qui l'a demandé : une autre
+    application qui intercepterait le retour ne pourrait rien en faire."""
     raw = crypto.decrypt(ticket)
     try:
         data = json.loads(raw) if raw else None
         if not isinstance(data, dict) or data.get("purpose") != "sso":
             return None
         if int(data["exp"]) < time.time():
+            return None
+        challenge = str(data.get("app_challenge", ""))
+        if challenge and not secrets.compare_digest(
+            _b64(hashlib.sha256(verifier.encode()).digest()), challenge
+        ):
             return None
         return UUID(data["uid"]), str(data["provider"]), str(data["jti"])
     except (KeyError, ValueError, TypeError):

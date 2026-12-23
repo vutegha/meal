@@ -3,11 +3,12 @@ import io
 import re
 import secrets
 from datetime import UTC, datetime
+from typing import Annotated
 from uuid import UUID
 
 import httpx
 import segno
-from fastapi import APIRouter, Cookie, HTTPException, Request, status
+from fastapi import APIRouter, Cookie, HTTPException, Query, Request, status
 from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
@@ -75,10 +76,21 @@ OTP_HEADER = "X-OTP-Required"
 # Méthodes actives (email, totp, passkey) et adresse masquée où le code vient de partir.
 METHODS_HEADER = "X-MFA-Methods"
 EMAIL_HEADER = "X-OTP-Email"
+APP_HEADER = "X-Trasseo-App"
+
+
+# Défi donné par l'application mobile à l'ouverture du navigateur (SHA-256 en base64url) : seul
+# le téléphone qui a gardé le secret correspondant peut échanger le ticket du retour.
+AppChallenge = Annotated[str, Query(pattern=r"^([A-Za-z0-9_-]{43})?$")]
 
 
 def _agent(request: Request) -> str:
     return request.headers.get("user-agent", "")
+
+
+def _from_app(request: Request) -> bool:
+    """Connexion depuis l'application mobile des agents : session plus longue."""
+    return request.headers.get(APP_HEADER) == "1"
 
 
 def _ip(request: Request) -> str:
@@ -121,7 +133,7 @@ async def register(body: RegisterIn, request: Request, session: SessionDep) -> R
         await session.commit()
         emailed = await verification.send(user)
         return RegisterOut(verification_required=True, email=user.email, emailed=emailed)
-    pair = await sessions.open_session(session, user, _agent(request))
+    pair = await sessions.open_session(session, user, _agent(request), _from_app(request))
     await session.commit()
     await welcome.send(session, user)
     return RegisterOut(access_token=pair.access_token, refresh_token=pair.refresh_token)
@@ -148,7 +160,7 @@ async def verify_email(body: VerifyEmailIn, request: Request, session: SessionDe
         # Lien déjà utilisé : il n'ouvre pas une seconde session.
         raise HTTPException(status.HTTP_409_CONFLICT, "Adresse déjà confirmée : connectez-vous")
     user.email_verified_at = datetime.now(UTC)
-    pair = await sessions.open_session(session, user, _agent(request))
+    pair = await sessions.open_session(session, user, _agent(request), _from_app(request))
     await audit.login(session, user.id, _agent(request), "email_link", ip=_ip(request))
     await session.commit()
     # Compte ouvert : la personne reçoit l'e-mail de bienvenue.
@@ -229,7 +241,7 @@ async def login(body: LoginIn, request: Request, session: SessionDep) -> TokenPa
     if mfa.enabled(user):
         method = await _second_factor(body, user, keys, session)
     await ratelimit.reset(f"email:{email}")
-    pair = await sessions.open_session(session, user, _agent(request))
+    pair = await sessions.open_session(session, user, _agent(request), _from_app(request))
     await audit.login(session, user.id, _agent(request), method, ip=_ip(request))
     await session.commit()
     return pair
@@ -428,7 +440,7 @@ async def reset_password(
         await session.commit()
         await passwords.notify_changed(user)
         return PasswordResetOut(login_required=True)
-    pair = await sessions.open_session(session, user, _agent(request))
+    pair = await sessions.open_session(session, user, _agent(request), _from_app(request))
     await session.commit()
     await passwords.notify_changed(user)
     return PasswordResetOut(**pair.model_dump())
@@ -649,7 +661,7 @@ async def passkey_login(
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, str(error)) from error
     if not verification.is_verified(user):
         raise HTTPException(status.HTTP_403_FORBIDDEN, UNVERIFIED, headers={UNVERIFIED_HEADER: "1"})
-    pair = await sessions.open_session(session, user, _agent(request))
+    pair = await sessions.open_session(session, user, _agent(request), _from_app(request))
     await audit.login(session, user.id, _agent(request), "passkey", ip=_ip(request))
     await session.commit()
     return pair
@@ -662,6 +674,13 @@ async def passkey_login(
 async def oauth_providers() -> OAuthProvidersOut:
     """Fournisseurs configurés : la page de connexion n'affiche que leurs boutons."""
     return OAuthProvidersOut(providers=oauth.enabled())
+
+
+def _login_page(challenge: str) -> str:
+    """Où revenir après le fournisseur : l'application mobile (qui a donné un défi) ou le site."""
+    if challenge:
+        return oauth.APP_LOGIN
+    return f"{get_settings().public_url.rstrip('/')}/login"
 
 
 def _back_to_login(reason: str) -> RedirectResponse:
@@ -734,7 +753,7 @@ async def oauth_callback(
 @router.post("/oauth/exchange", response_model=TokenPair)
 async def oauth_exchange(body: OAuthTicketIn, request: Request, session: SessionDep) -> TokenPair:
     """Échange le ticket remis au retour du fournisseur (60 s, une fois) contre une session."""
-    data = oauth.read_ticket(body.ticket)
+    data = oauth.read_ticket(body.ticket, body.verifier)
     used = f"sso-ticket:{data[2]}" if data else ""
     if data is None or await ratelimit.failures(used) > 0:
         raise HTTPException(
@@ -744,7 +763,7 @@ async def oauth_exchange(body: OAuthTicketIn, request: Request, session: Session
     user = await session.get(User, data[0])
     if user is None or not user.is_active or mfa.enabled(user):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Identifiants invalides")
-    pair = await sessions.open_session(session, user, _agent(request))
+    pair = await sessions.open_session(session, user, _agent(request), _from_app(request))
     await audit.login(session, user.id, _agent(request), data[1], ip=_ip(request))
     await session.commit()
     return pair
@@ -782,25 +801,23 @@ async def sso_lookup(email: str) -> SsoLookupOut:
     return SsoLookupOut(sso=config is not None, enforced=bool(config and config.enforced))
 
 
-def _sso_back(reason: str) -> RedirectResponse:
-    response = RedirectResponse(
-        f"{get_settings().public_url.rstrip('/')}/login?sso_error={reason}", status_code=302
-    )
+def _sso_back(reason: str, challenge: str = "") -> RedirectResponse:
+    response = RedirectResponse(f"{_login_page(challenge)}?sso_error={reason}", status_code=302)
     response.delete_cookie(org_sso.COOKIE, path=org_sso.COOKIE_PATH)
     return response
 
 
 @router.get("/sso/start", include_in_schema=False)
-async def sso_start(email: str = "") -> RedirectResponse:
+async def sso_start(email: str = "", app_challenge: AppChallenge = "") -> RedirectResponse:
     """Envoie le navigateur vers l'annuaire de l'organisation de cette adresse."""
     async with system_session() as system:
         config = await org_sso.for_email(system, email[:320])
     if config is None or get_settings().demo_mode:
-        return _sso_back("disabled")
+        return _sso_back("disabled", app_challenge)
     try:
-        url, cookie = await org_sso.start(config, email[:320].strip().lower())
+        url, cookie = await org_sso.start(config, email[:320].strip().lower(), app_challenge)
     except (org_sso.SsoError, httpx.HTTPError, ValueError):
-        return _sso_back("failed")
+        return _sso_back("failed", app_challenge)
     response = RedirectResponse(url, status_code=302)
     response.set_cookie(
         org_sso.COOKIE,
@@ -822,24 +839,25 @@ async def sso_callback(
     trasseo_sso: str | None = Cookie(default=None),
 ) -> RedirectResponse:
     """Retour de l'annuaire : membre de l'espace, ou compte créé si l'espace l'a choisi."""
+    challenge = oauth.app_challenge(trasseo_sso)
     if error or not code:
-        return _sso_back("cancelled")
+        return _sso_back("cancelled", challenge)
     try:
         data = org_sso.read_cookie(trasseo_sso, state)
     except org_sso.SsoError as exc:
-        return _sso_back(str(exc))
+        return _sso_back(str(exc), challenge)
     async with system_session() as system:
         config = await system.scalar(
             select(OrgSso).where(OrgSso.organization_id == UUID(str(data["org"])))
         )
         if config is None or not org_sso.active(config):
-            return _sso_back("disabled")
+            return _sso_back("disabled", challenge)
         try:
             email = await org_sso.verified_email(config, code, data)
         except org_sso.SsoError as exc:
-            return _sso_back(str(exc))
+            return _sso_back(str(exc), challenge)
         except (httpx.HTTPError, ValueError):
-            return _sso_back("failed")
+            return _sso_back("failed", challenge)
         user = await system.scalar(select(User).where(User.email == email))
         member = None
         if user is not None:
@@ -851,7 +869,7 @@ async def sso_callback(
             )
         if member is None:
             if not config.auto_provision:
-                return _sso_back("unknown")
+                return _sso_back("unknown", challenge)
             if user is None:
                 user = User(
                     email=email,
@@ -875,19 +893,17 @@ async def sso_callback(
                 data={"email": email, "role": role},
             )
         elif member.suspended_at is not None:
-            return _sso_back("unknown")
+            return _sso_back("unknown", challenge)
         if user is None or not user.is_active:
-            return _sso_back("unknown")
+            return _sso_back("unknown", challenge)
         if mfa.enabled(user):
-            return _sso_back("mfa")
+            return _sso_back("mfa", challenge)
         if user.email_verified_at is None:
             user.email_verified_at = datetime.now(UTC)
         config.last_login_at = datetime.now(UTC)
         await system.commit()
-        ticket = oauth.make_ticket(user.id, "sso")
-    response = RedirectResponse(
-        f"{get_settings().public_url.rstrip('/')}/login#sso={ticket}", status_code=302
-    )
+        ticket = oauth.make_ticket(user.id, "sso", challenge)
+    response = RedirectResponse(f"{_login_page(challenge)}#sso={ticket}", status_code=302)
     response.delete_cookie(org_sso.COOKIE, path=org_sso.COOKIE_PATH)
     return response
 

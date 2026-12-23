@@ -11,11 +11,11 @@ import { ValueForm } from "@/features/projects/IndicatorsTab";
 import type { AttendanceItem, FeedbackIn } from "@/lib/api";
 import {
   executionDraft,
-  outbox,
   type OutboxItem,
   type PendingAction,
   type PendingExecutionDraft,
   type PendingSubmission,
+  readEntry,
   sendOrQueue,
 } from "@/lib/outbox";
 import { formQuery, indicatorsQuery } from "@/lib/queries";
@@ -32,15 +32,15 @@ async function load({ table, id }: OutboxItem): Promise<Draft | null> {
     return draft && { table, draft };
   }
   if (table === "feedback") {
-    const row = await outbox.feedback.get(id);
+    const row = await readEntry("feedback", id);
     return row ? { table, draft: row.body } : null;
   }
   if (table === "submissions") {
-    const draft = await outbox.submissions.get(id);
+    const draft = await readEntry("submissions", id);
     return draft ? { table, draft } : null;
   }
   if (table === "actions") {
-    const draft = await outbox.actions.get(id);
+    const draft = await readEntry("actions", id);
     return draft ? { table, draft } : null;
   }
   return null;

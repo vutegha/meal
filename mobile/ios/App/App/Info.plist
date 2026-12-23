@@ -30,6 +30,19 @@
 	<string>Joindre à vos saisies des photos déjà prises.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Noter le lieu d'une activité ou d'une réponse, quand vous le demandez.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Déverrouiller l'application et protéger vos saisies.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>trasseo</string>
+			</array>
+		</dict>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>

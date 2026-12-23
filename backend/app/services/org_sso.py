@@ -159,7 +159,7 @@ def _b64(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
 
 
-async def start(config: OrgSso, email: str) -> tuple[str, str]:
+async def start(config: OrgSso, email: str, challenge: str = "") -> tuple[str, str]:
     """(adresse du fournisseur, contenu chiffré du cookie d'état)."""
     meta = await discover(config.issuer)
     state, nonce, verifier = (secrets.token_urlsafe(32) for _ in range(3))
@@ -181,6 +181,7 @@ async def start(config: OrgSso, email: str) -> tuple[str, str]:
                 "state": state,
                 "nonce": nonce,
                 "verifier": verifier,
+                "app_challenge": challenge,
                 "exp": int(time.time()) + STATE_SECONDS,
             }
         )

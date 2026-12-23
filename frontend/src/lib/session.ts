@@ -4,7 +4,7 @@ import { currentLanguage, setLanguage } from "../i18n";
 import { ApiError, api, type Me } from "./api";
 import { purgeOutbox } from "./outbox";
 import { meQuery } from "./queries";
-import { clearTransportCache } from "./transport";
+import { clearTransportCache, forgetTransportKey } from "./transport";
 import { type Tokens, tokenStore, userIdOf } from "./tokens";
 
 /**
@@ -85,4 +85,5 @@ export async function endSession(queryClient: QueryClient) {
   writeProfile(null);
   queryClient.clear();
   await Promise.all([clearApiCache(), purgeOutbox()]);
+  await forgetTransportKey();
 }
