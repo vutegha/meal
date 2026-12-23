@@ -211,3 +211,29 @@ Accès, rectification, effacement : page *Données personnelles*, « Demande d'u
 - **Destinataires** : tout visiteur du site public, une fois l'avis publié.
 - **Durée** : jusqu'au retrait de l'accord ; l'avis est alors supprimé dans *Back-office >
   Site public* (suppression définitive, photo comprise).
+
+## Application mobile des agents (Trasséo Agent)
+
+- **Finalité** : saisir sur le terrain sans réseau et être prévenu d'une tâche, d'un rappel, d'un
+  commentaire ou d'un message.
+- **Base légale** : la même que pour les données saisies ; consentement pour les notifications
+  (demandées par le téléphone, à couper dans *Moi*).
+- **Données sur le téléphone** : saisies en attente et projets téléchargés, chiffrés avec une clé
+  gardée dans le coffre du téléphone ; ni plainte reçue, ni photo déjà envoyée. Une plainte saisie
+  sans réseau disparaît du téléphone dès qu'elle est envoyée.
+- **Données sur le serveur** : adresse d'envoi du téléphone, liée à sa session.
+- **Destinataires** : Google (Android) ou Apple (iPhone) pour les notifications, sans aucun texte
+  écrit par une personne.
+- **Durée** : sur le téléphone, 30 jours au plus pour les données lues, tout est effacé à la
+  déconnexion ; la session se ferme après 30 jours sans usage. Téléphone perdu : un administrateur
+  ferme l'application à distance dans *Organisation > Équipe*, et l'adresse d'envoi ne sert plus.
+
+## Signalements dans la discussion de groupe
+
+- **Finalité** : retirer les propos blessants ou les données personnelles ; ne plus voir les
+  messages d'un collègue.
+- **Base légale** : intérêt légitime (sécurité des membres).
+- **Données** : message signalé, motif, personne qui signale ; personnes bloquées par un membre.
+- **Destinataires** : les administrateurs voient le message et le motif, pas qui l'a signalé. Une
+  personne bloquée n'en est pas informée.
+- **Durée** : jusqu'à la décision de l'administrateur, ou l'effacement du message.

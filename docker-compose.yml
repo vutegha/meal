@@ -33,9 +33,6 @@ x-backend-env: &backend-env
   FLEXPAY_MERCHANT: ${FLEXPAY_MERCHANT:-}
   PAWAPAY_API_TOKEN: ${PAWAPAY_API_TOKEN:-}
   PAWAPAY_BASE_URL: ${PAWAPAY_BASE_URL:-https://api.sandbox.pawapay.io}
-  # Application Android (docs/android/guide.md) : servis dans /.well-known/assetlinks.json.
-  ANDROID_PACKAGE: ${ANDROID_PACKAGE:-com.ledinitiatives.trasseo}
-  ANDROID_SHA256_FINGERPRINTS: ${ANDROID_SHA256_FINGERPRINTS:-}
   # Notifications de l'application mobile (docs/mobile/guide.md) : vides = aucun envoi.
   FIREBASE_SERVICE_ACCOUNT: ${FIREBASE_SERVICE_ACCOUNT:-}
   APNS_KEY: ${APNS_KEY:-}

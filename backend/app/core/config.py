@@ -147,12 +147,6 @@ class Settings(BaseSettings):
     flexpay_check_url: str = "https://apicheck.flexpaie.com/api/rest/v1/check"
     pawapay_api_token: str = ""
     pawapay_base_url: str = "https://api.sandbox.pawapay.io"
-    # Application Android (Trusted Web Activity, voir docs/android) : nom du paquet et
-    # empreintes SHA-256 de la clé de signature (séparées par des virgules), publiés dans
-    # /.well-known/assetlinks.json. Vides : fichier vide, l'application s'ouvrirait avec une
-    # barre d'adresse.
-    android_package: str = "com.ledinitiatives.trasseo"
-    android_sha256_fingerprints: str = ""
     # Notifications de l'application mobile (docs/mobile/guide.md). Android : compte de service
     # Firebase (contenu du fichier JSON, tel quel ou en base64). iPhone : clé APNs du compte Apple
     # Developer (contenu du fichier .p8, tel quel ou en base64). Vides : aucun envoi.
