@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
   type FormEvent,
   type KeyboardEvent,
@@ -143,13 +143,30 @@ export function ScheduleTab({ orgId, project }: { orgId: string; project: Projec
   }));
   const formatMonth = useMonthFormat();
 
-  const [selected, setSelected] = useState<string | null>(null);
+  const [picked, setSelected] = useState<string | null>(null);
   const [drag, setDrag] = useState<Drag | null>(null);
   // Périodes enregistrées mais pas encore relues depuis l'API : la barre ne revient pas en arrière.
   const [pending, setPending] = useState<Record<string, Period | null>>({});
 
   const nodes = useMemo(() => flattenTree(logframe.data ?? []), [logframe.data]);
   const byId = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes]);
+
+  // Lien « Ouvrir » d'une activité (Ma journée, notifications) : sa fiche s'ouvre directement.
+  const { activity: linked } = useSearch({ from: "/orgs/$orgId/projects/$projectId" });
+  const navigateTab = useNavigate();
+  const fromLink = linked && byId.has(linked) ? linked : null;
+  const selected = picked ?? fromLink;
+  const closePanel = () => {
+    setSelected(null);
+    if (linked) {
+      void navigateTab({
+        to: "/orgs/$orgId/projects/$projectId",
+        params: { orgId, projectId: project.id },
+        search: { tab: "schedule" },
+        replace: true,
+      });
+    }
+  };
   const [filter, setFilter] = useState<ScheduleFilter>({ outcome: null, outputs: [] });
   const allRows = scheduleRows(nodes, byId, { outcome: null, outputs: [] });
   const activities = allRows.filter((n) => n.level !== "output");
@@ -638,7 +655,7 @@ export function ScheduleTab({ orgId, project }: { orgId: string; project: Projec
               periods: sorted,
             });
           }}
-          onClose={() => setSelected(null)}
+          onClose={closePanel}
         />
       )}
     </>

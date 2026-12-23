@@ -170,7 +170,11 @@ function NotificationRow({
             <Link
               to="/orgs/$orgId/projects/$projectId"
               params={{ orgId, projectId: item.project_id }}
-              search={{ tab }}
+              search={
+                tab === "schedule" && item.kind.startsWith("activity_") && item.entity_id
+                  ? { tab, activity: item.entity_id }
+                  : { tab }
+              }
               onClick={() => !item.read_at && onRead()}
               className="rounded-md border border-slate-300 px-2.5 py-1 text-sm font-medium text-brand-800 hover:bg-brand-50"
             >

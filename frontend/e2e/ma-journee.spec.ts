@@ -176,3 +176,59 @@ test("Ma journée : se donner une tâche liée à une activité", async ({ page 
   await expect(page.getByLabel("Activité liée")).toBeVisible();
   await shot(page, "4-mobile");
 });
+
+test("Ma journée : « Ouvrir » ouvre la fiche de l'activité", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/register");
+  await page.getByLabel("Nom complet").fill("Serge Agent");
+  await page.getByLabel("Nom de votre organisation").fill("ONG ouvrir");
+  await page.getByLabel("Adresse e-mail").fill(`ouvrir-${Date.now()}@wemeal.org`);
+  await page.getByLabel("Mot de passe").fill("motdepasse-e2e");
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await expect(page.getByRole("heading", { name: "Projets" })).toBeVisible();
+  const orgId = /\/orgs\/([^/]+)/.exec(page.url())![1]!;
+  const me = (await api(page, "GET", "/auth/me")).id;
+  const projectId = (
+    await api(page, "POST", `/orgs/${orgId}/projects`, {
+      code: "OUV",
+      title: "Projet ouvrir",
+      start_date: "2025-01-01",
+      end_date: "2027-12-31",
+    })
+  ).id;
+  const base = `/orgs/${orgId}/projects/${projectId}`;
+  const node = async (level: string, code: string, title: string, parent?: string) =>
+    (await api(page, "POST", `${base}/logframe/nodes`, { level, code, title, parent_id: parent }))
+      .id;
+  const goal = await node("goal", "OG", "Réduire la vulnérabilité");
+  const outcome = await node("outcome", "OS1", "Les ménages épargnent", goal);
+  const output = await node("output", "R1", "Des AVEC sont fonctionnelles", outcome);
+  const activity = (
+    await api(page, "POST", `${base}/logframe/nodes`, {
+      level: "activity",
+      code: "A1.1",
+      title: "Former les comités AVEC",
+      parent_id: output,
+    })
+  ).id;
+  // Activité dont la fin est passée : elle figure en retard dans Ma journée.
+  await api(page, "PATCH", `${base}/logframe/nodes/${activity}`, {
+    planned_start: "2025-03-01",
+    planned_end: "2025-03-31",
+    responsible_id: me,
+  });
+
+  await page.goto(`/orgs/${orgId}/ma-journee`);
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: "Former les comités AVEC" })
+    .getByRole("link", { name: "Ouvrir" })
+    .click();
+  const panel = page.getByRole("dialog", { name: "Former les comités AVEC" });
+  await expect(panel).toBeVisible();
+  expect(page.url()).toContain(`activity=${activity}`);
+  await shot(page, "5-ouvrir-activite");
+  await panel.getByRole("button", { name: "Fermer" }).first().click();
+  await expect(panel).toBeHidden();
+  expect(page.url()).not.toContain("activity=");
+});
