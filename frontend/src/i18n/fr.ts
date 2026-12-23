@@ -1126,7 +1126,7 @@ export const fr = {
     month: "Mois",
     quarter: "Trimestres",
     year: "Années",
-    export: "Exporter l'ITT (Excel)",
+    export: "Exporter le tableau de suivi (Excel)",
     intro:
       "Cible et réalisé de chaque période, avec la ventilation saisie. L'état compare le réalisé à ce qui est attendu à cette date.",
     finalTarget: "Cible finale",

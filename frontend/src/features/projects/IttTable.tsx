@@ -2,34 +2,34 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Icon } from "@/components/icons";
 import { Button, ErrorText, Select } from "@/components/ui";
-import { download, type Itt, type IttStep, projectsApi } from "@/lib/api";
+import type { Itt, IttStep } from "@/lib/api";
 import { formatNumber, formatRate } from "@/lib/format";
-import { ittQuery } from "@/lib/queries";
 
+import { type IttSource, projectIttSource } from "./ittSource";
 import { ProgressBadge } from "./ProgressBadge";
 import { TrendChart } from "./TrendChart";
+
+/** Bouton d'export du tableau de suivi, pour la liste des indicateurs et pour le tableau. */
+export function IttExport({ source, step }: { source: IttSource; step: IttStep }) {
+  const { t } = useTranslation();
+  const exportFile = useMutation({ mutationFn: () => source.exportFile(step) });
+  return (
+    <div>
+      <Button type="button" onClick={() => exportFile.mutate()} disabled={exportFile.isPending}>
+        <Icon name="download" />
+        {t("itt.export")}
+      </Button>
+      <ErrorText error={exportFile.error} />
+    </div>
+  );
+}
 
 /**
  * Tableau de suivi des indicateurs (ITT) : pour chaque période, cible, réalisé, taux et écart,
  * puis la ventilation saisie (sexe, âge…). Le même tableau s'exporte en Excel pour le bailleur.
  */
-/** Où lire l'ITT : le projet (membre connecté) ou un lien de consultation (bailleur). */
-export interface IttSource {
-  queryKey: readonly unknown[];
-  load: (step: IttStep) => Promise<Itt>;
-  exportFile: (step: IttStep) => Promise<void>;
-}
-
-function projectIttSource(orgId: string, projectId: string): IttSource {
-  return {
-    queryKey: ittQuery(orgId, projectId, "quarter").queryKey.slice(0, -1),
-    load: (step) => projectsApi.itt(orgId, projectId, step),
-    exportFile: (step) =>
-      download(projectsApi.ittExportPath(orgId, projectId, step), `itt-${step}.xlsx`),
-  };
-}
-
 export function IttTable({
   orgId,
   projectId,
@@ -51,7 +51,6 @@ export function IttTable({
     initialData: step === "quarter" ? initial : undefined,
   });
   const num = (value: string | null | undefined) => formatNumber(value ?? null, i18n.language);
-  const exportFile = useMutation({ mutationFn: () => from.exportFile(step) });
   const data = itt.data;
   const [curveId, setCurveId] = useState("");
   const curve = data?.rows.find((r) => r.indicator_id === curveId) ?? data?.rows[0];
@@ -68,16 +67,10 @@ export function IttTable({
           <option value="quarter">{t("itt.quarter")}</option>
           <option value="year">{t("itt.year")}</option>
         </Select>
-        <Button
-          variant="outline"
-          onClick={() => exportFile.mutate()}
-          disabled={exportFile.isPending}
-        >
-          ⬇ {t("itt.export")}
-        </Button>
         <p className="max-w-xl text-xs text-slate-500">{t("itt.intro")}</p>
       </div>
-      <ErrorText error={itt.error || exportFile.error} />
+      <IttExport source={from} step={step} />
+      <ErrorText error={itt.error} />
       {data && (
         <div className="overflow-x-auto">
           <table className="min-w-full border-collapse text-xs">

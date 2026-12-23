@@ -31,7 +31,8 @@ import { useOnline } from "@/lib/useOnline";
 
 import { FormRuleEditor } from "./FormRuleEditor";
 import { IndicatorLibrary } from "./IndicatorLibrary";
-import { IttTable } from "./IttTable";
+import { projectIttSource } from "./ittSource";
+import { IttExport, IttTable } from "./IttTable";
 import { ProgressBadge } from "./ProgressBadge";
 import { useInvalidateProject } from "./useInvalidateProject";
 import { WaitingNote } from "./WaitingNote";
@@ -680,6 +681,11 @@ export function IndicatorsTab({ orgId, projectId }: Props) {
   return (
     <Card>
       {tabs}
+      {!!indicators.data?.length && (
+        <div className="mb-4">
+          <IttExport source={projectIttSource(orgId, projectId)} step="quarter" />
+        </div>
+      )}
       {!!indicators.data?.length && (
         <div className="mb-3 grid gap-3 sm:grid-cols-2">
           <Field
