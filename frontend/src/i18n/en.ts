@@ -2676,6 +2676,7 @@ export const en: Messages = {
     "recording.added": "Audio recording uploaded",
     "recording.transcript_edited": "Recording transcript corrected",
     "recording.deleted": "Audio recording deleted",
+    "recording.minutes_edited": "Recording minutes corrected",
     "schedule.validated": "Schedule validated",
     "schedule.reopened": "Schedule reopened",
     "meal_plan.proposed": "M&E plan proposed by Trasséo",
@@ -3557,7 +3558,7 @@ export const en: Messages = {
   recordings: {
     title: "Audio recordings",
     intro:
-      "Meeting, workshop, interview: record or upload the audio. Trasséo transcribes it on the server, then proposes an analysis linked to the activity, used in reports.",
+      "Meeting, workshop, interview: record or upload the audio. Trasséo transcribes it on the server, then proposes minutes and an analysis linked to the activity, used in reports.",
     add: "New recording",
     empty: "No recordings for this activity.",
     recorder: {
@@ -3580,7 +3581,7 @@ export const en: Messages = {
       consent:
         "The people recorded were informed of the recording and how it will be used, and gave their consent.",
       analyze:
-        "Analyse with Trasséo as soon as the transcript is ready (1 credit): summary, decisions, actions, figures and feedback.",
+        "Have Trasséo write the minutes and the analysis as soon as the transcript is ready (1 credit): decisions, actions, figures and feedback.",
       save: "Save and transcribe",
       sending: "Uploading…",
       cancel: "Cancel",
@@ -3597,20 +3598,31 @@ export const en: Messages = {
       pending: "Waiting",
       transcribing: "Transcribing…",
       transcribed: "Transcribed",
-      analyzing: "Analysing…",
-      analyzed: "Analysed",
+      analyzing: "Writing minutes…",
+      analyzed: "Minutes ready",
       failed: "Failed",
     },
     transcribing:
       "Transcribing on the server: allow roughly the length of the recording. You can close this sheet, you will be notified.",
-    analyzing: "Trasséo is analysing the transcript in the context of the activity…",
-    tabs: { analysis: "Analysis", transcript: "Transcript" },
+    analyzing: "Trasséo is writing the minutes and the analysis in the context of the activity…",
+    tabs: { minutes: "Minutes", analysis: "Analysis", transcript: "Transcript" },
+    minutes: {
+      proposed: "Minutes written by Trasséo from the transcript: review them before sharing.",
+      edited: "Minutes reviewed and corrected by the team.",
+      edit: "Correct the minutes",
+      editHint:
+        "A line starting with “##” becomes a heading. Redoing the minutes replaces your corrections.",
+      save: "Save the minutes",
+      missing: "No minutes yet for this recording.",
+      run: "Write the minutes with Trasséo (1 credit)",
+      again: "Redo the minutes (1 credit)",
+    },
     transcript: {
       search: "Search the transcript",
       noMatch: "No passage matches.",
       edit: "Correct the transcript",
       editHint:
-        "The corrected transcript replaces the timed text; run the analysis again afterwards to take it into account.",
+        "The corrected transcript replaces the timed text; redo the minutes afterwards to take it into account.",
       save: "Save the correction",
       language: "Language: {{language}}",
       edited: "corrected by hand",
@@ -3619,8 +3631,8 @@ export const en: Messages = {
     analysis: {
       intro:
         "Trasséo proposes a summary, decisions, actions to take, figures mentioned and participant feedback, in the context of the activity and its indicators (1 credit).",
-      run: "Analyse with Trasséo",
-      again: "Analyse again (1 credit)",
+      run: "Write the minutes with Trasséo",
+      again: "Redo the minutes and the analysis (1 credit)",
       failed: "The analysis failed: run it again.",
       proposed: "Proposed by Trasséo from the transcript: please review.",
       keyPoints: "Key points",
@@ -3640,7 +3652,7 @@ export const en: Messages = {
     },
     retranscribe: "Transcribe again",
     delete: "Delete",
-    confirmDelete: "Delete this recording, its transcript and its analysis?",
+    confirmDelete: "Delete this recording, its transcript, minutes and analysis?",
   },
   openProject: {
     label: "Open project",

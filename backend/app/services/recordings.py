@@ -239,14 +239,17 @@ async def analyses_in(
 
 def report_text(recording: ActivityRecording, activity: LogframeNode) -> str:
     """Ce que l'analyse apporte à un rapport : paragraphe, chiffres, difficultés, retours."""
-    analysis = RecordingAnalysis.model_validate(recording.analysis)
-    refs: dict[str, str] = recording.analysis.get("indicator_refs", {})
+    data = recording.analysis or {}
+    analysis = RecordingAnalysis.model_validate(data)
+    refs: dict[str, str] = data.get("indicator_refs", {})
     name = f"{activity.code} {activity.title}".strip()
     lines = [
         f"Activité : {name} — enregistrement du {recording.recorded_on.isoformat()} "
         f"« {recording.title or recording.filename} »",
         analysis.report_paragraph or analysis.summary,
     ]
+    if analysis.minutes:
+        lines.append("Compte rendu :\n" + analysis.minutes)
     if analysis.figures:
         lines.append(
             "Chiffres cités : "

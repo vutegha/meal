@@ -18999,6 +18999,11 @@
             "title": "Key Points",
             "type": "array"
           },
+          "minutes": {
+            "default": "",
+            "title": "Minutes",
+            "type": "string"
+          },
           "quotes": {
             "items": {
               "$ref": "#/components/schemas/Quote"
@@ -19115,6 +19120,11 @@
             "title": "Language",
             "type": "string"
           },
+          "minutes_edited": {
+            "default": false,
+            "title": "Minutes Edited",
+            "type": "boolean"
+          },
           "recorded_on": {
             "format": "date",
             "title": "Recorded On",
@@ -19197,6 +19207,18 @@
       },
       "RecordingUpdate": {
         "properties": {
+          "minutes": {
+            "anyOf": [
+              {
+                "maxLength": 100000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
           "recorded_on": {
             "anyOf": [
               {

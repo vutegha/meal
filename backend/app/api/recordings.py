@@ -114,6 +114,7 @@ async def _out(
     for r in recordings:
         analysis = dict(r.analysis or {})
         refs = analysis.pop("indicator_refs", {}) or {}
+        minutes_edited = bool(analysis.pop("minutes_edited", False))
         result.append(
             RecordingOut(
                 id=r.id,
@@ -139,6 +140,7 @@ async def _out(
                 uploaded_by_name=names.get(r.uploaded_by) if r.uploaded_by else None,
                 created_at=r.created_at,
                 indicator_refs=refs,
+                minutes_edited=minutes_edited,
                 can_edit=_can_edit(member, r),
             )
         )
@@ -305,6 +307,13 @@ async def update_recording(
         recording.transcript = body.transcript.replace("\x00", "")
         recording.transcript_edited_at = datetime.now(UTC)
         _log(session, member, "recording.transcript_edited", recording)
+    if body.minutes is not None and recording.analysis:
+        recording.analysis = {
+            **recording.analysis,
+            "minutes": body.minutes.replace("\x00", ""),
+            "minutes_edited": True,
+        }
+        _log(session, member, "recording.minutes_edited", recording)
     await session.commit()
     await session.refresh(recording)
     return (await _out(session, member, [recording]))[0]

@@ -29,6 +29,8 @@ class Quote(BaseModel):
 class RecordingAnalysis(BaseModel):
     """Analyse proposée par Trasséo (sortie du modèle, puis enregistrée telle quelle)."""
 
+    # Compte rendu rédigé de la rencontre, avec des titres « ## ».
+    minutes: str = ""
     summary: str
     key_points: list[str] = Field(default_factory=list)
     decisions: list[str] = Field(default_factory=list)
@@ -72,6 +74,8 @@ class RecordingOut(BaseModel):
     created_at: datetime
     # Indicateurs cités dans l'analyse : référence I1… → code et nom.
     indicator_refs: dict[str, str] = Field(default_factory=dict)
+    # Compte rendu corrigé à la main depuis la proposition de Trasséo.
+    minutes_edited: bool = False
     can_edit: bool
 
 
@@ -80,3 +84,5 @@ class RecordingUpdate(BaseModel):
     recorded_on: date | None = None
     # Transcription corrigée à la main (les passages horodatés sont alors abandonnés).
     transcript: str | None = Field(default=None, max_length=200_000)
+    # Compte rendu relu et corrigé par l'équipe.
+    minutes: str | None = Field(default=None, max_length=100_000)

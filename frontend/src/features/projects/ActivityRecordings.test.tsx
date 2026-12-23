@@ -36,6 +36,8 @@ const recording: ActivityRecording = {
   analyze_after: true,
   analysis_status: "done",
   analysis: {
+    minutes:
+      "## Objet de la rencontre\nLancement des AVEC.\n## Décisions prises\n- Cotisation de 500 FC",
     summary: "Réunion de lancement des AVEC avec 32 participantes.",
     key_points: ["Réunion chaque semaine"],
     decisions: ["Cotisation de 500 FC"],
@@ -52,6 +54,7 @@ const recording: ActivityRecording = {
   uploaded_by_name: "Amani",
   created_at: "2026-03-10T11:00:00Z",
   indicator_refs: { I1: "IR1 AVEC fonctionnelles" },
+  minutes_edited: false,
   can_edit: true,
 };
 
@@ -82,7 +85,11 @@ it("shows the analysis, turns an action into a task and searches the transcript"
   const create = vi.spyOn(tasksApi, "create").mockResolvedValue({} as never);
   renderSection();
   fireEvent.click(await screen.findByText("Réunion de lancement"));
-  expect(screen.getByText("Analysé")).toBeInTheDocument();
+  expect(screen.getByText("Compte rendu prêt")).toBeInTheDocument();
+  // Le compte rendu s'ouvre en premier, avec ses titres.
+  expect(screen.getByRole("heading", { name: "Décisions prises" })).toBeInTheDocument();
+  expect(screen.getByText("• Cotisation de 500 FC")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("tab", { name: "Analyse" }));
   expect(screen.getByText(/avec 32 participantes\./)).toBeInTheDocument();
   expect(screen.getByText(/IR1 AVEC fonctionnelles/)).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Créer la tâche" }));
