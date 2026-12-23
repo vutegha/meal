@@ -3,6 +3,8 @@
 import pytest
 from httpx import AsyncClient
 
+from tests.conftest import TEST_PASSWORD
+
 
 @pytest.mark.parametrize("origin", ["https://localhost", "capacitor://localhost"])
 async def test_mobile_origins_are_allowed(client: AsyncClient, origin: str) -> None:
@@ -22,7 +24,7 @@ async def test_login_headers_are_readable_by_the_app(client: AsyncClient) -> Non
     """Sans eux, l'application ne saurait pas qu'un code de double authentification est attendu."""
     r = await client.post(
         "/api/v1/auth/login",
-        json={"email": "inconnu@ong.org", "password": "peu-importe"},
+        json={"email": "inconnu@ong.org", "password": TEST_PASSWORD},
         headers={"Origin": "https://localhost"},
     )
     exposed = r.headers["access-control-expose-headers"]
@@ -33,7 +35,7 @@ async def test_login_headers_are_readable_by_the_app(client: AsyncClient) -> Non
 async def test_other_origins_stay_refused(client: AsyncClient) -> None:
     r = await client.post(
         "/api/v1/auth/login",
-        json={"email": "inconnu@ong.org", "password": "peu-importe"},
+        json={"email": "inconnu@ong.org", "password": TEST_PASSWORD},
         headers={"Origin": "https://exemple-malveillant.org"},
     )
     assert "access-control-allow-origin" not in r.headers
