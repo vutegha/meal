@@ -106,7 +106,7 @@ def _b64(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
 
 
-def start(p: Provider, login_hint: str = "", challenge: str = "") -> tuple[str, str]:
+def start(p: Provider, login_hint: str = "") -> tuple[str, str]:
     """(adresse du fournisseur où envoyer le navigateur, contenu chiffré du cookie)."""
     state, nonce, verifier = (secrets.token_urlsafe(32) for _ in range(3))
     challenge = _b64(hashlib.sha256(verifier.encode()).digest())
@@ -131,7 +131,6 @@ def start(p: Provider, login_hint: str = "", challenge: str = "") -> tuple[str, 
                 "state": state,
                 "nonce": nonce,
                 "verifier": verifier,
-                "app_challenge": challenge,
                 "exp": int(time.time()) + STATE_SECONDS,
             }
         )
@@ -140,7 +139,7 @@ def start(p: Provider, login_hint: str = "", challenge: str = "") -> tuple[str, 
 
 
 def app_challenge(cookie: str | None) -> str:
-    """Défi de l'application mobile gardé dans le cookie d'état ; vide pour le site."""
+    """Défi de l'application mobile gardé dans le cookie d'état de l'annuaire ; vide : le site."""
     raw = crypto.decrypt(cookie) if cookie else None
     data = json.loads(raw) if raw else None
     return str(data.get("app_challenge", "")) if isinstance(data, dict) else ""

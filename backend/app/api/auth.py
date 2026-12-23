@@ -683,21 +683,21 @@ def _login_page(challenge: str) -> str:
     return f"{get_settings().public_url.rstrip('/')}/login"
 
 
-def _back_to_login(reason: str, challenge: str = "") -> RedirectResponse:
-    response = RedirectResponse(f"{_login_page(challenge)}?sso_error={reason}", status_code=302)
+def _back_to_login(reason: str) -> RedirectResponse:
+    response = RedirectResponse(
+        f"{get_settings().public_url.rstrip('/')}/login?sso_error={reason}", status_code=302
+    )
     response.delete_cookie(oauth.COOKIE, path=oauth.COOKIE_PATH)
     return response
 
 
 @router.get("/oauth/{name}/start", include_in_schema=False)
-async def oauth_start(
-    name: str, login_hint: str = "", app_challenge: AppChallenge = ""
-) -> RedirectResponse:
+async def oauth_start(name: str, login_hint: str = "") -> RedirectResponse:
     """Envoie le navigateur chez le fournisseur, qui reconnaît le compte déjà ouvert."""
     p = oauth.provider(name) if name in oauth.enabled() else None
     if p is None:
-        return _back_to_login("disabled", app_challenge)
-    url, cookie = oauth.start(p, login_hint[:320], app_challenge)
+        return _back_to_login("disabled")
+    url, cookie = oauth.start(p, login_hint[:320])
     response = RedirectResponse(url, status_code=302)
     response.set_cookie(
         oauth.COOKIE,
@@ -724,27 +724,28 @@ async def oauth_callback(
     p = oauth.provider(name) if name in oauth.enabled() else None
     if p is None:
         return _back_to_login("disabled")
-    challenge = oauth.app_challenge(traceo_oauth)
     if error or not code:
-        return _back_to_login("cancelled", challenge)
+        return _back_to_login("cancelled")
     try:
         data = oauth.read_cookie(traceo_oauth, name, state)
         emails = await oauth.verified_emails(p, code, data)
     except oauth.OAuthError as exc:
-        return _back_to_login(str(exc), challenge)
+        return _back_to_login(str(exc))
     except (httpx.HTTPError, ValueError):
-        return _back_to_login("failed", challenge)
+        return _back_to_login("failed")
     user = await session.scalar(select(User).where(User.email.in_(emails)))
     if user is None or not user.is_active:
-        return _back_to_login("unknown", challenge)
+        return _back_to_login("unknown")
     if mfa.enabled(user):
         # Le compte demande un second facteur : mot de passe et code, ou clé d'accès.
-        return _back_to_login("mfa", challenge)
+        return _back_to_login("mfa")
     if user.email_verified_at is None:
         user.email_verified_at = datetime.now(UTC)
         await session.commit()
-    ticket = oauth.make_ticket(user.id, name, challenge)
-    response = RedirectResponse(f"{_login_page(challenge)}#sso={ticket}", status_code=302)
+    ticket = oauth.make_ticket(user.id, name)
+    response = RedirectResponse(
+        f"{get_settings().public_url.rstrip('/')}/login#sso={ticket}", status_code=302
+    )
     response.delete_cookie(oauth.COOKIE, path=oauth.COOKIE_PATH)
     return response
 

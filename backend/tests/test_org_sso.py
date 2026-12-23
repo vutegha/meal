@@ -1,6 +1,7 @@
 """Connexion unique par l'annuaire de l'organisation (OpenID Connect, comparaison C12)."""
 
 import base64
+import hashlib
 import json
 import time
 from typing import Any
@@ -65,8 +66,10 @@ def idp(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     return state
 
 
-async def _round(client: AsyncClient, state: dict[str, Any], email: str) -> httpx.Response:
-    r = await client.get(f"{AUTH}/sso/start", params={"email": email})
+async def _round(
+    client: AsyncClient, state: dict[str, Any], email: str, **extra: str
+) -> httpx.Response:
+    r = await client.get(f"{AUTH}/sso/start", params={"email": email, **extra})
     assert r.status_code == 302, r.text
     location = r.headers["location"]
     if "sso_error" in location:
@@ -146,6 +149,14 @@ async def test_org_directory_sign_in(client: AsyncClient, idp: dict[str, Any]) -
     me = await _exchange(client, await _round(client, idp, "awa@ong-kivu.org"))
     assert me["email"] == "awa@ong-kivu.org"
     assert [(o["id"], o["role"]) for o in me["organizations"]] == [(ctx["org_id"], "field_agent")]
+    # Depuis l'application mobile : retour à l'application, ticket lié au secret du téléphone.
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(b"secret").digest()).rstrip(b"=").decode()
+    r = await _round(client, idp, "awa@ong-kivu.org", app_challenge=challenge)
+    assert r.headers["location"].startswith("trasseo://login#sso=")
+    ticket = {"ticket": r.headers["location"].split("#sso=")[1]}
+    assert (await client.post(f"{AUTH}/oauth/exchange", json=ticket)).status_code == 401
+    r = await client.post(f"{AUTH}/oauth/exchange", json={**ticket, "verifier": "secret"})
+    assert r.status_code == 200, r.text
     # Émetteur différent dans le jeton : refusé.
     idp["iss"] = "https://ailleurs.example/realms/x"
     r = await _round(client, idp, "awa@ong-kivu.org")
