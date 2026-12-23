@@ -88,6 +88,7 @@ from app.models.project import (
     TaskStatus,
 )
 from app.models.push import PushDevice
+from app.models.recording import ActivityRecording, RecordingStatus
 from app.models.report import NarrativeReport, ReportStatus, ReportVersion
 from app.models.schedule_change import SCHEDULE_CHANGE_SOURCES, ScheduleChange
 from app.models.services import REQUEST_STATUSES, SERVICES, ServiceRequest
@@ -97,6 +98,8 @@ from app.models.template import TEMPLATE_KINDS, DocumentTemplate
 from app.models.tor import TermsOfReference, TorKnowledge, TorStatus, TorVersion
 
 __all__ = [
+    "ActivityRecording",
+    "RecordingStatus",
     "MEAL_PLAN_STATUSES",
     "MealPlan",
     "SCHEDULE_CHANGE_SOURCES",

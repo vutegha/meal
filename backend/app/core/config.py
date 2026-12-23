@@ -118,6 +118,17 @@ class Settings(BaseSettings):
     # Lecture des pages scannées (images) : un modèle capable de lire l'écriture manuscrite.
     llm_model_ocr: str = "claude-sonnet-5-5"
     ocr_max_pages: int = 40
+    # Transcription des enregistrements audio des activités, sur le serveur (faster-whisper) :
+    # l'audio ne quitte pas le serveur. Modèles : tiny, base, small, medium, large-v3 (plus
+    # précis mais plus lents et plus gourmands en mémoire). Téléchargé au premier usage dans
+    # transcription_models_dir ; vide : transcription désactivée.
+    transcription_model: str = "small"
+    transcription_models_dir: str = "./data/models"
+    transcription_device: str = "cpu"
+    transcription_compute_type: str = "int8"
+    transcription_cpu_threads: int = 2
+    # Durée maximale d'un enregistrement transcrit, en minutes.
+    max_recording_minutes: int = 90
     # Plafond mensuel des dépenses IA de chaque formule (services/billing.py). Ce réglage ajoute
     # un plafond commun à toutes les organisations, en USD (0 = seulement celui de la formule).
     ai_monthly_budget_usd: float = 0.0

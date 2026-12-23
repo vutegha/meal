@@ -182,6 +182,22 @@ e-mail, ni contenu saisi.
   administrateur est inscrit au journal, sans le texte.
 - **Droits** : les messages figurent dans « Demande d'une personne » (copie et effacement).
 
+## 11. Enregistrements audio des activités
+
+- **Finalité** : garder la trace d'une réunion, d'un atelier ou d'un entretien lié à une activité,
+  le transcrire et en tirer, sur demande, une analyse reprise dans les rapports.
+- **Base légale** : consentement des personnes enregistrées, confirmé par la personne qui dépose
+  l'enregistrement (case obligatoire) ; intérêt légitime de l'organisation pour le suivi.
+- **Personnes** : participants aux activités, membres de l'équipe.
+- **Données** : la voix (fichier audio), la transcription horodatée, sa correction éventuelle,
+  l'analyse proposée, l'auteur et la date du dépôt.
+- **Destinataires** : les membres qui voient le projet. La transcription se fait sur le serveur de
+  Trasséo (Whisper) : l'audio n'est jamais envoyé à un fournisseur d'IA. Seul le texte de la
+  transcription, numéros de téléphone et adresses e-mail masqués, est envoyé au fournisseur d'IA
+  quand un membre demande l'analyse ; la consigne interdit de citer des noms dans l'analyse.
+- **Durée** : celle du projet. La personne qui a déposé l'enregistrement, ou un responsable,
+  le supprime avec sa transcription et son analyse à tout moment (inscrit au journal).
+
 ## Exercice des droits
 
 Accès, rectification, effacement : page *Données personnelles*, « Demande d'une personne »

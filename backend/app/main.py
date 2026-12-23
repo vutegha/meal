@@ -48,6 +48,7 @@ from app.api import (
     project_logos,
     projects,
     push,
+    recordings,
     reports,
     services,
     share_links,
@@ -190,6 +191,7 @@ api.include_router(org_mail.callback_router)
 api.include_router(org_settings.router)
 api.include_router(projects.router)
 api.include_router(tasks.router)
+api.include_router(recordings.router)
 api.include_router(ai.router)
 api.include_router(tor_knowledge.router)
 api.include_router(tor.router)

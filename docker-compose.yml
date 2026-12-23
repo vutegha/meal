@@ -16,6 +16,11 @@ x-backend-env: &backend-env
   # Registre des effacements RGPD (identifiants seulement), hors des sauvegardes : rejoué après
   # une restauration (python -m app.scripts.replay_erasures).
   ERASURE_LOG_PATH: /data/erasures/erasures.jsonl
+  # Transcription des enregistrements audio par le worker (Whisper, sur le serveur) : modèle
+  # tiny, base, small, medium ou large-v3, téléchargé au premier usage ; vide = désactivée.
+  TRANSCRIPTION_MODEL: ${TRANSCRIPTION_MODEL:-small}
+  TRANSCRIPTION_MODELS_DIR: /data/models
+  TRANSCRIPTION_CPU_THREADS: ${TRANSCRIPTION_CPU_THREADS:-2}
   S3_ENDPOINT: http://minio:9000
   S3_ACCESS_KEY: ${MINIO_ROOT_USER:-meal}
   S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-}
@@ -94,6 +99,8 @@ x-demo-env: &demo-env
   STORAGE_BACKEND: local
   STORAGE_LOCAL_PATH: /data/files
   ERASURE_LOG_PATH: /data/files/.effacements/erasures.jsonl
+  # Pas de transcription audio sur la démonstration (mémoire du worker limitée).
+  TRANSCRIPTION_MODEL: ${DEMO_TRANSCRIPTION_MODEL:-}
   # Plafond mensuel des appels IA de la démonstration (USD), tous visiteurs confondus.
   AI_MONTHLY_BUDGET_USD: ${DEMO_AI_MONTHLY_BUDGET_USD:-10}
   SMS_PROVIDER: simulated
@@ -225,14 +232,16 @@ services:
     restart: unless-stopped
     command: arq app.workers.settings.WorkerSettings
     environment: *backend-env
-    # OCR, PDF et IA : le service le plus gourmand en mémoire.
-    mem_limit: ${WORKER_MEM_LIMIT:-1536m}
+    # OCR, PDF, IA et transcription audio : le service le plus gourmand en mémoire (le modèle
+    # Whisper « small » occupe à lui seul environ 500 Mo de plus pendant une transcription).
+    mem_limit: ${WORKER_MEM_LIMIT:-2g}
     healthcheck:
       test: ["CMD", "arq", "--check", "app.workers.settings.WorkerSettings"]
       interval: 60s
       timeout: 10s
       retries: 3
-    volumes: [files:/data/files, erasures:/data/erasures]
+    # models : modèle de transcription, téléchargé une fois et gardé entre les reconstructions.
+    volumes: [files:/data/files, erasures:/data/erasures, models:/data/models]
     depends_on:
       migrate: { condition: service_completed_successfully }
       api: { condition: service_started }
@@ -321,6 +330,7 @@ services:
 
 volumes:
   files:
+  models:
   demo-files:
   erasures:
   db-data:

@@ -8,9 +8,12 @@ import os
 import uvicorn
 
 from app.llm.client import set_llm
+from app.services.transcription import set_transcriber
 from tests.fake_llm import FakeLLM
+from tests.fake_transcriber import FakeTranscriber
 
 set_llm(FakeLLM())
+set_transcriber(FakeTranscriber())
 
 from app.main import app  # noqa: E402
 

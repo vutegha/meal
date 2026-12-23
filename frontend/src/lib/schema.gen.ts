@@ -3228,6 +3228,28 @@ export interface paths {
     patch: operations["update_progress_api_v1_orgs__org_id__projects__project_id__activities__node_id__progress_patch"];
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/activities/{node_id}/recordings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Recordings */
+    get: operations["list_recordings_api_v1_orgs__org_id__projects__project_id__activities__node_id__recordings_get"];
+    put?: never;
+    /**
+     * Add Recording
+     * @description Dépose un enregistrement (fait dans la fiche ou téléversé) puis lance sa transcription,
+     *     suivie, si demandé, de l'analyse par Trasséo.
+     */
+    post: operations["add_recording_api_v1_orgs__org_id__projects__project_id__activities__node_id__recordings_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/ai/logframe-extraction": {
     parameters: {
       query?: never;
@@ -4938,6 +4960,84 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/recordings/{recording_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete Recording */
+    delete: operations["delete_recording_api_v1_orgs__org_id__projects__project_id__recordings__recording_id__delete"];
+    options?: never;
+    head?: never;
+    /**
+     * Update Recording
+     * @description Titre, date ou transcription corrigée à la main.
+     */
+    patch: operations["update_recording_api_v1_orgs__org_id__projects__project_id__recordings__recording_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/recordings/{recording_id}/analyze": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Analyze Recording
+     * @description « Analyser avec Trasséo » : résumé, décisions, actions, chiffres et retours (1 crédit).
+     */
+    post: operations["analyze_recording_api_v1_orgs__org_id__projects__project_id__recordings__recording_id__analyze_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/recordings/{recording_id}/file": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Recording File */
+    get: operations["recording_file_api_v1_orgs__org_id__projects__project_id__recordings__recording_id__file_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/recordings/{recording_id}/transcribe": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Transcribe Recording
+     * @description Relance la transcription (après un échec, ou dans une autre langue).
+     */
+    post: operations["transcribe_recording_api_v1_orgs__org_id__projects__project_id__recordings__recording_id__transcribe_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/reporting-schedule": {
     parameters: {
       query?: never;
@@ -6112,6 +6212,21 @@ export interface components {
      * @enum {string}
      */
     AccountType: "individual" | "organization";
+    /** ActionItem */
+    ActionItem: {
+      /**
+       * Due
+       * @default
+       */
+      due: string;
+      /**
+       * Owner Role
+       * @default
+       */
+      owner_role: string;
+      /** Title */
+      title: string;
+    };
     /** ActivityBudget */
     ActivityBudget: {
       /** Activity Id */
@@ -7044,6 +7159,32 @@ export interface components {
       kind: string;
       /** Name */
       name: string;
+    };
+    /** Body_add_recording_api_v1_orgs__org_id__projects__project_id__activities__node_id__recordings_post */
+    Body_add_recording_api_v1_orgs__org_id__projects__project_id__activities__node_id__recordings_post: {
+      /**
+       * Analyze After
+       * @default true
+       */
+      analyze_after: boolean;
+      /** Consent Given */
+      consent_given: boolean;
+      /** Duration Seconds */
+      duration_seconds?: number | null;
+      /** File */
+      file: string;
+      /**
+       * Language
+       * @default
+       */
+      language: string;
+      /** Recorded On */
+      recorded_on?: string | null;
+      /**
+       * Title
+       * @default
+       */
+      title: string;
     };
     /** Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post */
     Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post: {
@@ -9356,6 +9497,18 @@ export interface components {
       /** Options */
       options?: string[];
     };
+    /** Figure */
+    Figure: {
+      /**
+       * Indicator Ref
+       * @default
+       */
+      indicator_ref: string;
+      /** Label */
+      label: string;
+      /** Value */
+      value: string;
+    };
     /** FilterField */
     FilterField: {
       /**
@@ -9926,6 +10079,13 @@ export interface components {
        * @default
        */
       unit: string;
+    };
+    /** IndicatorObservation */
+    IndicatorObservation: {
+      /** Indicator Ref */
+      indicator_ref: string;
+      /** Observation */
+      observation: string;
     };
     /** IndicatorOut */
     IndicatorOut: {
@@ -13331,6 +13491,118 @@ export interface components {
       /** Token */
       token: string;
     };
+    /** Quote */
+    Quote: {
+      /**
+       * Start
+       * @default 0
+       */
+      start: number;
+      /** Text */
+      text: string;
+    };
+    /**
+     * RecordingAnalysis
+     * @description Analyse proposée par Trasséo (sortie du modèle, puis enregistrée telle quelle).
+     */
+    RecordingAnalysis: {
+      /** Action Items */
+      action_items?: components["schemas"]["ActionItem"][];
+      /** Community Feedback */
+      community_feedback?: string[];
+      /** Decisions */
+      decisions?: string[];
+      /** Figures */
+      figures?: components["schemas"]["Figure"][];
+      /** Indicator Observations */
+      indicator_observations?: components["schemas"]["IndicatorObservation"][];
+      /** Issues */
+      issues?: string[];
+      /** Key Points */
+      key_points?: string[];
+      /** Quotes */
+      quotes?: components["schemas"]["Quote"][];
+      /**
+       * Report Paragraph
+       * @default
+       */
+      report_paragraph: string;
+      /** Summary */
+      summary: string;
+    };
+    /** RecordingOut */
+    RecordingOut: {
+      /**
+       * Activity Id
+       * Format: uuid
+       */
+      activity_id: string;
+      analysis: components["schemas"]["RecordingAnalysis"] | null;
+      /** Analysis Error */
+      analysis_error: string;
+      /** Analysis Status */
+      analysis_status: string;
+      /** Analyze After */
+      analyze_after: boolean;
+      /** Analyzed At */
+      analyzed_at: string | null;
+      /** Can Edit */
+      can_edit: boolean;
+      /** Content Type */
+      content_type: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Detected Language */
+      detected_language: string;
+      /** Duration Seconds */
+      duration_seconds: number | null;
+      /** Error */
+      error: string;
+      /** Filename */
+      filename: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Indicator Refs */
+      indicator_refs?: {
+        [key: string]: string;
+      };
+      /** Language */
+      language: string;
+      /**
+       * Recorded On
+       * Format: date
+       */
+      recorded_on: string;
+      /** Segments */
+      segments: components["schemas"]["Segment"][];
+      /** Size Bytes */
+      size_bytes: number;
+      /** Status */
+      status: string;
+      /** Title */
+      title: string;
+      /** Transcript */
+      transcript: string;
+      /** Transcript Edited At */
+      transcript_edited_at: string | null;
+      /** Uploaded By Name */
+      uploaded_by_name: string | null;
+    };
+    /** RecordingUpdate */
+    RecordingUpdate: {
+      /** Recorded On */
+      recorded_on?: string | null;
+      /** Title */
+      title?: string | null;
+      /** Transcript */
+      transcript?: string | null;
+    };
     /**
      * RecoveryCodesOut
      * @description Codes de secours, montrés une seule fois : seule leur empreinte est gardée.
@@ -13796,6 +14068,15 @@ export interface components {
       origin: string;
       /** Version */
       version: number;
+    };
+    /** Segment */
+    Segment: {
+      /** End */
+      end: number;
+      /** Start */
+      start: number;
+      /** Text */
+      text: string;
     };
     /** ServiceRequestCreated */
     ServiceRequestCreated: {
@@ -21930,6 +22211,76 @@ export interface operations {
       };
     };
   };
+  list_recordings_api_v1_orgs__org_id__projects__project_id__activities__node_id__recordings_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        node_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RecordingOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  add_recording_api_v1_orgs__org_id__projects__project_id__activities__node_id__recordings_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        node_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_add_recording_api_v1_orgs__org_id__projects__project_id__activities__node_id__recordings_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RecordingOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   start_logframe_extraction_api_v1_orgs__org_id__projects__project_id__ai_logframe_extraction_post: {
     parameters: {
       query?: never;
@@ -26192,6 +26543,173 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ProposalOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_recording_api_v1_orgs__org_id__projects__project_id__recordings__recording_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        recording_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_recording_api_v1_orgs__org_id__projects__project_id__recordings__recording_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        recording_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RecordingUpdate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RecordingOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  analyze_recording_api_v1_orgs__org_id__projects__project_id__recordings__recording_id__analyze_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        recording_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JobOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  recording_file_api_v1_orgs__org_id__projects__project_id__recordings__recording_id__file_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        recording_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": unknown;
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  transcribe_recording_api_v1_orgs__org_id__projects__project_id__recordings__recording_id__transcribe_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        recording_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JobOut"];
         };
       };
       /** @description Validation Error */

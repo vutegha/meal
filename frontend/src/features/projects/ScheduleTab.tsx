@@ -56,6 +56,7 @@ import { AutoPlanCard } from "./AutoPlanCard";
 import { ScheduleValidationCard } from "./MealPlanTab";
 import { ScheduleReviewCard } from "./ScheduleReviewCard";
 import { HoursField } from "./HoursField";
+import { ActivityRecordings } from "./ActivityRecordings";
 import { CommentThread } from "./CommentThread";
 import { TorBadge } from "./TorTab";
 import { JobProgress } from "./JobProgress";
@@ -1136,7 +1137,7 @@ function ActivityPanel({
         onClick={onClose}
         tabIndex={-1}
       />
-      <aside className="relative flex h-full w-full max-w-md flex-col overflow-y-auto bg-white shadow-xl">
+      <aside className="relative flex h-full w-full max-w-lg flex-col overflow-y-auto bg-white shadow-xl">
         <div className="flex items-start gap-3 border-b border-slate-200 p-4">
           <div className="min-w-0 flex-1">
             <p className="font-mono text-xs text-slate-500">{activity.code}</p>
@@ -1189,6 +1190,7 @@ function ActivityPanel({
             canPlan={canPlan}
             meId={meId}
           />
+          <ActivityRecordings orgId={orgId} projectId={project.id} activity={activity} />
           <div className="rounded-lg border border-slate-200 p-3">
             <CommentThread
               orgId={orgId}

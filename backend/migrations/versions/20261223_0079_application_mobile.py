@@ -1,7 +1,7 @@
 """Application mobile : session longue, notifications, signaler et bloquer dans la discussion
 
-Revision ID: 0078
-Revises: 0077
+Revision ID: 0079
+Revises: 0078
 Create Date: 2026-12-23 21:30:00
 """
 
@@ -12,8 +12,8 @@ from alembic import op
 
 from app.core import rls
 
-revision: str = "0078"
-down_revision: str | None = "0077"
+revision: str = "0079"
+down_revision: str | None = "0078"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

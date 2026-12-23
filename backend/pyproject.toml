@@ -34,6 +34,9 @@ dependencies = [
     "pyshp>=3.1.14",
     "pyproj>=3.7.2",
     "h2>=4.4.1",
+    "faster-whisper>=1.1",
+    # faster-whisper 1.2 passe à PyAV un argument retiré dans PyAV 16 et suivants.
+    "av>=14,<16",
 ]
 
 [dependency-groups]
@@ -61,7 +64,7 @@ plugins = ["pydantic.mypy"]
 exclude = ["migrations/"]
 
 [[tool.mypy.overrides]]
-module = ["arq.*", "shapefile"]
+module = ["arq.*", "shapefile", "faster_whisper.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
