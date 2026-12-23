@@ -145,6 +145,12 @@ export interface Member {
   suspended_at: string | null;
 }
 
+export interface AppSessions {
+  member_id: string;
+  sessions: number;
+  last_seen_at: string;
+}
+
 /** Réponse à l'ajout d'un membre : lien d'invitation pour une personne qui n'avait pas de compte. */
 export interface MemberAdded extends Member {
   invite_path: string | null;
@@ -477,8 +483,16 @@ export const api = {
     request<{ sso: boolean; enforced: boolean }>(
       `/auth/sso/lookup?email=${encodeURIComponent(email)}`,
     ),
-  ssoExchange: (ticket: string) =>
-    request<Tokens>("/auth/oauth/exchange", json("POST", { ticket })),
+  ssoExchange: (ticket: string, verifier?: string) =>
+    request<Tokens>("/auth/oauth/exchange", json("POST", { ticket, verifier })),
+  /** Notifications de l'application mobile sur ce téléphone. */
+  registerPushDevice: (token: string, platform: "android" | "ios") =>
+    request<void>("/auth/push-device", json("PUT", { token, platform })),
+  forgetPushDevice: () => request<void>("/auth/push-device", { method: "DELETE" }),
+  /** Membres connectés dans l'application mobile. */
+  appSessions: (orgId: string) => request<AppSessions[]>(`/orgs/${orgId}/app-sessions`),
+  revokeAppSessions: (orgId: string, memberId: string) =>
+    request<void>(`/orgs/${orgId}/members/${memberId}/app-sessions/revoke`, { method: "POST" }),
   me: () => request<Me>("/auth/me"),
   updateMe: (body: {
     language?: Language | null;
@@ -760,8 +774,18 @@ export async function fetchBlob(path: string): Promise<Blob> {
   return response.blob();
 }
 
+type FileSaver = (content: Blob, filename: string) => Promise<void>;
+let saveFile: FileSaver | null = null;
+
+/** Application mobile : un téléphone n'enregistre pas un lien, il propose de partager le fichier. */
+export function setFileSaver(saver: FileSaver) {
+  saveFile = saver;
+}
+
 export async function download(path: string, filename: string): Promise<void> {
-  const url = URL.createObjectURL(await fetchBlob(path));
+  const content = await fetchBlob(path);
+  if (saveFile) return saveFile(content, filename);
+  const url = URL.createObjectURL(content);
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;
@@ -3008,6 +3032,16 @@ export const notificationsApi = {
 export type ChatMessage = components["schemas"]["ChatMessageOut"];
 export type ChatPage = components["schemas"]["ChatPage"];
 
+export const REPORT_REASONS = ["abuse", "personal_data", "spam", "other"] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+/** Message signalé, à examiner par un administrateur. */
+export interface ChatReport {
+  message: ChatMessage;
+  reasons: ReportReason[];
+  reported_at: string;
+}
+
 export const chatApi = {
   /** Les derniers messages, ou ceux qui précèdent `before`. */
   messages: (orgId: string, before: string | null) =>
@@ -3023,6 +3057,17 @@ export const chatApi = {
     request<void>(`/orgs/${orgId}/chat/read`, json("POST", { message_id: messageId })),
   remove: (orgId: string, messageId: string) =>
     request<void>(`/orgs/${orgId}/chat/messages/${messageId}`, { method: "DELETE" }),
+  report: (orgId: string, messageId: string, reason: ReportReason) =>
+    request<void>(`/orgs/${orgId}/chat/messages/${messageId}/report`, json("POST", { reason })),
+  reports: (orgId: string) => request<ChatReport[]>(`/orgs/${orgId}/chat/reports`),
+  dismissReports: (orgId: string, messageId: string) =>
+    request<void>(`/orgs/${orgId}/chat/messages/${messageId}/reports/dismiss`, { method: "POST" }),
+  blocks: (orgId: string) =>
+    request<{ user_id: string; full_name: string }[]>(`/orgs/${orgId}/chat/blocks`),
+  block: (orgId: string, userId: string) =>
+    request<void>(`/orgs/${orgId}/chat/blocks/${userId}`, { method: "PUT" }),
+  unblock: (orgId: string, userId: string) =>
+    request<void>(`/orgs/${orgId}/chat/blocks/${userId}`, { method: "DELETE" }),
 };
 
 // --- Tâches du projet et commentaires --------------------------------------------------------

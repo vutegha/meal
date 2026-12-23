@@ -14,6 +14,8 @@ import { useOnline } from "@/lib/useOnline";
 import { useOutboxSync } from "@/lib/useOutboxSync";
 import { cn } from "@/lib/utils";
 
+import { PushInvite } from "./PushCard";
+
 /** Les cinq écrans de l'application, toujours à portée de pouce. */
 const SCREENS: { key: string; to: string; icon: IconName; match: RegExp }[] = [
   { key: "today", to: "/orgs/$orgId/ma-journee", icon: "sun", match: /\/ma-journee/ },
@@ -103,7 +105,10 @@ export function AgentLayout() {
             </p>
           </div>
         ) : (
-          <Outlet />
+          <>
+            <PushInvite />
+            <Outlet />
+          </>
         )}
       </main>
       <nav

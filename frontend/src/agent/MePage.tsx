@@ -1,4 +1,5 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { Capacitor } from "@capacitor/core";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
@@ -10,6 +11,9 @@ import { countPending } from "@/lib/outbox";
 import { initials } from "@/lib/schedule";
 import { endSession } from "@/lib/session";
 
+import { deviceIsSecure } from "./lock";
+import { PushCard } from "./PushCard";
+
 /** « Moi » : la personne, son organisation, sa langue et sa session. */
 export function MePage() {
   const { t } = useTranslation();
@@ -17,6 +21,8 @@ export function MePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const others = me.organizations.filter((o) => o.id !== orgId);
+
+  const secure = useQuery({ queryKey: ["device-lock"], queryFn: deviceIsSecure }).data;
 
   const logout = async () => {
     // La file d'envoi est effacée avec la session : prévenir s'il reste des saisies.
@@ -74,6 +80,14 @@ export function MePage() {
               </li>
             ))}
           </ul>
+        </Card>
+      )}
+      <PushCard />
+      {Capacitor.isNativePlatform() && secure !== undefined && (
+        <Card title={t("agent.lock.card")}>
+          <p className={secure ? "text-sm text-slate-600" : "text-sm text-mango-700"}>
+            {t(secure ? "agent.lock.on" : "agent.lock.advice")}
+          </p>
         </Card>
       )}
       <Card title={t("language.title")}>

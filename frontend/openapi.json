@@ -2136,6 +2136,32 @@
         "title": "ApiTokenOut",
         "type": "object"
       },
+      "AppSessionsOut": {
+        "description": "Sessions d'un membre ouvertes dans l'application mobile.",
+        "properties": {
+          "last_seen_at": {
+            "format": "date-time",
+            "title": "Last Seen At",
+            "type": "string"
+          },
+          "member_id": {
+            "format": "uuid",
+            "title": "Member Id",
+            "type": "string"
+          },
+          "sessions": {
+            "title": "Sessions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "member_id",
+          "sessions",
+          "last_seen_at"
+        ],
+        "title": "AppSessionsOut",
+        "type": "object"
+      },
       "ApplyLogframeIn": {
         "description": "Sous-ensemble (éventuellement corrigé) de la proposition retenu par l'utilisateur.",
         "properties": {
@@ -4075,6 +4101,25 @@
         "title": "ChannelCount",
         "type": "object"
       },
+      "ChatBlockedOut": {
+        "properties": {
+          "full_name": {
+            "title": "Full Name",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "full_name"
+        ],
+        "title": "ChatBlockedOut",
+        "type": "object"
+      },
       "ChatMatch": {
         "description": "Message de la discussion de groupe qui cite la personne, ou qu'elle a écrit.",
         "properties": {
@@ -4172,6 +4217,11 @@
             "format": "uuid",
             "title": "Id",
             "type": "string"
+          },
+          "reported": {
+            "default": false,
+            "title": "Reported",
+            "type": "boolean"
           }
         },
         "required": [
@@ -4230,6 +4280,58 @@
           "message_id"
         ],
         "title": "ChatReadIn",
+        "type": "object"
+      },
+      "ChatReportIn": {
+        "properties": {
+          "reason": {
+            "enum": [
+              "abuse",
+              "personal_data",
+              "spam",
+              "other"
+            ],
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "ChatReportIn",
+        "type": "object"
+      },
+      "ChatReportOut": {
+        "description": "Message signalé, vu par un administrateur.",
+        "properties": {
+          "message": {
+            "$ref": "#/components/schemas/ChatMessageOut"
+          },
+          "reasons": {
+            "items": {
+              "enum": [
+                "abuse",
+                "personal_data",
+                "spam",
+                "other"
+              ],
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "reported_at": {
+            "format": "date-time",
+            "title": "Reported At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message",
+          "reasons",
+          "reported_at"
+        ],
+        "title": "ChatReportOut",
         "type": "object"
       },
       "CheckoutIn": {
@@ -14811,6 +14913,12 @@
             "maxLength": 4096,
             "title": "Ticket",
             "type": "string"
+          },
+          "verifier": {
+            "default": "",
+            "maxLength": 128,
+            "title": "Verifier",
+            "type": "string"
           }
         },
         "required": [
@@ -18672,6 +18780,29 @@
           "platform_url"
         ],
         "title": "PublisherOut",
+        "type": "object"
+      },
+      "PushDeviceIn": {
+        "properties": {
+          "platform": {
+            "enum": [
+              "android",
+              "ios"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "token": {
+            "pattern": "^[A-Za-z0-9_:\\-]{20,512}$",
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "platform"
+        ],
+        "title": "PushDeviceIn",
         "type": "object"
       },
       "RecoveryCodesOut": {
@@ -27263,6 +27394,64 @@
         ]
       }
     },
+    "/api/v1/auth/push-device": {
+      "delete": {
+        "description": "Notifications coupées sur ce téléphone.",
+        "operationId": "forget_device_api_v1_auth_push_device_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Forget Device",
+        "tags": [
+          "auth"
+        ]
+      },
+      "put": {
+        "description": "Notifications activées sur ce téléphone, tant que sa session reste ouverte.",
+        "operationId": "register_device_api_v1_auth_push_device_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushDeviceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Register Device",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/v1/auth/refresh": {
       "post": {
         "operationId": "refresh_api_v1_auth_refresh_post",
@@ -28732,6 +28921,59 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/app-sessions": {
+      "get": {
+        "description": "Membres connectés dans l'application mobile, et leur dernier passage.",
+        "operationId": "list_app_sessions_api_v1_orgs__org_id__app_sessions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AppSessionsOut"
+                  },
+                  "title": "Response List App Sessions Api V1 Orgs  Org Id  App Sessions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List App Sessions",
+        "tags": [
+          "organisations"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/audit": {
       "get": {
         "description": "Journal de l'organisation, le plus récent d'abord, avec l'auteur de chaque geste.\n`action` filtre par préfixe (ex. « member. »).",
@@ -29533,6 +29775,160 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/chat/blocks": {
+      "get": {
+        "description": "Personnes dont on ne voit plus les messages.",
+        "operationId": "list_blocks_api_v1_orgs__org_id__chat_blocks_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ChatBlockedOut"
+                  },
+                  "title": "Response List Blocks Api V1 Orgs  Org Id  Chat Blocks Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Blocks",
+        "tags": [
+          "discussion"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/chat/blocks/{user_id}": {
+      "delete": {
+        "operationId": "unblock_person_api_v1_orgs__org_id__chat_blocks__user_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unblock Person",
+        "tags": [
+          "discussion"
+        ]
+      },
+      "put": {
+        "description": "Ne plus voir les messages de cette personne ; elle n'en est pas informée.",
+        "operationId": "block_person_api_v1_orgs__org_id__chat_blocks__user_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Block Person",
+        "tags": [
+          "discussion"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/chat/messages": {
       "get": {
         "description": "Les derniers messages, ou ceux qui précèdent le message `before`.",
@@ -29719,6 +30115,120 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/chat/messages/{message_id}/report": {
+      "post": {
+        "description": "Signale un message aux administrateurs de l'espace, prévenus sans attendre.",
+        "operationId": "report_message_api_v1_orgs__org_id__chat_messages__message_id__report_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Message Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatReportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report Message",
+        "tags": [
+          "discussion"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/chat/messages/{message_id}/reports/dismiss": {
+      "post": {
+        "description": "L'administrateur garde le message : ses signalements sont clos.",
+        "operationId": "dismiss_reports_api_v1_orgs__org_id__chat_messages__message_id__reports_dismiss_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Message Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dismiss Reports",
+        "tags": [
+          "discussion"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/chat/people": {
       "get": {
         "description": "Membres que l'on peut citer avec « @ ».",
@@ -29819,6 +30329,59 @@
           }
         ],
         "summary": "Mark Read",
+        "tags": [
+          "discussion"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/chat/reports": {
+      "get": {
+        "description": "Messages signalés à examiner. Qui les a signalés n'est pas dit.",
+        "operationId": "list_reports_api_v1_orgs__org_id__chat_reports_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ChatReportOut"
+                  },
+                  "title": "Response List Reports Api V1 Orgs  Org Id  Chat Reports Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Reports",
         "tags": [
           "discussion"
         ]
@@ -32598,6 +33161,58 @@
           }
         ],
         "summary": "Update Member",
+        "tags": [
+          "organisations"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/members/{member_id}/app-sessions/revoke": {
+      "post": {
+        "description": "Téléphone perdu ou volé : ferme à distance l'application mobile du membre. Il se reconnecte\nensuite avec son mot de passe sur un autre téléphone.",
+        "operationId": "revoke_app_sessions_api_v1_orgs__org_id__members__member_id__app_sessions_revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "member_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Member Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Revoke App Sessions",
         "tags": [
           "organisations"
         ]

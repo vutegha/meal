@@ -20,6 +20,7 @@ import {
 import type { PhotoDraft } from "./forms";
 import { formsApi } from "./formsApi";
 import { tokenStore } from "./tokens";
+import { openRow, sealRow } from "./vault";
 
 /**
  * File d'envoi hors ligne. Toute saisie terrain y est d'abord enregistrée, puis envoyée dès que
@@ -29,6 +30,9 @@ import { tokenStore } from "./tokens";
  * Chaque élément appartient à l'utilisateur qui l'a saisi (`userId`) : il n'est envoyé et
  * montré qu'à lui, jamais avec le compte d'une autre personne qui se connecte sur le même
  * téléphone. La file est vidée à la déconnexion (données personnelles des plaintes).
+ *
+ * Dans l'application mobile, ce qui a été saisi est chiffré sur le téléphone (lib/vault.ts) :
+ * `write` et `read` sont les seuls passages pour le contenu, les autres champs restent lisibles.
  */
 
 export interface PendingExecution {
@@ -126,6 +130,10 @@ export interface PendingAction {
   /** Ce que la personne reconnaît dans la liste : titre de la tâche, nom de l'indicateur… */
   label: string;
   payload: ActionPayload;
+  /** Présences d'une exécution qui attend encore elle-même d'être envoyée. */
+  execution_client_uuid?: string;
+  /** Exécution reçue par le serveur depuis. */
+  execution_id?: string;
   createdAt: number;
   error?: string;
 }
@@ -178,6 +186,37 @@ class OutboxDb extends Dexie {
 }
 
 export const outbox = new OutboxDb();
+
+interface Rows {
+  executions: PendingExecution;
+  evidence: PendingEvidence;
+  feedback: PendingFeedback;
+  submissions: PendingSubmission;
+  actions: PendingAction;
+}
+
+/** Ce qui a été saisi : chiffré sur le téléphone. */
+const CONTENT: { [T in keyof Rows]: (keyof Rows[T])[] } = {
+  executions: ["body"],
+  evidence: ["data", "filename", "meta"],
+  feedback: ["body"],
+  submissions: ["body", "photos"],
+  actions: ["label", "payload"],
+};
+
+const write = <T extends keyof Rows>(table: T, row: Rows[T]) => sealRow(row, CONTENT[table]);
+
+/** Une saisie en attente, déchiffrée. */
+export async function readEntry<T extends keyof Rows>(
+  table: T,
+  id: string,
+): Promise<Rows[T] | undefined> {
+  const row = await (outbox[table] as unknown as Table<Rows[T], string>).get(id);
+  return row && openRow(row);
+}
+
+const openMine = <R extends { userId?: string }>(rows: R[]): Promise<R[]> =>
+  Promise.all(rows.filter(isMine).map(openRow));
 
 export const newId = () => crypto.randomUUID();
 
@@ -236,28 +275,34 @@ export async function queueExecution(
 ): Promise<void> {
   const createdAt = Date.now();
   const userId = owner();
-  const stored = await Promise.all(files.map(toStored));
-  await outbox.transaction("rw", outbox.executions, outbox.evidence, async () => {
-    // Exécution corrigée : ses pièces sont celles du formulaire, pas celles d'avant.
-    await outbox.evidence.where("execution_client_uuid").equals(body.client_uuid).delete();
-    await outbox.executions.put({
+  // Chiffré avant la transaction, qui se fermerait en attendant.
+  const [execution, stored] = await Promise.all([
+    write("executions", {
       client_uuid: body.client_uuid,
       userId,
       orgId,
       projectId,
       body,
       createdAt,
-    });
-    await outbox.evidence.bulkPut(
-      stored.map((item) => ({
-        ...item,
-        userId,
-        orgId,
-        projectId,
-        execution_client_uuid: body.client_uuid,
-        createdAt,
-      })),
-    );
+    }),
+    Promise.all(
+      files.map(async (file) =>
+        write("evidence", {
+          ...(await toStored(file)),
+          userId,
+          orgId,
+          projectId,
+          execution_client_uuid: body.client_uuid,
+          createdAt,
+        }),
+      ),
+    ),
+  ]);
+  await outbox.transaction("rw", outbox.executions, outbox.evidence, async () => {
+    // Exécution corrigée : ses pièces sont celles du formulaire, pas celles d'avant.
+    await outbox.evidence.where("execution_client_uuid").equals(body.client_uuid).delete();
+    await outbox.executions.put(execution);
+    await outbox.evidence.bulkPut(stored);
   });
 }
 
@@ -268,28 +313,34 @@ export async function queueEvidence(
   files: FileToSend[],
 ): Promise<void> {
   const createdAt = Date.now();
-  const stored = await Promise.all(files.map(toStored));
+  const userId = owner();
   await outbox.evidence.bulkPut(
-    stored.map((item) => ({
-      ...item,
-      userId: owner(),
-      orgId,
-      projectId,
-      execution_id: executionId,
-      createdAt,
-    })),
+    await Promise.all(
+      files.map(async (file) =>
+        write("evidence", {
+          ...(await toStored(file)),
+          userId,
+          orgId,
+          projectId,
+          execution_id: executionId,
+          createdAt,
+        }),
+      ),
+    ),
   );
 }
 
 export async function queueFeedback(orgId: string, projectId: string, body: FeedbackIn) {
-  await outbox.feedback.put({
-    client_uuid: body.client_uuid,
-    userId: owner(),
-    orgId,
-    projectId,
-    body,
-    createdAt: Date.now(),
-  });
+  await outbox.feedback.put(
+    await write("feedback", {
+      client_uuid: body.client_uuid,
+      userId: owner(),
+      orgId,
+      projectId,
+      body,
+      createdAt: Date.now(),
+    }),
+  );
 }
 
 export async function queueSubmission(
@@ -299,16 +350,18 @@ export async function queueSubmission(
   body: SubmissionInput,
   photos: PhotoDraft[] = [],
 ) {
-  await outbox.submissions.put({
-    client_uuid: body.client_uuid,
-    userId: owner(),
-    orgId,
-    projectId,
-    formId,
-    body,
-    photos,
-    createdAt: Date.now(),
-  });
+  await outbox.submissions.put(
+    await write("submissions", {
+      client_uuid: body.client_uuid,
+      userId: owner(),
+      orgId,
+      projectId,
+      formId,
+      body,
+      photos,
+      createdAt: Date.now(),
+    }),
+  );
 }
 
 // Refus passagers : session à renouveler, délai dépassé, trop d'envois à la fois.
@@ -394,12 +447,19 @@ export async function toStoredFiles(files: File[]): Promise<StoredFile[]> {
 
 /** Garde une action sur l'appareil ; elle partira avec la file. */
 export async function queueAction(input: ActionInput): Promise<void> {
-  await outbox.actions.put({
-    ...input,
-    client_uuid: input.client_uuid ?? newId(),
-    userId: owner(),
-    createdAt: Date.now(),
-  });
+  const { payload } = input;
+  await outbox.actions.put(
+    await write("actions", {
+      ...input,
+      ...(payload.kind === "attendance" && {
+        execution_client_uuid: payload.executionClientUuid,
+        execution_id: payload.executionId,
+      }),
+      client_uuid: input.client_uuid ?? newId(),
+      userId: owner(),
+      createdAt: Date.now(),
+    }),
+  );
 }
 
 /**
@@ -462,11 +522,13 @@ async function runSync(): Promise<SyncResult> {
     }
   };
 
+  // Triés avant d'être déchiffrés : un seul contenu (photo, vidéo) en mémoire à la fois.
   const byAge = <T extends { createdAt: number }>(items: T[]) =>
     items.sort((a, b) => a.createdAt - b.createdAt);
 
-  for (const item of byAge(await outbox.feedback.toArray())) {
-    if (item.error || !isMine(item)) continue;
+  for (const row of byAge(await outbox.feedback.toArray())) {
+    if (row.error || !isMine(row)) continue;
+    const item = await openRow(row);
     const ok = await attempt(
       async () => {
         await accountabilityApi.addFeedback(item.orgId, item.projectId, item.body);
@@ -477,8 +539,9 @@ async function runSync(): Promise<SyncResult> {
     if (!ok) return result;
   }
 
-  for (const item of byAge(await outbox.submissions.toArray())) {
-    if (item.error || !isMine(item)) continue;
+  for (const row of byAge(await outbox.submissions.toArray())) {
+    if (row.error || !isMine(row)) continue;
+    const item = await openRow(row);
     const ok = await attempt(
       async () => {
         const ids = new Map<string, string>();
@@ -497,8 +560,9 @@ async function runSync(): Promise<SyncResult> {
     if (!ok) return result;
   }
 
-  for (const item of byAge(await outbox.executions.toArray())) {
-    if (item.error || !isMine(item)) continue;
+  for (const row of byAge(await outbox.executions.toArray())) {
+    if (row.error || !isMine(row)) continue;
+    const item = await openRow(row);
     const ok = await attempt(
       async () => {
         const created = await executionsApi.create(item.orgId, item.projectId, item.body);
@@ -510,13 +574,9 @@ async function runSync(): Promise<SyncResult> {
               .where("execution_client_uuid")
               .equals(item.client_uuid)
               .modify({ execution_id: created.id });
-            await outbox.actions.toCollection().modify((action) => {
-              if (
-                action.payload.kind === "attendance" &&
-                action.payload.executionClientUuid === item.client_uuid
-              )
-                action.payload.executionId = created.id;
-            });
+            await outbox.actions
+              .filter((action) => action.execution_client_uuid === item.client_uuid)
+              .modify({ execution_id: created.id });
             await outbox.executions.delete(item.client_uuid);
           },
         );
@@ -526,9 +586,10 @@ async function runSync(): Promise<SyncResult> {
     if (!ok) return result;
   }
 
-  for (const item of byAge(await outbox.evidence.toArray())) {
-    if (item.error || !item.execution_id || !isMine(item)) continue;
-    const executionId = item.execution_id;
+  for (const row of byAge(await outbox.evidence.toArray())) {
+    if (row.error || !row.execution_id || !isMine(row)) continue;
+    const item = await openRow(row);
+    const executionId = row.execution_id;
     const ok = await attempt(
       async () => {
         await executionsApi.upload(
@@ -546,13 +607,19 @@ async function runSync(): Promise<SyncResult> {
     if (!ok) return result;
   }
 
-  for (const item of byAge(await outbox.actions.toArray())) {
-    if (item.error || !isMine(item)) continue;
+  for (const row of byAge(await outbox.actions.toArray())) {
     // Présences d'une exécution pas encore reçue par le serveur : au prochain passage.
-    if (item.payload.kind === "attendance" && !item.payload.executionId) continue;
+    if (row.error || !isMine(row) || (row.execution_client_uuid && !row.execution_id)) continue;
+    const item = await openRow(row);
     const ok = await attempt(
       async () => {
-        await perform(item, item.payload);
+        const { payload } = item;
+        await perform(
+          item,
+          payload.kind === "attendance" && item.execution_id
+            ? { ...payload, executionId: item.execution_id }
+            : payload,
+        );
         await outbox.actions.delete(item.client_uuid);
       },
       (message) => outbox.actions.update(item.client_uuid, { error: message }),
@@ -580,12 +647,7 @@ export async function discard(table: OutboxTable, clientUuid: string) {
   // Une exécution part avec ses pièces et sa liste de présence.
   await outbox.transaction("rw", [outbox.executions, outbox.evidence, outbox.actions], async () => {
     await outbox.evidence.where("execution_client_uuid").equals(clientUuid).delete();
-    await outbox.actions
-      .filter(
-        ({ payload }) =>
-          payload.kind === "attendance" && payload.executionClientUuid === clientUuid,
-      )
-      .delete();
+    await outbox.actions.filter((action) => action.execution_client_uuid === clientUuid).delete();
     await outbox.executions.delete(clientUuid);
   });
 }
@@ -606,20 +668,21 @@ export function usePending(projectId: string): Pending {
     submissions: [],
   });
   useEffect(() => {
-    const subscription = liveQuery(async () => ({
-      executions: (await outbox.executions.where("projectId").equals(projectId).toArray()).filter(
-        isMine,
-      ),
-      evidence: (await outbox.evidence.where("projectId").equals(projectId).toArray()).filter(
-        isMine,
-      ),
-      feedback: (await outbox.feedback.where("projectId").equals(projectId).toArray()).filter(
-        isMine,
-      ),
-      submissions: (await outbox.submissions.where("projectId").equals(projectId).toArray()).filter(
-        isMine,
-      ),
-    })).subscribe({ next: setPending, error: () => undefined });
+    const subscription = liveQuery(async () => {
+      // Tout est lu d'abord : après un déchiffrement, Dexie ne suivrait plus les lectures.
+      const [executions, evidence, feedback, submissions] = await Promise.all([
+        outbox.executions.where("projectId").equals(projectId).toArray(),
+        outbox.evidence.where("projectId").equals(projectId).toArray(),
+        outbox.feedback.where("projectId").equals(projectId).toArray(),
+        outbox.submissions.where("projectId").equals(projectId).toArray(),
+      ]);
+      return {
+        executions: await openMine(executions),
+        evidence: await openMine(evidence),
+        feedback: await openMine(feedback),
+        submissions: await openMine(submissions),
+      };
+    }).subscribe({ next: setPending, error: () => undefined });
     return () => subscription.unsubscribe();
   }, [projectId]);
   return pending;
@@ -664,21 +727,24 @@ export async function listOutbox(): Promise<OutboxItem[]> {
     createdAt: item.createdAt,
     error: item.error,
   });
-  const [executions, evidence, feedback, submissions, actions] = await Promise.all([
+  const [executionRows, evidenceRows, feedback, submissions, actionRows] = await Promise.all([
     outbox.executions.toArray(),
     outbox.evidence.toArray(),
     outbox.feedback.toArray(),
     outbox.submissions.toArray(),
     outbox.actions.toArray(),
   ]);
+  const executions = await openMine(executionRows);
+  const evidence = await openMine(evidenceRows);
+  const actions = await openMine(actionRows);
   return [
-    ...executions
-      .filter(isMine)
-      .map((i) => row("executions", i, i.body.title || i.body.location || i.body.start_date)),
-    ...evidence.filter(isMine).map((i) => row("evidence", i, i.filename)),
+    ...executions.map((i) =>
+      row("executions", i, i.body.title || i.body.location || i.body.start_date),
+    ),
+    ...evidence.map((i) => row("evidence", i, i.filename)),
     ...feedback.filter(isMine).map((i) => row("feedback", i)),
     ...submissions.filter(isMine).map((i) => row("submissions", i)),
-    ...actions.filter(isMine).map((i) => row("actions", i, i.label, i.payload.kind)),
+    ...actions.map((i) => row("actions", i, i.label, i.payload.kind)),
   ].sort((a, b) => a.createdAt - b.createdAt);
 }
 
@@ -705,9 +771,11 @@ export function usePendingActions(projectId?: string): PendingAction[] {
   const [actions, setActions] = useState<PendingAction[]>([]);
   useEffect(() => {
     const subscription = liveQuery(async () =>
-      (await outbox.actions.toArray())
-        .filter((a) => isMine(a) && (!projectId || a.projectId === projectId))
-        .sort((a, b) => a.createdAt - b.createdAt),
+      (
+        await openMine(
+          (await outbox.actions.toArray()).filter((a) => !projectId || a.projectId === projectId),
+        )
+      ).sort((a, b) => a.createdAt - b.createdAt),
     ).subscribe({ next: setActions, error: () => undefined });
     return () => subscription.unsubscribe();
   }, [projectId]);
@@ -723,14 +791,14 @@ export interface PendingExecutionDraft {
 }
 
 export async function executionDraft(clientUuid: string): Promise<PendingExecutionDraft | null> {
-  const item = await outbox.executions.get(clientUuid);
+  const item = await readEntry("executions", clientUuid);
   if (!item) return null;
-  const files = await outbox.evidence.where("execution_client_uuid").equals(clientUuid).toArray();
-  const attendance = await outbox.actions
-    .filter(
-      ({ payload }) => payload.kind === "attendance" && payload.executionClientUuid === clientUuid,
-    )
-    .first();
+  const files = await openMine(
+    await outbox.evidence.where("execution_client_uuid").equals(clientUuid).toArray(),
+  );
+  const [attendance] = await openMine(
+    await outbox.actions.filter((a) => a.execution_client_uuid === clientUuid).toArray(),
+  );
   return {
     body: item.body,
     files: files.map((f) => ({

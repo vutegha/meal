@@ -10,6 +10,7 @@ const message = (id: string, author: string, at: string): ChatMessage => ({
   body: id,
   created_at: new Date(at).toISOString(),
   can_delete: false,
+  reported: false,
 });
 const page = (...items: ChatMessage[]): ChatPage => ({
   items,

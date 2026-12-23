@@ -73,6 +73,16 @@ export function MembersPanel({
     mutationFn: (id: string) => api.removeMember(orgId, id),
     onSettled: refresh,
   });
+  // Téléphone perdu : l'administrateur ferme l'application mobile du membre à distance.
+  const appSessions = useQuery({
+    queryKey: ["orgs", orgId, "app-sessions"],
+    queryFn: () => api.appSessions(orgId),
+    enabled: isAdmin,
+  });
+  const closeApp = useMutation({
+    mutationFn: (id: string) => api.revokeAppSessions(orgId, id),
+    onSettled: refresh,
+  });
   const [resetFor, setResetFor] = useState<{ name: string; url: string } | null>(null);
   const resetLink = useMutation({
     mutationFn: ({ id }: { id: string; name: string }) => api.memberResetLink(orgId, id),
@@ -114,12 +124,19 @@ export function MembersPanel({
               member={member}
               isAdmin={isAdmin}
               isSelf={member.user.id === currentUserId}
-              busy={changeRole.isPending || suspend.isPending || remove.isPending}
+              busy={
+                changeRole.isPending || suspend.isPending || remove.isPending || closeApp.isPending
+              }
               onRole={(role) => changeRole.mutate({ id: member.id, role })}
               onSuspend={(on) => {
                 const key = on ? "team.suspendConfirm" : "team.reactivateConfirm";
                 if (window.confirm(t(key, { name: member.user.full_name })))
                   suspend.mutate({ id: member.id, on });
+              }}
+              appSeenAt={appSessions.data?.find((s) => s.member_id === member.id)?.last_seen_at}
+              onCloseApp={() => {
+                if (window.confirm(t("team.closeAppConfirm", { name: member.user.full_name })))
+                  closeApp.mutate(member.id);
               }}
               onReset={() => resetLink.mutate({ id: member.id, name: member.user.full_name })}
               onRemove={() => {
@@ -130,7 +147,11 @@ export function MembersPanel({
           ))}
         </ul>
       )}
-      <ErrorText error={changeRole.error ?? suspend.error ?? remove.error ?? resetLink.error} />
+      <ErrorText
+        error={
+          changeRole.error ?? suspend.error ?? remove.error ?? resetLink.error ?? closeApp.error
+        }
+      />
       {resetFor && (
         <div role="status" className="mt-3 rounded-md bg-brand-50 p-3 text-sm text-brand-900">
           <p>{t("orgs.resetLinkReady", { name: resetFor.name })}</p>
@@ -218,6 +239,8 @@ function MemberRow({
   busy,
   onRole,
   onSuspend,
+  appSeenAt,
+  onCloseApp,
   onReset,
   onRemove,
 }: {
@@ -228,10 +251,13 @@ function MemberRow({
   busy: boolean;
   onRole: (role: Role) => void;
   onSuspend: (on: boolean) => void;
+  /** Dernier passage dans l'application mobile ; absent : pas de session ouverte. */
+  appSeenAt?: string;
+  onCloseApp: () => void;
   onReset: () => void;
   onRemove: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const suspended = !!member.suspended_at;
   const proposed = suggestRole(member.job_title);
   // Le rôle d'administrateur est un choix délibéré : Trasséo ne propose pas de le retirer.
@@ -302,6 +328,18 @@ function MemberRow({
               </option>
             ))}
           </select>
+          {appSeenAt && (
+            <Button
+              variant="ghost"
+              disabled={busy}
+              onClick={onCloseApp}
+              title={t("team.appSeen", {
+                date: new Date(appSeenAt).toLocaleDateString(i18n.language),
+              })}
+            >
+              {t("team.closeApp")}
+            </Button>
+          )}
           {!isSelf && (
             <>
               <Button variant="ghost" disabled={busy} onClick={() => onSuspend(!suspended)}>

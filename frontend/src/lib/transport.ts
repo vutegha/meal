@@ -7,6 +7,8 @@ export interface Transport {
   fetch: typeof fetch;
   /** Efface les réponses gardées sur l'appareil (déconnexion, changement de compte). */
   clear?: () => Promise<void>;
+  /** Session fermée et appareil vidé : la clé qui chiffrait ses données est remplacée. */
+  forget?: () => Promise<void>;
 }
 
 let transport: Transport | null = null;
@@ -20,6 +22,10 @@ export const apiFetch: typeof fetch = (input, init) =>
   init === undefined
     ? (transport?.fetch ?? fetch)(input)
     : (transport?.fetch ?? fetch)(input, init);
+
+export async function forgetTransportKey(): Promise<void> {
+  await transport?.forget?.();
+}
 
 export async function clearTransportCache(): Promise<void> {
   await transport?.clear?.();

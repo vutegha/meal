@@ -10,6 +10,8 @@ const config: CapacitorConfig = {
   plugins: {
     // Fermé par l'application quand le premier écran est prêt.
     SplashScreen: { launchAutoHide: false, backgroundColor: "#0F5F58" },
+    // Application ouverte : les pastilles suffisent, sans bandeau par-dessus la saisie.
+    PushNotifications: { presentationOptions: [] },
   },
 };
 
