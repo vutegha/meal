@@ -225,7 +225,9 @@ function DayRow({
           <Link
             to="/orgs/$orgId/projects/$projectId"
             params={{ orgId, projectId: item.project_id }}
-            search={{ tab }}
+            search={
+              tab === "schedule" && item.entity_id ? { tab, activity: item.entity_id } : { tab }
+            }
             className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50"
           >
             {t("myDay.open")}
