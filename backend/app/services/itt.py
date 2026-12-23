@@ -275,6 +275,16 @@ def workbook(project: Project, itt: IttOut) -> bytes:
     return save_as_text(wb)
 
 
+def status_labels(language: str) -> dict[str, str]:
+    return {
+        "on_track": tr("Sur la bonne voie", language),
+        "watch": tr("À surveiller", language),
+        "late": tr("En retard", language),
+        "no_data": tr("Pas de valeur", language),
+        "not_due": tr("Rien d'attendu encore", language),
+    }
+
+
 def tracking_sheet(ws: Worksheet, project: Project, itt: IttOut) -> None:
     """Remplit une feuille avec le tableau de suivi des indicateurs, mis en forme pour
     l'écran et l'impression (bordures, en-têtes répétés, paysage sur une page de large)."""
@@ -283,13 +293,7 @@ def tracking_sheet(ws: Worksheet, project: Project, itt: IttOut) -> None:
     def say(text: str) -> str:
         return tr(text, language)
 
-    status_label: dict[str, str] = {
-        "on_track": say("Sur la bonne voie"),
-        "watch": say("À surveiller"),
-        "late": say("En retard"),
-        "no_data": say("Pas de valeur"),
-        "not_due": say("Rien d'attendu encore"),
-    }
+    status_label = status_labels(language)
     ws.title = say("Suivi des indicateurs")[:31]
     ws.append([f"{project.code} · {project.title}"])
     ws.append([say("Tableau de suivi des indicateurs (ITT)")])

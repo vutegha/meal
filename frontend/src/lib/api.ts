@@ -749,6 +749,7 @@ export type FormProposal = components["schemas"]["FormProposal"];
 export type ProgressStatus = "on_track" | "watch" | "late" | "no_data" | "not_due";
 
 export type IttStep = "month" | "quarter" | "year";
+export type IttFormat = "xlsx" | "docx" | "pdf";
 export type Itt = components["schemas"]["IttOut"];
 export type IttRow = components["schemas"]["IttRow"];
 
@@ -995,8 +996,8 @@ export const projectsApi = {
     ),
   itt: (orgId: string, projectId: string, step: IttStep) =>
     request<Itt>(`${project(orgId, projectId)}/itt?step=${step}`),
-  ittExportPath: (orgId: string, projectId: string, step: IttStep) =>
-    `${project(orgId, projectId)}/itt.xlsx?step=${step}`,
+  ittExportPath: (orgId: string, projectId: string, step: IttStep, format: IttFormat) =>
+    `${project(orgId, projectId)}/itt.${format}?step=${step}`,
   exportPath: (orgId: string, projectId: string) => `${project(orgId, projectId)}/export.xlsx`,
 };
 
@@ -3269,8 +3270,8 @@ export const shareLinksApi = {
 export const sharedApi = {
   view: (token: string, step: IttStep) =>
     request<SharedView>(`/public/share/${encodeURIComponent(token)}?step=${step}`),
-  ittPath: (token: string, step: IttStep) =>
-    `/public/share/${encodeURIComponent(token)}/itt.xlsx?step=${step}`,
+  ittPath: (token: string, step: IttStep, format: IttFormat) =>
+    `/public/share/${encodeURIComponent(token)}/itt.${format}?step=${step}`,
   reportPath: (token: string, reportId: string) =>
     `/public/share/${encodeURIComponent(token)}/reports/${reportId}.pdf`,
 };

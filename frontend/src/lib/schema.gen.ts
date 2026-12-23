@@ -4321,15 +4321,18 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/v1/orgs/{org_id}/projects/{project_id}/itt.xlsx": {
+  "/api/v1/orgs/{org_id}/projects/{project_id}/itt.{kind}": {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    /** Export Indicator Tracking Table */
-    get: operations["export_indicator_tracking_table_api_v1_orgs__org_id__projects__project_id__itt_xlsx_get"];
+    /**
+     * Export Indicator Tracking Table
+     * @description Tableau de suivi des indicateurs en Excel, Word ou PDF.
+     */
+    get: operations["export_indicator_tracking_table_api_v1_orgs__org_id__projects__project_id__itt__kind__get"];
     put?: never;
     post?: never;
     delete?: never;
@@ -6060,7 +6063,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/v1/public/share/{token}/itt.xlsx": {
+  "/api/v1/public/share/{token}/itt.{kind}": {
     parameters: {
       query?: never;
       header?: never;
@@ -6068,7 +6071,7 @@ export interface paths {
       cookie?: never;
     };
     /** Shared Itt */
-    get: operations["shared_itt_api_v1_public_share__token__itt_xlsx_get"];
+    get: operations["shared_itt_api_v1_public_share__token__itt__kind__get"];
     put?: never;
     post?: never;
     delete?: never;
@@ -25012,7 +25015,7 @@ export interface operations {
       };
     };
   };
-  export_indicator_tracking_table_api_v1_orgs__org_id__projects__project_id__itt_xlsx_get: {
+  export_indicator_tracking_table_api_v1_orgs__org_id__projects__project_id__itt__kind__get: {
     parameters: {
       query?: {
         step?: "month" | "quarter" | "year";
@@ -25021,6 +25024,7 @@ export interface operations {
       path: {
         org_id: string;
         project_id: string;
+        kind: "xlsx" | "docx" | "pdf";
       };
       cookie?: never;
     };
@@ -29119,7 +29123,7 @@ export interface operations {
       };
     };
   };
-  shared_itt_api_v1_public_share__token__itt_xlsx_get: {
+  shared_itt_api_v1_public_share__token__itt__kind__get: {
     parameters: {
       query?: {
         step?: "month" | "quarter" | "year";
@@ -29127,6 +29131,7 @@ export interface operations {
       header?: never;
       path: {
         token: string;
+        kind: "xlsx" | "docx" | "pdf";
       };
       cookie?: never;
     };

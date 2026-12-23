@@ -20,6 +20,7 @@ from app.models import (
     LogframeNode,
     Membership,
     NodeLevel,
+    Organization,
     Project,
     ProjectMember,
     Role,
@@ -68,6 +69,7 @@ from app.services import (
     billing,
     form_indicator,
     itt,
+    itt_document,
     occurrences,
     planning_mail,
     schedule_history,
@@ -1295,22 +1297,30 @@ async def indicator_tracking_table(
     return await itt.build(session, project, step)
 
 
-@router.get("/{project_id}/itt.xlsx", response_class=Response)
+@router.get("/{project_id}/itt.{kind}", response_class=Response)
 async def export_indicator_tracking_table(
     org_id: UUID,
     project_id: UUID,
+    kind: itt_document.IttFormat,
     member: LogframeReader,
     session: SessionDep,
     step: IttStep = "quarter",
 ) -> Response:
+    """Tableau de suivi des indicateurs en Excel, Word ou PDF."""
     project = await svc.get_project(session, org_id, project_id)
-    content = itt.workbook(project, await itt.build(session, project, step))
-    _log(session, member, "export.itt", "project", project.id, {"format": "xlsx", "step": step})
+    organization = await session.get_one(Organization, org_id)
+    table = await itt.build(session, project, step)
+    content = await asyncio.to_thread(itt_document.export, project, table, organization.name, kind)
+    _log(session, member, "export.itt", "project", project.id, {"format": kind, "step": step})
     await session.commit()
     return Response(
         content,
-        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={"Content-Disposition": f'attachment; filename="itt-{project.code}-{step}.xlsx"'},
+        media_type=itt_document.MEDIA_TYPES[kind],
+        headers={
+            "Content-Disposition": (
+                f'attachment; filename="{itt_document.filename(project, step, kind)}"'
+            )
+        },
     )
 
 

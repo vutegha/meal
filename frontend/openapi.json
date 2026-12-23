@@ -41198,9 +41198,10 @@
         ]
       }
     },
-    "/api/v1/orgs/{org_id}/projects/{project_id}/itt.xlsx": {
+    "/api/v1/orgs/{org_id}/projects/{project_id}/itt.{kind}": {
       "get": {
-        "operationId": "export_indicator_tracking_table_api_v1_orgs__org_id__projects__project_id__itt_xlsx_get",
+        "description": "Tableau de suivi des indicateurs en Excel, Word ou PDF.",
+        "operationId": "export_indicator_tracking_table_api_v1_orgs__org_id__projects__project_id__itt__kind__get",
         "parameters": [
           {
             "in": "path",
@@ -41219,6 +41220,20 @@
             "schema": {
               "format": "uuid",
               "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "xlsx",
+                "docx",
+                "pdf"
+              ],
+              "title": "Kind",
               "type": "string"
             }
           },
@@ -49190,9 +49205,9 @@
         ]
       }
     },
-    "/api/v1/public/share/{token}/itt.xlsx": {
+    "/api/v1/public/share/{token}/itt.{kind}": {
       "get": {
-        "operationId": "shared_itt_api_v1_public_share__token__itt_xlsx_get",
+        "operationId": "shared_itt_api_v1_public_share__token__itt__kind__get",
         "parameters": [
           {
             "in": "path",
@@ -49200,6 +49215,20 @@
             "required": true,
             "schema": {
               "title": "Token",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "xlsx",
+                "docx",
+                "pdf"
+              ],
+              "title": "Kind",
               "type": "string"
             }
           },
