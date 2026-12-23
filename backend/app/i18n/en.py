@@ -326,6 +326,37 @@ ERRORS: dict[str, str] = {
     "Ce document a déjà été importé": "This document has already been imported",
     "Fichier trop volumineux (maximum {mb} Mo)": "File too large (maximum {mb} MB)",
     "Fichier trop volumineux": "File too large",
+    # Enregistrements audio des activités
+    "Seules les activités ont des enregistrements": "Only activities have recordings",
+    "Seule la personne qui a déposé l'enregistrement ou un responsable peut le modifier": (
+        "Only the person who uploaded the recording or a manager can change it"
+    ),
+    "Langue non prise en charge": "Language not supported",
+    "Enregistrement trop long (maximum {minutes} minutes)": (
+        "Recording too long (maximum {minutes} minutes)"
+    ),
+    "La transcription n'est pas activée sur ce serveur": (
+        "Transcription is not enabled on this server"
+    ),
+    "La transcription n'est pas activée sur ce serveur.": (
+        "Transcription is not enabled on this server."
+    ),
+    "Transcription déjà en cours": "Transcription already in progress",
+    "La transcription n'est pas encore disponible": "The transcript is not available yet",
+    "Analyse déjà en cours": "Analysis already in progress",
+    "Confirmez que les personnes enregistrées ont été informées et ont donné leur accord": (
+        "Confirm that the people recorded were informed and gave their consent"
+    ),
+    "Format non reconnu : déposez un enregistrement audio (mp3, m4a, wav, ogg, webm…)": (
+        "Unrecognised format: upload an audio recording (mp3, m4a, wav, ogg, webm…)"
+    ),
+    "Le modèle de transcription n'a pas pu être chargé sur le serveur.": (
+        "The transcription model could not be loaded on the server."
+    ),
+    "Enregistrement illisible : format non reconnu ou fichier abîmé.": (
+        "Unreadable recording: unrecognised format or damaged file."
+    ),
+    "Aucune parole reconnue dans l'enregistrement.": "No speech recognised in the recording.",
     "Fichier manquant": "Missing file",
     "Format non pris en charge : PDF, Word (.docx), Excel (.xlsx), texte ou image (JPEG, PNG)": (
         "Unsupported format: PDF, Word (.docx), Excel (.xlsx), text or image (JPEG, PNG)"
@@ -822,6 +853,8 @@ TEXTS: dict[str, str] = {
     "Validé le": "Approved on",
     "Aucun": "None",
     "la proposition du plan de suivi-évaluation": "the monitoring and evaluation plan proposal",
+    "la transcription de l'enregistrement": "the recording transcription",
+    "l'analyse de l'enregistrement": "the recording analysis",
     "Tableau de bord de l'organisation": "Organisation dashboard",
     "Année": "Year",
     "Toutes": "All",
@@ -1386,6 +1419,8 @@ TEXTS: dict[str, str] = {
     ),
     "**Tâches terminées et résultats atteints :**": "**Completed tasks and results achieved:**",
     "Tâches terminées et résultats atteints": "Completed tasks and results achieved",
+    "**Enregistrements audio analysés :**": "**Analysed audio recordings:**",
+    "Enregistrement audio : {title}": "Audio recording: {title}",
     "[pièces : {names}]": "[files: {names}]",
     "Tâches": "Tasks",
     "Pièces jointes aux tâches terminées : {count} fichier(s) ({names}), incluses dans l'archive des pièces justificatives.": (

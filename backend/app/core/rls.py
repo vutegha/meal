@@ -65,6 +65,7 @@ TENANT_TABLES = (
     "execution_links",
     "chat_messages",
     "chat_reads",
+    "activity_recordings",
 )
 
 POLICY = (

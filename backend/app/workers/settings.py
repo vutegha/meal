@@ -10,7 +10,7 @@ from app.core.config import get_settings
 from app.core.db import check_role, system_session
 from app.core.observability import init_sentry, setup_logging
 from app.services import notifications, planning_mail, triage
-from app.services.jobs import JOB_TIMEOUT, fail_stale, run_job
+from app.services.jobs import MAX_JOB_TIMEOUT, fail_stale, run_job
 from app.services.retention import purge
 
 
@@ -88,4 +88,4 @@ class WorkerSettings:
         cron(fail_stale_task, minute=set(range(0, 60, 10)), run_at_startup=True),
     ]
     redis_settings = RedisSettings.from_dsn(get_settings().redis_dsn)
-    job_timeout = int(JOB_TIMEOUT.total_seconds())
+    job_timeout = int(MAX_JOB_TIMEOUT.total_seconds())
