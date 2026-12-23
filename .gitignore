@@ -14,3 +14,4 @@ playwright-report/
 backups/
 backend/data/
 dist-ssr/
+dist-agent/

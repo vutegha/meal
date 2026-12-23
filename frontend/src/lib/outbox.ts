@@ -5,11 +5,17 @@ import {
   accountabilityApi,
   type AnswerValue,
   ApiError,
+  type AttendanceItem,
+  type CommentTarget,
   type EvidenceInput,
   type ExecutionInput,
   executionsApi,
   type FeedbackIn,
+  projectsApi,
   type SubmissionInput,
+  type TaskComment,
+  tasksApi,
+  type TaskStatus,
 } from "./api";
 import type { PhotoDraft } from "./forms";
 import { formsApi } from "./formsApi";
@@ -80,6 +86,50 @@ export interface PendingSubmission {
   error?: string;
 }
 
+export interface StoredFile {
+  data: ArrayBuffer;
+  type: string;
+  filename: string;
+}
+
+type IndicatorEntry = Parameters<typeof projectsApi.addEntry>[3];
+
+/** Ce que fait une action différée ; `kind` sert aussi de nature d'envoi à l'écran « Envois ». */
+export type ActionPayload =
+  | { kind: "comment"; target: CommentTarget; text: string; mentionIds: string[] }
+  | {
+      kind: "task";
+      taskId: string;
+      result: string;
+      files: StoredFile[];
+      consent: boolean;
+      hours: number | null;
+    }
+  | { kind: "progress"; activityId: string; status: TaskStatus; hours: number | null }
+  | { kind: "value"; indicatorId: string; entry: IndicatorEntry }
+  | {
+      kind: "attendance";
+      executionId?: string;
+      /** L'exécution peut elle-même attendre d'être envoyée. */
+      executionClientUuid?: string;
+      items: AttendanceItem[];
+      updateCounts: boolean;
+    };
+export type ActionKind = ActionPayload["kind"];
+
+/** Commentaire, tâche terminée, avancement, valeur d'indicateur ou liste de présence. */
+export interface PendingAction {
+  client_uuid: string;
+  userId?: string;
+  orgId: string;
+  projectId: string;
+  /** Ce que la personne reconnaît dans la liste : titre de la tâche, nom de l'indicateur… */
+  label: string;
+  payload: ActionPayload;
+  createdAt: number;
+  error?: string;
+}
+
 /** Remplace, dans les réponses, chaque photo en attente par l'identifiant reçu du serveur. */
 function withPhotoIds(value: AnswerValue, ids: Map<string, string>): AnswerValue {
   if (Array.isArray(value) && value.length && typeof value[0] === "object")
@@ -103,6 +153,7 @@ class OutboxDb extends Dexie {
   evidence!: Table<PendingEvidence, string>;
   feedback!: Table<PendingFeedback, string>;
   submissions!: Table<PendingSubmission, string>;
+  actions!: Table<PendingAction, string>;
 
   constructor() {
     super("wemeal-outbox");
@@ -121,6 +172,8 @@ class OutboxDb extends Dexie {
       feedback: "client_uuid, projectId, userId",
       submissions: "client_uuid, projectId, formId, userId",
     });
+    // Tâches, commentaires, avancement, valeurs et présences saisis sans réseau.
+    this.version(5).stores({ actions: "client_uuid, projectId, userId" });
   }
 }
 
@@ -133,7 +186,7 @@ const owner = () => tokenStore.userId() ?? undefined;
 /** Élément saisi par l'utilisateur connecté (ou ancien élément sans propriétaire). */
 const isMine = (item: { userId?: string }) => !item.userId || item.userId === owner();
 
-const TABLES = ["executions", "evidence", "feedback", "submissions"] as const;
+const TABLES = ["executions", "evidence", "feedback", "submissions", "actions"] as const;
 
 /** Nombre d'éléments en attente sur l'appareil, tous utilisateurs confondus. */
 export async function countPending(): Promise<number> {
@@ -185,6 +238,8 @@ export async function queueExecution(
   const userId = owner();
   const stored = await Promise.all(files.map(toStored));
   await outbox.transaction("rw", outbox.executions, outbox.evidence, async () => {
+    // Exécution corrigée : ses pièces sont celles du formulaire, pas celles d'avant.
+    await outbox.evidence.where("execution_client_uuid").equals(body.client_uuid).delete();
     await outbox.executions.put({
       client_uuid: body.client_uuid,
       userId,
@@ -256,9 +311,126 @@ export async function queueSubmission(
   });
 }
 
+// Refus passagers : session à renouveler, délai dépassé, trop d'envois à la fois.
+const TEMPORARY = [401, 408, 425, 429];
+
 /** Erreur définitive (données refusées) : inutile de réessayer telle quelle. */
 const isRejected = (error: unknown) =>
-  error instanceof ApiError && error.status >= 400 && error.status < 500 && error.status !== 401;
+  error instanceof ApiError &&
+  error.status >= 400 &&
+  error.status < 500 &&
+  !TEMPORARY.includes(error.status);
+
+function perform(
+  { orgId, projectId, client_uuid }: Pick<PendingAction, "orgId" | "projectId" | "client_uuid">,
+  payload: ActionPayload,
+): Promise<unknown> {
+  switch (payload.kind) {
+    case "comment":
+      return tasksApi.comment(
+        orgId,
+        projectId,
+        payload.target,
+        payload.text,
+        payload.mentionIds,
+        client_uuid,
+      );
+    case "task":
+      return tasksApi.complete(
+        orgId,
+        projectId,
+        payload.taskId,
+        payload.result,
+        payload.files.map((f) => new File([f.data], f.filename, { type: f.type })),
+        payload.consent,
+        payload.hours,
+        client_uuid,
+      );
+    case "progress":
+      return projectsApi.updateProgress(
+        orgId,
+        projectId,
+        payload.activityId,
+        payload.status,
+        payload.hours,
+      );
+    case "value":
+      return projectsApi.addEntry(orgId, projectId, payload.indicatorId, {
+        ...payload.entry,
+        client_uuid,
+      });
+    case "attendance":
+      return executionsApi.setAttendance(
+        orgId,
+        projectId,
+        payload.executionId!,
+        payload.items,
+        payload.updateCounts,
+      );
+  }
+}
+
+/** Au-delà, l'action est gardée sur l'appareil : l'écran ne reste pas bloqué par le réseau. */
+const ACTION_TIMEOUT_MS = 20_000;
+
+export interface ActionInput {
+  /** Repris d'une action refusée que l'on corrige ; sinon une nouvelle action. */
+  client_uuid?: string;
+  orgId: string;
+  projectId: string;
+  label: string;
+  payload: ActionPayload;
+}
+
+export async function toStoredFiles(files: File[]): Promise<StoredFile[]> {
+  return Promise.all(
+    files.map(async (file) => ({
+      data: await readAsArrayBuffer(file),
+      type: file.type,
+      filename: file.name,
+    })),
+  );
+}
+
+/** Garde une action sur l'appareil ; elle partira avec la file. */
+export async function queueAction(input: ActionInput): Promise<void> {
+  await outbox.actions.put({
+    ...input,
+    client_uuid: input.client_uuid ?? newId(),
+    userId: owner(),
+    createdAt: Date.now(),
+  });
+}
+
+/**
+ * Envoie une action tout de suite si le réseau répond, sinon la garde sur l'appareil. Un refus
+ * du serveur remonte à l'écran, qui peut le faire corriger aussitôt.
+ */
+export async function sendOrQueue(
+  input: ActionInput,
+): Promise<{ sent: true; data: unknown } | { sent: false }> {
+  const action = { ...input, client_uuid: input.client_uuid ?? newId() };
+  if (navigator.onLine) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("timeout")), ACTION_TIMEOUT_MS);
+    });
+    try {
+      const data = await Promise.race([perform(action, action.payload), late]);
+      await outbox.actions.delete(action.client_uuid);
+      return { sent: true, data };
+    } catch (error) {
+      if (isRejected(error)) throw error;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  await queueAction(action);
+  return { sent: false };
+}
+
+export const sentComment = (result: { sent: boolean; data?: unknown }) =>
+  result.sent ? (result.data as TaskComment) : null;
 
 export interface SyncResult {
   sent: number;
@@ -330,13 +502,24 @@ async function runSync(): Promise<SyncResult> {
     const ok = await attempt(
       async () => {
         const created = await executionsApi.create(item.orgId, item.projectId, item.body);
-        await outbox.transaction("rw", outbox.executions, outbox.evidence, async () => {
-          await outbox.evidence
-            .where("execution_client_uuid")
-            .equals(item.client_uuid)
-            .modify({ execution_id: created.id });
-          await outbox.executions.delete(item.client_uuid);
-        });
+        await outbox.transaction(
+          "rw",
+          [outbox.executions, outbox.evidence, outbox.actions],
+          async () => {
+            await outbox.evidence
+              .where("execution_client_uuid")
+              .equals(item.client_uuid)
+              .modify({ execution_id: created.id });
+            await outbox.actions.toCollection().modify((action) => {
+              if (
+                action.payload.kind === "attendance" &&
+                action.payload.executionClientUuid === item.client_uuid
+              )
+                action.payload.executionId = created.id;
+            });
+            await outbox.executions.delete(item.client_uuid);
+          },
+        );
       },
       (message) => outbox.executions.update(item.client_uuid, { error: message }),
     );
@@ -362,6 +545,20 @@ async function runSync(): Promise<SyncResult> {
     );
     if (!ok) return result;
   }
+
+  for (const item of byAge(await outbox.actions.toArray())) {
+    if (item.error || !isMine(item)) continue;
+    // Présences d'une exécution pas encore reçue par le serveur : au prochain passage.
+    if (item.payload.kind === "attendance" && !item.payload.executionId) continue;
+    const ok = await attempt(
+      async () => {
+        await perform(item, item.payload);
+        await outbox.actions.delete(item.client_uuid);
+      },
+      (message) => outbox.actions.update(item.client_uuid, { error: message }),
+    );
+    if (!ok) return result;
+  }
   return result;
 }
 
@@ -373,20 +570,24 @@ export function syncOutbox(): Promise<SyncResult> {
   return running;
 }
 
-export async function discard(
-  table: "executions" | "evidence" | "feedback" | "submissions",
-  clientUuid: string,
-) {
-  if (table === "feedback" || table === "submissions") {
+export type OutboxTable = (typeof TABLES)[number];
+
+export async function discard(table: OutboxTable, clientUuid: string) {
+  if (table !== "executions") {
     await outbox[table].delete(clientUuid);
-  } else if (table === "executions") {
-    await outbox.transaction("rw", outbox.executions, outbox.evidence, async () => {
-      await outbox.evidence.where("execution_client_uuid").equals(clientUuid).delete();
-      await outbox.executions.delete(clientUuid);
-    });
-  } else {
-    await outbox.evidence.delete(clientUuid);
+    return;
   }
+  // Une exécution part avec ses pièces et sa liste de présence.
+  await outbox.transaction("rw", [outbox.executions, outbox.evidence, outbox.actions], async () => {
+    await outbox.evidence.where("execution_client_uuid").equals(clientUuid).delete();
+    await outbox.actions
+      .filter(
+        ({ payload }) =>
+          payload.kind === "attendance" && payload.executionClientUuid === clientUuid,
+      )
+      .delete();
+    await outbox.executions.delete(clientUuid);
+  });
 }
 
 export interface Pending {
@@ -422,4 +623,122 @@ export function usePending(projectId: string): Pending {
     return () => subscription.unsubscribe();
   }, [projectId]);
   return pending;
+}
+
+/** Nature d'un envoi, telle qu'on la nomme à l'écran. */
+export type OutboxKind = Exclude<OutboxTable, "actions"> | ActionKind;
+
+/** Un envoi en attente, tel que l'écran « Envois » de l'application mobile le montre. */
+export interface OutboxItem {
+  kind: OutboxKind;
+  table: OutboxTable;
+  id: string;
+  orgId: string;
+  projectId: string;
+  /** Titre ou nom de fichier ; jamais le contenu d'une plainte. */
+  label: string;
+  createdAt: number;
+  error?: string;
+}
+
+/** Tous les envois en attente de la personne connectée, tous projets confondus. */
+export async function listOutbox(): Promise<OutboxItem[]> {
+  const row = (
+    table: OutboxTable,
+    item: {
+      client_uuid: string;
+      orgId: string;
+      projectId: string;
+      createdAt: number;
+      error?: string;
+    },
+    label = "",
+    kind = table as OutboxKind,
+  ): OutboxItem => ({
+    kind,
+    table,
+    id: item.client_uuid,
+    orgId: item.orgId,
+    projectId: item.projectId,
+    label,
+    createdAt: item.createdAt,
+    error: item.error,
+  });
+  const [executions, evidence, feedback, submissions, actions] = await Promise.all([
+    outbox.executions.toArray(),
+    outbox.evidence.toArray(),
+    outbox.feedback.toArray(),
+    outbox.submissions.toArray(),
+    outbox.actions.toArray(),
+  ]);
+  return [
+    ...executions
+      .filter(isMine)
+      .map((i) => row("executions", i, i.body.title || i.body.location || i.body.start_date)),
+    ...evidence.filter(isMine).map((i) => row("evidence", i, i.filename)),
+    ...feedback.filter(isMine).map((i) => row("feedback", i)),
+    ...submissions.filter(isMine).map((i) => row("submissions", i)),
+    ...actions.filter(isMine).map((i) => row("actions", i, i.label, i.payload.kind)),
+  ].sort((a, b) => a.createdAt - b.createdAt);
+}
+
+/** Envois en attente, mis à jour en direct ; `null` pendant la première lecture. */
+export function useOutbox(): OutboxItem[] | null {
+  const [items, setItems] = useState<OutboxItem[] | null>(null);
+  useEffect(() => {
+    const subscription = liveQuery(listOutbox).subscribe({
+      next: setItems,
+      error: () => setItems([]),
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+  return items;
+}
+
+/** Remet en file un envoi refusé (droit rétabli, projet désarchivé…). */
+export async function retry(table: OutboxTable, id: string): Promise<void> {
+  await outbox[table].update(id, { error: undefined });
+}
+
+/** Actions en attente de la personne (tâches, commentaires, valeurs…), en direct. */
+export function usePendingActions(projectId?: string): PendingAction[] {
+  const [actions, setActions] = useState<PendingAction[]>([]);
+  useEffect(() => {
+    const subscription = liveQuery(async () =>
+      (await outbox.actions.toArray())
+        .filter((a) => isMine(a) && (!projectId || a.projectId === projectId))
+        .sort((a, b) => a.createdAt - b.createdAt),
+    ).subscribe({ next: setActions, error: () => undefined });
+    return () => subscription.unsubscribe();
+  }, [projectId]);
+  return actions;
+}
+
+/** Exécution refusée, avec ses pièces et sa liste de présence, prête à être corrigée. */
+export interface PendingExecutionDraft {
+  body: ExecutionInput;
+  files: FileToSend[];
+  attendance: AttendanceItem[];
+  attendanceUuid?: string;
+}
+
+export async function executionDraft(clientUuid: string): Promise<PendingExecutionDraft | null> {
+  const item = await outbox.executions.get(clientUuid);
+  if (!item) return null;
+  const files = await outbox.evidence.where("execution_client_uuid").equals(clientUuid).toArray();
+  const attendance = await outbox.actions
+    .filter(
+      ({ payload }) => payload.kind === "attendance" && payload.executionClientUuid === clientUuid,
+    )
+    .first();
+  return {
+    body: item.body,
+    files: files.map((f) => ({
+      file: new Blob([f.data], { type: f.type }),
+      filename: f.filename,
+      meta: f.meta,
+    })),
+    attendance: attendance?.payload.kind === "attendance" ? attendance.payload.items : [],
+    attendanceUuid: attendance?.client_uuid,
+  };
 }

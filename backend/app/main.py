@@ -102,6 +102,20 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
+# Application mobile des agents (Capacitor) : ses pages sont dans le téléphone, à ces adresses
+# fixes (Android, iPhone). Elle s'identifie par jeton, jamais par cookie.
+MOBILE_APP_ORIGINS = ["https://localhost", "capacitor://localhost"]
+# En-têtes lus par l'interface : un navigateur les cache à une page d'une autre origine.
+EXPOSED_HEADERS = [
+    "X-OTP-Required",
+    "X-MFA-Methods",
+    "X-OTP-Email",
+    "X-Email-Unverified",
+    "X-Total-Count",
+    "X-Personal-Fields",
+    "Content-Disposition",
+]
+
 app = FastAPI(
     title=settings.app_name,
     lifespan=lifespan,
@@ -118,10 +132,11 @@ app.add_middleware(LaunchModeMiddleware)
 app.add_middleware(LanguageMiddleware)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins,
+    allow_origins=[*settings.cors_origins, *MOBILE_APP_ORIGINS],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=EXPOSED_HEADERS,
 )
 
 

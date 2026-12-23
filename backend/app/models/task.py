@@ -45,6 +45,8 @@ class ProjectTask(IdMixin, TimestampMixin, Base):
     assigned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Heures de travail déclarées par la personne en terminant la tâche (timesheet mensuel).
     hours_spent: Mapped[Decimal | None] = mapped_column(Numeric(6, 2))
+    # Identifiant de l'envoi qui a terminé la tâche : un renvoi ne rejoint pas les pièces deux fois.
+    completion_uuid: Mapped[UUID | None] = mapped_column(unique=True)
 
 
 class TaskFile(IdMixin, TimestampMixin, Base):
@@ -95,3 +97,5 @@ class Comment(IdMixin, TimestampMixin, Base):
         ForeignKey("users.id", ondelete="SET NULL"), index=True
     )
     body: Mapped[str] = mapped_column(Text)
+    # Commentaire écrit sans réseau : un renvoi ne crée pas de doublon.
+    client_uuid: Mapped[UUID | None] = mapped_column(unique=True)

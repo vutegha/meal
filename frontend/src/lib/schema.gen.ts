@@ -7004,6 +7004,8 @@ export interface components {
     };
     /** Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post */
     Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post: {
+      /** Client Uuid */
+      client_uuid?: string | null;
       /**
        * Consent Given
        * @default false
@@ -7772,6 +7774,8 @@ export interface components {
       activity_id?: string | null;
       /** Body */
       body: string;
+      /** Client Uuid */
+      client_uuid?: string | null;
       /** Mention Ids */
       mention_ids?: string[];
       /** Task Id */
@@ -9739,6 +9743,8 @@ export interface components {
           [key: string]: number | string;
         };
       };
+      /** Client Uuid */
+      client_uuid?: string | null;
       /** Denominator */
       denominator?: number | string | null;
       /** Numerator */

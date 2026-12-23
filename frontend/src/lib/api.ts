@@ -1,4 +1,6 @@
 import { currentLanguage, type Language, translate } from "../i18n";
+import { API_ORIGIN } from "./agentApp";
+import { apiFetch } from "./transport";
 import { type Tokens, tokenStore } from "./tokens";
 import type { components } from "./schema.gen";
 
@@ -242,7 +244,7 @@ export class ApiError extends Error {
   }
 }
 
-export const BASE = "/api/v1";
+export const BASE = `${API_ORIGIN}/api/v1`;
 
 async function send(path: string, init: RequestInit, token?: string): Promise<Response> {
   const headers = new Headers(init.headers);
@@ -250,7 +252,7 @@ async function send(path: string, init: RequestInit, token?: string): Promise<Re
   headers.set("Accept-Language", currentLanguage());
   if (typeof init.body === "string") headers.set("Content-Type", "application/json");
   if (token) headers.set("Authorization", `Bearer ${token}`);
-  return fetch(`${BASE}${path}`, { ...init, headers });
+  return apiFetch(`${BASE}${path}`, { ...init, headers });
 }
 
 let refreshing: Promise<Tokens | null> | null = null;
@@ -345,7 +347,7 @@ export async function authFetch(input: Request): Promise<Response> {
   const withToken = (req: Request, token?: string) => {
     req.headers.set("Accept-Language", currentLanguage());
     if (token) req.headers.set("Authorization", `Bearer ${token}`);
-    return fetch(req);
+    return apiFetch(req);
   };
   let response = await withToken(input, tokenStore.get()?.access_token);
   if (response.status === 401 && tokenStore.get()) {
@@ -950,6 +952,7 @@ export const projectsApi = {
       breakdown: Record<string, Record<string, string>>;
       numerator?: string | null;
       denominator?: string | null;
+      client_uuid?: string;
     },
   ) =>
     request<unknown>(
@@ -3116,9 +3119,11 @@ export const tasksApi = {
     files: File[],
     consentGiven: boolean,
     hoursSpent?: number | null,
+    clientUuid?: string,
   ) => {
     const body = new FormData();
     body.append("result", result);
+    if (clientUuid) body.append("client_uuid", clientUuid);
     body.append("consent_given", String(consentGiven));
     if (hoursSpent) body.append("hours_spent", String(hoursSpent));
     for (const file of files) body.append("files", file);
@@ -3141,10 +3146,11 @@ export const tasksApi = {
     target: CommentTarget,
     body: string,
     mentionIds: string[],
+    clientUuid?: string,
   ) =>
     request<TaskComment>(
       `${project(orgId, projectId)}/comments`,
-      json("POST", { ...target, body, mention_ids: mentionIds }),
+      json("POST", { ...target, body, mention_ids: mentionIds, client_uuid: clientUuid }),
     ),
   removeComment: (orgId: string, projectId: string, commentId: string) =>
     request<void>(`${project(orgId, projectId)}/comments/${commentId}`, { method: "DELETE" }),

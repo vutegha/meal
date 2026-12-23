@@ -8,6 +8,7 @@ import {
   isVisible,
   shownText,
   toAnswers,
+  toDrafts,
   withKeys,
 } from "./forms";
 
@@ -149,5 +150,29 @@ describe("questionnaire multilingue (C11)", () => {
     };
     expect(formLanguages([group])).toEqual(["sw"]);
     expect(formLanguages([{ ...field, translations: {} }])).toEqual([]);
+  });
+});
+
+describe("toDrafts", () => {
+  it("reopens refused answers exactly as they were typed", () => {
+    const fields = [
+      field({ key: "n", type: "integer" }),
+      field({ key: "o", type: "yesno" }),
+      field({ key: "vide" }),
+      field({
+        key: "r",
+        type: "repeat",
+        fields: [field({ key: "p", type: "photo" }), field({ key: "nom" })],
+      }),
+    ];
+    const photo = {
+      client_uuid: "u1",
+      data: new ArrayBuffer(1),
+      type: "image/jpeg",
+      filename: "p.jpg",
+      consent: true,
+    };
+    const drafts = { n: "4", o: false, vide: "", r: { entries: [{ p: photo, nom: "Awa" }] } };
+    expect(toDrafts(fields, toAnswers(fields, drafts), [photo])).toEqual(drafts);
   });
 });

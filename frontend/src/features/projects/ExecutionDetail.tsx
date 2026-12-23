@@ -428,6 +428,7 @@ export function ExecutionDetailView({
         orgId={orgId}
         projectId={project.id}
         executionId={executionId}
+        label={detail.data.title || (activity?.title ?? "")}
         canEdit={canCollect}
       />
 

@@ -5,6 +5,8 @@
  * renvoie la réponse de l'appareil au même format.
  */
 
+import { AGENT_APP } from "./agentApp";
+
 function fromBase64url(value: string): ArrayBuffer {
   const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
   const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
@@ -34,9 +36,11 @@ function descriptors(list: unknown): PublicKeyCredentialDescriptor[] | undefined
   }));
 }
 
-/** Le navigateur sait créer et utiliser des clés d'accès (HTTPS ou localhost). */
+/** Le navigateur sait créer et utiliser des clés d'accès (HTTPS ou localhost). Une clé est liée à
+ * l'adresse du site : l'application mobile, qui a une autre adresse, ne peut pas s'en servir. */
 export function passkeySupported(): boolean {
   return (
+    !AGENT_APP &&
     typeof window !== "undefined" &&
     window.isSecureContext &&
     typeof window.PublicKeyCredential !== "undefined" &&

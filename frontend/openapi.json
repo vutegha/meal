@@ -2667,6 +2667,18 @@
       },
       "Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post": {
         "properties": {
+          "client_uuid": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Uuid"
+          },
           "consent_given": {
             "default": false,
             "title": "Consent Given",
@@ -4410,6 +4422,18 @@
             "minLength": 1,
             "title": "Body",
             "type": "string"
+          },
+          "client_uuid": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Uuid"
           },
           "mention_ids": {
             "items": {
@@ -9327,6 +9351,18 @@
             "maxProperties": 10,
             "title": "Breakdown",
             "type": "object"
+          },
+          "client_uuid": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Uuid"
           },
           "denominator": {
             "anyOf": [

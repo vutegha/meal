@@ -65,6 +65,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Application mobile des agents
+        run: npm run build:agent
 
   e2e:
     # Parcours complet dans un vrai navigateur : inscription, import et extraction IA (faux

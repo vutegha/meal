@@ -67,6 +67,14 @@ async def get_project(session: AsyncSession, org_id: UUID, project_id: UUID) -> 
     return project
 
 
+async def lock_client_uuid(session: AsyncSession, client_uuid: UUID) -> None:
+    """Deux envois simultanés de la même saisie (réseau lent, reprise de l'application) passent
+    l'un après l'autre : le second retrouve ce que le premier a enregistré."""
+    await session.execute(
+        select(func.pg_advisory_xact_lock(func.hashtextextended(str(client_uuid), 0)))
+    )
+
+
 async def get_node(session: AsyncSession, project: Project, node_id: UUID) -> LogframeNode:
     node = await session.scalar(
         select(LogframeNode).where(

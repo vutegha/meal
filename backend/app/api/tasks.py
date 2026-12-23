@@ -342,10 +342,13 @@ async def complete_task(
     files: list[UploadFile] | None = None,
     consent_given: Annotated[bool, Form()] = False,
     hours_spent: Annotated[float | None, Form(gt=0, le=HOURS_MAX)] = None,
+    client_uuid: Annotated[UUID | None, Form()] = None,
 ) -> TaskOut:
     """Terminer une tâche : bref résultat atteint (obligatoire) et, au besoin, des pièces
     justificatives. Les deux sont repris dans les rapports du projet."""
     project = await svc.get_project(session, org_id, project_id)
+    if client_uuid:
+        await svc.lock_client_uuid(session, client_uuid)
     task = await _task(session, project, task_id)
     if not _can_edit(task, member):
         raise HTTPException(
@@ -353,6 +356,8 @@ async def complete_task(
             "Seuls la personne qui a créé la tâche, celle à qui elle est confiée et les "
             "planificateurs la modifient",
         )
+    if client_uuid and task.completion_uuid == client_uuid:
+        return (await _task_rows(session, project, member, task.id))[0]
     if len(result.strip()) < 3:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, RESULT_REQUIRED)
     uploads = [f for f in files or [] if f.filename]
@@ -409,6 +414,7 @@ async def complete_task(
             await storage.delete(key)
         raise
     task.result = result.strip()
+    task.completion_uuid = client_uuid
     if hours_spent is not None:
         task.hours_spent = _hours(hours_spent)
     if task.done_at is None:
@@ -545,11 +551,29 @@ async def list_comments(
 
 @router.post("/comments", response_model=CommentOut, status_code=status.HTTP_201_CREATED)
 async def create_comment(
-    org_id: UUID, project_id: UUID, body: CommentIn, member: Writer, session: SessionDep
+    org_id: UUID,
+    project_id: UUID,
+    body: CommentIn,
+    member: Writer,
+    session: SessionDep,
+    response: Response,
 ) -> CommentOut:
     """Le commentaire est transmis par e-mail au responsable de l'activité ou de la tâche et
     aux personnes citées avec « @ »."""
     project = await svc.get_project(session, org_id, project_id)
+    if body.client_uuid:
+        await svc.lock_client_uuid(session, body.client_uuid)
+        sent = await session.scalar(
+            select(Comment).where(
+                Comment.client_uuid == body.client_uuid,
+                Comment.project_id == project.id,
+                Comment.author_id == member.user_id,
+            )
+        )
+        if sent:
+            response.status_code = status.HTTP_200_OK
+            author = await session.scalar(select(User.full_name).where(User.id == member.user_id))
+            return _comment_out(sent, author, member)
     target: LogframeNode | ProjectTask
     if body.activity_id is not None:
         target = await _activity(session, project, body.activity_id)
@@ -566,6 +590,7 @@ async def create_comment(
         task_id=body.task_id,
         author_id=member.user_id,
         body=body.body.strip(),
+        client_uuid=body.client_uuid,
     )
     session.add(comment)
     await session.flush()
