@@ -139,54 +139,78 @@ function TorList({ orgId, projectId }: { orgId: string; projectId: string }) {
     const tor = byActivity.get(activity.id);
     const parent = activity.parent_id ? parents.get(activity.parent_id) : undefined;
     return (
-      <li key={activity.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
-        <div className="min-w-0 flex-1">
-          <p className="text-sm">
+      <li
+        key={activity.id}
+        className="flex flex-col gap-2 py-3 @3xl:flex-row @3xl:flex-wrap @3xl:items-center @3xl:gap-x-3"
+      >
+        <div className="min-w-0 @3xl:flex-1">
+          <p className="text-sm leading-snug">
             <span className="mr-2 font-mono text-xs text-slate-500">{activity.code}</span>
             {activity.title}
           </p>
           {parent && (
-            <p className="text-xs text-slate-500">
+            <p className="mt-0.5 line-clamp-2 text-xs text-slate-500 @3xl:line-clamp-none">
               {parent.code} {parent.title}
             </p>
           )}
         </div>
-        {tor ? (
-          <>
-            <TorBadge status={tor.status} />
-            <span className="text-xs text-slate-500">
-              v{tor.version} · {dates.format(new Date(tor.updated_at))}
-            </span>
-            <Button variant="ghost" onClick={() => open(tor.id)}>
-              {t("tor.open")}
-            </Button>
-          </>
-        ) : (
-          <>
-            <span className="text-xs text-slate-500">{t("tor.none")}</span>
-            {canPlan && (
-              <>
-                <Button variant="ghost" onClick={() => setAsking(activity.id)} disabled={busy}>
-                  ✨ {t("tor.generateShort")}
-                </Button>
-                <Button
-                  variant="ghost"
-                  onClick={() => create.mutate(activity.id)}
-                  disabled={create.isPending}
-                >
-                  {t("tor.createBlank")}
-                </Button>
-              </>
-            )}
-          </>
-        )}
+        {/* Colonne étroite (téléphone, écran partagé) : l'état et les actions passent sous le
+            titre ; boutons en pleine largeur sur téléphone. */}
+        <div className="flex flex-wrap items-center gap-2 @3xl:shrink-0 @3xl:justify-end">
+          {tor ? (
+            <>
+              <TorBadge status={tor.status} />
+              <span className="text-xs text-slate-500">
+                v{tor.version} · {dates.format(new Date(tor.updated_at))}
+              </span>
+              <Button
+                size="sm"
+                variant="outline"
+                className="ml-auto @3xl:ml-0"
+                onClick={() => open(tor.id)}
+              >
+                {t("tor.open")}
+              </Button>
+            </>
+          ) : (
+            <>
+              <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
+                {t("tor.none")}
+              </span>
+              {canPlan && (
+                <>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="w-full @lg:w-auto"
+                    onClick={() => setAsking(activity.id)}
+                    disabled={busy}
+                  >
+                    ✨ {t("tor.generateShort")}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="w-full @lg:w-auto"
+                    onClick={() => create.mutate(activity.id)}
+                    disabled={create.isPending}
+                  >
+                    {t("tor.createBlank")}
+                  </Button>
+                </>
+              )}
+            </>
+          )}
+        </div>
         {asking === activity.id && (
-          <GenerateForm
-            orgId={orgId}
-            disabled={busy}
-            onCancel={() => setAsking(null)}
-            onStart={(instructions) => generate.mutate({ activityId: activity.id, instructions })}
-          />
+          <div className="w-full @3xl:basis-full">
+            <GenerateForm
+              orgId={orgId}
+              disabled={busy}
+              onCancel={() => setAsking(null)}
+              onStart={(instructions) => generate.mutate({ activityId: activity.id, instructions })}
+            />
+          </div>
         )}
       </li>
     );
@@ -198,7 +222,7 @@ function TorList({ orgId, projectId }: { orgId: string; projectId: string }) {
       {busy && <JobProgress className="mb-2" label={t("tor.running")} job={job.job} />}
       <ErrorText error={generate.error ?? job.error ?? create.error} />
       {activities.length ? (
-        <ul className="divide-y divide-slate-100">{activities.map(row)}</ul>
+        <ul className="@container divide-y divide-slate-100">{activities.map(row)}</ul>
       ) : (
         <p className="text-sm text-slate-500">{t("tor.noActivity")}</p>
       )}
