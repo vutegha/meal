@@ -7,7 +7,7 @@ from httpx import AsyncClient
 from app.api.demo import is_blocked
 from app.core.config import get_settings
 from app.core.db import system_session
-from app.scripts.demo_data import PROJECTS, TEAM
+from app.scripts.demo_data import DEMO_CHAT, PROJECTS, TEAM
 from app.scripts.seed_demo import ORG_NAME, seed_demo
 
 
@@ -28,6 +28,8 @@ async def test_demo_space_has_ten_filled_projects(
     assert [o["name"] for o in orgs] == [ORG_NAME]
     org = f"/api/v1/orgs/{orgs[0]['id']}"
     members = (await client.get(f"{org}/members", headers=h)).json()
+    chat = (await client.get(f"{org}/chat/messages", headers=h)).json()
+    assert len(chat["items"]) == len(DEMO_CHAT)
     assert len(members) == len(TEAM) + 1
 
     projects = (await client.get(f"{org}/projects", headers=h)).json()
@@ -103,6 +105,8 @@ async def test_demo_account_keeps_its_role(
     assert "project_drafting" in me["organizations"][0]["features"]
     org = f"/api/v1/orgs/{org_id}"
     members = (await client.get(f"{org}/members", headers=h)).json()
+    chat = (await client.get(f"{org}/chat/messages", headers=h)).json()
+    assert len(chat["items"]) == len(DEMO_CHAT)
     mine = next(m for m in members if m["user"]["email"] == settings.demo_email)
     other = next(m for m in members if m["role"] != "admin")
     for method, url, body in [

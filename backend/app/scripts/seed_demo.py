@@ -32,6 +32,7 @@ from app.models import (
     ActivityExecution,
     Aggregation,
     BudgetLine,
+    ChatMessage,
     CollectionForm,
     Evidence,
     EvidenceKind,
@@ -63,7 +64,7 @@ from app.models import (
     TorStatus,
     User,
 )
-from app.scripts.demo_data import COMMON_FEEDBACK, PROJECTS, TEAM, Outcome, Spec
+from app.scripts.demo_data import COMMON_FEEDBACK, DEMO_CHAT, PROJECTS, TEAM, Outcome, Spec
 from app.scripts.demo_maps import seed_maps
 from app.services import billing, documents, evidence
 from app.services.organizations import create_organization
@@ -1209,8 +1210,22 @@ async def seed_demo(
     if ruzizi:
         await seed_maps(session, org.id, ruzizi, people[3].id, [people[5].id, people[6].id], today)
     await _common_codes(session, org.id)
+    _chat(session, org.id, people, today)
     await session.commit()
     return True
+
+
+def _chat(session: AsyncSession, org_id: UUID, people: list[User], today: date) -> None:
+    """Quelques jours de discussion de groupe entre les membres (rang dans TEAM)."""
+    for days, hour, author, body in DEMO_CHAT:
+        session.add(
+            ChatMessage(
+                organization_id=org_id,
+                author_id=people[author].id,
+                body=body,
+                created_at=_at(today - timedelta(days=days), hour),
+            )
+        )
 
 
 # Indicateurs repris de la bibliothèque (C6) : le même code commun dans plusieurs projets

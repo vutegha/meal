@@ -1353,7 +1353,17 @@ TEXTS: dict[str, str] = {
     ),
     "Seules les activités se commentent": "Only activities can be commented on",
     "Tâche introuvable": "Task not found",
+    "Message introuvable": "Message not found",
     "Commentaire introuvable": "Comment not found",
+    "{person} vous a cité dans la discussion de l'organisation.": (
+        "{person} mentioned you in the organization chat."
+    ),
+    "Cette personne ne fait pas partie de l'organisation": (
+        "This person is not a member of the organization"
+    ),
+    "Seuls l'auteur d'un message et l'administrateur le suppriment": (
+        "Only the author of a message and the administrator can delete it"
+    ),
     "Indiquez une activité ou une tâche": "Specify an activity or a task",
     "Le commentaire est vide": "The comment is empty",
     "Seuls la personne qui a créé la tâche, celle à qui elle est confiée et les planificateurs la modifient": (

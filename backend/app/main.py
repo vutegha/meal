@@ -22,6 +22,7 @@ from app.api import (
     auth,
     billing,
     case_studies,
+    chat,
     dashboard,
     data_api,
     demo,
@@ -161,6 +162,7 @@ api.include_router(organizations.router)
 api.include_router(dashboard.router)
 api.include_router(exchange.router)
 api.include_router(notifications.router)
+api.include_router(chat.router)
 api.include_router(my_day.router)
 api.include_router(my_day.commitments_router)
 api.include_router(timesheets.router)

@@ -16,7 +16,7 @@ from uuid import UUID
 from sqlalchemy import delete, select
 
 from app.core.db import system_session
-from app.models import FeedbackEntry, FormSubmission, Organization, User
+from app.models import ChatMessage, FeedbackEntry, FormSubmission, Organization, User
 from app.services import accounts, erasures
 from app.services.accounts import DELETED_NAME
 from app.services.retention import anonymize_feedback
@@ -48,6 +48,9 @@ async def replay() -> Counter[str]:
         if ids := by_kind.get("submission"):
             result = await session.execute(delete(FormSubmission).where(FormSubmission.id.in_(ids)))
             done["submission"] += result.rowcount  # type: ignore[attr-defined]
+        if ids := by_kind.get("chat"):
+            result = await session.execute(delete(ChatMessage).where(ChatMessage.id.in_(ids)))
+            done["chat"] += result.rowcount  # type: ignore[attr-defined]
         if ids := by_kind.get("user"):
             for user in await session.scalars(
                 select(User).where(User.id.in_(ids), User.full_name != DELETED_NAME)

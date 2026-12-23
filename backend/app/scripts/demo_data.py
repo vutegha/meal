@@ -19,6 +19,16 @@ TEAM: list[tuple[str, str, str, str]] = [
     ("Sarah Ilunga", "sarah.ilunga@ledinx.example", "viewer", "Direction"),
 ]
 
+# Discussion de groupe : jours écoulés, heure, auteur (rang dans TEAM), message.
+DEMO_CHAT: list[tuple[int, int, int, str]] = [
+    (3, 7, 0, "Bonjour à tous. Réunion de coordination demain à 9 h, au bureau et en ligne."),
+    (3, 8, 5, "Bien reçu. Je serai en ligne depuis Uvira."),
+    (2, 13, 2, "Les listes de présence de la semaine sont vérifiées. Merci aux équipes !"),
+    (1, 9, 4, "@Amani Kahindo il me manque deux factures de transport pour clôturer le mois."),
+    (1, 10, 0, "Je vous les envoie cet après-midi."),
+    (1, 15, 6, "La route de Kiliba est de nouveau praticable, la visite de terrain est maintenue."),
+]
+
 
 @dataclass
 class Output:

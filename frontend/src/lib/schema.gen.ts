@@ -1966,6 +1966,107 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/chat/messages": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List Messages
+     * @description Les derniers messages, ou ceux qui précèdent le message `before`.
+     */
+    get: operations["list_messages_api_v1_orgs__org_id__chat_messages_get"];
+    put?: never;
+    /**
+     * Post Message
+     * @description Publie un message ; les membres cités avec « @ » sont prévenus.
+     */
+    post: operations["post_message_api_v1_orgs__org_id__chat_messages_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/chat/messages/{message_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete Message */
+    delete: operations["delete_message_api_v1_orgs__org_id__chat_messages__message_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/chat/people": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List People
+     * @description Membres que l'on peut citer avec « @ ».
+     */
+    get: operations["list_people_api_v1_orgs__org_id__chat_people_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/chat/read": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Mark Read
+     * @description La personne a lu jusqu'à ce message.
+     */
+    post: operations["mark_read_api_v1_orgs__org_id__chat_read_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/chat/unread": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Unread Count
+     * @description Messages non lus, pour la pastille du menu (requête légère, interrogée régulièrement).
+     */
+    get: operations["unread_count_api_v1_orgs__org_id__chat_unread_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/close": {
     parameters: {
       query?: never;
@@ -2817,7 +2918,8 @@ export interface paths {
     put?: never;
     /**
      * Erase Person
-     * @description Efface le contenu des retours choisis (et leurs SMS) et supprime les réponses choisies.
+     * @description Efface le contenu des retours choisis (et leurs SMS) et supprime les réponses et messages
+     *     de discussion choisis.
      */
     post: operations["erase_person_api_v1_orgs__org_id__personal_data_erase_post"];
     delete?: never;
@@ -7423,6 +7525,79 @@ export interface components {
       /** Status */
       status: string;
     };
+    /**
+     * ChatMatch
+     * @description Message de la discussion de groupe qui cite la personne, ou qu'elle a écrit.
+     */
+    ChatMatch: {
+      /** Author Name */
+      author_name: string;
+      /** Body */
+      body: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+    };
+    /** ChatMessageIn */
+    ChatMessageIn: {
+      /** Body */
+      body: string;
+      /** Mention Ids */
+      mention_ids?: string[];
+    };
+    /** ChatMessageOut */
+    ChatMessageOut: {
+      /** Author Id */
+      author_id: string | null;
+      /** Author Name */
+      author_name: string | null;
+      /** Body */
+      body: string;
+      /** Can Delete */
+      can_delete: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+    };
+    /**
+     * ChatPage
+     * @description Messages du plus ancien au plus récent.
+     */
+    ChatPage: {
+      /** Has More */
+      has_more: boolean;
+      /** Items */
+      items: components["schemas"]["ChatMessageOut"][];
+      /**
+       * Last Read At
+       * Format: date-time
+       */
+      last_read_at: string;
+      /** Retention Months */
+      retention_months: number;
+    };
+    /** ChatReadIn */
+    ChatReadIn: {
+      /**
+       * Message Id
+       * Format: uuid
+       */
+      message_id: string;
+    };
     /** CheckoutIn */
     CheckoutIn: {
       /**
@@ -7965,6 +8140,8 @@ export interface components {
     };
     /** ErasureIn */
     ErasureIn: {
+      /** Chat Ids */
+      chat_ids?: string[];
       /** Feedback Ids */
       feedback_ids?: string[];
       /** Reason */
@@ -7974,6 +8151,11 @@ export interface components {
     };
     /** ErasureOut */
     ErasureOut: {
+      /**
+       * Chat
+       * @default 0
+       */
+      chat: number;
       /** Feedback */
       feedback: number;
       /** Submissions */
@@ -12222,6 +12404,8 @@ export interface components {
     };
     /** PersonalDataResult */
     PersonalDataResult: {
+      /** Chat */
+      chat: components["schemas"]["ChatMatch"][];
       /** Evidence */
       evidence: components["schemas"]["EvidenceMatch"][];
       /** Feedback */
@@ -12488,6 +12672,11 @@ export interface components {
     PrivacySettings: {
       /** Ai Enabled */
       ai_enabled: boolean;
+      /**
+       * Chat Retention Months
+       * @default 12
+       */
+      chat_retention_months: number;
       /** Feedback Retention Months */
       feedback_retention_months: number;
       /**
@@ -12515,6 +12704,8 @@ export interface components {
     PrivacyUpdate: {
       /** Ai Enabled */
       ai_enabled?: boolean | null;
+      /** Chat Retention Months */
+      chat_retention_months?: number | null;
       /** Feedback Retention Months */
       feedback_retention_months?: number | null;
       /** Form Personal Retention Months */
@@ -18668,6 +18859,200 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["CheckoutOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_messages_api_v1_orgs__org_id__chat_messages_get: {
+    parameters: {
+      query?: {
+        before?: string | null;
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChatPage"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  post_message_api_v1_orgs__org_id__chat_messages_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChatMessageIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChatMessageOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_message_api_v1_orgs__org_id__chat_messages__message_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        message_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_people_api_v1_orgs__org_id__chat_people_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PersonOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  mark_read_api_v1_orgs__org_id__chat_read_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChatReadIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  unread_count_api_v1_orgs__org_id__chat_unread_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UnreadCount"];
         };
       };
       /** @description Validation Error */

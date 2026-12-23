@@ -16,6 +16,9 @@ export function MentionInput({
   onSubmit,
   disabled,
   maxLength,
+  rows = 3,
+  above = false,
+  submitOnEnter = false,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -27,6 +30,11 @@ export function MentionInput({
   onSubmit?: () => void;
   disabled?: boolean;
   maxLength?: number;
+  rows?: number;
+  /** Propositions au-dessus du champ (champ en bas d'écran). */
+  above?: boolean;
+  /** Plusieurs lignes : Entrée envoie, Maj+Entrée va à la ligne. */
+  submitOnEnter?: boolean;
 }) {
   const { t } = useTranslation();
   const listId = useId();
@@ -83,7 +91,10 @@ export function MentionInput({
         return;
       }
     }
-    if (e.key === "Enter" && onSubmit && (!multiline || e.ctrlKey || e.metaKey)) {
+    // Entrée qui valide une saisie assistée (accents, langues composées) n'envoie rien.
+    if (e.nativeEvent.isComposing) return;
+    const send = !multiline || e.ctrlKey || e.metaKey || (submitOnEnter && !e.shiftKey);
+    if (e.key === "Enter" && onSubmit && send) {
       e.preventDefault();
       onSubmit();
     }
@@ -106,18 +117,21 @@ export function MentionInput({
     onClick: (e: { currentTarget: HTMLTextAreaElement | HTMLInputElement }) =>
       track(e.currentTarget.value, e.currentTarget.selectionStart ?? 0),
     className:
-      "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600",
+      "block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600",
   };
 
   return (
     <div className="relative">
-      {multiline ? <textarea rows={3} {...common} /> : <input type="text" {...common} />}
+      {multiline ? <textarea rows={rows} {...common} /> : <input type="text" {...common} />}
       {open && (
         <ul
           id={listId}
           role="listbox"
           aria-label={t("tasks.mentionList")}
-          className="absolute z-20 mt-1 max-h-60 w-full max-w-sm overflow-auto rounded-md border border-slate-200 bg-white py-1 shadow-lg"
+          className={cn(
+            "absolute z-20 max-h-60 w-full max-w-sm overflow-auto rounded-md border border-slate-200 bg-white py-1 shadow-lg",
+            above ? "bottom-full mb-1" : "mt-1",
+          )}
         >
           {options.map((person, index) => (
             <li

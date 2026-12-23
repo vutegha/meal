@@ -14,6 +14,7 @@ from app.api.deps import OrgAdmin, SessionDep
 from app.core.crypto import phone_index
 from app.documents.storage import get_storage
 from app.models import (
+    ChatMessage,
     CollectionForm,
     Evidence,
     FeedbackEntry,
@@ -21,8 +22,10 @@ from app.models import (
     FormSubmission,
     Project,
     SmsMessage,
+    User,
 )
 from app.schemas.personal_data import (
+    ChatMatch,
     ErasureIn,
     ErasureOut,
     EvidenceMatch,
@@ -137,6 +140,23 @@ async def search_person(
         )
     )
 
+    chat = (
+        await session.execute(
+            select(ChatMessage, User.full_name)
+            .outerjoin(User, User.id == ChatMessage.author_id)
+            .where(
+                ChatMessage.organization_id == org_id,
+                or_(
+                    ChatMessage.body.ilike(pattern),
+                    User.full_name.ilike(pattern),
+                    User.email.ilike(pattern),
+                ),
+            )
+            .order_by(ChatMessage.created_at.desc())
+            .limit(LIMIT)
+        )
+    ).all()
+
     result = PersonalDataResult(
         query=needle,
         feedback=[
@@ -178,6 +198,10 @@ async def search_person(
             )
             for e in evidence
         ],
+        chat=[
+            ChatMatch(id=m.id, author_name=name or "", created_at=m.created_at, body=m.body)
+            for m, name in chat
+        ],
     )
     audit.record(
         session,
@@ -190,6 +214,7 @@ async def search_person(
             "feedback": len(result.feedback),
             "submissions": len(result.submissions),
             "evidence": len(result.evidence),
+            "chat": len(result.chat),
         },
     )
     await session.commit()
@@ -200,7 +225,8 @@ async def search_person(
 async def erase_person(
     org_id: UUID, body: ErasureIn, admin: OrgAdmin, session: SessionDep
 ) -> ErasureOut:
-    """Efface le contenu des retours choisis (et leurs SMS) et supprime les réponses choisies."""
+    """Efface le contenu des retours choisis (et leurs SMS) et supprime les réponses et messages
+    de discussion choisis."""
     entries = (
         list(
             await session.scalars(
@@ -230,9 +256,18 @@ async def erase_person(
             delete(FormSubmission).where(FormSubmission.id.in_(body.submission_ids))
         )
         removed = result.rowcount  # type: ignore[attr-defined]
+    messages = 0
+    if body.chat_ids:
+        result = await session.execute(
+            delete(ChatMessage).where(
+                ChatMessage.id.in_(body.chat_ids), ChatMessage.organization_id == org_id
+            )
+        )
+        messages = result.rowcount  # type: ignore[attr-defined]
     # Refaits après une restauration de sauvegarde (registre hors de la base).
     erasures.record(session, "feedback", [e.id for e in entries], org_id)
     erasures.record(session, "submission", body.submission_ids, org_id)
+    erasures.record(session, "chat", body.chat_ids, org_id)
     audit.record(
         session,
         organization_id=org_id,
@@ -243,6 +278,7 @@ async def erase_person(
         data={
             "feedback": [e.reference for e in entries],
             "submissions": removed,
+            "chat": messages,
             "reason": body.reason,
         },
     )
@@ -250,4 +286,4 @@ async def erase_person(
     storage = get_storage()
     for key in photo_keys:
         await storage.delete(key)
-    return ErasureOut(feedback=len(entries), submissions=removed)
+    return ErasureOut(feedback=len(entries), submissions=removed, chat=messages)

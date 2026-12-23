@@ -89,6 +89,7 @@ const CommitmentsPage = lazyRouteComponent(
   () => import("@/features/orgs/CommitmentsPage"),
   "CommitmentsPage",
 );
+const ChatPage = lazyRouteComponent(() => import("@/features/orgs/ChatPage"), "ChatPage");
 const MyDayPage = lazyRouteComponent(() => import("@/features/orgs/MyDayPage"), "MyDayPage");
 const FieldHomePage = lazyRouteComponent(
   () => import("@/features/orgs/FieldHomePage"),
@@ -508,6 +509,16 @@ const timesheetRoute = createRoute({
   component: TimesheetPage,
 });
 
+const chatRoute = createRoute({
+  getParentRoute: () => orgRoute,
+  path: "/discussion",
+  component: () => (
+    <FeatureGate feature="team">
+      <ChatPage />
+    </FeatureGate>
+  ),
+});
+
 const commitmentsRoute = createRoute({
   getParentRoute: () => orgRoute,
   path: "/engagements",
@@ -721,6 +732,7 @@ const routeTree = rootRoute.addChildren([
   orgRoute.addChildren([
     orgIndexRoute,
     myDayRoute,
+    chatRoute,
     commitmentsRoute,
     timesheetRoute,
     orgProfileRoute,

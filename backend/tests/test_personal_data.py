@@ -66,7 +66,7 @@ async def test_find_export_and_erase_a_person(client: AsyncClient, webhook: str)
         headers=h,
         json={"feedback_ids": [entry["id"]], "reason": "Demande de la personne"},
     )
-    assert r.json() == {"feedback": 1, "submissions": 0}
+    assert r.json() == {"feedback": 1, "submissions": 0, "chat": 0}
     erased = (await client.get(f"{base}/feedback", headers=h)).json()["items"]
     erased_entry = next(e for e in erased if e["id"] == entry["id"])
     assert erased_entry["description"] == ERASED and erased_entry["contact"] == ""

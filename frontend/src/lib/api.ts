@@ -171,6 +171,8 @@ export interface PrivacySettings {
   member_tracking?: boolean;
   /** Mois avant l'effacement des réponses personnelles des formulaires (0 = jamais). */
   form_personal_retention_months?: number;
+  /** Mois avant l'effacement des messages de la discussion de groupe (0 = jamais). */
+  chat_retention_months?: number;
   /** Double authentification exigée : administrateurs, rôles sensibles ou tous. */
   mfa_policy?: "admins" | "sensitive" | "all";
 }
@@ -207,6 +209,7 @@ export interface PersonalData {
     caption: string;
     excerpt: string;
   }[];
+  chat: { id: string; author_name: string; created_at: string; body: string }[];
 }
 
 export type SsoProvider = "google" | "microsoft";
@@ -511,9 +514,9 @@ export const api = {
     request<PersonalData>(`/orgs/${orgId}/personal-data?q=${encodeURIComponent(q)}`),
   erasePerson: (
     orgId: string,
-    body: { feedback_ids: string[]; submission_ids: string[]; reason: string },
+    body: { feedback_ids: string[]; submission_ids: string[]; chat_ids: string[]; reason: string },
   ) =>
-    request<{ feedback: number; submissions: number }>(
+    request<{ feedback: number; submissions: number; chat: number }>(
       `/orgs/${orgId}/personal-data/erase`,
       json("POST", body),
     ),
@@ -2995,6 +2998,28 @@ export const notificationsApi = {
     request<void>(`/orgs/${orgId}/notifications/read-all`, { method: "POST" }),
   run: (orgId: string) =>
     request<{ created: number }>(`/orgs/${orgId}/notifications/run`, { method: "POST" }),
+};
+
+// --- Discussion de groupe de l'organisation ---------------------------------------------------
+
+export type ChatMessage = components["schemas"]["ChatMessageOut"];
+export type ChatPage = components["schemas"]["ChatPage"];
+
+export const chatApi = {
+  /** Les derniers messages, ou ceux qui précèdent `before`. */
+  messages: (orgId: string, before: string | null) =>
+    request<ChatPage>(`/orgs/${orgId}/chat/messages${before ? `?before=${before}` : ""}`),
+  people: (orgId: string) => request<ProjectPerson[]>(`/orgs/${orgId}/chat/people`),
+  unread: (orgId: string) => request<{ unread: number }>(`/orgs/${orgId}/chat/unread`),
+  post: (orgId: string, body: string, mentionIds: string[]) =>
+    request<ChatMessage>(
+      `/orgs/${orgId}/chat/messages`,
+      json("POST", { body, mention_ids: mentionIds }),
+    ),
+  read: (orgId: string, messageId: string) =>
+    request<void>(`/orgs/${orgId}/chat/read`, json("POST", { message_id: messageId })),
+  remove: (orgId: string, messageId: string) =>
+    request<void>(`/orgs/${orgId}/chat/messages/${messageId}`, { method: "DELETE" }),
 };
 
 // --- Tâches du projet et commentaires --------------------------------------------------------
