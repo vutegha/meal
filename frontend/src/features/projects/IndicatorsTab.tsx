@@ -15,7 +15,7 @@ import {
   type PeriodTarget,
   projectsApi,
 } from "@/lib/api";
-import { flattenTree, formatNumber, formatRate } from "@/lib/format";
+import { flattenTree, formatDate, formatNumber, formatRate } from "@/lib/format";
 import {
   type BreakdownRow,
   breakdownBody,
@@ -24,38 +24,46 @@ import {
   parseList,
   percentOf,
 } from "@/lib/indicators";
+import { type PendingAction, sendOrQueue, usePendingActions } from "@/lib/outbox";
 import { permissions } from "@/lib/permissions";
 import { indicatorsQuery, logframeQuery } from "@/lib/queries";
+import { useOnline } from "@/lib/useOnline";
 
 import { FormRuleEditor } from "./FormRuleEditor";
 import { IndicatorLibrary } from "./IndicatorLibrary";
 import { IttTable } from "./IttTable";
 import { ProgressBadge } from "./ProgressBadge";
 import { useInvalidateProject } from "./useInvalidateProject";
+import { WaitingNote } from "./WaitingNote";
 
 interface Props {
   orgId: string;
   projectId: string;
 }
 
-function ValueForm({
+export function ValueForm({
   orgId,
   projectId,
   indicator,
+  draft,
   onDone,
 }: Props & {
   indicator: Indicator;
+  /** Valeur refusée par le serveur, reprise pour être corrigée. */
+  draft?: PendingAction;
   onDone: () => void;
 }) {
   const { t } = useTranslation();
   const invalidate = useInvalidateProject(orgId, projectId);
+  const online = useOnline();
+  const entry = draft?.payload.kind === "value" ? draft.payload.entry : undefined;
   const [form, setForm] = useState({
-    period_start: "",
-    period_end: "",
-    value: "",
-    source: indicator.source_of_verification,
-    numerator: "",
-    denominator: "",
+    period_start: entry?.period_start ?? "",
+    period_end: entry?.period_end ?? "",
+    value: entry?.value ?? "",
+    source: entry?.source ?? indicator.source_of_verification,
+    numerator: entry?.numerator ?? "",
+    denominator: entry?.denominator ?? "",
   });
   const percent = indicator.aggregation === "percent";
   const ratio = percentOf(form.numerator, form.denominator);
@@ -63,10 +71,12 @@ function ValueForm({
     Object.fromEntries(
       indicator.disaggregations.map((d) => [
         d,
-        [
-          { category: "", value: "" },
-          { category: "", value: "" },
-        ],
+        entry?.breakdown[d]
+          ? Object.entries(entry.breakdown[d]).map(([category, value]) => ({ category, value }))
+          : [
+              { category: "", value: "" },
+              { category: "", value: "" },
+            ],
       ]),
     ),
   );
@@ -90,19 +100,30 @@ function ValueForm({
     },
   });
   const add = useMutation({
+    networkMode: "always",
     mutationFn: () =>
-      projectsApi.addEntry(orgId, projectId, indicator.id, {
-        period_start: form.period_start,
-        period_end: form.period_end,
-        source: form.source,
-        value: percent && ratio != null ? String(ratio) : form.value,
-        breakdown: breakdownBody(rows),
-        ...(percent && ratio != null
-          ? { numerator: form.numerator, denominator: form.denominator }
-          : {}),
+      sendOrQueue({
+        client_uuid: draft?.client_uuid,
+        orgId,
+        projectId,
+        label: `${indicator.code} ${indicator.name}`.trim(),
+        payload: {
+          kind: "value",
+          indicatorId: indicator.id,
+          entry: {
+            period_start: form.period_start,
+            period_end: form.period_end,
+            source: form.source,
+            value: percent && ratio != null ? String(ratio) : form.value,
+            breakdown: breakdownBody(rows),
+            ...(percent && ratio != null
+              ? { numerator: form.numerator, denominator: form.denominator }
+              : {}),
+          },
+        },
       }),
-    onSuccess: async () => {
-      await invalidate();
+    onSuccess: async (result) => {
+      if (result.sent) await invalidate();
       onDone();
     },
   });
@@ -168,7 +189,7 @@ function ValueForm({
           />
         )}
       </div>
-      {indicator.form_rule && (
+      {indicator.form_rule && online && (
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <Button
             type="button"
@@ -471,6 +492,25 @@ function DetailsForm({
   );
 }
 
+/** Valeurs d'un indicateur saisies sans réseau. */
+export const valuesOf = (actions: PendingAction[], indicatorId: string) =>
+  actions.filter(({ payload }) => payload.kind === "value" && payload.indicatorId === indicatorId);
+
+export function WaitingValue({ action }: { action: PendingAction }) {
+  const { i18n } = useTranslation();
+  if (action.payload.kind !== "value") return null;
+  const { value, period_start, period_end } = action.payload.entry;
+  return (
+    <div className="mt-2 rounded-md bg-slate-50 px-3 py-2 text-sm">
+      <span className="font-medium">{formatNumber(value, i18n.language)}</span>{" "}
+      <span className="text-xs text-slate-500">
+        {formatDate(period_start, i18n.language)} – {formatDate(period_end, i18n.language)}
+      </span>
+      <WaitingNote action={action} />
+    </div>
+  );
+}
+
 function PeriodTable({ indicator }: { indicator: Indicator }) {
   const { t, i18n } = useTranslation();
   const dates = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
@@ -539,6 +579,7 @@ export function IndicatorsTab({ orgId, projectId }: Props) {
   const [view, setView] = useState<"list" | "itt">("list");
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
+  const waiting = usePendingActions(projectId);
 
   const nodes = flattenTree(logframe.data ?? []);
   const nodeName = new Map(nodes.map((n) => [n.id, `${n.code} ${n.title}`.trim()]));
@@ -797,6 +838,9 @@ export function IndicatorsTab({ orgId, projectId }: Props) {
                     )}
                   </div>
                 </div>
+                {valuesOf(waiting, indicator.id).map((action) => (
+                  <WaitingValue key={action.client_uuid} action={action} />
+                ))}
                 {indicator.period_targets.length > 0 && targetsFor !== indicator.id && (
                   <PeriodTable indicator={indicator} />
                 )}

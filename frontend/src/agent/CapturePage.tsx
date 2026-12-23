@@ -11,6 +11,9 @@ import { projectsQuery } from "@/lib/queries";
 
 import { AGENT_TABS, CAPTURE_TABS, TAB_ICONS } from "./tabs";
 
+/** Écran propre à l'application, absent des adresses du site. */
+const PREPARE: string = "/orgs/$orgId/preparer";
+
 /** « Saisir » : un projet, puis ce que l'agent y enregistre. */
 export function CapturePage() {
   const { t } = useTranslation();
@@ -26,6 +29,22 @@ export function CapturePage() {
   return (
     <>
       <PageHeader title={t("agent.capture.title")} description={t("agent.capture.intro")} />
+      {active.length > 0 && (
+        <Link
+          to={PREPARE}
+          params={{ orgId }}
+          className="flex min-h-14 items-center gap-3 rounded-xl border border-mango-100 bg-mango-50 px-4 py-3 active:bg-mango-100"
+        >
+          <Icon name="download" className="size-5 shrink-0 text-mango-700" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold text-slate-900">
+              {t("agent.prepare.title")}
+            </span>
+            <span className="block text-xs text-slate-600">{t("agent.prepare.short")}</span>
+          </span>
+          <Icon name="chevronRight" className="size-4 shrink-0 text-slate-400" />
+        </Link>
+      )}
       <ErrorText error={projects.error} />
       {projects.isPending && <p className="text-sm text-slate-500">{t("common.loading")}</p>}
       {projects.data && active.length === 0 && (

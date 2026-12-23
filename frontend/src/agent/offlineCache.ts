@@ -17,12 +17,26 @@ interface CachedResponse {
   at: number;
 }
 
+/** Projet téléchargé avant une sortie : ce qui est prêt, et depuis quand. */
+export interface PreparedProject {
+  key: string;
+  userId: string;
+  projectId: string;
+  at: number;
+  activities: number;
+  forms: number;
+  tasks: number;
+  indicators: number;
+}
+
 class CacheDb extends Dexie {
   responses!: Table<CachedResponse, string>;
+  prepared!: Table<PreparedProject, string>;
 
   constructor() {
     super("trasseo-agent-cache");
     this.version(1).stores({ responses: "key, userId, at" });
+    this.version(2).stores({ prepared: "key, userId" });
   }
 }
 
@@ -70,11 +84,31 @@ async function saved(key: string): Promise<Response | null> {
 
 const wait = (ms: number) => new Promise<null>((resolve) => setTimeout(() => resolve(null), ms));
 
+let downloads = 0;
+
+/**
+ * Téléchargement avant une sortie : pendant ce temps, seule une réponse du serveur compte, et
+ * elle est écrite sur le téléphone avant d'être rendue. « Prêt » veut donc dire à jour.
+ */
+export async function downloading<T>(work: () => Promise<T>): Promise<T> {
+  downloads += 1;
+  try {
+    return await work();
+  } finally {
+    downloads -= 1;
+  }
+}
+
 const cachedFetch: typeof fetch = async (input, init) => {
   const request = new Request(input, init);
   const userId = tokenStore.userId();
   if (!userId || !cacheable(request.method, request.url)) return fetch(request);
   const key = keyOf(userId, request.headers.get("Accept-Language"), request.url);
+  if (downloads > 0) {
+    const response = await fetch(request);
+    await store(key, userId, response.clone());
+    return response;
+  }
   const live = fetch(request).then((response) => {
     // Écriture à part : un stockage plein ne doit pas empêcher d'afficher la réponse.
     void store(key, userId, response.clone()).catch(() => undefined);
@@ -93,7 +127,9 @@ const cachedFetch: typeof fetch = async (input, init) => {
 
 export const offlineTransport: Transport = {
   fetch: cachedFetch,
-  clear: () => cacheDb.responses.clear(),
+  clear: async () => {
+    await Promise.all([cacheDb.responses.clear(), cacheDb.prepared.clear()]);
+  },
 };
 
 /** Au démarrage : efface les réponses trop anciennes. */
@@ -102,4 +138,5 @@ export async function pruneCache(): Promise<void> {
     .where("at")
     .below(Date.now() - MAX_AGE_MS)
     .delete();
+  await cacheDb.prepared.filter((p) => p.at < Date.now() - MAX_AGE_MS).delete();
 }

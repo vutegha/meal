@@ -952,6 +952,7 @@ export const projectsApi = {
       breakdown: Record<string, Record<string, string>>;
       numerator?: string | null;
       denominator?: string | null;
+      client_uuid?: string;
     },
   ) =>
     request<unknown>(
@@ -3118,9 +3119,11 @@ export const tasksApi = {
     files: File[],
     consentGiven: boolean,
     hoursSpent?: number | null,
+    clientUuid?: string,
   ) => {
     const body = new FormData();
     body.append("result", result);
+    if (clientUuid) body.append("client_uuid", clientUuid);
     body.append("consent_given", String(consentGiven));
     if (hoursSpent) body.append("hours_spent", String(hoursSpent));
     for (const file of files) body.append("files", file);
@@ -3143,10 +3146,11 @@ export const tasksApi = {
     target: CommentTarget,
     body: string,
     mentionIds: string[],
+    clientUuid?: string,
   ) =>
     request<TaskComment>(
       `${project(orgId, projectId)}/comments`,
-      json("POST", { ...target, body, mention_ids: mentionIds }),
+      json("POST", { ...target, body, mention_ids: mentionIds, client_uuid: clientUuid }),
     ),
   removeComment: (orgId: string, projectId: string, commentId: string) =>
     request<void>(`${project(orgId, projectId)}/comments/${commentId}`, { method: "DELETE" }),

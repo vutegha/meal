@@ -21,7 +21,7 @@ const SCREENS: { key: string; to: string; icon: IconName; match: RegExp }[] = [
     key: "capture",
     to: "/orgs/$orgId/saisies",
     icon: "clipboard",
-    match: /\/(saisies|projects)/,
+    match: /\/(saisies|projects|preparer)/,
   },
   { key: "outbox", to: "/orgs/$orgId/envois", icon: "upload", match: /\/envois/ },
   { key: "chat", to: "/orgs/$orgId/discussion", icon: "comment", match: /\/discussion/ },

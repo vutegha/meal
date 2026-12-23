@@ -46,13 +46,16 @@ const statusStyles: Record<FeedbackStatus, string> = {
   closed: "bg-emerald-100 text-emerald-800",
 };
 
-function FeedbackForm({
+export function FeedbackForm({
   orgId,
   projectId,
+  draft,
   onDone,
 }: {
   orgId: string;
   projectId: string;
+  /** Saisie refusée par le serveur, reprise pour être corrigée. */
+  draft?: FeedbackIn;
   onDone: (result: "sent" | "queued" | null) => void;
 }) {
   const { t } = useTranslation();
@@ -62,18 +65,21 @@ function FeedbackForm({
   const activities = flattenTree(logframe.data ?? []).filter(
     (n) => n.level === "activity" || n.level === "sub_activity",
   );
-  const [entry, setEntry] = useState<FeedbackIn>(() => ({
-    received_on: today(),
-    channel: "community_meeting",
-    category: "complaint",
-    description: "",
-    location: "",
-    activity_id: null,
-    anonymous: false,
-    contact: "",
-    whatsapp_consent: "",
-    client_uuid: newId(),
-  }));
+  const [entry, setEntry] = useState<FeedbackIn>(
+    () =>
+      draft ?? {
+        received_on: today(),
+        channel: "community_meeting",
+        category: "complaint",
+        description: "",
+        location: "",
+        activity_id: null,
+        anonymous: false,
+        contact: "",
+        whatsapp_consent: "",
+        client_uuid: newId(),
+      },
+  );
   const [suggestion, setSuggestion] = useState<FeedbackSuggestion | null>(null);
   const set = (patch: Partial<FeedbackIn>) => setEntry({ ...entry, ...patch });
   // Toujours par la file d'envoi : sans réseau, le retour part dès que la connexion revient.

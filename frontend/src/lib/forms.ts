@@ -93,6 +93,34 @@ export function emptyDraft(field: FormField): Draft {
   return "";
 }
 
+/** Reprend des réponses enregistrées pour les corriger : l'inverse de `toAnswers`. */
+export function toDrafts(
+  fields: FormField[],
+  answers: Record<string, AnswerValue>,
+  photos: PhotoDraft[] = [],
+): Record<string, Draft> {
+  return Object.fromEntries(
+    fields.map((field): [string, Draft] => {
+      const value = answers[field.key];
+      if (value === undefined || value === null) return [field.key, emptyDraft(field)];
+      if (field.type === "photo") {
+        const id = (value as { photo_client_uuid?: string }).photo_client_uuid;
+        return [field.key, photos.find((p) => p.client_uuid === id) ?? null];
+      }
+      if (field.type === "repeat")
+        return [
+          field.key,
+          {
+            entries: (value as Record<string, AnswerValue>[]).map((entry) =>
+              toDrafts(field.fields ?? [], entry, photos),
+            ),
+          },
+        ];
+      return [field.key, typeof value === "number" ? String(value) : (value as Draft)];
+    }),
+  );
+}
+
 export const emptyEntry = (field: FormField): Record<string, Draft> =>
   Object.fromEntries((field.fields ?? []).map((f) => [f.key, emptyDraft(f)]));
 

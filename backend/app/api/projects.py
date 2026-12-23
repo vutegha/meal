@@ -1185,6 +1185,7 @@ async def record_indicator_entry(
     body: IndicatorEntryIn,
     member: Collector,
     session: SessionDep,
+    response: Response,
 ) -> list[IndicatorValue]:
     """Valeur totale d'une période et sa ventilation, enregistrées ensemble.
 
@@ -1194,6 +1195,17 @@ async def record_indicator_entry(
     """
     project = await svc.get_project(session, org_id, project_id)
     indicator = await _get_indicator(session, project, indicator_id)
+    if body.client_uuid:
+        await svc.lock_client_uuid(session, body.client_uuid)
+        sent = await session.scalar(
+            select(IndicatorValue).where(
+                IndicatorValue.client_uuid == body.client_uuid,
+                IndicatorValue.indicator_id == indicator.id,
+            )
+        )
+        if sent:
+            response.status_code = status.HTTP_200_OK
+            return [sent]
     unknown = set(body.breakdown) - set(indicator.disaggregations)
     if unknown:
         raise HTTPException(
@@ -1221,6 +1233,7 @@ async def record_indicator_entry(
             disaggregation={},
             numerator=body.numerator,
             denominator=body.denominator,
+            client_uuid=body.client_uuid,
         )
     ]
     rows += [

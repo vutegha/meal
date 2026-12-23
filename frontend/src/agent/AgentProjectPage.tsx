@@ -22,11 +22,11 @@ const FeedbackTab = lazy(() =>
 const FormsTab = lazy(() =>
   import("@/features/projects/FormsTab").then((m) => ({ default: m.FormsTab })),
 );
-const IndicatorsTab = lazy(() =>
-  import("@/features/projects/IndicatorsTab").then((m) => ({ default: m.IndicatorsTab })),
+const AgentIndicators = lazy(() =>
+  import("./AgentIndicators").then((m) => ({ default: m.AgentIndicators })),
 );
-const ScheduleTab = lazy(() =>
-  import("@/features/projects/ScheduleTab").then((m) => ({ default: m.ScheduleTab })),
+const AgentActivities = lazy(() =>
+  import("./AgentActivities").then((m) => ({ default: m.AgentActivities })),
 );
 const TasksTab = lazy(() =>
   import("@/features/projects/TasksTab").then((m) => ({ default: m.TasksTab })),
@@ -70,9 +70,9 @@ export function AgentProjectPage() {
             <FormsTab orgId={orgId} projectId={projectId} />
           </FeatureGate>
         )}
-        {shown && tab === "indicators" && <IndicatorsTab orgId={orgId} projectId={projectId} />}
+        {shown && tab === "indicators" && <AgentIndicators orgId={orgId} projectId={projectId} />}
         {shown && tab === "feedback" && <FeedbackTab orgId={orgId} projectId={projectId} />}
-        {shown && tab === "schedule" && <ScheduleTab orgId={orgId} project={p} />}
+        {shown && tab === "schedule" && <AgentActivities orgId={orgId} project={p} />}
         {shown && tab === "tasks" && <TasksTab orgId={orgId} project={p} />}
       </Suspense>
     </>

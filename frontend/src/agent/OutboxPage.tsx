@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Icon, type IconName } from "@/components/icons";
@@ -16,11 +16,23 @@ import {
 import { projectsQuery } from "@/lib/queries";
 import { useOnline } from "@/lib/useOnline";
 
+const CorrectEntry = lazy(() =>
+  import("./CorrectEntry").then((m) => ({ default: m.CorrectEntry })),
+);
+
+/** Un avancement se choisit à nouveau sur la fiche de l'activité ; une pièce refusée se remplace. */
+const canCorrect = (item: OutboxItem) => !["progress", "evidence"].includes(item.kind);
+
 const ICONS: Record<OutboxKind, IconName> = {
   executions: "play",
   evidence: "folder",
   feedback: "comment",
   submissions: "clipboard",
+  comment: "comment",
+  task: "check",
+  progress: "calendar",
+  value: "chart",
+  attendance: "users",
 };
 
 /** « Envois » : ce qui attend le réseau et ce que le serveur a refusé, tous projets confondus. */
@@ -32,6 +44,7 @@ export function OutboxPage() {
   const items = useOutbox();
   const projects = useQuery(projectsQuery(orgId));
   const [sending, setSending] = useState(false);
+  const [correcting, setCorrecting] = useState<OutboxItem | null>(null);
   const codes = new Map((projects.data ?? []).map((p) => [p.id, p.code]));
   const refused = (items ?? []).filter((i) => i.error);
   const waiting = (items ?? []).filter((i) => !i.error);
@@ -65,12 +78,18 @@ export function OutboxPage() {
         {item.error && (
           <>
             <p className="mt-1 text-sm text-red-700">{item.error}</p>
-            <div className="mt-2 flex gap-2">
+            <div className="mt-2 flex flex-wrap gap-2">
+              {canCorrect(item) && (
+                <Button size="sm" onClick={() => setCorrecting(item)}>
+                  <Icon name="pen" className="size-3.5" />
+                  {t("agent.outbox.correct")}
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="outline"
                 onClick={async () => {
-                  await retry(item.kind, item.id);
+                  await retry(item.table, item.id);
                   await send();
                 }}
               >
@@ -81,7 +100,7 @@ export function OutboxPage() {
                 variant="ghost"
                 onClick={() => {
                   if (window.confirm(t("agent.outbox.discardConfirm")))
-                    void discard(item.kind, item.id);
+                    void discard(item.table, item.id);
                 }}
               >
                 {t("execution.discard")}
@@ -95,6 +114,26 @@ export function OutboxPage() {
       )}
     </li>
   );
+
+  if (correcting)
+    return (
+      <>
+        <PageHeader
+          title={t("agent.outbox.correctTitle")}
+          description={t(`agent.outbox.kinds.${correcting.kind}`)}
+        />
+        {correcting.error && (
+          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+            {correcting.error}
+          </p>
+        )}
+        <Card>
+          <Suspense fallback={<p className="text-sm text-slate-500">{t("common.loading")}</p>}>
+            <CorrectEntry item={correcting} onDone={() => setCorrecting(null)} />
+          </Suspense>
+        </Card>
+      </>
+    );
 
   return (
     <>

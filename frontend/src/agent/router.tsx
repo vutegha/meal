@@ -23,6 +23,7 @@ import { AgentProjectPage } from "./AgentProjectPage";
 import { CapturePage } from "./CapturePage";
 import { MePage } from "./MePage";
 import { OutboxPage } from "./OutboxPage";
+import { PreparePage } from "./PreparePage";
 import { WebOnly } from "./WebOnly";
 
 /**
@@ -103,6 +104,7 @@ const orgIndexRoute = createRoute({
 const screens = {
   "/ma-journee": MyDayPage,
   "/saisies": CapturePage,
+  "/preparer": PreparePage,
   "/envois": OutboxPage,
   "/discussion": ChatPage,
   "/moi": MePage,

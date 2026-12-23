@@ -9,7 +9,9 @@ import { Button, Card, ErrorText, FileButton } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
 import { download, type Project, type ProjectPerson, type ProjectTask, tasksApi } from "@/lib/api";
 import { flattenTree, formatDate } from "@/lib/format";
+import { preparePhoto } from "@/lib/media";
 import { canWriteTasks, mentionedIds } from "@/lib/mentions";
+import { type PendingAction, sendOrQueue, toStoredFiles, usePendingActions } from "@/lib/outbox";
 import { logframeQuery, peopleQuery, tasksQuery } from "@/lib/queries";
 import { parseHours } from "@/lib/timesheet";
 import { cn } from "@/lib/utils";
@@ -17,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { CommentThread, WithMentions } from "./CommentThread";
 import { HoursField } from "./HoursField";
 import { MentionInput } from "./MentionInput";
+import { WaitingNote } from "./WaitingNote";
 
 type Filter = "open" | "mine" | "done" | "all";
 
@@ -52,6 +55,7 @@ export function TasksTab({ orgId, project }: { orgId: string; project: Project }
     if (linked) void navigate({ to: ".", search: { tab: "tasks" }, replace: true });
   };
   const [completing, setCompleting] = useState<string | null>(null);
+  const waiting = usePendingActions(project.id);
 
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: tasksQuery(orgId, project.id).queryKey });
@@ -197,6 +201,7 @@ export function TasksTab({ orgId, project }: { orgId: string; project: Project }
                 onAssign={(assigneeId) => update.mutate({ id: task.id, assignee_id: assigneeId })}
                 onDelete={() => remove.mutate(task.id)}
                 busy={update.isPending || remove.isPending}
+                waiting={completionOf(waiting, task.id)}
               />
             ))}
           </ul>
@@ -234,6 +239,7 @@ function TaskRow({
   onAssign,
   onDelete,
   busy,
+  waiting,
 }: {
   task: ProjectTask;
   orgId: string;
@@ -247,6 +253,8 @@ function TaskRow({
   onAssign: (assigneeId: string | null) => void;
   onDelete: () => void;
   busy: boolean;
+  /** Tâche terminée sur l'appareil, pas encore reçue par le serveur. */
+  waiting?: PendingAction;
 }) {
   const { t } = useTranslation();
   const setClosing = onClosing;
@@ -267,8 +275,8 @@ function TaskRow({
         <input
           type="checkbox"
           className="mt-1 h-4 w-4 shrink-0 accent-brand-700"
-          checked={!!task.done_at}
-          disabled={!task.can_edit || busy}
+          checked={!!task.done_at || !!waiting}
+          disabled={!task.can_edit || busy || !!waiting}
           onChange={(e) => (e.target.checked ? setClosing(true) : onDone(false))}
           aria-label={task.done_at ? t("tasks.markOpen") : t("tasks.markDone")}
         />
@@ -328,6 +336,7 @@ function TaskRow({
       {task.done_at && (
         <TaskOutcome task={task} orgId={orgId} projectId={projectId} language={language} />
       )}
+      <WaitingNote action={waiting} />
       {closing && !task.done_at && (
         <CompleteTask
           task={task}
@@ -339,6 +348,10 @@ function TaskRow({
     </li>
   );
 }
+
+/** Fin de tâche enregistrée sans réseau, s'il y en a une. */
+export const completionOf = (actions: PendingAction[], taskId: string) =>
+  actions.find(({ payload }) => payload.kind === "task" && payload.taskId === taskId);
 
 const formatSize = (bytes: number) =>
   bytes < 1024 * 1024
@@ -423,6 +436,13 @@ function TaskOutcome({
   );
 }
 
+/** Photo réduite sur l'appareil : moins de données mobiles, moins de place en attente. */
+async function lighter(file: File): Promise<File> {
+  if (!file.type.startsWith("image/")) return file;
+  const { blob, filename } = await preparePhoto(file);
+  return new File([blob], filename, { type: blob.type || file.type });
+}
+
 const IMAGE = /\.(jpe?g|png|webp|heic)$/i;
 
 /** Terminer une tâche : bref résultat atteint, pièces justificatives au besoin. Sert aussi dans
@@ -449,16 +469,21 @@ export function CompleteTask({
   const hours = parseHours(hoursText);
   const photos = files.some((f) => f.type.startsWith("image/") || IMAGE.test(f.name));
   const complete = useMutation({
-    mutationFn: () =>
-      tasksApi.complete(
+    networkMode: "always",
+    mutationFn: async () =>
+      sendOrQueue({
         orgId,
         projectId,
-        task.id,
-        result.trim(),
-        files,
-        consent && photos,
-        hours ?? null,
-      ),
+        label: task.title,
+        payload: {
+          kind: "task",
+          taskId: task.id,
+          result: result.trim(),
+          files: await toStoredFiles(await Promise.all(files.map(lighter))),
+          consent: consent && photos,
+          hours: hours ?? null,
+        },
+      }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: tasksQuery(orgId, projectId).queryKey });
       onCompleted?.();
