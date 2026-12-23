@@ -4069,6 +4069,57 @@ export const fr = {
       saved: "Abonnement mis à jour.",
     },
   },
+  agent: {
+    invited:
+      "Votre compte est créé par votre organisation. Demandez une invitation à son administrateur.",
+    notOpen:
+      "Cette fonction n'est pas ouverte pour votre organisation. Parlez-en à son administrateur.",
+    nav: {
+      today: "Aujourd'hui",
+      capture: "Saisir",
+      outbox: "Envois",
+      chat: "Discussion",
+      me: "Moi",
+    },
+    tabs: {
+      execution: "Exécution",
+      forms: "Formulaires",
+      indicators: "Indicateurs",
+      feedback: "Plaintes",
+      schedule: "Activités",
+      tasks: "Tâches",
+    },
+    capture: {
+      title: "Saisir",
+      intro: "Sans réseau, vos saisies restent sur le téléphone et partent à son retour.",
+    },
+    outbox: {
+      intro: "Ce qui attend le réseau et ce qui est à corriger.",
+      waiting: "En attente",
+      offline: "Pas de réseau : l'envoi se fera à son retour.",
+      sending: "Envoi en cours…",
+      retry: "Réessayer",
+      discardConfirm: "Supprimer cette saisie du téléphone ? Elle sera perdue.",
+      pending_one: "{{count}} envoi en attente",
+      pending_other: "{{count}} envois en attente",
+      refused_one: "{{count}} envoi refusé",
+      refused_other: "{{count}} envois refusés",
+      kinds: {
+        executions: "Exécution",
+        evidence: "Pièce jointe",
+        feedback: "Plainte ou retour",
+        submissions: "Réponse à un formulaire",
+      },
+    },
+    webOnly: {
+      title: "À faire sur le site web",
+      text: "Cette partie de Trasséo s'utilise sur un ordinateur, à l'adresse {{site}}.",
+    },
+    me: {
+      account: "Compte, sécurité et alertes",
+      version: "Trasséo Agent {{version}}",
+    },
+  },
 };
 
 export type Messages = typeof fr;

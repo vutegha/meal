@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button, ErrorText, Field } from "@/components/ui";
 import { api, ApiError, BASE, type SsoProvider } from "@/lib/api";
+import { AGENT_APP } from "@/lib/agentApp";
 import { demoQuery } from "@/lib/demo";
 import { getPasskey, passkeyCancelled, passkeySupported } from "@/lib/passkey";
 import { startSession } from "@/lib/session";
@@ -142,7 +143,8 @@ export function LoginPage() {
   const providers = useQuery({
     queryKey: ["sso-providers"],
     queryFn: api.ssoProviders,
-    enabled: !isDemo,
+    // Retour de Google / Microsoft : sur le site seulement.
+    enabled: !isDemo && !AGENT_APP,
     staleTime: 5 * 60_000,
   }).data?.providers;
   const { sso_error: ssoError } = useSearch({ from: "/login" });
@@ -328,7 +330,7 @@ export function LoginPage() {
           <SsoButtons providers={providers ?? []} email={email} />
         </div>
       )}
-      {!isDemo && !needsOtp && (
+      {!isDemo && !needsOtp && !AGENT_APP && (
         <div className="mt-2">
           <OrgDirectoryButton email={email} />
         </div>
@@ -354,11 +356,18 @@ export function LoginPage() {
               {t("auth.forgotLink")}
             </Link>
           </p>
+          {/* Application mobile : le compte vient de l'invitation de l'organisation. */}
           <p className="mt-3 text-center text-sm text-slate-600">
-            {t("auth.noAccount")}{" "}
-            <Link to="/register" className="font-medium text-brand-700 hover:underline">
-              {t("auth.createAccount")}
-            </Link>
+            {AGENT_APP ? (
+              t("agent.invited")
+            ) : (
+              <>
+                {t("auth.noAccount")}{" "}
+                <Link to="/register" className="font-medium text-brand-700 hover:underline">
+                  {t("auth.createAccount")}
+                </Link>
+              </>
+            )}
           </p>
         </>
       )}

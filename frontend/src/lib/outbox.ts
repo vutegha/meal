@@ -423,3 +423,64 @@ export function usePending(projectId: string): Pending {
   }, [projectId]);
   return pending;
 }
+
+export type OutboxKind = (typeof TABLES)[number];
+
+/** Un envoi en attente, tel que l'écran « Envois » de l'application mobile le montre. */
+export interface OutboxItem {
+  kind: OutboxKind;
+  id: string;
+  projectId: string;
+  /** Titre ou nom de fichier ; jamais le contenu d'une plainte. */
+  label: string;
+  createdAt: number;
+  error?: string;
+}
+
+/** Tous les envois en attente de la personne connectée, tous projets confondus. */
+export async function listOutbox(): Promise<OutboxItem[]> {
+  const row = (
+    kind: OutboxKind,
+    item: { client_uuid: string; projectId: string; createdAt: number; error?: string },
+    label = "",
+  ): OutboxItem => ({
+    kind,
+    id: item.client_uuid,
+    projectId: item.projectId,
+    label,
+    createdAt: item.createdAt,
+    error: item.error,
+  });
+  const [executions, evidence, feedback, submissions] = await Promise.all([
+    outbox.executions.toArray(),
+    outbox.evidence.toArray(),
+    outbox.feedback.toArray(),
+    outbox.submissions.toArray(),
+  ]);
+  return [
+    ...executions
+      .filter(isMine)
+      .map((i) => row("executions", i, i.body.title || i.body.location || i.body.start_date)),
+    ...evidence.filter(isMine).map((i) => row("evidence", i, i.filename)),
+    ...feedback.filter(isMine).map((i) => row("feedback", i)),
+    ...submissions.filter(isMine).map((i) => row("submissions", i)),
+  ].sort((a, b) => a.createdAt - b.createdAt);
+}
+
+/** Envois en attente, mis à jour en direct ; `null` pendant la première lecture. */
+export function useOutbox(): OutboxItem[] | null {
+  const [items, setItems] = useState<OutboxItem[] | null>(null);
+  useEffect(() => {
+    const subscription = liveQuery(listOutbox).subscribe({
+      next: setItems,
+      error: () => setItems([]),
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+  return items;
+}
+
+/** Remet en file un envoi refusé (droit rétabli, projet désarchivé…). */
+export async function retry(kind: OutboxKind, id: string): Promise<void> {
+  await outbox[kind].update(id, { error: undefined });
+}

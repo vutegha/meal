@@ -4022,4 +4022,54 @@ export const en: Messages = {
       saved: "Subscription updated.",
     },
   },
+  agent: {
+    invited:
+      "Your account is created by your organisation. Ask its administrator for an invitation.",
+    notOpen: "This feature is not open for your organisation. Please ask its administrator.",
+    nav: {
+      today: "Today",
+      capture: "Record",
+      outbox: "Outbox",
+      chat: "Chat",
+      me: "Me",
+    },
+    tabs: {
+      execution: "Implementation",
+      forms: "Forms",
+      indicators: "Indicators",
+      feedback: "Complaints",
+      schedule: "Activities",
+      tasks: "Tasks",
+    },
+    capture: {
+      title: "Record",
+      intro: "Without network, your entries stay on the phone and are sent when it is back.",
+    },
+    outbox: {
+      intro: "What is waiting for the network and what needs correcting.",
+      waiting: "Waiting",
+      offline: "No network: sending will resume when it is back.",
+      sending: "Sending…",
+      retry: "Try again",
+      discardConfirm: "Delete this entry from the phone? It will be lost.",
+      pending_one: "{{count}} item waiting",
+      pending_other: "{{count}} items waiting",
+      refused_one: "{{count}} item refused",
+      refused_other: "{{count}} items refused",
+      kinds: {
+        executions: "Implementation",
+        evidence: "Attachment",
+        feedback: "Complaint or feedback",
+        submissions: "Form response",
+      },
+    },
+    webOnly: {
+      title: "Available on the website",
+      text: "This part of Trasséo is used on a computer, at {{site}}.",
+    },
+    me: {
+      account: "Account, security and alerts",
+      version: "Trasséo Agent {{version}}",
+    },
+  },
 };

@@ -4,6 +4,7 @@ import { currentLanguage, setLanguage } from "../i18n";
 import { ApiError, api, type Me } from "./api";
 import { purgeOutbox } from "./outbox";
 import { meQuery } from "./queries";
+import { clearTransportCache } from "./transport";
 import { type Tokens, tokenStore, userIdOf } from "./tokens";
 
 /**
@@ -36,6 +37,7 @@ function writeProfile(me: Me | null) {
 
 async function clearApiCache() {
   if (typeof caches !== "undefined") await caches.delete(API_CACHE);
+  await clearTransportCache();
 }
 
 /**

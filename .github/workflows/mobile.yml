@@ -1,0 +1,107 @@
+name: Application mobile
+
+# Application des agents (Android et iPhone). À chaque changement : construction d'essai des deux
+# versions. À la demande (Run workflow) avec les secrets ANDROID_* : le fichier .aab signé pour
+# Google Play. Voir docs/mobile/guide.md.
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Version affichée (ex. 1.0.0)"
+        required: true
+        default: "1.0.0"
+      version_code:
+        description: "Numéro de version (entier, +1 à chaque envoi)"
+        required: true
+        default: "1"
+  pull_request:
+    paths:
+      - "mobile/**"
+      - "frontend/src/agent/**"
+      - "frontend/capacitor.config.ts"
+      - "frontend/package-lock.json"
+      - ".github/workflows/mobile.yml"
+
+permissions:
+  contents: read
+
+env:
+  VERSION_NAME: ${{ inputs.version_name || '1.0.0' }}
+  VERSION_CODE: ${{ inputs.version_code || '1' }}
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build:agent && npx cap sync android
+        working-directory: frontend
+      - name: Application d'essai (.apk)
+        run: ./gradlew assembleDebug
+        working-directory: mobile/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trasseo-agent-essai-android
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - name: Version signée pour Google Play (.aab)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::warning::Secret ANDROID_KEYSTORE_BASE64 absent : pas de version signée."
+            exit 0
+          fi
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/android.keystore"
+          ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/android.keystore" ./gradlew bundleRelease
+        working-directory: mobile/android
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: trasseo-agent-google-play
+          path: mobile/android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: ignore
+
+  iphone:
+    # Construction pour le simulateur, sans signature : vérifie que la version iPhone se construit.
+    # L'envoi à l'App Store demande le compte Apple Developer de l'éditeur.
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build:agent && npx cap sync ios
+        working-directory: frontend
+      - name: Construction pour le simulateur
+        run: >-
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug
+          -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+        working-directory: mobile/ios/App
+      - run: ditto -c -k --keepParent build/Build/Products/Debug-iphonesimulator/App.app trasseo-agent-simulateur.zip
+        working-directory: mobile/ios/App
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trasseo-agent-essai-simulateur-iphone
+          path: mobile/ios/App/trasseo-agent-simulateur.zip

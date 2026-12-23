@@ -17,9 +17,15 @@ export function useOutboxSync() {
     };
     void run();
     window.addEventListener("online", run);
+    // Retour sur l'application (téléphone sorti de la poche) : sans attendre la minuterie.
+    const onVisible = () => {
+      if (!document.hidden) void run();
+    };
+    document.addEventListener("visibilitychange", onVisible);
     const timer = window.setInterval(run, INTERVAL_MS);
     return () => {
       window.removeEventListener("online", run);
+      document.removeEventListener("visibilitychange", onVisible);
       window.clearInterval(timer);
     };
   }, [queryClient]);

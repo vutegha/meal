@@ -3,11 +3,13 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ExecutionInput } from "./api";
 import {
   countPending,
+  listOutbox,
   newId,
   outbox,
   purgeOutbox,
   queueExecution,
   queueFeedback,
+  retry,
   syncOutbox,
 } from "./outbox";
 import { tokenStore } from "./tokens";
@@ -145,4 +147,24 @@ it("empties the whole queue when the session ends", async () => {
   expect(await countPending()).toBe(3);
   await purgeOutbox();
   expect(await countPending()).toBe(0);
+});
+
+it("lists the queue without the content of complaints, and retries a refused entry", async () => {
+  await queueFeedback("o", "p", {
+    received_on: "2026-03-17",
+    channel: "hotline",
+    category: "fraud",
+    description: "Signalement confidentiel",
+    location: "",
+    activity_id: null,
+    anonymous: true,
+    contact: "",
+    client_uuid: "fb-1",
+  });
+  await outbox.feedback.update("fb-1", { error: "Projet archivé" });
+  const [item] = await listOutbox();
+  expect(item).toMatchObject({ kind: "feedback", id: "fb-1", error: "Projet archivé" });
+  expect(JSON.stringify(item)).not.toContain("confidentiel");
+  await retry("feedback", "fb-1");
+  expect((await listOutbox())[0].error).toBeUndefined();
 });
