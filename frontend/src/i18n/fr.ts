@@ -2692,6 +2692,7 @@ export const fr = {
     "recording.added": "Enregistrement audio déposé",
     "recording.transcript_edited": "Transcription d'un enregistrement corrigée",
     "recording.deleted": "Enregistrement audio supprimé",
+    "recording.minutes_edited": "Compte rendu d'un enregistrement corrigé",
     "schedule.validated": "Chronogramme validé",
     "schedule.reopened": "Chronogramme rouvert",
     "meal_plan.proposed": "Plan de suivi-évaluation proposé par Trasséo",
@@ -3578,7 +3579,7 @@ export const fr = {
   recordings: {
     title: "Enregistrements audio",
     intro:
-      "Réunion, atelier, entretien : enregistrez ou déposez l'audio. Trasséo le transcrit sur le serveur, puis vous propose une analyse liée à l'activité, reprise dans les rapports.",
+      "Réunion, atelier, entretien : enregistrez ou déposez l'audio. Trasséo le transcrit sur le serveur, puis vous propose un compte rendu et une analyse liés à l'activité, repris dans les rapports.",
     add: "Nouvel enregistrement",
     empty: "Aucun enregistrement pour cette activité.",
     recorder: {
@@ -3602,7 +3603,7 @@ export const fr = {
       consent:
         "Les personnes enregistrées ont été informées de l'enregistrement et de son usage, et ont donné leur accord.",
       analyze:
-        "Analyser avec Trasséo dès la fin de la transcription (1 crédit) : résumé, décisions, actions, chiffres et retours.",
+        "Faire rédiger par Trasséo le compte rendu et l'analyse dès la fin de la transcription (1 crédit) : décisions, actions, chiffres et retours.",
       save: "Enregistrer et transcrire",
       sending: "Envoi en cours…",
       cancel: "Annuler",
@@ -3619,20 +3620,32 @@ export const fr = {
       pending: "En attente",
       transcribing: "Transcription…",
       transcribed: "Transcrit",
-      analyzing: "Analyse…",
-      analyzed: "Analysé",
+      analyzing: "Compte rendu…",
+      analyzed: "Compte rendu prêt",
       failed: "Échec",
     },
     transcribing:
       "Transcription en cours sur le serveur : comptez à peu près la durée de l'enregistrement. Vous pouvez fermer la fiche, vous serez prévenu·e.",
-    analyzing: "Trasséo analyse la transcription dans le contexte de l'activité…",
-    tabs: { analysis: "Analyse", transcript: "Transcription" },
+    analyzing: "Trasséo rédige le compte rendu et l'analyse dans le contexte de l'activité…",
+    tabs: { minutes: "Compte rendu", analysis: "Analyse", transcript: "Transcription" },
+    minutes: {
+      proposed:
+        "Compte rendu rédigé par Trasséo à partir de la transcription : relisez-le avant de le diffuser.",
+      edited: "Compte rendu relu et corrigé par l'équipe.",
+      edit: "Corriger le compte rendu",
+      editHint:
+        "Une ligne commençant par « ## » devient un titre. Refaire le compte rendu remplace vos corrections.",
+      save: "Enregistrer le compte rendu",
+      missing: "Pas encore de compte rendu pour cet enregistrement.",
+      run: "Rédiger le compte rendu avec Trasséo (1 crédit)",
+      again: "Refaire le compte rendu (1 crédit)",
+    },
     transcript: {
       search: "Rechercher dans la transcription",
       noMatch: "Aucun passage ne correspond.",
       edit: "Corriger la transcription",
       editHint:
-        "La transcription corrigée remplace le texte horodaté ; relancez l'analyse ensuite pour en tenir compte.",
+        "La transcription corrigée remplace le texte horodaté ; refaites ensuite le compte rendu pour en tenir compte.",
       save: "Enregistrer la correction",
       language: "Langue : {{language}}",
       edited: "corrigée à la main",
@@ -3641,8 +3654,8 @@ export const fr = {
     analysis: {
       intro:
         "Trasséo vous propose un résumé, les décisions, les actions à mener, les chiffres cités et les retours des participants, dans le contexte de l'activité et de ses indicateurs (1 crédit).",
-      run: "Analyser avec Trasséo",
-      again: "Analyser à nouveau (1 crédit)",
+      run: "Rédiger le compte rendu avec Trasséo",
+      again: "Refaire le compte rendu et l'analyse (1 crédit)",
       failed: "L'analyse a échoué : relancez-la.",
       proposed: "Proposé par Trasséo à partir de la transcription : à relire.",
       keyPoints: "Points clés",
@@ -3663,7 +3676,8 @@ export const fr = {
     },
     retranscribe: "Relancer la transcription",
     delete: "Supprimer",
-    confirmDelete: "Supprimer cet enregistrement, sa transcription et son analyse ?",
+    confirmDelete:
+      "Supprimer cet enregistrement, sa transcription, son compte rendu et son analyse ?",
   },
   openProject: {
     label: "Projet ouvert",

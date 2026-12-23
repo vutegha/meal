@@ -94,14 +94,17 @@ test("fiche de l'activité : enregistrement audio transcrit puis analysé par Tr
   await sheet.getByRole("button", { name: "Enregistrer et transcrire" }).click();
 
   // Transcrit puis analysé : l'analyse s'ouvre, liée à l'activité et à ses indicateurs.
-  await expect(sheet.getByText("Analysé")).toBeVisible();
+  await expect(sheet.getByText("Compte rendu prêt")).toBeVisible();
+  await expect(sheet.getByRole("heading", { name: "Objet de la rencontre" })).toBeVisible();
+  await shot(page, "2-compte-rendu");
+  await sheet.getByRole("tab", { name: "Analyse" }).click();
   await expect(
     sheet.getByText(/Réunion de lancement des AVEC avec 32 participantes/),
   ).toBeVisible();
   await expect(sheet.getByText(/IR1 Nombre d'AVEC fonctionnelles/).first()).toBeVisible();
   await sheet.getByRole("button", { name: "Créer la tâche" }).click();
   await expect(sheet.getByText("Tâche créée")).toBeVisible();
-  await shot(page, "2-analyse");
+  await shot(page, "3-analyse");
 
   await sheet.getByRole("tab", { name: "Transcription" }).click();
   await expect(sheet.getByRole("button", { name: "Écouter à partir de 00:04" })).toBeVisible();
@@ -109,7 +112,7 @@ test("fiche de l'activité : enregistrement audio transcrit puis analysé par Tr
   await expect(sheet.getByText(/réunions aient lieu le/)).toBeVisible();
   await expect(sheet.getByText(/32 participantes aujourd'hui/)).toHaveCount(0);
   await sheet.getByRole("searchbox").fill("");
-  await shot(page, "3-transcription");
+  await shot(page, "4-transcription");
 
   // La tâche proposée est rattachée à l'activité.
   const tasks = (await page.evaluate(

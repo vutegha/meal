@@ -394,6 +394,13 @@ MEAL_PLAN_DRAFT = MealPlanDraft.model_validate(
 
 RECORDING_ANALYSIS = RecordingAnalysis.model_validate(
     {
+        "minutes": (
+            "## Objet de la rencontre\nLancement des AVEC du village.\n"
+            "## Participants\n32 participantes, dont 5 membres du comité.\n"
+            "## Points discutés\nLe rythme des réunions et le montant de la cotisation.\n"
+            "## Décisions prises\nCotisation fixée à 500 FC par semaine.\n"
+            "## Actions à mener\nL'animateur relance le fournisseur des kits."
+        ),
         "summary": "Réunion de lancement des AVEC avec 32 participantes.",
         "key_points": ["Les AVEC se réuniront chaque semaine"],
         "decisions": ["Cotisation fixée à 500 FC par semaine"],

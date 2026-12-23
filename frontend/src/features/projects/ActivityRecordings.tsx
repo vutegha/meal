@@ -485,8 +485,9 @@ function RecordingDetail({
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const player = useRef<HTMLAudioElement>(null);
-  const [tab, setTab] = useState<"analysis" | "transcript">(
-    recording.analysis ? "analysis" : "transcript",
+  // Le compte rendu d'abord : la transcription brute reste à côté, pour vérifier un passage.
+  const [tab, setTab] = useState<"minutes" | "analysis" | "transcript">(
+    recording.analysis || recording.analyze_after ? "minutes" : "transcript",
   );
   const [position, setPosition] = useState(0);
   const refresh = () =>
@@ -557,7 +558,7 @@ function RecordingDetail({
       {recording.status === "transcribed" && (
         <>
           <div role="tablist" className="flex gap-1 border-b border-slate-200 text-sm">
-            {(["analysis", "transcript"] as const).map((key) => (
+            {(["minutes", "analysis", "transcript"] as const).map((key) => (
               <button
                 key={key}
                 role="tab"
@@ -578,6 +579,14 @@ function RecordingDetail({
               position={position}
               onSeek={seek}
               onSaved={refresh}
+            />
+          ) : tab === "minutes" && recording.analysis && !analyzing && !analyze.isPending ? (
+            <Minutes
+              orgId={orgId}
+              projectId={projectId}
+              recording={recording}
+              onSaved={refresh}
+              onRedo={() => analyze.mutate()}
             />
           ) : (
             <Analysis
@@ -757,6 +766,127 @@ function Highlight({ text, needle }: { text: string; needle: string }) {
       <mark>{text.slice(index, index + needle.length)}</mark>
       {text.slice(index + needle.length)}
     </>
+  );
+}
+
+/** Compte rendu rédigé par Trasséo à partir de la transcription : titres « ## », corrigeable. */
+function Minutes({
+  orgId,
+  projectId,
+  recording,
+  onSaved,
+  onRedo,
+}: {
+  orgId: string;
+  projectId: string;
+  recording: ActivityRecording;
+  onSaved: () => void;
+  onRedo: () => void;
+}) {
+  const { t } = useTranslation();
+  const minutes = recording.analysis?.minutes ?? "";
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState(minutes);
+  const [copied, setCopied] = useState(false);
+  const save = useMutation({
+    mutationFn: () => recordingsApi.update(orgId, projectId, recording.id, { minutes: text }),
+    onSuccess: () => {
+      setEditing(false);
+      onSaved();
+    },
+  });
+  if (editing)
+    return (
+      <div className="space-y-2">
+        <textarea
+          className="h-80 w-full rounded-md border border-slate-300 p-2 text-sm"
+          value={text}
+          aria-label={t("recordings.minutes.edit")}
+          onChange={(event) => setText(event.target.value)}
+        />
+        <p className="text-xs text-slate-500">{t("recordings.minutes.editHint")}</p>
+        <ErrorText error={save.error} />
+        <div className="flex gap-2">
+          <Button size="sm" onClick={() => save.mutate()} disabled={save.isPending}>
+            {t("recordings.minutes.save")}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>
+            {t("recordings.form.cancel")}
+          </Button>
+        </div>
+      </div>
+    );
+  if (!minutes.trim())
+    return (
+      <div className="space-y-2">
+        <p className="text-xs text-slate-500">{t("recordings.minutes.missing")}</p>
+        {recording.can_edit && (
+          <Button size="sm" onClick={onRedo}>
+            {t("recordings.minutes.run")}
+          </Button>
+        )}
+      </div>
+    );
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-3 text-xs">
+        <span className="flex-1 text-slate-500">
+          {recording.minutes_edited
+            ? t("recordings.minutes.edited")
+            : t("recordings.minutes.proposed")}
+        </span>
+        <button
+          type="button"
+          className="text-brand-700 underline"
+          onClick={() => {
+            void navigator.clipboard?.writeText(minutes);
+            setCopied(true);
+          }}
+        >
+          {copied ? t("recordings.analysis.copied") : t("recordings.analysis.copy")}
+        </button>
+        {recording.can_edit && (
+          <button
+            type="button"
+            className="text-slate-500 underline"
+            onClick={() => {
+              setText(minutes);
+              setEditing(true);
+            }}
+          >
+            {t("recordings.minutes.edit")}
+          </button>
+        )}
+      </div>
+      <article className="space-y-1 text-sm">
+        {minutes.split("\n").map((line, index) => {
+          const heading = /^#{1,3}\s+(.*)$/.exec(line.trim());
+          if (heading)
+            return (
+              <h4
+                key={index}
+                className="pt-2 text-xs font-semibold uppercase tracking-wide text-slate-500"
+              >
+                {heading[1]}
+              </h4>
+            );
+          if (!line.trim()) return null;
+          const item = /^[-•]\s+(.*)$/.exec(line.trim());
+          return item ? (
+            <p key={index} className="pl-3">
+              • {item[1]}
+            </p>
+          ) : (
+            <p key={index}>{line}</p>
+          );
+        })}
+      </article>
+      {recording.can_edit && (
+        <button type="button" className="text-xs text-slate-500 underline" onClick={onRedo}>
+          {t("recordings.minutes.again")}
+        </button>
+      )}
+    </div>
   );
 }
 

@@ -13284,6 +13284,11 @@ export interface components {
       issues?: string[];
       /** Key Points */
       key_points?: string[];
+      /**
+       * Minutes
+       * @default
+       */
+      minutes: string;
       /** Quotes */
       quotes?: components["schemas"]["Quote"][];
       /**
@@ -13339,6 +13344,11 @@ export interface components {
       /** Language */
       language: string;
       /**
+       * Minutes Edited
+       * @default false
+       */
+      minutes_edited: boolean;
+      /**
        * Recorded On
        * Format: date
        */
@@ -13360,6 +13370,8 @@ export interface components {
     };
     /** RecordingUpdate */
     RecordingUpdate: {
+      /** Minutes */
+      minutes?: string | null;
       /** Recorded On */
       recorded_on?: string | null;
       /** Title */

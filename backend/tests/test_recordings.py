@@ -139,6 +139,18 @@ async def test_record_transcribe_analyze_and_feed_reports(
     assert rec["analysis"]["action_items"][0]["title"] == "Acheter les kits AVEC"
     assert rec["indicator_refs"] == {"I1": "IR1 AVEC fonctionnelles"}
     assert rec["uploaded_by_name"] == "pm" and rec["can_edit"] is True
+    # La transcription devient un compte rendu rédigé, que l'équipe peut corriger.
+    assert rec["analysis"]["minutes"].startswith("## Objet de la rencontre")
+    assert rec["minutes_edited"] is False
+    r = await client.patch(
+        f"{base}/recordings/{rec['id']}",
+        headers=h,
+        json={"minutes": "## Objet de la rencontre\nLancement corrigé."},
+    )
+    assert r.status_code == 200, r.text
+    assert r.json()["analysis"]["minutes"] == "## Objet de la rencontre\nLancement corrigé."
+    assert r.json()["minutes_edited"] is True
+    assert "compte rendu" in fake_llm.calls[0]["system"]
 
     # Contexte de l'activité envoyé au modèle ; numéro de téléphone masqué.
     context = fake_llm.calls[0]["content"][0]["text"]
@@ -188,6 +200,7 @@ async def test_record_transcribe_analyze_and_feed_reports(
         assert "La réunion de lancement a réuni 32 participantes" in source
         assert "Participantes : 32 (IR1 AVEC fonctionnelles)" in source
         assert "Difficultés : Les kits ne sont pas encore arrivés" in source
+        assert "Compte rendu :\n## Objet de la rencontre" in source
         # Hors période : rien.
         computed = await periodic.computed_sections(
             session, project, date(2026, 4, 1), date(2026, 4, 30)
