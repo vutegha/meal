@@ -31,7 +31,7 @@ export function IttExport({ source, step }: { source: IttSource; step: IttStep }
           <Button
             key={format}
             type="button"
-            variant="outline"
+            variant={format === "xlsx" ? "primary" : "outline"}
             onClick={() => exportFile.mutate(format)}
             disabled={exportFile.isPending}
           >
