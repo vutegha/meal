@@ -57,6 +57,14 @@ export const fr = {
     text: "Cette adresse ne correspond à aucune page de Trasséo. Le lien est peut-être ancien ou mal recopié.",
     home: "Retour à l'accueil",
   },
+  activitySearch: {
+    label: "Rechercher une activité",
+    placeholder: "Rechercher par titre, code ou n° (ex. 1.1.2)",
+    none: "Aucune activité ne correspond.",
+    required: "Choisissez une activité dans la liste.",
+    count_one: "{{count}} activité sur {{total}}",
+    count_other: "{{count}} activités sur {{total}}",
+  },
   common: {
     newVersion: "Une nouvelle version de Trasséo est en ligne : la page se recharge…",
     email: "Adresse e-mail",

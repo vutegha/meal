@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ActivityPicker } from "@/components/ActivityPicker";
 import { Icon } from "@/components/icons";
 import { Button, Card, ErrorText } from "@/components/ui";
 import { CompleteTask } from "@/features/projects/TasksTab";
@@ -105,21 +106,14 @@ export function GiveMyselfTask({
             </label>
             <label className="block text-sm">
               <span className={LABEL}>{t("myDay.tasks.activity")}</span>
-              <select
-                className={FIELD}
+              <ActivityPicker
+                activities={activities}
                 value={activityId}
                 disabled={!project}
                 required
-                onChange={(e) => setActivityId(e.target.value)}
-              >
-                <option value="">{t("myDay.tasks.chooseActivity")}</option>
-                {activities.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {`${a.code} ${a.title}`.trim()}
-                    {a.mine ? ` — ${t("myDay.tasks.yourActivity")}` : ""}
-                  </option>
-                ))}
-              </select>
+                onChange={setActivityId}
+                describe={(a) => (a.mine ? t("myDay.tasks.yourActivity") : "")}
+              />
               {span && <span className="mt-1 block text-xs text-slate-500">{span}</span>}
             </label>
           </div>

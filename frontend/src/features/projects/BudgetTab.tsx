@@ -2,6 +2,9 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ActivitySearch } from "@/components/ActivityPicker";
+import { matchesActivity } from "@/lib/activitySearch";
+import { ActivityPicker } from "@/components/ActivityPicker";
 import { Button, Card, ErrorText, Field, Select } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
 import { type BudgetLine, type ExchangeRate, type Project, projectsApi } from "@/lib/api";
@@ -302,6 +305,13 @@ export function BudgetTab({ orgId, project }: { orgId: string; project: Project 
     (n) => n.level === "activity" || n.level === "sub_activity",
   );
   const activityName = new Map(activities.map((a) => [a.id, `${a.code} ${a.title}`.trim()]));
+  const [query, setQuery] = useState("");
+  const byActivity = (summary.data?.by_activity ?? []).filter((a) =>
+    matchesActivity(
+      { code: a.code ?? "", title: a.activity_id ? a.title : t("budget.support") },
+      query,
+    ),
+  );
   const money = (value: string) => formatMoney(value, project.currency, i18n.language);
 
   const addLine = useMutation({
@@ -347,8 +357,15 @@ export function BudgetTab({ orgId, project }: { orgId: string; project: Project 
 
       {summary.data && summary.data.by_activity.length > 0 && (
         <Card title={t("budget.byActivity")}>
+          <ActivitySearch
+            className="mb-3"
+            value={query}
+            onChange={setQuery}
+            count={byActivity.length}
+            total={summary.data.by_activity.length}
+          />
           <ul className="space-y-3">
-            {summary.data.by_activity.map((a) => (
+            {byActivity.map((a) => (
               <li key={a.activity_id ?? "support"} className="space-y-1">
                 <div className="flex flex-wrap justify-between gap-2 text-sm">
                   <span>
@@ -503,18 +520,13 @@ export function BudgetTab({ orgId, project }: { orgId: string; project: Project 
                 value={form.label}
                 onChange={set("label")}
               />
-              <Select
+              <ActivityPicker
                 label={t("budget.activity")}
+                activities={activities}
+                emptyLabel={t("budget.support")}
                 value={form.activity_id}
-                onChange={set("activity_id")}
-              >
-                <option value="">{t("budget.support")}</option>
-                {activities.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {activityName.get(a.id)}
-                  </option>
-                ))}
-              </Select>
+                onChange={(id) => set("activity_id")({ target: { value: id } })}
+              />
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <Field

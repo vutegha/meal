@@ -215,8 +215,15 @@ async def list_executions(
         where.append(ActivityExecution.status == status_filter)
     if q.strip():
         pattern = f"%{q.strip()}%"
+        # Aussi par l'activité : son titre, son code ou son numéro (« 1.1.2 » trouve « A1.1.2 »).
+        by_activity = select(LogframeNode.id).where(
+            LogframeNode.project_id == project.id,
+            LogframeNode.title.ilike(pattern) | LogframeNode.code.ilike(pattern),
+        )
         where.append(
-            ActivityExecution.title.ilike(pattern) | ActivityExecution.location.ilike(pattern)
+            ActivityExecution.title.ilike(pattern)
+            | ActivityExecution.location.ilike(pattern)
+            | ActivityExecution.activity_id.in_(by_activity)
         )
     total = await session.scalar(select(func.count()).select_from(ActivityExecution).where(*where))
     evidence_count = (

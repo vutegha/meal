@@ -3,6 +3,8 @@ import { Link, useParams } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ActivitySearch } from "@/components/ActivityPicker";
+import { searchActivities } from "@/lib/activitySearch";
 import { Icon } from "@/components/icons";
 import { Badge, Button, Card, ErrorText, Field } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
@@ -109,34 +111,7 @@ export function PersonProfilePage() {
           {p.activities.length === 0 ? (
             <p className="text-sm text-slate-500">{t("person.noActivities")}</p>
           ) : (
-            <ul className="-my-1 divide-y divide-slate-100">
-              {p.activities.map((a) => {
-                const late = a.planned_end !== null && a.planned_end < today;
-                return (
-                  <li key={a.id}>
-                    <Link
-                      to="/orgs/$orgId/projects/$projectId"
-                      params={{ orgId, projectId: a.project_id }}
-                      search={{ tab: "schedule" }}
-                      className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-2 py-2.5 text-sm hover:bg-slate-50"
-                    >
-                      <span className="min-w-0 flex-1">
-                        <span className="font-mono text-xs text-slate-500">{a.code}</span>{" "}
-                        <span className="font-medium text-slate-900">{a.title}</span>
-                        <span className="block text-xs text-slate-500">
-                          {a.project_code} · {date(a.planned_start)} – {date(a.planned_end)}
-                        </span>
-                      </span>
-                      {late ? (
-                        <Badge tone="danger">{t("person.late")}</Badge>
-                      ) : (
-                        <Badge tone={TASK_TONE[a.status]}>{t(`schedule.status.${a.status}`)}</Badge>
-                      )}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            <PersonActivities orgId={orgId} activities={p.activities} today={today} date={date} />
           )}
         </Card>
         <Card title={t("person.projects")}>
@@ -248,5 +223,65 @@ function EditForm({
         </div>
       </form>
     </Card>
+  );
+}
+
+type PersonActivity = PersonProfile["activities"][number];
+
+/** Activités confiées, avec recherche par titre, code ou numéro ; « Ouvrir » ouvre la fiche. */
+function PersonActivities({
+  orgId,
+  activities,
+  today,
+  date,
+}: {
+  orgId: string;
+  activities: PersonActivity[];
+  today: string;
+  date: (value: string | null) => string;
+}) {
+  const { t } = useTranslation();
+  const [query, setQuery] = useState("");
+  const shown = searchActivities(activities, query);
+  return (
+    <>
+      {activities.length > 5 && (
+        <ActivitySearch
+          className="mb-2"
+          value={query}
+          onChange={setQuery}
+          count={shown.length}
+          total={activities.length}
+        />
+      )}
+      <ul className="-my-1 divide-y divide-slate-100">
+        {shown.map((a) => {
+          const late = a.planned_end !== null && a.planned_end < today;
+          return (
+            <li key={a.id}>
+              <Link
+                to="/orgs/$orgId/projects/$projectId"
+                params={{ orgId, projectId: a.project_id }}
+                search={{ tab: "schedule", activity: a.id }}
+                className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-2 py-2.5 text-sm hover:bg-slate-50"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="font-mono text-xs text-slate-500">{a.code}</span>{" "}
+                  <span className="font-medium text-slate-900">{a.title}</span>
+                  <span className="block text-xs text-slate-500">
+                    {a.project_code} · {date(a.planned_start)} – {date(a.planned_end)}
+                  </span>
+                </span>
+                {late ? (
+                  <Badge tone="danger">{t("person.late")}</Badge>
+                ) : (
+                  <Badge tone={TASK_TONE[a.status]}>{t(`schedule.status.${a.status}`)}</Badge>
+                )}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }

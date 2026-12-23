@@ -11,6 +11,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ActivitySearch } from "@/components/ActivityPicker";
 import { Button, Card, ErrorText } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
 import {
@@ -44,6 +45,7 @@ import {
   onlyAssigned,
   relatedIndicators,
   type ScheduleFilter,
+  onlyMatching,
   scheduleRows,
   timelineRange,
   todayIndex,
@@ -171,7 +173,11 @@ export function ScheduleTab({ orgId, project }: { orgId: string; project: Projec
   const allRows = scheduleRows(nodes, byId, { outcome: null, outputs: [] });
   const activities = allRows.filter((n) => n.level !== "output");
   // Le filtre n'agit que sur l'affichage : l'échelle de temps reste celle de tout le projet.
-  const rows = onlyAssigned(scheduleRows(nodes, byId, filter), mineOnly ? me.id : null);
+  const [query, setQuery] = useState("");
+  const rows = onlyMatching(
+    onlyAssigned(scheduleRows(nodes, byId, filter), mineOnly ? me.id : null),
+    query,
+  );
   const shownActivities = rows.filter((n) => n.level !== "output").length;
   const outcomes = nodes.filter((n) => n.level === "outcome");
   const outputs = nodes.filter(
@@ -338,6 +344,15 @@ export function ScheduleTab({ orgId, project }: { orgId: string; project: Projec
           </p>
         )}
         <ErrorText error={logframe.error ?? save.error} />
+        {activities.length > 0 && (
+          <ActivitySearch
+            className="mb-3"
+            value={query}
+            onChange={setQuery}
+            count={shownActivities}
+            total={activities.length}
+          />
+        )}
         {activities.some((n) => n.responsible_id === me.id) && (
           <label className="mb-3 inline-flex items-center gap-2 text-sm text-slate-700">
             <input

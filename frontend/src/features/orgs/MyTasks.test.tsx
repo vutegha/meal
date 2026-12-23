@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { myDayApi, type ProjectActivities } from "@/lib/api";
@@ -49,14 +49,18 @@ it("gives oneself a task linked to an activity of the only project", async () =>
       <GiveMyselfTask orgId="o1" onClose={onClose} />
     </QueryClientProvider>,
   );
-  const activity = await screen.findByLabelText("Activité liée");
+  const activity = await screen.findByRole("combobox", { name: "Activité liée" });
+  fireEvent.focus(activity);
   // L'activité dont la personne est responsable vient en premier.
-  const options = [...activity.querySelectorAll("option")].map((o) => o.textContent);
-  expect(options[1]).toContain("A1.1.1 Former 30 AVEC");
-  expect(options[1]).toContain("vous êtes responsable");
+  const listbox = await screen.findByRole("listbox");
+  const options = within(listbox)
+    .getAllByRole("option")
+    .map((o) => o.textContent);
+  expect(options[0]).toContain("A1.1.1Former 30 AVEC");
+  expect(options[0]).toContain("vous êtes responsable");
   const submit = screen.getByRole("button", { name: /Ajouter à ma journée/ });
   expect(submit).toBeDisabled();
-  fireEvent.change(activity, { target: { value: "a1" } });
+  fireEvent.mouseDown(within(listbox).getAllByRole("option")[0]!);
   expect(screen.getByText(/Activité prévue du/)).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText("Tâche"), {
     target: { value: "Préparer les listes de présence" },

@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Button, Card, ErrorText, Field, Select } from "@/components/ui";
+import { ActivityPicker } from "@/components/ActivityPicker";
+import { Button, Card, ErrorText, Field } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
 import { EMPTY_LESSON } from "@/lib/accountability";
 import { accountabilityApi, type Lesson, type LessonIn } from "@/lib/api";
@@ -96,18 +97,13 @@ export function LessonForm({
           value={tags}
           onChange={(e) => setTags(e.target.value)}
         />
-        <Select
+        <ActivityPicker
           label={t("execution.activity")}
+          activities={activities}
+          emptyLabel="–"
           value={lesson.activity_id ?? ""}
-          onChange={(e) => set({ activity_id: e.target.value || null })}
-        >
-          <option value="">–</option>
-          {activities.map((activity) => (
-            <option key={activity.id} value={activity.id}>
-              {activity.code} {activity.title}
-            </option>
-          ))}
-        </Select>
+          onChange={(id) => set({ activity_id: id || null })}
+        />
       </div>
       <ErrorText error={save.error} />
       <div className="flex gap-2">

@@ -88,6 +88,12 @@ async def test_execution_is_idempotent_and_validated(client: AsyncClient) -> Non
         "items"
     ]
     assert [e["id"] for e in listed] == [execution["id"]]
+    # Recherche par le titre, le code ou le numéro de l'activité.
+    for q in ("Former 30", "A1.1.1", "1.1.1"):
+        found = (await client.get(f"{base}/executions", headers=field, params={"q": q})).json()
+        assert [e["id"] for e in found["items"]] == [execution["id"]], q
+    none = (await client.get(f"{base}/executions", headers=field, params={"q": "9.9.9"})).json()
+    assert none["items"] == []
 
 
 async def test_evidence_photo_and_document(client: AsyncClient) -> None:

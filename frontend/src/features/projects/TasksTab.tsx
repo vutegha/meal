@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { ActivityPicker } from "@/components/ActivityPicker";
 import { Icon } from "@/components/icons";
 import { Button, Card, ErrorText, FileButton } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
@@ -129,18 +130,12 @@ export function TasksTab({ orgId, project }: { orgId: string; project: Project }
                   <span className="mb-1 block text-xs font-medium text-slate-600">
                     {t("tasks.activity")}
                   </span>
-                  <select
+                  <ActivityPicker
+                    activities={activities}
+                    emptyLabel={t("tasks.noActivity")}
                     value={activity}
-                    onChange={(e) => setActivity(e.target.value)}
-                    className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm"
-                  >
-                    <option value="">{t("tasks.noActivity")}</option>
-                    {activities.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {`${a.code} ${a.title}`.trim()}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setActivity}
+                  />
                 </label>
               )}
               <Button type="submit" disabled={!title.trim() || create.isPending}>

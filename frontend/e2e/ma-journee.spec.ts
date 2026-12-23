@@ -150,9 +150,10 @@ test("Ma journée : se donner une tâche liée à une activité", async ({ page 
 
   await page.goto(`/orgs/${orgId}/ma-journee`);
   await page.getByRole("button", { name: "Me donner une tâche" }).click();
+  await page.getByRole("combobox", { name: "Activité liée" }).fill("former");
   await page
-    .getByLabel("Activité liée")
-    .selectOption({ label: "A1.1.1 Former 30 AVEC — vous êtes responsable" });
+    .getByRole("option", { name: /A1\.1\.1\s*Former 30 AVEC — vous êtes responsable/ })
+    .click();
   await page
     .getByLabel("Tâche", { exact: true })
     .fill("Préparer les listes de présence de la formation");

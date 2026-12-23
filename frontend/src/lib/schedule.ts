@@ -2,6 +2,7 @@
  * Calculs du chronogramme (diagramme de Gantt) : les périodes sont gérées au mois près, par un
  * index de mois (année × 12 + mois − 1) facile à décaler lors d'un glisser-déposer.
  */
+import { matchesActivity } from "@/lib/activitySearch";
 import type { Execution, Indicator, LogframeNode } from "./api";
 
 export type ActivityState = "unscheduled" | "planned" | "in_progress" | "executed";
@@ -153,6 +154,21 @@ export const initials = (name: string) =>
 export function onlyAssigned(rows: LogframeNode[], userId: string | null): LogframeNode[] {
   if (!userId) return rows;
   const kept = rows.filter((n) => n.level === "output" || n.responsible_id === userId);
+  return kept.filter(
+    (n, i) => n.level !== "output" || (kept[i + 1] && kept[i + 1]!.level !== "output"),
+  );
+}
+
+/** Ne garde que les activités trouvées par la recherche (titre, code ou numéro), avec leurs
+ * sous-activités, et les extrants qui en ont encore. */
+export function onlyMatching(rows: LogframeNode[], query: string): LogframeNode[] {
+  if (!query.trim()) return rows;
+  const hits = new Set(
+    rows.filter((n) => n.level !== "output" && matchesActivity(n, query)).map((n) => n.id),
+  );
+  const kept = rows.filter(
+    (n) => n.level === "output" || hits.has(n.id) || (!!n.parent_id && hits.has(n.parent_id)),
+  );
   return kept.filter(
     (n, i) => n.level !== "output" || (kept[i + 1] && kept[i + 1]!.level !== "output"),
   );
