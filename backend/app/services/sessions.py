@@ -24,19 +24,25 @@ def tokens(user: User, record: UserSession) -> TokenPair:
     )
 
 
-def lifetime(user: User) -> timedelta:
-    """Durée d'une session sans activité : plus courte pour l'équipe de la plateforme."""
+def lifetime(user: User, from_app: bool = False) -> timedelta:
+    """Durée d'une session sans activité : plus courte pour l'équipe de la plateforme, plus longue
+    dans l'application mobile, que le verrouillage du téléphone protège."""
     settings = get_settings()
     if user.is_platform_admin:
         return timedelta(hours=settings.platform_admin_session_hours)
-    return timedelta(days=settings.refresh_token_days)
+    return timedelta(
+        days=settings.app_refresh_token_days if from_app else settings.refresh_token_days
+    )
 
 
-async def open_session(session: AsyncSession, user: User, user_agent: str = "") -> TokenPair:
+async def open_session(
+    session: AsyncSession, user: User, user_agent: str = "", from_app: bool = False
+) -> TokenPair:
     record = UserSession(
         user_id=user.id,
-        expires_at=datetime.now(UTC) + lifetime(user),
+        expires_at=datetime.now(UTC) + lifetime(user, from_app),
         user_agent=user_agent[:200],
+        from_app=from_app,
     )
     session.add(record)
     user.last_login_at = datetime.now(UTC)
@@ -69,7 +75,7 @@ async def rotate(session: AsyncSession, user: User, claims: Claims) -> TokenPair
         record.generation += 1
         record.rotated_at = now
         # Une session active se prolonge : l'agent qui se connecte régulièrement reste connecté.
-        record.expires_at = now + lifetime(user)
+        record.expires_at = now + lifetime(user, record.from_app)
         return tokens(user, record)
     recent = record.rotated_at is not None and now - record.rotated_at <= ROTATION_GRACE
     if claims.generation == record.generation - 1 and recent:
@@ -95,3 +101,18 @@ async def revoke_all(session: AsyncSession, user_id: UUID, keep: UUID | None = N
     if keep is not None:
         query = query.where(UserSession.id != keep)
     await session.execute(query.values(revoked_at=datetime.now(UTC)))
+
+
+async def revoke_app(session: AsyncSession, user_id: UUID) -> int:
+    """Ferme les sessions ouvertes dans l'application mobile (téléphone perdu) ; leur nombre."""
+    result = await session.execute(
+        update(UserSession)
+        .where(
+            UserSession.user_id == user_id,
+            UserSession.from_app.is_(True),
+            UserSession.revoked_at.is_(None),
+            UserSession.expires_at > datetime.now(UTC),
+        )
+        .values(revoked_at=datetime.now(UTC))
+    )
+    return int(result.rowcount)  # type: ignore[attr-defined]

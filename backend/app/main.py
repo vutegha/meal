@@ -47,6 +47,7 @@ from app.api import (
     profiles,
     project_logos,
     projects,
+    push,
     reports,
     services,
     share_links,
@@ -172,6 +173,7 @@ api = APIRouter(
     dependencies=[Depends(refuse_outside_team), Depends(refuse_archived_writes)],
 )
 api.include_router(auth.router)
+api.include_router(push.router)
 api.include_router(billing.router)
 api.include_router(organizations.router)
 api.include_router(dashboard.router)

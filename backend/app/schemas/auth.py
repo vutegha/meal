@@ -111,6 +111,8 @@ class OAuthProvidersOut(BaseModel):
 
 class OAuthTicketIn(BaseModel):
     ticket: str = Field(max_length=4096)
+    # Secret gardé par l'application mobile qui a ouvert le navigateur ; vide sur le site.
+    verifier: str = Field(default="", max_length=128)
 
 
 class RefreshIn(BaseModel):

@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     secret_key: str = "change-me-in-production"
     access_token_minutes: int = 15
     refresh_token_days: int = 7
+    # Application mobile des agents : une mission sans réseau peut durer plusieurs semaines.
+    app_refresh_token_days: int = 30
     # Équipe de la plateforme : session plus courte (heures), le back-office touche à l'argent.
     platform_admin_session_hours: int = 12
     cors_origins: list[str] = ["http://localhost:5173"]
@@ -151,6 +153,16 @@ class Settings(BaseSettings):
     # barre d'adresse.
     android_package: str = "com.ledinitiatives.trasseo"
     android_sha256_fingerprints: str = ""
+    # Notifications de l'application mobile (docs/mobile/guide.md). Android : compte de service
+    # Firebase (contenu du fichier JSON, tel quel ou en base64). iPhone : clé APNs du compte Apple
+    # Developer (contenu du fichier .p8, tel quel ou en base64). Vides : aucun envoi.
+    firebase_service_account: str = ""
+    apns_key: str = ""
+    apns_key_id: str = ""
+    apns_team_id: str = ""
+    apns_topic: str = "com.ledinitiatives.trasseo.agent"
+    # Version d'essai installée depuis Xcode : serveur d'essai d'Apple.
+    apns_sandbox: bool = False
     # Option « Rédaction de projets » : prix (USD) et crédits de rédaction compris chaque mois.
     # À FIXER avant la mise en vente : tant qu'une de ces valeurs est vide, l'option est annoncée
     # dans le catalogue mais ne s'achète pas.

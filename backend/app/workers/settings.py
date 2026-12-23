@@ -9,7 +9,7 @@ from arq.connections import RedisSettings
 from app.core.config import get_settings
 from app.core.db import check_role, system_session
 from app.core.observability import init_sentry, setup_logging
-from app.services import notifications, planning_mail, triage
+from app.services import notifications, planning_mail, push, triage
 from app.services.jobs import JOB_TIMEOUT, fail_stale, run_job
 from app.services.retention import purge
 
@@ -28,6 +28,8 @@ async def reminders_task(ctx: dict[str, Any]) -> None:
     async with system_session() as session:
         await notifications.run_reminders(session)
         await session.commit()
+        await push.send_pending(session)
+        await session.commit()
         await notifications.send_alert_emails(session)
         await session.commit()
 
@@ -36,8 +38,16 @@ async def triage_feedback_task(ctx: dict[str, Any], feedback_ids: list[str]) -> 
     await triage.run_triage([UUID(i) for i in feedback_ids])
 
 
+async def push_chat_task(ctx: dict[str, Any], message_id: str) -> None:
+    async with system_session() as session:
+        await push.send_chat(session, UUID(message_id))
+        await session.commit()
+
+
 async def alert_emails_task(ctx: dict[str, Any]) -> None:
     async with system_session() as session:
+        await push.send_pending(session)
+        await session.commit()
         await notifications.send_alert_emails(session)
         await session.commit()
 
@@ -70,7 +80,7 @@ async def startup(ctx: dict[str, Any]) -> None:
 
 class WorkerSettings:
     on_startup = startup
-    functions = [run_job_task, triage_feedback_task, alert_emails_task]
+    functions = [run_job_task, triage_feedback_task, alert_emails_task, push_chat_task]
     cron_jobs = [
         # Durées de conservation des données personnelles, chaque nuit.
         cron(purge_task, hour=3, minute=0, run_at_startup=False),

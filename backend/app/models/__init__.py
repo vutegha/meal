@@ -29,7 +29,7 @@ from app.models.billing import (
     PaymentStatus,
     Subscription,
 )
-from app.models.chat import ChatMessage, ChatRead
+from app.models.chat import ChatBlock, ChatMessage, ChatRead, ChatReport
 from app.models.drafting import (
     Draft,
     DraftKind,
@@ -87,6 +87,7 @@ from app.models.project import (
     ProjectStatus,
     TaskStatus,
 )
+from app.models.push import PushDevice
 from app.models.report import NarrativeReport, ReportStatus, ReportVersion
 from app.models.schedule_change import SCHEDULE_CHANGE_SOURCES, ScheduleChange
 from app.models.services import REQUEST_STATUSES, SERVICES, ServiceRequest
@@ -192,6 +193,9 @@ __all__ = [
     "PasswordReset",
     "ChatMessage",
     "ChatRead",
+    "ChatBlock",
+    "ChatReport",
+    "PushDevice",
     "Comment",
     "ProjectTask",
     "TaskFile",

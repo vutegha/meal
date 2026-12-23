@@ -9,14 +9,33 @@ copié dans un e-mail ou un message WhatsApp, hors de portée d'un effacement.
 from datetime import UTC, datetime
 from uuid import UUID
 
-from sqlalchemy import func, or_, select, update
+from sqlalchemy import ColumnElement, delete, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import ChatMessage, ChatRead, Membership, Notification, Role, User
+from app.models import (
+    ChatBlock,
+    ChatMessage,
+    ChatRead,
+    ChatReport,
+    Membership,
+    Notification,
+    Role,
+    User,
+)
 from app.services import notifications as notes
 
 MENTION = "chat_mention"
+REPORTED = "chat_reported"
+
+
+def visible_to(member: Membership) -> ColumnElement[bool]:
+    """Messages que la personne voit : pas ceux des membres qu'elle a bloqués."""
+    blocked = select(ChatBlock.blocked_id).where(
+        ChatBlock.organization_id == member.organization_id, ChatBlock.user_id == member.user_id
+    )
+    # Auteur parti (NULL) : le message reste visible.
+    return or_(ChatMessage.author_id.is_(None), ChatMessage.author_id.not_in(blocked))
 
 
 async def people(session: AsyncSession, org_id: UUID) -> list[tuple[UUID, str, Role]]:
@@ -54,6 +73,7 @@ async def unread_count(session: AsyncSession, member: Membership) -> int:
                 ChatMessage.created_at > since,
                 # Auteur parti (NULL) : le message compte aussi.
                 or_(ChatMessage.author_id.is_(None), ChatMessage.author_id != member.user_id),
+                visible_to(member),
             )
         )
         or 0
@@ -91,7 +111,16 @@ async def mark_read(session: AsyncSession, member: Membership, until: datetime) 
 async def notify_mentions(
     session: AsyncSession, message: ChatMessage, author_name: str, mentioned: set[UUID]
 ) -> int:
-    recipients = mentioned - {message.author_id}
+    # Qui a bloqué l'auteur n'est pas prévenu, et l'auteur n'en est pas informé.
+    blockers = set(
+        await session.scalars(
+            select(ChatBlock.user_id).where(
+                ChatBlock.organization_id == message.organization_id,
+                ChatBlock.blocked_id == message.author_id,
+            )
+        )
+    )
+    recipients = mentioned - blockers - {message.author_id}
     return await notes.notify(
         session,
         organization_id=message.organization_id,
@@ -100,4 +129,39 @@ async def notify_mentions(
         data={"person": author_name},
         dedup_key=f"{MENTION}:{message.id}",
         entity_id=message.id,
+    )
+
+
+async def report(session: AsyncSession, message: ChatMessage, reporter_id: UUID, why: str) -> None:
+    """Signale un message aux administrateurs (une fois par personne), sans en citer le texte."""
+    await session.execute(
+        insert(ChatReport)
+        .values(
+            organization_id=message.organization_id,
+            message_id=message.id,
+            reporter_id=reporter_id,
+            reason=why,
+        )
+        .on_conflict_do_nothing(index_elements=["message_id", "reporter_id"])
+    )
+    admins = await notes.members_with_roles(session, message.organization_id, (Role.ADMIN,))
+    await notes.notify(
+        session,
+        organization_id=message.organization_id,
+        user_ids=admins - {reporter_id},
+        kind=REPORTED,
+        data={},
+        dedup_key=f"{REPORTED}:{message.id}",
+        entity_id=message.id,
+    )
+
+
+async def forget_alerts(session: AsyncSession, message: ChatMessage, *kinds: str) -> None:
+    """Message supprimé ou signalement traité : ni rappel, ni envoi en attente."""
+    await session.execute(
+        delete(Notification).where(
+            Notification.organization_id == message.organization_id,
+            Notification.kind.in_(kinds),
+            Notification.entity_id == message.id,
+        )
     )

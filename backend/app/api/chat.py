@@ -8,11 +8,28 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import delete, select, tuple_
+from sqlalchemy import delete, func, select, tuple_
+from sqlalchemy.dialects.postgresql import insert
 
-from app.api.deps import AnyMember, SessionDep, plan_feature, require_membership
-from app.models import ChatMessage, Membership, Notification, Organization, Role, User
-from app.schemas.chat import ChatMessageIn, ChatMessageOut, ChatPage, ChatReadIn
+from app.api.deps import AnyMember, OrgAdmin, SessionDep, plan_feature, require_membership
+from app.models import (
+    ChatBlock,
+    ChatMessage,
+    ChatReport,
+    Membership,
+    Organization,
+    Role,
+    User,
+)
+from app.schemas.chat import (
+    ChatBlockedOut,
+    ChatMessageIn,
+    ChatMessageOut,
+    ChatPage,
+    ChatReadIn,
+    ChatReportIn,
+    ChatReportOut,
+)
 from app.schemas.notification import UnreadCount
 from app.schemas.task import PersonOut
 from app.services import audit
@@ -28,7 +45,9 @@ router = APIRouter(
 Writer = Annotated[Membership, Depends(require_membership(*tasks_svc.WRITER_ROLES))]
 
 
-def _out(message: ChatMessage, author_name: str | None, member: Membership) -> ChatMessageOut:
+def _out(
+    message: ChatMessage, author_name: str | None, member: Membership, reported: bool = False
+) -> ChatMessageOut:
     return ChatMessageOut(
         id=message.id,
         author_id=message.author_id,
@@ -36,6 +55,7 @@ def _out(message: ChatMessage, author_name: str | None, member: Membership) -> C
         body=message.body,
         created_at=message.created_at,
         can_delete=message.author_id == member.user_id or member.role == Role.ADMIN,
+        reported=reported,
     )
 
 
@@ -69,9 +89,13 @@ async def list_messages(
 ) -> ChatPage:
     """Les derniers messages, ou ceux qui précèdent le message `before`."""
     query = (
-        select(ChatMessage, User.full_name)
+        select(ChatMessage, User.full_name, ChatReport.id)
         .outerjoin(User, User.id == ChatMessage.author_id)
-        .where(ChatMessage.organization_id == org_id)
+        .outerjoin(
+            ChatReport,
+            (ChatReport.message_id == ChatMessage.id) & (ChatReport.reporter_id == member.user_id),
+        )
+        .where(ChatMessage.organization_id == org_id, svc.visible_to(member))
         .order_by(ChatMessage.created_at.desc(), ChatMessage.id.desc())
         .limit(limit + 1)
     )
@@ -82,7 +106,9 @@ async def list_messages(
         )
     rows = (await session.execute(query)).all()
     return ChatPage(
-        items=[_out(m, name, member) for m, name in reversed(rows[:limit])],
+        items=[
+            _out(m, name, member, report is not None) for m, name, report in reversed(rows[:limit])
+        ],
         has_more=len(rows) > limit,
         last_read_at=await svc.last_read_at(session, member),
         retention_months=await session.scalar(
@@ -112,6 +138,7 @@ async def post_message(
     await session.refresh(message)
     if notified:
         await tasks_svc.send_alerts_soon()
+    await tasks_svc.push_chat_soon(message.id)
     return _out(message, name, member)
 
 
@@ -137,13 +164,7 @@ async def delete_message(
             data={"author_id": str(message.author_id) if message.author_id else None},
         )
     # La citation n'a plus d'objet : ni rappel, ni e-mail en attente.
-    await session.execute(
-        delete(Notification).where(
-            Notification.organization_id == org_id,
-            Notification.kind == svc.MENTION,
-            Notification.entity_id == message.id,
-        )
-    )
+    await svc.forget_alerts(session, message, svc.MENTION, svc.REPORTED)
     await session.delete(message)
     await session.commit()
 
@@ -159,4 +180,104 @@ async def mark_read(org_id: UUID, body: ChatReadIn, member: AnyMember, session: 
     """La personne a lu jusqu'à ce message."""
     message = await _message(session, org_id, body.message_id)
     await svc.mark_read(session, member, message.created_at)
+    await session.commit()
+
+
+# --- Signaler et bloquer ----------------------------------------------------------------------
+
+
+@router.post("/messages/{message_id}/report", status_code=status.HTTP_204_NO_CONTENT)
+async def report_message(
+    org_id: UUID, message_id: UUID, body: ChatReportIn, member: AnyMember, session: SessionDep
+) -> None:
+    """Signale un message aux administrateurs de l'espace, prévenus sans attendre."""
+    message = await _message(session, org_id, message_id)
+    if message.author_id == member.user_id:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Vous êtes l'auteur de ce message")
+    await svc.report(session, message, member.user_id, body.reason)
+    await session.commit()
+    await tasks_svc.send_alerts_soon()
+
+
+@router.get("/reports", response_model=list[ChatReportOut])
+async def list_reports(org_id: UUID, admin: OrgAdmin, session: SessionDep) -> list[ChatReportOut]:
+    """Messages signalés à examiner. Qui les a signalés n'est pas dit."""
+    rows = await session.execute(
+        select(
+            ChatMessage,
+            User.full_name,
+            func.array_agg(ChatReport.reason),
+            func.min(ChatReport.created_at),
+        )
+        .join(ChatReport, ChatReport.message_id == ChatMessage.id)
+        .outerjoin(User, User.id == ChatMessage.author_id)
+        .where(ChatMessage.organization_id == org_id)
+        .group_by(ChatMessage.id, User.full_name)
+        .order_by(func.min(ChatReport.created_at))
+        .limit(50)
+    )
+    return [
+        ChatReportOut(message=_out(m, name, admin), reasons=reasons, reported_at=at)
+        for m, name, reasons, at in rows.all()
+    ]
+
+
+@router.post("/messages/{message_id}/reports/dismiss", status_code=status.HTTP_204_NO_CONTENT)
+async def dismiss_reports(
+    org_id: UUID, message_id: UUID, admin: OrgAdmin, session: SessionDep
+) -> None:
+    """L'administrateur garde le message : ses signalements sont clos."""
+    message = await _message(session, org_id, message_id)
+    await session.execute(delete(ChatReport).where(ChatReport.message_id == message.id))
+    await svc.forget_alerts(session, message, svc.REPORTED)
+    audit.record(
+        session,
+        organization_id=org_id,
+        actor_id=admin.user_id,
+        action="chat.report_dismissed",
+        entity_type="chat_message",
+        entity_id=message.id,
+        data={"author_id": str(message.author_id) if message.author_id else None},
+    )
+    await session.commit()
+
+
+@router.get("/blocks", response_model=list[ChatBlockedOut])
+async def list_blocks(org_id: UUID, member: AnyMember, session: SessionDep) -> list[ChatBlockedOut]:
+    """Personnes dont on ne voit plus les messages."""
+    rows = await session.execute(
+        select(User.id, User.full_name)
+        .join(ChatBlock, ChatBlock.blocked_id == User.id)
+        .where(ChatBlock.organization_id == org_id, ChatBlock.user_id == member.user_id)
+        .order_by(User.full_name)
+    )
+    return [ChatBlockedOut(user_id=uid, full_name=name) for uid, name in rows.all()]
+
+
+@router.put("/blocks/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def block_person(org_id: UUID, user_id: UUID, member: AnyMember, session: SessionDep) -> None:
+    """Ne plus voir les messages de cette personne ; elle n'en est pas informée."""
+    if user_id == member.user_id:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Vous ne pouvez pas vous bloquer vous-même")
+    if user_id not in {uid for uid, _, _ in await svc.people(session, org_id)}:
+        raise not_found("Membre")
+    await session.execute(
+        insert(ChatBlock)
+        .values(organization_id=org_id, user_id=member.user_id, blocked_id=user_id)
+        .on_conflict_do_nothing(index_elements=["organization_id", "user_id", "blocked_id"])
+    )
+    await session.commit()
+
+
+@router.delete("/blocks/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def unblock_person(
+    org_id: UUID, user_id: UUID, member: AnyMember, session: SessionDep
+) -> None:
+    await session.execute(
+        delete(ChatBlock).where(
+            ChatBlock.organization_id == org_id,
+            ChatBlock.user_id == member.user_id,
+            ChatBlock.blocked_id == user_id,
+        )
+    )
     await session.commit()

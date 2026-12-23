@@ -1355,6 +1355,17 @@ TEXTS: dict[str, str] = {
     "Tâche introuvable": "Task not found",
     "Message introuvable": "Message not found",
     "Commentaire introuvable": "Comment not found",
+    "Un message de la discussion a été signalé : à vérifier par un administrateur.": (
+        "A chat message was reported: an administrator needs to review it."
+    ),
+    "{person} a écrit dans la discussion.": "{person} wrote in the chat.",
+    "{project} : un retour attend votre attention.": "{project}: feedback needs your attention.",
+    "{project} : {person} vous confie une tâche.": "{project}: {person} assigned you a task.",
+    "{project} : {person} a commenté une activité.": "{project}: {person} commented on an activity.",
+    "{project} : {person} a commenté une tâche.": "{project}: {person} commented on a task.",
+    "{count} nouvelles alertes à lire": "{count} new alerts to read",
+    "Vous êtes l'auteur de ce message": "You wrote this message",
+    "Vous ne pouvez pas vous bloquer vous-même": "You cannot block yourself",
     "{person} vous a cité dans la discussion de l'organisation.": (
         "{person} mentioned you in the organization chat."
     ),

@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, Field, StringConstraints
@@ -18,6 +18,8 @@ class ChatMessageOut(BaseModel):
     body: str
     created_at: datetime
     can_delete: bool
+    # Déjà signalé aux administrateurs par la personne qui lit.
+    reported: bool = False
 
 
 class ChatPage(BaseModel):
@@ -34,3 +36,24 @@ class ChatPage(BaseModel):
 
 class ChatReadIn(BaseModel):
     message_id: UUID
+
+
+ReportReason = Literal["abuse", "personal_data", "spam", "other"]
+
+
+class ChatReportIn(BaseModel):
+    reason: ReportReason
+
+
+class ChatReportOut(BaseModel):
+    """Message signalé, vu par un administrateur."""
+
+    message: ChatMessageOut
+    # Un motif par personne qui l'a signalé.
+    reasons: list[ReportReason]
+    reported_at: datetime
+
+
+class ChatBlockedOut(BaseModel):
+    user_id: UUID
+    full_name: str
