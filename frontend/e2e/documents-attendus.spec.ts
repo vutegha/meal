@@ -1,13 +1,13 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { api } from "./api";
 
 test("activité réalisée : le rapport manquant reste une tâche jusqu'à sa validation", async ({
   page,
 }) => {
-  const shot = async (name: string) => {
+  const shot = async (name: string, target: Page | Locator = page) => {
     if (process.env.SHOTS_DIR)
-      await page.screenshot({ path: `${process.env.SHOTS_DIR}/${name}.png`, fullPage: true });
+      await target.screenshot({ path: `${process.env.SHOTS_DIR}/${name}.png` });
   };
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/register");
@@ -53,7 +53,7 @@ test("activité réalisée : le rapport manquant reste une tâche jusqu'à sa va
   });
   await expect(list.getByText("Manquant")).toHaveCount(1);
   await expect(list.getByText("Fait")).toHaveCount(2);
-  await shot("formulaire");
+  await shot("formulaire", list);
   await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(page.getByText("1 document manquant")).toBeVisible();
 
@@ -70,6 +70,9 @@ test("activité réalisée : le rapport manquant reste une tâche jusqu'à sa va
   await page.getByRole("link", { name: "Ouvrir", exact: true }).click();
 
   // Trasséo propose le rapport ; validé, la tâche disparaît.
+  await expect(page.getByRole("button", { name: "Proposer le rapport" })).toBeVisible();
+  await page.getByRole("heading", { name: "Documents attendus" }).scrollIntoViewIfNeeded();
+  await shot("rapport-propose");
   await page.getByRole("button", { name: "Proposer le rapport" }).click();
   await expect(page.getByText("Transmis, à valider")).toBeVisible();
   await shot("fiche");

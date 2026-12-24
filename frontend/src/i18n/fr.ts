@@ -1866,6 +1866,8 @@ export const fr = {
     progressHint: "À écrire ou à dicter dans « Déroulement et écarts constatés ».",
     staysOpen:
       "L'activité peut être marquée réalisée. La tâche reste chez son responsable jusqu'à ce que les documents cochés soient transmis et le rapport d'activité validé.",
+    stillOpen:
+      "L'activité est réalisée, mais il manque des documents : la tâche reste chez son responsable jusqu'à leur remise et à la validation du rapport d'activité.",
     proposeTitle: "Trasséo vous propose le rapport narratif de l'activité",
     proposeHint:
       "Il s'appuie sur le déroulement, les documents transmis et les enregistrements audio, transcrits sur le serveur. Vous le relisez et le corrigez avant de le valider. Comptez quelques minutes de plus s'il y a des audios.",

@@ -241,7 +241,7 @@ export function ExpectedDocumentsCard({
   const states = new Map(documents.map((d) => [d.key, d.state]));
   const report = states.get("activity_report");
   const written = reports.data?.[0];
-  const remaining = documents.some((d) => d.expected && d.state !== "done");
+  const missing = documents.some((d) => d.expected && d.state === "missing");
   // De quoi rédiger : au moins un document ou un enregistrement, ou le déroulement.
   const material =
     detail.notes.trim() !== "" ||
@@ -258,9 +258,9 @@ export function ExpectedDocumentsCard({
         busy={change.isPending || attach.isPending}
       />
       {queued && <p className="mt-2 text-sm text-amber-800">{t("execution.queued")}</p>}
-      {detail.status === "completed" && remaining && (
+      {detail.status === "completed" && missing && (
         <p className="mt-3 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
-          {t("expectedDocs.staysOpen")}
+          {t("expectedDocs.stillOpen")}
         </p>
       )}
 

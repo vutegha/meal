@@ -1836,6 +1836,8 @@ export const en: Messages = {
     progressHint: "Write or dictate it in “What happened and deviations”.",
     staysOpen:
       "The activity can be marked as completed. The task stays with the person responsible until the ticked documents are submitted and the activity report is validated.",
+    stillOpen:
+      "The activity is completed but documents are missing: the task stays with the person responsible until they are submitted and the activity report is validated.",
     proposeTitle: "Trasséo offers you the narrative report of the activity",
     proposeHint:
       "It is based on the implementation notes, the documents submitted and the audio recordings, transcribed on the server. You review and correct it before validating it. Allow a few more minutes if there are recordings.",
