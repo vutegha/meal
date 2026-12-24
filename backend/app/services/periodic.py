@@ -95,6 +95,7 @@ MONTHS = {
 }  # fmt: skip
 EVIDENCE_LABELS = {
     EvidenceKind.REPORT: "Rapport",
+    EvidenceKind.STUDY: "Rapport d'étude",
     EvidenceKind.MINUTES: "Procès-verbal",
     EvidenceKind.ATTENDANCE: "Liste de présence",
     EvidenceKind.PHOTO: "Photo",

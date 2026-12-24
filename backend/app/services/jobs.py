@@ -68,7 +68,11 @@ ON_ABANDON: dict[str, Abandon] = {
 # Durée maximale d'une tâche (les extractions sur de longs documents durent plusieurs minutes).
 JOB_TIMEOUT = timedelta(minutes=30)
 # Types plus longs : une transcription audio dure à peu près la durée de l'enregistrement.
-KIND_TIMEOUTS: dict[str, timedelta] = {"recording_transcription": timedelta(hours=2)}
+# Le rapport narratif commence par transcrire les pièces audio de l'exécution.
+KIND_TIMEOUTS: dict[str, timedelta] = {
+    "recording_transcription": timedelta(hours=2),
+    "report_generation": timedelta(hours=2),
+}
 # Délai donné au worker ARQ : celui du type le plus long (chaque type a ensuite le sien).
 MAX_JOB_TIMEOUT = max([JOB_TIMEOUT, *KIND_TIMEOUTS.values()])
 # Au-delà, une tâche « en cours » a été perdue (worker arrêté net) ; une tâche « en attente »

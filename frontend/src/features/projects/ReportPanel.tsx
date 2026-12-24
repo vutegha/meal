@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -14,7 +14,7 @@ import { LessonForm } from "./LessonsTab";
 import { useInvalidateProject } from "./useInvalidateProject";
 import { JobProgress } from "./JobProgress";
 import { TranslateButton } from "./TranslateButton";
-import { useJob } from "./useJob";
+import type { ReportGeneration } from "./useReportGeneration";
 
 // Sections calculées depuis les données saisies (voir backend/app/services/report.py).
 const COMPUTED = new Set(["participants", "budget"]);
@@ -97,13 +97,17 @@ export function ReportPanel({
   orgId,
   projectId,
   executionId,
+  canWrite,
+  generation,
 }: {
   orgId: string;
   projectId: string;
   executionId: string;
+  /** Planificateurs, et responsable de l'activité. */
+  canWrite: boolean;
+  generation: ReportGeneration;
 }) {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   const { role } = useCurrentOrg();
   const canPlan = permissions.plan(role);
   const reports = useQuery(executionReportsQuery(orgId, projectId, executionId));
@@ -112,21 +116,14 @@ export function ReportPanel({
     ...reportQuery(orgId, projectId, reportId ?? ""),
     enabled: !!reportId,
   });
-  const job = useJob(orgId, () =>
-    queryClient.invalidateQueries({ queryKey: ["orgs", orgId, "projects", projectId, "reports"] }),
-  );
-  const generate = useMutation({
-    mutationFn: () => reportsApi.generate(orgId, projectId, executionId),
-    onSuccess: job.start,
-  });
-  const busy = generate.isPending || job.running;
+  const { busy, start } = generation;
   const invalidate = useInvalidateProject(orgId, projectId);
   const [addingLesson, setAddingLesson] = useState(false);
 
   const status = (
     <>
-      {busy && <JobProgress className="mb-2" label={t("report.running")} job={job.job} />}
-      <ErrorText error={generate.error ?? job.error} />
+      {busy && <JobProgress className="mb-2" label={t("report.running")} job={generation.job} />}
+      <ErrorText error={generation.error} />
     </>
   );
 
@@ -137,8 +134,8 @@ export function ReportPanel({
       <Card title={t("report.title")}>
         <p className="mb-3 text-sm text-slate-600">{t("report.intro")}</p>
         {status}
-        {canPlan ? (
-          <Button onClick={() => generate.mutate()} disabled={busy}>
+        {canWrite ? (
+          <Button onClick={start} disabled={busy}>
             ✨ {t("report.generate")}
           </Button>
         ) : (
@@ -162,7 +159,8 @@ export function ReportPanel({
         remove={() => reportsApi.remove(orgId, projectId, report.data.id)}
         exportPath={(format) => reportsApi.exportPath(orgId, projectId, report.data.id, format)}
         loadVersions={() => reportsApi.versions(orgId, projectId, report.data.id)}
-        onRegenerate={() => generate.mutate()}
+        onRegenerate={start}
+        canWrite={canWrite}
         busy={busy}
         onChanged={invalidate}
         toolbar={

@@ -5064,8 +5064,25 @@
         "type": "object"
       },
       "DayItemOut": {
-        "description": "Proposition de « Ma journée ». `kind` : activity_start, activity_finish, activity_overdue,\nassign_responsible, indicator_value, feedback_answer, review_tor, review_report,\nreview_periodic, periodic_report.",
+        "description": "Proposition de « Ma journée ». `kind` : activity_start, activity_finish, activity_overdue,\nassign_responsible, indicator_value, feedback_answer, review_tor, review_report,\nreview_periodic, periodic_report, activity_documents.",
         "properties": {
+          "activity_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activity Id"
+          },
+          "can_snooze": {
+            "default": true,
+            "title": "Can Snooze",
+            "type": "boolean"
+          },
           "due": {
             "anyOf": [
               {
@@ -5101,6 +5118,14 @@
           "label": {
             "title": "Label",
             "type": "string"
+          },
+          "missing": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
           },
           "project_code": {
             "title": "Project Code",
@@ -5937,6 +5962,7 @@
       "EvidenceKind": {
         "enum": [
           "report",
+          "study",
           "minutes",
           "attendance",
           "photo",
@@ -6254,6 +6280,11 @@
             "title": "Activity Id",
             "type": "string"
           },
+          "can_validate_report": {
+            "default": false,
+            "title": "Can Validate Report",
+            "type": "boolean"
+          },
           "client_uuid": {
             "anyOf": [
               {
@@ -6270,6 +6301,14 @@
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "documents": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ExpectedDocumentOut"
+            },
+            "title": "Documents",
+            "type": "array"
           },
           "end_date": {
             "anyOf": [
@@ -6362,6 +6401,18 @@
             "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Planned",
             "type": "string"
+          },
+          "report_validated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Validated At"
           },
           "spent": {
             "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
@@ -6575,6 +6626,26 @@
             ],
             "title": "End Date"
           },
+          "expected_documents": {
+            "default": [
+              "activity_report",
+              "progress_report"
+            ],
+            "items": {
+              "enum": [
+                "activity_report",
+                "study_report",
+                "progress_report",
+                "minutes",
+                "attendance",
+                "photos"
+              ],
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Expected Documents",
+            "type": "array"
+          },
           "latitude": {
             "anyOf": [
               {
@@ -6756,6 +6827,14 @@
             "title": "Created At",
             "type": "string"
           },
+          "documents": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ExpectedDocumentOut"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
           "end_date": {
             "anyOf": [
               {
@@ -6914,6 +6993,29 @@
             ],
             "title": "End Date"
           },
+          "expected_documents": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "activity_report",
+                    "study_report",
+                    "progress_report",
+                    "minutes",
+                    "attendance",
+                    "photos"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Documents"
+          },
           "latitude": {
             "anyOf": [
               {
@@ -7018,6 +7120,43 @@
           }
         },
         "title": "ExecutionUpdate",
+        "type": "object"
+      },
+      "ExpectedDocumentOut": {
+        "description": "Un document de la liste : attendu ou non, et où il en est.",
+        "properties": {
+          "expected": {
+            "title": "Expected",
+            "type": "boolean"
+          },
+          "key": {
+            "enum": [
+              "activity_report",
+              "study_report",
+              "progress_report",
+              "minutes",
+              "attendance",
+              "photos"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "missing",
+              "to_validate",
+              "done"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "expected",
+          "state"
+        ],
+        "title": "ExpectedDocumentOut",
         "type": "object"
       },
       "ExpectedDuration": {
@@ -16459,6 +16598,91 @@
         "title": "PaymentOut",
         "type": "object"
       },
+      "PendingDocumentsOut": {
+        "description": "Activité réalisée dont il manque des documents, ou le rapport à valider.",
+        "properties": {
+          "activity_id": {
+            "format": "uuid",
+            "title": "Activity Id",
+            "type": "string"
+          },
+          "done_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done On"
+          },
+          "execution_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Execution Id"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "missing": {
+            "items": {
+              "enum": [
+                "activity_report",
+                "study_report",
+                "progress_report",
+                "minutes",
+                "attendance",
+                "photos"
+              ],
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "responsible_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsible Id"
+          },
+          "responsible_name": {
+            "title": "Responsible Name",
+            "type": "string"
+          },
+          "to_validate": {
+            "title": "To Validate",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "execution_id",
+          "activity_id",
+          "label",
+          "done_on",
+          "responsible_id",
+          "responsible_name",
+          "missing",
+          "to_validate"
+        ],
+        "title": "PendingDocumentsOut",
+        "type": "object"
+      },
       "People": {
         "properties": {
           "boys": {
@@ -19999,6 +20223,19 @@
           "updated_at"
         ],
         "title": "ReportSummary",
+        "type": "object"
+      },
+      "ReportValidationIn": {
+        "properties": {
+          "validated": {
+            "title": "Validated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "validated"
+        ],
+        "title": "ReportValidationIn",
         "type": "object"
       },
       "ReportingDeadline": {
@@ -38327,6 +38564,85 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/executions/{execution_id}/report-validation": {
+      "put": {
+        "description": "Le responsable de l'activité valide le rapport d'activité transmis (ou revient dessus).\n\nQuand le rapport est le brouillon proposé par Trasséo, le valider le soumet au chef de projet,\ndont l'approbation reste à part.",
+        "operationId": "validate_report_api_v1_orgs__org_id__projects__project_id__executions__execution_id__report_validation_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "execution_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Execution Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportValidationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Validate Report",
+        "tags": [
+          "exécution"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/projects/{project_id}/executions/{execution_id}/report/generate": {
       "post": {
         "operationId": "generate_report_api_v1_orgs__org_id__projects__project_id__executions__execution_id__report_generate_post",
@@ -43306,6 +43622,69 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/pending-documents": {
+      "get": {
+        "description": "Activités réalisées dont il manque un document, ou dont le rapport reste à valider.",
+        "operationId": "pending_documents_api_v1_orgs__org_id__projects__project_id__pending_documents_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PendingDocumentsOut"
+                  },
+                  "title": "Response Pending Documents Api V1 Orgs  Org Id  Projects  Project Id  Pending Documents Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pending Documents",
+        "tags": [
+          "exécution"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/projects/{project_id}/people": {
       "get": {
         "description": "Personnes que l'on peut citer avec « @ » : l'équipe du projet, sans les lecteurs.",
@@ -45662,7 +46041,7 @@
     },
     "/api/v1/orgs/{org_id}/projects/{project_id}/reports/{report_id}/{action}": {
       "post": {
-        "description": "submit (rédacteurs) ; approve, return, reopen (chef de projet ou administrateur).",
+        "description": "submit (rédacteurs et responsable de l'activité) ; approve, return, reopen (chef de projet\nou administrateur).",
         "operationId": "transition_report_api_v1_orgs__org_id__projects__project_id__reports__report_id___action__post",
         "parameters": [
           {

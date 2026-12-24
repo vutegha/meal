@@ -7,6 +7,8 @@ import { Button, Field, Select } from "@/components/ui";
 import {
   type AttendanceItem,
   CONSENT_METHODS,
+  DEFAULT_DOCUMENTS,
+  type DocumentKey,
   type ConsentMethod,
   type EntryField,
   EVIDENCE_KINDS,
@@ -17,7 +19,7 @@ import {
   type ProposedEntryField,
 } from "@/lib/api";
 import { flattenTree } from "@/lib/format";
-import { mediaKind, preparePhoto } from "@/lib/media";
+import { filesToSend } from "@/lib/filesToSend";
 import { parseLinks } from "@/lib/links";
 import {
   type FileToSend,
@@ -32,6 +34,7 @@ import { logframeQuery } from "@/lib/queries";
 
 import { AttendanceEditor } from "./AttendanceCard";
 import { EvidenceReader, ProposedValues } from "./EvidenceReader";
+import { ExpectedDocumentsField } from "./ExpectedDocuments";
 import { entryOf, type ValueChoice } from "./evidenceProposal";
 import { NarrativeField } from "./NarrativeField";
 
@@ -74,24 +77,7 @@ export function FilePicker({
   const add = async (list: FileList | null) => {
     setPreparing(true);
     try {
-      const added = await Promise.all(
-        Array.from(list ?? []).map(async (file): Promise<FileToSend> => {
-          const kind = mediaKind(file.type, file.name);
-          // Photos réduites sur le téléphone : envoi plus rapide, moins de données mobiles.
-          const photo = kind === "photo" ? await preparePhoto(file) : null;
-          return {
-            file: photo?.blob ?? file,
-            filename: photo?.filename ?? file.name,
-            meta: {
-              kind: kind ?? "report",
-              caption: "",
-              consent_given: false,
-              client_uuid: newId(),
-              ...photo?.meta,
-            },
-          };
-        }),
-      );
+      const added = await filesToSend(list);
       onChange([...files, ...added]);
     } finally {
       setPreparing(false);
@@ -313,6 +299,9 @@ export function ExecutionForm({
   const [linksText, setLinksText] = useState(() =>
     (draft?.body.links ?? []).map((l) => l.url).join("\n"),
   );
+  const [expected, setExpected] = useState<DocumentKey[]>(
+    draft?.body.expected_documents ?? DEFAULT_DOCUMENTS,
+  );
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   // Lecture de documents en cours : enregistrer maintenant perdrait la proposition.
@@ -444,6 +433,7 @@ export function ExecutionForm({
           notes,
           status,
           client_uuid: clientUuid,
+          expected_documents: expected,
           ...(links.length ? { links } : {}),
         },
         files,
@@ -555,6 +545,15 @@ export function ExecutionForm({
         <option value="completed">{t("execution.status.completed")}</option>
         <option value="in_progress">{t("execution.status.in_progress")}</option>
       </Select>
+      <ExpectedDocumentsField
+        expected={expected}
+        onExpected={setExpected}
+        files={files}
+        onFiles={setFiles}
+        hasNotes={notes.trim() !== ""}
+        hasAttendance={attendance.length > 0}
+        completed={status === "completed"}
+      />
       <div>
         <p className="mb-1 text-sm font-medium text-slate-700">{t("execution.evidence")}</p>
         <FilePicker files={files} onChange={setFiles} />

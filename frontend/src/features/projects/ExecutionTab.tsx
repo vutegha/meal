@@ -12,6 +12,7 @@ import { permissions } from "@/lib/permissions";
 import { executionsQuery, logframeQuery } from "@/lib/queries";
 import { useOnline } from "@/lib/useOnline";
 
+import { DocumentsBadge } from "./DocumentsBadge";
 import { ExecutionBadge } from "./ExecutionBadge";
 import { ExecutionDetailView } from "./ExecutionDetail";
 import { ExecutionForm } from "./ExecutionForm";
@@ -158,6 +159,7 @@ function ExecutionList({
                       )}
                       {formatMoney(e.spent, project.currency, i18n.language)}
                     </span>
+                    <DocumentsBadge documents={e.documents ?? []} />
                     <ExecutionBadge status={e.status} />
                   </button>
                 </li>

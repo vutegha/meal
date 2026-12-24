@@ -59,6 +59,7 @@ from app.models import (
     ReportStatus,
     Role,
     TaskStatus,
+    User,
 )
 from app.schemas.ai import JobOut
 from app.schemas.execution import (
@@ -78,12 +79,15 @@ from app.schemas.execution import (
     ExecutionOut,
     ExecutionPage,
     ExecutionUpdate,
+    ExpectedDocumentOut,
     NarrativeRequest,
     Participants,
+    PendingDocumentsOut,
+    ReportValidationIn,
     UploadProgress,
     link_kind,
 )
-from app.services import audit, evidence_analysis, uploads
+from app.services import audit, evidence_analysis, expected_documents, uploads
 from app.services import projects as svc
 from app.services.evidence import UnsupportedFile, media_file, process, render_thumbnail
 from app.services.jobs import enqueue
@@ -129,12 +133,20 @@ async def _spent(session: SessionDep, execution_ids: list[UUID]) -> dict[UUID, D
     return {execution_id: total for execution_id, total in rows if execution_id}
 
 
-_COUNTED = {"participants", "participants_total", "evidence_count", "link_count", "spent"}
+_COUNTED = {
+    "participants",
+    "participants_total",
+    "evidence_count",
+    "link_count",
+    "documents",
+    "spent",
+}
 
 
 def execution_out(
     execution: ActivityExecution,
     spent: Decimal | None,
+    documents: list[ExpectedDocumentOut],
     evidence_count: int | None = None,
     link_count: int | None = None,
 ) -> ExecutionOut:
@@ -146,6 +158,7 @@ def execution_out(
             "participants_total": participants.total,
             "evidence_count": len(execution.evidence) if evidence_count is None else evidence_count,
             "link_count": len(execution.links) if link_count is None else link_count,
+            "documents": documents,
             "spent": spent or Decimal(0),
         }
     )
@@ -174,7 +187,9 @@ async def _get_evidence(session: SessionDep, project: Project, evidence_id: UUID
     return evidence
 
 
-async def _detail(session: SessionDep, execution: ActivityExecution) -> ExecutionDetail:
+async def _detail(
+    session: SessionDep, execution: ActivityExecution, member: Membership
+) -> ExecutionDetail:
     expenses = list(
         await session.scalars(
             select(Expense)
@@ -188,13 +203,18 @@ async def _detail(session: SessionDep, execution: ActivityExecution) -> Executio
             (BudgetLine.activity_id == execution.activity_id) | BudgetLine.activity_id.in_(children)
         )
     )
-    base = execution_out(execution, sum((e.amount for e in expenses), Decimal(0)))
+    documents = await expected_documents.states(session, [execution])
+    base = execution_out(
+        execution, sum((e.amount for e in expenses), Decimal(0)), documents[execution.id]
+    )
     return ExecutionDetail(
         **base.model_dump(),
         evidence=[evidence_out(e) for e in execution.evidence],
         links=[ExecutionLinkOut.model_validate(link) for link in execution.links],
         expenses=[ExecutionExpenseOut.model_validate(e) for e in expenses],
         planned=sum((line.planned for line in lines), Decimal(0)),
+        report_validated_at=execution.report_validated_at,
+        can_validate_report=await expected_documents.can_validate(session, execution, member),
     )
 
 
@@ -254,8 +274,12 @@ async def list_executions(
         )
     ).all()
     spent = await _spent(session, [e.id for e, _, _ in rows])
+    documents = await expected_documents.states(session, [e for e, _, _ in rows])
     return ExecutionPage(
-        items=[execution_out(e, spent.get(e.id), count, links) for e, count, links in rows],
+        items=[
+            execution_out(e, spent.get(e.id), documents[e.id], count, links)
+            for e, count, links in rows
+        ],
         total=total or 0,
         limit=limit,
         offset=offset,
@@ -342,7 +366,7 @@ async def create_execution(
         )
         if existing:
             response.status_code = status.HTTP_200_OK
-            return await _detail(session, await _get_execution(session, project, existing))
+            return await _detail(session, await _get_execution(session, project, existing), member)
     activity = await svc.get_node(session, project, body.activity_id)
     if activity.level not in svc.ACTIVITY_LEVELS:
         raise HTTPException(
@@ -371,15 +395,15 @@ async def create_execution(
         {"title": execution.title or activity.title, "code": activity.code},
     )
     await session.commit()
-    return await _detail(session, await _get_execution(session, project, execution.id))
+    return await _detail(session, await _get_execution(session, project, execution.id), member)
 
 
 @router.get("/executions/{execution_id}", response_model=ExecutionDetail)
 async def get_execution(
-    org_id: UUID, project_id: UUID, execution_id: UUID, _: AnyMember, session: SessionDep
+    org_id: UUID, project_id: UUID, execution_id: UUID, member: AnyMember, session: SessionDep
 ) -> ExecutionDetail:
     project = await svc.get_project(session, org_id, project_id)
-    return await _detail(session, await _get_execution(session, project, execution_id))
+    return await _detail(session, await _get_execution(session, project, execution_id), member)
 
 
 @router.patch("/executions/{execution_id}", response_model=ExecutionDetail)
@@ -411,7 +435,94 @@ async def update_execution(
         {"fields": sorted(changes)},
     )
     await session.commit()
-    return await _detail(session, await _get_execution(session, project, execution_id))
+    return await _detail(session, await _get_execution(session, project, execution_id), member)
+
+
+@router.put("/executions/{execution_id}/report-validation", response_model=ExecutionDetail)
+async def validate_report(
+    org_id: UUID,
+    project_id: UUID,
+    execution_id: UUID,
+    body: ReportValidationIn,
+    member: AnyMember,
+    session: SessionDep,
+) -> ExecutionDetail:
+    """Le responsable de l'activité valide le rapport d'activité transmis (ou revient dessus).
+
+    Quand le rapport est le brouillon proposé par Trasséo, le valider le soumet au chef de projet,
+    dont l'approbation reste à part."""
+    project = await svc.get_project(session, org_id, project_id)
+    execution = await _get_execution(session, project, execution_id)
+    if not await expected_documents.can_validate(session, execution, member):
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN, "Seul le responsable de l'activité peut valider son rapport"
+        )
+    if body.validated:
+        report = await session.scalar(
+            select(NarrativeReport)
+            .where(NarrativeReport.execution_id == execution.id)
+            .with_for_update()
+        )
+        has_file = any(e.kind == EvidenceKind.REPORT for e in execution.evidence)
+        if report is None and not has_file:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT, "Transmettez d'abord le rapport d'activité"
+            )
+        now = datetime.now(UTC)
+        if report is not None and not has_file and report.status == ReportStatus.DRAFT:
+            report.status = ReportStatus.SUBMITTED
+            report.submitted_by, report.submitted_at = member.user_id, now
+            report.review_comment = ""
+            _log(
+                session,
+                member,
+                "report.submitted",
+                "narrative_report",
+                report.id,
+                {"title": report.title},
+            )
+        execution.report_validated_at, execution.report_validated_by = now, member.user_id
+    else:
+        expected_documents.forget_validation(execution)
+    _log(
+        session,
+        member,
+        "execution.report_validated" if body.validated else "execution.report_unvalidated",
+        "activity_execution",
+        execution.id,
+        {"title": execution.title},
+    )
+    await session.commit()
+    return await _detail(session, await _get_execution(session, project, execution_id), member)
+
+
+@router.get("/pending-documents", response_model=list[PendingDocumentsOut])
+async def pending_documents(
+    org_id: UUID, project_id: UUID, _: AnyMember, session: SessionDep
+) -> list[PendingDocumentsOut]:
+    """Activités réalisées dont il manque un document, ou dont le rapport reste à valider."""
+    project = await svc.get_project(session, org_id, project_id)
+    items = await expected_documents.pending(session, [project.id])
+    people = {i.responsible_id for i in items if i.responsible_id}
+    names = {
+        user_id: name
+        for user_id, name in await session.execute(
+            select(User.id, User.full_name).where(User.id.in_(people))
+        )
+    }
+    return [
+        PendingDocumentsOut(
+            execution_id=i.execution.id if i.execution else None,
+            activity_id=i.activity.id,
+            label=i.label,
+            done_on=i.done_on,
+            responsible_id=i.responsible_id,
+            responsible_name=names.get(i.responsible_id, "") if i.responsible_id else "",
+            missing=i.missing,
+            to_validate=i.to_validate,
+        )
+        for i in items
+    ]
 
 
 def _counts(items: list[AttendanceItem]) -> Participants:
@@ -927,6 +1038,8 @@ async def _store_evidence(
         extra=processed.extra,
     )
     session.add(evidence)
+    if kind == EvidenceKind.REPORT:
+        expected_documents.forget_validation(execution)
     await _flush(session, "Cette pièce a déjà été envoyée")
     _log(session, member, "evidence.uploaded", "evidence", evidence.id, {"name": evidence.filename})
     await session.commit()
@@ -948,6 +1061,8 @@ async def update_evidence(
     changes = body.model_dump(exclude_unset=True, exclude_none=True)
     blur = changes.pop("blur_faces", None)
     consent_before = evidence.consent_given
+    if "kind" in changes and changes["kind"] != evidence.kind:
+        await _report_file_changed(session, project, evidence, changes["kind"])
     for field, value in changes.items():
         setattr(evidence, field, value)
     # Qui a enregistré le consentement, et quand ; effacé s'il est retiré.
@@ -967,6 +1082,15 @@ async def update_evidence(
     await session.commit()
     await session.refresh(evidence)
     return evidence_out(evidence)
+
+
+async def _report_file_changed(
+    session: SessionDep, project: Project, evidence: Evidence, new_kind: EvidenceKind | None
+) -> None:
+    """Rapport d'activité ajouté, retiré ou requalifié : sa validation ne tient plus."""
+    if EvidenceKind.REPORT in (evidence.kind, new_kind):
+        execution = await _get_execution(session, project, evidence.execution_id)
+        expected_documents.forget_validation(execution)
 
 
 async def _set_blur(
@@ -1010,6 +1134,7 @@ async def delete_evidence(
             status.HTTP_403_FORBIDDEN, "Seul l'auteur ou un responsable peut retirer cette pièce"
         )
     _log(session, member, "evidence.deleted", "evidence", evidence.id, {"name": evidence.filename})
+    await _report_file_changed(session, project, evidence, None)
     await session.delete(evidence)
     await session.commit()
     storage = get_storage()

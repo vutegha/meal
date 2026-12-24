@@ -12,12 +12,13 @@ import { flattenTree, formatDate } from "@/lib/format";
 import { preparePhoto } from "@/lib/media";
 import { canWriteTasks, mentionedIds } from "@/lib/mentions";
 import { type PendingAction, sendOrQueue, toStoredFiles, usePendingActions } from "@/lib/outbox";
-import { logframeQuery, peopleQuery, tasksQuery } from "@/lib/queries";
+import { logframeQuery, peopleQuery, pendingDocumentsQuery, tasksQuery } from "@/lib/queries";
 import { parseHours } from "@/lib/timesheet";
 import { cn } from "@/lib/utils";
 
 import { CommentThread, WithMentions } from "./CommentThread";
 import { HoursField } from "./HoursField";
+import { DocumentTasks } from "./DocumentTasks";
 import { MentionInput } from "./MentionInput";
 import { WaitingNote } from "./WaitingNote";
 
@@ -32,6 +33,7 @@ export function TasksTab({ orgId, project }: { orgId: string; project: Project }
   const { role, me } = useCurrentOrg();
   const canWrite = canWriteTasks(role);
   const tasks = useQuery(tasksQuery(orgId, project.id));
+  const documents = useQuery(pendingDocumentsQuery(orgId, project.id));
   const people = useQuery(peopleQuery(orgId, project.id));
   const logframe = useQuery({ ...logframeQuery(orgId, project.id), enabled: canWrite });
   const activities = useMemo(
@@ -100,11 +102,15 @@ export function TasksTab({ orgId, project }: { orgId: string; project: Project }
           ? !!task.done_at
           : true,
   );
+  // Documents attendus d'activités réalisées : tâches tenues par Trasséo jusqu'à leur remise.
+  const pendingDocs = documents.data ?? [];
+  const myDocs = pendingDocs.filter((x) => x.responsible_id === me.id);
+  const shownDocs = filter === "done" ? [] : filter === "mine" ? myDocs : pendingDocs;
   const counts: Record<Filter, number> = {
-    open: all.filter((x) => !x.done_at).length,
-    mine: all.filter((x) => !x.done_at && x.assignee_id === me.id).length,
+    open: all.filter((x) => !x.done_at).length + pendingDocs.length,
+    mine: all.filter((x) => !x.done_at && x.assignee_id === me.id).length + myDocs.length,
     done: all.filter((x) => !!x.done_at).length,
-    all: all.length,
+    all: all.length + pendingDocs.length,
   };
 
   return (
@@ -179,11 +185,14 @@ export function TasksTab({ orgId, project }: { orgId: string; project: Project }
             </Button>
           ))}
         </div>
-        <ErrorText error={tasks.error ?? update.error ?? remove.error} />
+        <ErrorText error={tasks.error ?? documents.error ?? update.error ?? remove.error} />
+        <DocumentTasks orgId={orgId} projectId={project.id} items={shownDocs} />
         {tasks.isPending ? (
           <p className="text-sm text-slate-500">{t("common.loading")}</p>
         ) : shown.length === 0 ? (
-          <p className="text-sm text-slate-600">{t(`tasks.empty.${filter}`)}</p>
+          shownDocs.length === 0 && (
+            <p className="text-sm text-slate-600">{t(`tasks.empty.${filter}`)}</p>
+          )
         ) : (
           <ul className="divide-y divide-slate-100">
             {shown.map((task) => (

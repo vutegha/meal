@@ -42,6 +42,7 @@ export function DocumentEditor({
   exportPath,
   loadVersions,
   onRegenerate,
+  canWrite,
   busy,
   toolbar,
   children,
@@ -57,6 +58,8 @@ export function DocumentEditor({
   exportPath: (format: "docx" | "pdf") => string;
   loadVersions: () => Promise<TorVersion[]>;
   onRegenerate?: () => void;
+  /** Qui peut rédiger et soumettre ; par défaut, les planificateurs. */
+  canWrite?: boolean;
   busy: boolean;
   toolbar?: ReactNode;
   children?: ReactNode;
@@ -64,9 +67,8 @@ export function DocumentEditor({
 }) {
   const { t, i18n } = useTranslation();
   const { role } = useCurrentOrg();
-  const canPlan = permissions.plan(role);
   const canApprove = permissions.manageProjects(role);
-  const editable = canPlan && doc.status === "draft";
+  const editable = (canWrite ?? permissions.plan(role)) && doc.status === "draft";
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(doc.title);
   const [sections, setSections] = useState<TorSection[]>(doc.sections);

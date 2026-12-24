@@ -17,7 +17,7 @@ EntryField = Literal[
     "with_disability",
     "notes",
 ]
-DocumentKind = Literal["report", "minutes", "attendance", "photo", "other"]
+DocumentKind = Literal["report", "study", "minutes", "attendance", "photo", "other"]
 
 
 class Sourced(BaseModel):

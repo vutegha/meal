@@ -9,7 +9,7 @@ from typing import Any
 
 from app.llm.prompts.common import with_rules
 
-VERSION = "evidence-analysis-v1"
+VERSION = "evidence-analysis-v2"
 
 SYSTEM = with_rules(
     """Tu es chargé·e de suivi-évaluation (MEAL) dans une ONG humanitaire ou de \
@@ -31,8 +31,9 @@ passage contient un nom de personne, cite un autre passage ou l'en-tête du tabl
 désigne les gens par leur rôle. Les images ne servent qu'à lire des documents : ne décris pas \
 les personnes visibles sur une photo.
 - Écris dans la langue du projet indiquée.
-- documents : pour chaque document, sa nature (report : rapport ; minutes : compte rendu ; \
-attendance : liste de présence ; photo : photo de terrain ; other : autre) et une légende courte.
+- documents : pour chaque document, sa nature (report : rapport de l'activité ; study : rapport \
+d'étude ou d'enquête ; minutes : compte rendu ; attendance : liste de présence ; photo : photo de \
+terrain ; other : autre) et une légende courte.
 - fields, une entrée au plus par champ :
   - title : intitulé court de cette exécution (séance, lieu) ;
   - start_date et end_date : dates de réalisation, au format AAAA-MM-JJ, seulement si l'année \

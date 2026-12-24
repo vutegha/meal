@@ -1426,16 +1426,49 @@ export interface Participants {
 
 export type ExecutionStatus = "in_progress" | "completed";
 export type EvidenceKind =
-  "report" | "minutes" | "attendance" | "photo" | "audio" | "video" | "other";
+  "report" | "study" | "minutes" | "attendance" | "photo" | "audio" | "video" | "other";
 export const EVIDENCE_KINDS: EvidenceKind[] = [
   "photo",
   "audio",
   "video",
   "report",
+  "study",
   "minutes",
   "attendance",
   "other",
 ];
+
+/** Documents attendus après une activité, dans l'ordre d'affichage. */
+export const DOCUMENT_KEYS = [
+  "activity_report",
+  "study_report",
+  "progress_report",
+  "minutes",
+  "attendance",
+  "photos",
+] as const;
+export type DocumentKey = (typeof DOCUMENT_KEYS)[number];
+export const DEFAULT_DOCUMENTS: DocumentKey[] = ["activity_report", "progress_report"];
+export type DocumentState = "missing" | "to_validate" | "done";
+
+export interface ExpectedDocument {
+  key: DocumentKey;
+  expected: boolean;
+  state: DocumentState;
+}
+
+/** Activité réalisée dont il manque des documents, ou le rapport à valider. */
+export interface PendingDocuments {
+  /** Absente : activité marquée terminée sans exécution saisie. */
+  execution_id: string | null;
+  activity_id: string;
+  label: string;
+  done_on: string | null;
+  responsible_id: string | null;
+  responsible_name: string;
+  missing: DocumentKey[];
+  to_validate: boolean;
+}
 
 export interface ExecutionInput {
   activity_id: string;
@@ -1451,6 +1484,7 @@ export interface ExecutionInput {
   client_uuid: string;
   /** Liens vers les sources de vérification hébergées ailleurs (Google Drive, Photos…). */
   links?: ExecutionLinkInput[];
+  expected_documents?: DocumentKey[];
 }
 
 export const LINK_KINDS = [
@@ -1480,7 +1514,7 @@ export interface ExecutionLink {
 
 export interface Execution extends Omit<
   ExecutionInput,
-  "latitude" | "longitude" | "client_uuid" | "links"
+  "latitude" | "longitude" | "client_uuid" | "links" | "expected_documents"
 > {
   id: string;
   latitude: string | null;
@@ -1489,6 +1523,7 @@ export interface Execution extends Omit<
   participants_total: number;
   evidence_count: number;
   link_count: number;
+  documents: ExpectedDocument[];
   spent: string;
   created_at: string;
 }
@@ -1528,6 +1563,8 @@ export interface ExecutionDetail extends Execution {
   links: ExecutionLink[];
   expenses: ExecutionExpense[];
   planned: string;
+  report_validated_at: string | null;
+  can_validate_report: boolean;
 }
 
 /** Façon dont le consentement a été recueilli (preuve en cas de contrôle). */
@@ -1699,6 +1736,14 @@ export const executionsApi = {
     request<ExecutionDetail>(`${project(orgId, projectId)}/executions/${executionId}`),
   create: (orgId: string, projectId: string, body: ExecutionInput) =>
     request<ExecutionDetail>(`${project(orgId, projectId)}/executions`, json("POST", body)),
+  pendingDocuments: (orgId: string, projectId: string) =>
+    request<PendingDocuments[]>(`${project(orgId, projectId)}/pending-documents`),
+  /** Le responsable valide le rapport d'activité transmis, ou revient sur sa validation. */
+  validateReport: (orgId: string, projectId: string, executionId: string, validated: boolean) =>
+    request<ExecutionDetail>(
+      `${project(orgId, projectId)}/executions/${executionId}/report-validation`,
+      json("PUT", { validated }),
+    ),
   /** Rapport de déroulement proposé à partir des notes : la tâche rend `content`. */
   draftNarrative: (orgId: string, projectId: string, activityId: string, body: NarrativeRequest) =>
     request<Job>(
@@ -2716,7 +2761,8 @@ export type DayItemKind =
   | "review_tor"
   | "review_report"
   | "review_periodic"
-  | "periodic_report";
+  | "periodic_report"
+  | "activity_documents";
 
 /** Proposition de « Ma journée ». */
 export interface DayItem {
@@ -2730,6 +2776,10 @@ export interface DayItem {
   label: string;
   due: string | null;
   entity_id: string | null;
+  /** activity_documents : documents qui manquent (vide : rapport transmis, à valider). */
+  missing: DocumentKey[];
+  activity_id: string | null;
+  can_snooze: boolean;
 }
 
 export interface MyDay {

@@ -22,8 +22,10 @@ import { AttendanceCard } from "./AttendanceCard";
 import { FilePicker } from "./ExecutionForm";
 import { ExecutionBadge } from "./ExecutionBadge";
 import { ExecutionLinks } from "./ExecutionLinks";
+import { ExpectedDocumentsCard } from "./ExpectedDocuments";
 import { NarrativeField } from "./NarrativeField";
 import { ReportPanel } from "./ReportPanel";
+import { useReportGeneration } from "./useReportGeneration";
 
 /** Image protégée : chargée avec le jeton de l'utilisateur, puis affichée depuis la mémoire. */
 function AuthImage({ path, alt, version = "" }: { path: string; alt: string; version?: string }) {
@@ -406,6 +408,7 @@ export function ExecutionDetailView({
   const pending = usePending(project.id).evidence.filter((e) => e.execution_id === executionId);
   const [files, setFiles] = useState<FileToSend[]>([]);
   const [queued, setQueued] = useState(false);
+  const generation = useReportGeneration(orgId, project.id, executionId);
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: ["orgs", orgId, "projects", project.id] });
 
@@ -500,6 +503,15 @@ export function ExecutionDetailView({
           onSaved={refresh}
         />
       </Card>
+
+      <ExpectedDocumentsCard
+        key={executionId}
+        orgId={orgId}
+        projectId={project.id}
+        detail={d}
+        canCollect={canCollect}
+        generation={generation}
+      />
 
       <AttendanceCard
         orgId={orgId}
@@ -609,7 +621,13 @@ export function ExecutionDetailView({
         {canSpend && <ExpenseForm orgId={orgId} project={project} detail={d} onDone={refresh} />}
       </Card>
 
-      <ReportPanel orgId={orgId} projectId={project.id} executionId={d.id} />
+      <ReportPanel
+        orgId={orgId}
+        projectId={project.id}
+        executionId={d.id}
+        canWrite={d.can_validate_report}
+        generation={generation}
+      />
     </>
   );
 }

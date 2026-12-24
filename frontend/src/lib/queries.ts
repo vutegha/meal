@@ -171,6 +171,12 @@ export const executionQuery = (orgId: string, projectId: string, executionId: st
     queryFn: () => executionsApi.get(orgId, projectId, executionId),
   });
 
+export const pendingDocumentsQuery = (orgId: string, projectId: string) =>
+  queryOptions({
+    queryKey: [...projectKey(orgId, projectId), "pending-documents"],
+    queryFn: () => executionsApi.pendingDocuments(orgId, projectId),
+  });
+
 export const executionReportsQuery = (orgId: string, projectId: string, executionId: string) =>
   queryOptions({
     queryKey: [...projectKey(orgId, projectId), "reports", { executionId }],
