@@ -78,6 +78,7 @@ from app.schemas.execution import (
     ExecutionOut,
     ExecutionPage,
     ExecutionUpdate,
+    NarrativeRequest,
     Participants,
     UploadProgress,
     link_kind,
@@ -671,6 +672,50 @@ async def analyze_evidence(
         "logframe_node",
         activity.id,
         {"code": activity.code, "files": len(received)},
+    )
+    await session.commit()
+    await enqueue(job)
+    await session.refresh(job)
+    return job
+
+
+@router.post(
+    "/activities/{activity_id}/narrative",
+    response_model=JobOut,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def draft_narrative(
+    org_id: UUID,
+    project_id: UUID,
+    activity_id: UUID,
+    body: NarrativeRequest,
+    member: Collector,
+    session: SessionDep,
+) -> Job:
+    """« Rédiger le rapport de déroulement » : Trasséo met en forme les notes ou la synthèse
+    dictée. La proposition revient à l'écran, où la personne la garde ou l'écarte."""
+    project = await svc.get_project(session, org_id, project_id)
+    activity = await svc.get_node(session, project, activity_id)
+    if activity.level not in svc.ACTIVITY_LEVELS:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "Seule une activité peut être exécutée"
+        )
+    job = Job(
+        organization_id=org_id,
+        project_id=project.id,
+        kind="execution_narrative",
+        params={"activity_id": str(activity.id), "entry": body.model_dump(mode="json")},
+        created_by=member.user_id,
+    )
+    session.add(job)
+    await session.flush()
+    _log(
+        session,
+        member,
+        "ai.execution_narrative_started",
+        "logframe_node",
+        activity.id,
+        {"code": activity.code},
     )
     await session.commit()
     await enqueue(job)

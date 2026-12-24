@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button, ErrorText } from "@/components/ui";
@@ -299,11 +299,7 @@ export function EvidenceReader({
   const [notice, setNotice] = useState("");
   const documents = files.filter((f) => ids.includes(f.meta.client_uuid));
 
-  // Une relecture de la tâche (retour sur l'onglet) ne doit pas effacer les corrections.
-  const received = useRef("");
   const job = useJob(orgId, (done) => {
-    if (received.current === done.id) return;
-    received.current = done.id;
     const result = done.result as unknown as EvidenceProposal;
     setProposal(result);
     onValues(

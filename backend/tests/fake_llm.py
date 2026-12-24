@@ -16,6 +16,7 @@ from app.schemas.ai import LogframeExtraction, TranslatedDocument
 from app.schemas.dashboard import DashboardSummary
 from app.schemas.drafting import SectionProposal
 from app.schemas.evidence_analysis import EvidenceReading
+from app.schemas.execution import NarrativeDraft
 from app.schemas.form import DraftField, FormDraft
 from app.schemas.meal_plan import MealPlanDraft
 from app.schemas.question import AnswerDraft
@@ -465,6 +466,10 @@ EVIDENCE_READING = EvidenceReading.model_validate(
 FIXTURES: dict[type[BaseModel], BaseModel] = {
     RecordingAnalysis: RECORDING_ANALYSIS,
     EvidenceReading: EVIDENCE_READING,
+    NarrativeDraft: NarrativeDraft(
+        content="Déroulement\nLa formation a réuni 32 participantes pendant trois jours.",
+        missing_information=["Suites prévues"],
+    ),
     AnswerDraft: PROJECT_ANSWER,
     FormDraft: FORM_DRAFT,
     MealPlanDraft: MEAL_PLAN_DRAFT,

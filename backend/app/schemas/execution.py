@@ -130,6 +130,30 @@ class ExecutionUpdate(BaseModel):
     status: ExecutionStatus | None = None
 
 
+class NarrativeRequest(BaseModel):
+    """Notes à mettre en forme, avec ce que la fiche d'exécution dit déjà."""
+
+    notes: str = Field(min_length=1, max_length=20_000)
+    start_date: date | None = None
+    end_date: date | None = None
+    location: str = Field(default="", max_length=300)
+    participants: Participants = Participants()
+
+    @field_validator("notes")
+    @classmethod
+    def not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Écrivez ou dictez d'abord le déroulement")
+        return value
+
+
+class NarrativeDraft(BaseModel):
+    """Rapport de déroulement proposé (sortie du modèle)."""
+
+    content: str
+    missing_information: list[str] = Field(default_factory=list)
+
+
 # Façon dont le consentement des personnes photographiées ou enregistrées a été recueilli.
 ConsentMethod = Literal["oral", "written", "guardian", "community"]
 

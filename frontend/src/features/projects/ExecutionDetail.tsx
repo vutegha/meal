@@ -22,6 +22,7 @@ import { AttendanceCard } from "./AttendanceCard";
 import { FilePicker } from "./ExecutionForm";
 import { ExecutionBadge } from "./ExecutionBadge";
 import { ExecutionLinks } from "./ExecutionLinks";
+import { NarrativeField } from "./NarrativeField";
 import { ReportPanel } from "./ReportPanel";
 
 /** Image protégée : chargée avec le jeton de l'utilisateur, puis affichée depuis la mémoire. */
@@ -311,6 +312,80 @@ function ExpenseForm({
   );
 }
 
+/** Déroulement, à compléter après coup : une synthèse dictée met quelques minutes à arriver. */
+function Narrative({
+  orgId,
+  projectId,
+  detail,
+  canEdit,
+  onSaved,
+}: {
+  orgId: string;
+  projectId: string;
+  detail: Detail;
+  canEdit: boolean;
+  onSaved: () => Promise<unknown>;
+}) {
+  const { t } = useTranslation();
+  const [editing, setEditing] = useState(false);
+  const [notes, setNotes] = useState("");
+  const [busy, setBusy] = useState(false);
+  const save = useMutation({
+    mutationFn: () => executionsApi.update(orgId, projectId, detail.id, { notes }),
+    onSuccess: async () => {
+      await onSaved();
+      setEditing(false);
+    },
+  });
+  if (editing)
+    return (
+      <div className="mt-4 space-y-3">
+        <NarrativeField
+          orgId={orgId}
+          projectId={projectId}
+          activityId={detail.activity_id}
+          value={notes}
+          entry={{
+            start_date: detail.start_date,
+            end_date: detail.end_date,
+            location: detail.location,
+            participants: detail.participants,
+          }}
+          onChange={setNotes}
+          onBusy={setBusy}
+        />
+        <ErrorText error={save.error} />
+        <div className="flex gap-2">
+          <Button onClick={() => save.mutate()} disabled={busy || save.isPending}>
+            {t("execution.save")}
+          </Button>
+          <Button variant="ghost" onClick={() => setEditing(false)} disabled={save.isPending}>
+            {t("common.cancel")}
+          </Button>
+        </div>
+      </div>
+    );
+  if (!detail.notes && !canEdit) return null;
+  return (
+    <div className="mt-4">
+      <p className="text-sm font-medium text-slate-700">{t("execution.notes")}</p>
+      <p className="text-sm whitespace-pre-line text-slate-700">{detail.notes}</p>
+      {canEdit && (
+        <button
+          type="button"
+          className="mt-1 text-sm text-brand-700 underline"
+          onClick={() => {
+            setNotes(detail.notes);
+            setEditing(true);
+          }}
+        >
+          {t("execution.dictation.edit")}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function ExecutionDetailView({
   orgId,
   project,
@@ -416,12 +491,14 @@ export function ExecutionDetailView({
             <dd className="text-lg font-semibold text-brand-800">{d.participants_total}</dd>
           </div>
         </dl>
-        {d.notes && (
-          <div className="mt-4">
-            <p className="text-sm font-medium text-slate-700">{t("execution.notes")}</p>
-            <p className="whitespace-pre-line text-sm text-slate-700">{d.notes}</p>
-          </div>
-        )}
+        <Narrative
+          key={d.id}
+          orgId={orgId}
+          projectId={project.id}
+          detail={d}
+          canEdit={canCollect}
+          onSaved={refresh}
+        />
       </Card>
 
       <AttendanceCard

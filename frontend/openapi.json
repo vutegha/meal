@@ -14380,6 +14380,62 @@
         "title": "MyTaskOut",
         "type": "object"
       },
+      "NarrativeRequest": {
+        "description": "Notes à mettre en forme, avec ce que la fiche d'exécution dit déjà.",
+        "properties": {
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "location": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Location",
+            "type": "string"
+          },
+          "notes": {
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Notes",
+            "type": "string"
+          },
+          "participants": {
+            "$ref": "#/components/schemas/Participants",
+            "default": {
+              "boys": 0,
+              "girls": 0,
+              "men": 0,
+              "with_disability": 0,
+              "women": 0
+            }
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          }
+        },
+        "required": [
+          "notes"
+        ],
+        "title": "NarrativeRequest",
+        "type": "object"
+      },
       "NodeIn": {
         "properties": {
           "assumptions": {
@@ -35291,6 +35347,85 @@
           }
         ],
         "summary": "Analyze Evidence",
+        "tags": [
+          "exécution"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/activities/{activity_id}/narrative": {
+      "post": {
+        "description": "« Rédiger le rapport de déroulement » : Trasséo met en forme les notes ou la synthèse\ndictée. La proposition revient à l'écran, où la personne la garde ou l'écarte.",
+        "operationId": "draft_narrative_api_v1_orgs__org_id__projects__project_id__activities__activity_id__narrative_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "activity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Activity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NarrativeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Draft Narrative",
         "tags": [
           "exécution"
         ]

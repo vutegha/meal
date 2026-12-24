@@ -83,6 +83,31 @@ test("exécution : saisie et valeurs d'indicateurs proposées à partir d'un doc
       path: `${process.env.SHOTS_DIR}/saisie-proposee.png`,
       fullPage: true,
     });
+
+  // Déroulement dicté en deux fois, transcrit, inséré, puis mis en forme.
+  await page.getByRole("button", { name: /Dicter le déroulement/ }).click();
+  await page.getByLabel(/Seule ma voix est enregistrée/).check();
+  const insert = page.getByRole("button", { name: "Insérer dans le déroulement" });
+  for (const count of [1, 2]) {
+    await page.getByLabel("Déposer un fichier audio").setInputFiles({
+      name: `synthese-${count}.webm`,
+      mimeType: "audio/webm",
+      buffer: Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), Buffer.alloc(2048)]),
+    });
+    await expect(insert).toHaveCount(count);
+  }
+  await insert.first().click();
+  const narrative = page.getByRole("textbox", { name: /Déroulement et écarts/ });
+  await expect(narrative).toHaveValue(/Deux AVEC ont été formées[^]*32 participantes/);
+  if (process.env.SHOTS_DIR)
+    await page.screenshot({ path: `${process.env.SHOTS_DIR}/dictee.png`, fullPage: true });
+  await page.getByRole("button", { name: /Rédiger le rapport de déroulement/ }).click();
+  await expect(page.getByText("À compléter si possible : Suites prévues")).toBeVisible();
+  if (process.env.SHOTS_DIR)
+    await page.screenshot({ path: `${process.env.SHOTS_DIR}/rapport.png`, fullPage: true });
+  await page.getByRole("button", { name: "Remplacer mon texte" }).click();
+  await expect(narrative).toHaveValue(/^Déroulement\nLa formation/);
+
   await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(page.getByRole("button", { name: /Formation AVEC de Kiwanja/ })).toBeVisible();
 
@@ -90,6 +115,12 @@ test("exécution : saisie et valeurs d'indicateurs proposées à partir d'un doc
   await page.getByRole("button", { name: /Formation AVEC de Kiwanja/ }).click();
   await expect(page.getByText("rapport-kiwanja.txt")).toBeVisible();
   await expect(page.getByText(/Rapport de la formation/)).toBeVisible();
+  await expect(page.getByText(/La formation a réuni 32 participantes/)).toBeVisible();
+  await page.getByRole("button", { name: "Compléter le déroulement" }).click();
+  await narrative.fill("Déroulement complété après coup.");
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).first().click();
+  await expect(page.getByText("Déroulement complété après coup.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Compléter le déroulement" })).toBeVisible();
   const values = await api(page, "GET", `${base}/indicators/${indicator}/values`);
   expect(values).toContainEqual(
     expect.objectContaining({

@@ -1620,6 +1620,15 @@ export interface AttendanceItem {
   with_disability: boolean;
 }
 
+/** Notes de déroulement à mettre en forme, avec ce que la fiche dit déjà. */
+export interface NarrativeRequest {
+  notes: string;
+  start_date: string | null;
+  end_date: string | null;
+  location: string;
+  participants: Participants;
+}
+
 /** D'où vient une proposition tirée d'un document, et si le passage cité y a été retrouvé. */
 interface EvidenceSource {
   source_document: number | null;
@@ -1690,6 +1699,12 @@ export const executionsApi = {
     request<ExecutionDetail>(`${project(orgId, projectId)}/executions/${executionId}`),
   create: (orgId: string, projectId: string, body: ExecutionInput) =>
     request<ExecutionDetail>(`${project(orgId, projectId)}/executions`, json("POST", body)),
+  /** Rapport de déroulement proposé à partir des notes : la tâche rend `content`. */
+  draftNarrative: (orgId: string, projectId: string, activityId: string, body: NarrativeRequest) =>
+    request<Job>(
+      `${project(orgId, projectId)}/activities/${activityId}/narrative`,
+      json("POST", body),
+    ),
   /** Lecture de documents de preuve : la tâche rend une EvidenceProposal (1 crédit). */
   analyzeEvidence: (
     orgId: string,

@@ -216,6 +216,11 @@ e-mail, ni contenu saisi.
 - **Durée** : la copie envoyée à l'analyse est effacée dès la fin de la lecture. La proposition reste
   dans l'historique des tâches ; les documents joints comme preuves suivent la durée du projet.
 
+La synthèse orale du déroulement d'une activité est un enregistrement audio de l'activité
+(section 11), sans analyse automatique. À la demande de la personne, son texte ou ses notes,
+numéros de téléphone et adresses e-mail masqués, sont envoyés au fournisseur d'IA pour proposer un
+rapport de déroulement sans noms de personnes ; ces notes restent dans l'historique des tâches.
+
 ## Exercice des droits
 
 Accès, rectification, effacement : page *Données personnelles*, « Demande d'une personne »

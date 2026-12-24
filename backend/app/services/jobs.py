@@ -24,6 +24,7 @@ from app.services import (
     drafting,
     evidence_analysis,
     meal_plan,
+    narrative,
     notifications,
     ocr,
     recordings,
@@ -54,6 +55,7 @@ HANDLERS: dict[str, Handler] = {
     "recording_transcription": recordings.run_transcription,
     "recording_analysis": recordings.run_analysis,
     "evidence_analysis": evidence_analysis.run,
+    "execution_narrative": narrative.run,
 }
 # Ce qu'il faut remettre d'aplomb quand une tâche est abandonnée sans avoir pu finir.
 ON_ABANDON: dict[str, Abandon] = {
@@ -95,6 +97,7 @@ DEFAULT_SECONDS: dict[str, int] = {
     "recording_transcription": 300,
     "recording_analysis": 45,
     "evidence_analysis": 40,
+    "execution_narrative": 20,
 }
 # Nombre de tâches terminées prises en compte pour l'estimation.
 HISTORY = 20
@@ -175,7 +178,7 @@ async def run_job(job_id: UUID) -> None:
 # Au-delà, la personne a sans doute quitté l'écran : elle est prévenue de la fin.
 LONG_JOB = timedelta(seconds=30)
 # Suivies dans un formulaire en cours de saisie : il n'y a rien à retrouver après coup.
-WATCHED_KINDS = frozenset({"evidence_analysis"})
+WATCHED_KINDS = frozenset({"evidence_analysis", "execution_narrative"})
 # Onglet du projet où retrouver le résultat.
 JOB_TABS = {
     "logframe_extraction": "documents",

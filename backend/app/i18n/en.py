@@ -326,6 +326,7 @@ ERRORS: dict[str, str] = {
     "Ce document a déjà été importé": "This document has already been imported",
     "Fichier trop volumineux (maximum {mb} Mo)": "File too large (maximum {mb} MB)",
     "Fichier trop volumineux": "File too large",
+    "Écrivez ou dictez d'abord le déroulement": "Write or dictate how it went first",
     # Documents de preuve lus pour proposer la saisie d'une exécution
     "{count} documents au plus par analyse": "At most {count} documents per analysis",
     "« {name} » ne peut pas être lu : PDF, Word, Excel, texte ou photo d'un document": (

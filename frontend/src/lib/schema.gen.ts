@@ -3192,6 +3192,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/activities/{activity_id}/narrative": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Draft Narrative
+     * @description « Rédiger le rapport de déroulement » : Trasséo met en forme les notes ou la synthèse
+     *     dictée. La proposition revient à l'écran, où la personne la garde ou l'écarte.
+     */
+    post: operations["draft_narrative_api_v1_orgs__org_id__projects__project_id__activities__activity_id__narrative_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/activities/{activity_id}/tor": {
     parameters: {
       query?: never;
@@ -11757,6 +11778,33 @@ export interface components {
       result: string;
       /** Title */
       title: string;
+    };
+    /**
+     * NarrativeRequest
+     * @description Notes à mettre en forme, avec ce que la fiche d'exécution dit déjà.
+     */
+    NarrativeRequest: {
+      /** End Date */
+      end_date?: string | null;
+      /**
+       * Location
+       * @default
+       */
+      location: string;
+      /** Notes */
+      notes: string;
+      /**
+       * @default {
+       *       "boys": 0,
+       *       "girls": 0,
+       *       "men": 0,
+       *       "with_disability": 0,
+       *       "women": 0
+       *     }
+       */
+      participants: components["schemas"]["Participants"];
+      /** Start Date */
+      start_date?: string | null;
     };
     /** NodeIn */
     NodeIn: {
@@ -22207,6 +22255,43 @@ export interface operations {
     requestBody: {
       content: {
         "multipart/form-data": components["schemas"]["Body_analyze_evidence_api_v1_orgs__org_id__projects__project_id__activities__activity_id__evidence_analysis_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JobOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  draft_narrative_api_v1_orgs__org_id__projects__project_id__activities__activity_id__narrative_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        activity_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NarrativeRequest"];
       };
     };
     responses: {

@@ -33,6 +33,7 @@ import { logframeQuery } from "@/lib/queries";
 import { AttendanceEditor } from "./AttendanceCard";
 import { EvidenceReader, ProposedValues } from "./EvidenceReader";
 import { entryOf, type ValueChoice } from "./evidenceProposal";
+import { NarrativeField } from "./NarrativeField";
 
 const PARTICIPANT_KEYS: (keyof Participants)[] = [
   "women",
@@ -316,6 +317,8 @@ export function ExecutionForm({
   const [saving, setSaving] = useState(false);
   // Lecture de documents en cours : enregistrer maintenant perdrait la proposition.
   const [reading, setReading] = useState(false);
+  // Micro ouvert ou rapport de déroulement en cours de rédaction.
+  const [narrating, setNarrating] = useState(false);
   const [values, setValues] = useState<ValueChoice[]>([]);
   // Identifiant d'envoi gardé d'un essai à l'autre : corriger une erreur ne crée pas de doublon.
   const [clientUuid] = useState(() => draft?.body.client_uuid ?? newId());
@@ -476,7 +479,7 @@ export function ExecutionForm({
           activities={activities}
           required
           value={activityId}
-          disabled={!!activity || reading}
+          disabled={!!activity || reading || narrating}
           onChange={(id) => {
             setActivityId(id);
             // Les indicateurs proposés sont ceux de l'activité analysée.
@@ -530,16 +533,20 @@ export function ExecutionForm({
         <p className="my-2 text-xs text-slate-500">{t("attendance.inForm")}</p>
         <AttendanceEditor rows={attendance} onChange={setAttendance} />
       </details>
-      <label className="block text-sm font-medium text-slate-700">
-        {t("execution.notes")}
-        <textarea
-          className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-normal"
-          rows={4}
-          placeholder={t("execution.notesPlaceholder")}
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-        />
-      </label>
+      <NarrativeField
+        orgId={orgId}
+        projectId={projectId}
+        activityId={activityId}
+        value={notes}
+        entry={{
+          start_date: startDate || null,
+          end_date: endDate || null,
+          location,
+          participants,
+        }}
+        onChange={setNotes}
+        onBusy={setNarrating}
+      />
       <Select
         label={t("execution.statusLabel")}
         value={status}
@@ -573,7 +580,7 @@ export function ExecutionForm({
         </p>
       )}
       <div className="flex gap-2">
-        <Button type="submit" disabled={saving || reading || !activityId}>
+        <Button type="submit" disabled={saving || reading || narrating || !activityId}>
           {t("execution.save")}
         </Button>
         <Button type="button" variant="ghost" onClick={() => onDone(null)}>
