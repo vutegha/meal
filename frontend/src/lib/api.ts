@@ -1620,6 +1620,50 @@ export interface AttendanceItem {
   with_disability: boolean;
 }
 
+/** D'où vient une proposition tirée d'un document, et si le passage cité y a été retrouvé. */
+interface EvidenceSource {
+  source_document: number | null;
+  source_page: number | null;
+  source_quote: string;
+  verified: boolean;
+  /** Page lue en image (scan, photo) : la citation ne peut pas être contrôlée. */
+  scanned: boolean;
+}
+
+export type EntryField =
+  "title" | "start_date" | "end_date" | "location" | keyof Participants | "notes";
+
+export interface ProposedEntryField extends EvidenceSource {
+  field: EntryField;
+  value: string;
+}
+
+export interface ProposedIndicatorValue extends EvidenceSource {
+  indicator_id: string;
+  code: string;
+  name: string;
+  unit: string;
+  aggregation: Aggregation;
+  value: string;
+  numerator: string | null;
+  denominator: string | null;
+  breakdown: Record<string, Record<string, string>>;
+  period_start: string;
+  period_end: string;
+  comment: string;
+  /** Valeurs déjà saisies sur la même période. */
+  recorded: { period_start: string; period_end: string; value: string }[];
+}
+
+/** Saisie proposée à partir des documents de preuve, dans l'ordre des fichiers envoyés. */
+export interface EvidenceProposal {
+  summary: string;
+  documents: { filename: string; kind: EvidenceKind; caption: string }[];
+  fields: ProposedEntryField[];
+  indicators: ProposedIndicatorValue[];
+  warnings: string[];
+}
+
 export const executionsApi = {
   attendance: (orgId: string, projectId: string, executionId: string) =>
     request<{ items: AttendanceItem[]; participants: Participants }>(
@@ -1646,6 +1690,20 @@ export const executionsApi = {
     request<ExecutionDetail>(`${project(orgId, projectId)}/executions/${executionId}`),
   create: (orgId: string, projectId: string, body: ExecutionInput) =>
     request<ExecutionDetail>(`${project(orgId, projectId)}/executions`, json("POST", body)),
+  /** Lecture de documents de preuve : la tâche rend une EvidenceProposal (1 crédit). */
+  analyzeEvidence: (
+    orgId: string,
+    projectId: string,
+    activityId: string,
+    files: { file: Blob; filename: string }[],
+  ) => {
+    const body = new FormData();
+    for (const { file, filename } of files) body.append("files", file, filename);
+    return request<Job>(`${project(orgId, projectId)}/activities/${activityId}/evidence-analysis`, {
+      method: "POST",
+      body,
+    });
+  },
   update: (
     orgId: string,
     projectId: string,

@@ -201,6 +201,21 @@ e-mail, ni contenu saisi.
   mobile, un enregistrement pas encore envoyé est chiffré sur le téléphone, puis effacé une fois
   reçu par le serveur. La personne qui a déposé l'enregistrement, ou un responsable, le supprime avec sa transcription et son analyse à tout moment (inscrit au journal).
 
+## 12. Lecture des documents de preuve par Trasséo
+
+- **Finalité** : proposer la saisie d'une exécution et des valeurs d'indicateurs à partir des
+  documents déposés comme preuves, à la demande de la personne qui saisit.
+- **Base légale** : intérêt légitime de l'organisation pour le suivi de ses activités.
+- **Personnes** : participants cités dans les documents (listes de présence, comptes rendus),
+  membres de l'équipe.
+- **Données** : le texte des documents et l'image des pages scannées ou photographiées, qui peuvent
+  contenir des noms et des signatures ; la proposition obtenue, avec les passages cités.
+- **Destinataires** : le fournisseur d'IA reçoit le texte, numéros de téléphone et adresses e-mail
+  masqués, et l'image des pages scannées, où rien n'est masqué. L'écran invite à ne pas déposer de
+  document confidentiel ou médical ; la consigne interdit de citer des noms dans la proposition.
+- **Durée** : la copie envoyée à l'analyse est effacée dès la fin de la lecture. La proposition reste
+  dans l'historique des tâches ; les documents joints comme preuves suivent la durée du projet.
+
 ## Exercice des droits
 
 Accès, rectification, effacement : page *Données personnelles*, « Demande d'une personne »

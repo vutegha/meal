@@ -326,6 +326,27 @@ ERRORS: dict[str, str] = {
     "Ce document a déjà été importé": "This document has already been imported",
     "Fichier trop volumineux (maximum {mb} Mo)": "File too large (maximum {mb} MB)",
     "Fichier trop volumineux": "File too large",
+    # Documents de preuve lus pour proposer la saisie d'une exécution
+    "{count} documents au plus par analyse": "At most {count} documents per analysis",
+    "« {name} » ne peut pas être lu : PDF, Word, Excel, texte ou photo d'un document": (
+        "“{name}” cannot be read: PDF, Word, Excel, text or a photo of a document"
+    ),
+    "« {name} » n'a pas pu être lu.": "“{name}” could not be read.",
+    "« {name} » est trop long : une partie n'a pas été lue.": (
+        "“{name}” is too long: part of it was not read."
+    ),
+    "Aucun de ces documents n'a pu être lu.": "None of these documents could be read.",
+    "La date de fin lue précède la date de début : elle est écartée.": (
+        "The end date found is before the start date: it was left out."
+    ),
+    "Le nombre de personnes handicapées lu dépasse celui des participants : il est écarté.": (
+        "The number of people with disabilities found exceeds the number of participants: it was "
+        "left out."
+    ),
+    "{indicator} : la ventilation lue ({dimensions}) ne correspond pas au total, elle est "
+    "écartée.": (
+        "{indicator}: the breakdown found ({dimensions}) does not match the total, it was left out."
+    ),
     # Enregistrements audio des activités
     "Seules les activités ont des enregistrements": "Only activities have recordings",
     "Seule la personne qui a déposé l'enregistrement ou un responsable peut le modifier": (

@@ -15,6 +15,7 @@ from app.schemas.accountability import (
 from app.schemas.ai import LogframeExtraction, TranslatedDocument
 from app.schemas.dashboard import DashboardSummary
 from app.schemas.drafting import SectionProposal
+from app.schemas.evidence_analysis import EvidenceReading
 from app.schemas.form import DraftField, FormDraft
 from app.schemas.meal_plan import MealPlanDraft
 from app.schemas.question import AnswerDraft
@@ -418,8 +419,52 @@ RECORDING_ANALYSIS = RecordingAnalysis.model_validate(
     }
 )
 
+# Lecture de `tests/test_evidence_analysis.py::REPORT` : la citation du lieu est inventée, la
+# ventilation par âge ne totalise pas la valeur et I9 n'existe pas.
+EVIDENCE_READING = EvidenceReading.model_validate(
+    {
+        "summary": "Le rapport établit la formation de deux AVEC à Kiwanja.",
+        "documents": [{"document": 1, "kind": "report", "caption": "Rapport de la formation"}],
+        "fields": [
+            {
+                "field": field,
+                "value": value,
+                "source_document": 1,
+                "source_page": 1,
+                "source_quote": quote,
+            }
+            for field, value, quote in (
+                ("title", "Formation AVEC de Kiwanja", "Formation des AVEC de Kiwanja"),
+                ("start_date", "2026-03-10", "du 10 au 12 mars 2026"),
+                ("end_date", "2026-03-12", "du 10 au 12 mars 2026"),
+                ("location", "Kiwanja", "à la paroisse de Kiwanja centre"),
+                ("women", "32", "32 femmes et 8 hommes"),
+                ("men", "8", "32 femmes et 8 hommes"),
+                ("notes", "Deux AVEC ont été formées.", "Deux nouvelles AVEC sont fonctionnelles"),
+            )
+        ],
+        "indicators": [
+            {
+                "indicator_ref": "I1",
+                "value": 2,
+                "breakdown": [
+                    {"dimension": "Zone", "category": "Kiwanja", "value": 2},
+                    {"dimension": "Âge", "category": "Jeunes", "value": 1},
+                ],
+                "comment": "Nombre d'AVEC déclarées fonctionnelles.",
+                "source_document": 1,
+                "source_page": 1,
+                "source_quote": "Deux nouvelles AVEC sont fonctionnelles",
+            },
+            {"indicator_ref": "I9", "value": 5},
+        ],
+        "warnings": ["La liste de présence n'est pas jointe."],
+    }
+)
+
 FIXTURES: dict[type[BaseModel], BaseModel] = {
     RecordingAnalysis: RECORDING_ANALYSIS,
+    EvidenceReading: EVIDENCE_READING,
     AnswerDraft: PROJECT_ANSWER,
     FormDraft: FORM_DRAFT,
     MealPlanDraft: MEAL_PLAN_DRAFT,

@@ -29,6 +29,7 @@ from sqlalchemy import Date, delete, func, select
 from sqlalchemy.orm import selectinload
 from starlette.datastructures import Headers
 
+from app import i18n
 from app.api.deps import AnyMember, SessionDep, require_membership
 from app.api.projects import Collector, ProjectAdmin, _flush, _log
 from app.core.config import get_settings
@@ -38,6 +39,7 @@ from app.documents.filetypes import (
     inline_allowed,
     media_type,
     served_type,
+    sniff,
 )
 from app.documents.storage import CHUNK_BYTES, get_storage
 from app.models import (
@@ -49,6 +51,7 @@ from app.models import (
     ExecutionLink,
     ExecutionStatus,
     Expense,
+    Job,
     LogframeNode,
     Membership,
     NarrativeReport,
@@ -57,6 +60,7 @@ from app.models import (
     Role,
     TaskStatus,
 )
+from app.schemas.ai import JobOut
 from app.schemas.execution import (
     ActivityRuns,
     AttendanceIn,
@@ -78,9 +82,10 @@ from app.schemas.execution import (
     UploadProgress,
     link_kind,
 )
-from app.services import audit, uploads
+from app.services import audit, evidence_analysis, uploads
 from app.services import projects as svc
 from app.services.evidence import UnsupportedFile, media_file, process, render_thumbnail
+from app.services.jobs import enqueue
 
 router = APIRouter(prefix="/orgs/{org_id}/projects/{project_id}", tags=["exécution"])
 
@@ -604,6 +609,73 @@ def _check_size(size: int, megabytes: int) -> None:
         raise HTTPException(
             status.HTTP_413_CONTENT_TOO_LARGE, f"Fichier trop volumineux (maximum {megabytes} Mo)"
         )
+
+
+@router.post(
+    "/activities/{activity_id}/evidence-analysis",
+    response_model=JobOut,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def analyze_evidence(
+    org_id: UUID,
+    project_id: UUID,
+    activity_id: UUID,
+    files: list[UploadFile],
+    member: Collector,
+    session: SessionDep,
+) -> Job:
+    """« Remplir à partir de documents » : Trasséo lit les documents de preuve et propose la
+    saisie de l'exécution et les valeurs d'indicateurs (1 crédit). Rien n'est enregistré : la
+    personne vérifie, puis enregistre le formulaire."""
+    project = await svc.get_project(session, org_id, project_id)
+    activity = await svc.get_node(session, project, activity_id)
+    if activity.level not in svc.ACTIVITY_LEVELS:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "Seule une activité peut être exécutée"
+        )
+    if len(files) > evidence_analysis.MAX_FILES:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            f"{evidence_analysis.MAX_FILES} documents au plus par analyse",
+        )
+    megabytes = get_settings().max_upload_mb
+    received: list[tuple[str, str, bytes]] = []
+    for file in files:
+        name = file.filename or "document"
+        data = await file.read(_limit(megabytes) + 1)
+        _check_size(len(data), megabytes)
+        mime = sniff(data, name, file.content_type)
+        if mime not in evidence_analysis.READABLE:
+            raise HTTPException(
+                status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+                f"« {name} » ne peut pas être lu : PDF, Word, Excel, texte ou photo d'un document",
+            )
+        received.append((name, mime, data))
+    job = Job(
+        organization_id=org_id,
+        project_id=project.id,
+        kind="evidence_analysis",
+        params={
+            "activity_id": str(activity.id),
+            "language": i18n.current(),
+            "files": await evidence_analysis.store(project, received),
+        },
+        created_by=member.user_id,
+    )
+    session.add(job)
+    await session.flush()
+    _log(
+        session,
+        member,
+        "ai.evidence_analysis_started",
+        "logframe_node",
+        activity.id,
+        {"code": activity.code, "files": len(received)},
+    )
+    await session.commit()
+    await enqueue(job)
+    await session.refresh(job)
+    return job
 
 
 def _measure(source: BinaryIO, limit: int) -> tuple[int, str]:

@@ -3170,6 +3170,28 @@ export interface paths {
     patch: operations["update_project_api_v1_orgs__org_id__projects__project_id__patch"];
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/activities/{activity_id}/evidence-analysis": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Analyze Evidence
+     * @description « Remplir à partir de documents » : Trasséo lit les documents de preuve et propose la
+     *     saisie de l'exécution et les valeurs d'indicateurs (1 crédit). Rien n'est enregistré : la
+     *     personne vérifie, puis enregistre le formulaire.
+     */
+    post: operations["analyze_evidence_api_v1_orgs__org_id__projects__project_id__activities__activity_id__evidence_analysis_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/activities/{activity_id}/tor": {
     parameters: {
       query?: never;
@@ -7219,6 +7241,11 @@ export interface components {
       upload_filename: string;
       /** Upload Id */
       upload_id?: string | null;
+    };
+    /** Body_analyze_evidence_api_v1_orgs__org_id__projects__project_id__activities__activity_id__evidence_analysis_post */
+    Body_analyze_evidence_api_v1_orgs__org_id__projects__project_id__activities__activity_id__evidence_analysis_post: {
+      /** Files */
+      files: string[];
     };
     /** Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post */
     Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post: {
@@ -22153,6 +22180,43 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ProjectOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  analyze_evidence_api_v1_orgs__org_id__projects__project_id__activities__activity_id__evidence_analysis_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        activity_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_analyze_evidence_api_v1_orgs__org_id__projects__project_id__activities__activity_id__evidence_analysis_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JobOut"];
         };
       };
       /** @description Validation Error */

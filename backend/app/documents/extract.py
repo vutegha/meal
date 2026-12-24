@@ -92,8 +92,11 @@ def page_image(data: bytes, kind: str, number: int) -> bytes:
             zoom = min(2.0, OCR_MAX_SIDE / max(page.rect.width, page.rect.height))
             pixmap = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom))  # type: ignore[no-untyped-call]
             return bytes(pixmap.tobytes("png"))
+    from PIL import ImageOps
+
     try:
-        image = open_image(data)
+        # Photo prise au téléphone : redressée d'après son EXIF, sinon le texte est couché.
+        image = ImageOps.exif_transpose(open_image(data))
         image.thumbnail((OCR_MAX_SIDE, OCR_MAX_SIDE))
         buffer = BytesIO()
         image.convert("RGB").save(buffer, format="PNG", optimize=True)

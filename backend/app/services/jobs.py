@@ -22,6 +22,7 @@ from app.llm.client import LLMError
 from app.models import Job, JobStatus, Project
 from app.services import (
     drafting,
+    evidence_analysis,
     meal_plan,
     notifications,
     ocr,
@@ -52,12 +53,14 @@ HANDLERS: dict[str, Handler] = {
     "meal_plan_generation": meal_plan.run_completion,
     "recording_transcription": recordings.run_transcription,
     "recording_analysis": recordings.run_analysis,
+    "evidence_analysis": evidence_analysis.run,
 }
 # Ce qu'il faut remettre d'aplomb quand une tâche est abandonnée sans avoir pu finir.
 ON_ABANDON: dict[str, Abandon] = {
     "document_ocr": ocr.abandon,
     "recording_transcription": recordings.abandon,
     "recording_analysis": recordings.abandon,
+    "evidence_analysis": evidence_analysis.abandon,
 }
 
 # Durée maximale d'une tâche (les extractions sur de longs documents durent plusieurs minutes).
@@ -91,6 +94,7 @@ DEFAULT_SECONDS: dict[str, int] = {
     "meal_plan_generation": 60,
     "recording_transcription": 300,
     "recording_analysis": 45,
+    "evidence_analysis": 40,
 }
 # Nombre de tâches terminées prises en compte pour l'estimation.
 HISTORY = 20
@@ -170,6 +174,8 @@ async def run_job(job_id: UUID) -> None:
 
 # Au-delà, la personne a sans doute quitté l'écran : elle est prévenue de la fin.
 LONG_JOB = timedelta(seconds=30)
+# Suivies dans un formulaire en cours de saisie : il n'y a rien à retrouver après coup.
+WATCHED_KINDS = frozenset({"evidence_analysis"})
 # Onglet du projet où retrouver le résultat.
 JOB_TABS = {
     "logframe_extraction": "documents",
@@ -189,7 +195,8 @@ TRANSLATION_TABS = {"tor": "tor", "report": "execution", "periodic": "reports"}
 
 async def _notify_finished(session: AsyncSession, job: Job) -> None:
     if (
-        job.created_by is None
+        job.kind in WATCHED_KINDS
+        or job.created_by is None
         or job.started_at is None
         or job.finished_at is None
         or job.finished_at - job.started_at < LONG_JOB
