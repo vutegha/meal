@@ -206,6 +206,14 @@ test("du document de projet au rapport narratif validé", async ({ page }) => {
   await page.getByRole("button", { name: "Tableau de bord" }).click();
   await expect(page.getByText("Suivi par activité")).toBeVisible();
   await expect(page.getByText("36", { exact: true })).toBeVisible();
+  // Une activité du tableau de bord ouvre sa fiche.
+  await page
+    .getByRole("link", { name: /Former les membres des AVEC/ })
+    .first()
+    .click();
+  await expect(page.getByRole("dialog").getByText("Indicateurs liés")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Tableau de bord" }).click();
   const logframe = page.waitForEvent("download");
   await page.getByRole("button", { name: "PDF", exact: true }).first().click();
   expect((await logframe).suggestedFilename()).toBe("cadre-logique-E2E-01.pdf");
