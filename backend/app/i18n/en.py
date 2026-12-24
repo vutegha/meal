@@ -344,6 +344,10 @@ ERRORS: dict[str, str] = {
     "Transcription déjà en cours": "Transcription already in progress",
     "La transcription n'est pas encore disponible": "The transcript is not available yet",
     "Analyse déjà en cours": "Analysis already in progress",
+    "Le compte rendu n'est pas encore prêt": "The minutes are not ready yet",
+    "L'audio a été effacé après la validation du compte rendu": (
+        "The audio was erased after the minutes were validated"
+    ),
     "Confirmez que les personnes enregistrées ont été informées et ont donné leur accord": (
         "Confirm that the people recorded were informed and gave their consent"
     ),

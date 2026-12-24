@@ -2638,6 +2638,18 @@
             "title": "Analyze After",
             "type": "boolean"
           },
+          "client_uuid": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Uuid"
+          },
           "consent_given": {
             "title": "Consent Given",
             "type": "boolean"
@@ -2655,9 +2667,16 @@
             "title": "Duration Seconds"
           },
           "file": {
-            "contentMediaType": "application/octet-stream",
-            "title": "File",
-            "type": "string"
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
           },
           "language": {
             "default": "",
@@ -2682,10 +2701,33 @@
             "maxLength": 200,
             "title": "Title",
             "type": "string"
+          },
+          "upload_content_type": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Upload Content Type",
+            "type": "string"
+          },
+          "upload_filename": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Upload Filename",
+            "type": "string"
+          },
+          "upload_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upload Id"
           }
         },
         "required": [
-          "file",
           "consent_given"
         ],
         "title": "Body_add_recording_api_v1_orgs__org_id__projects__project_id__activities__node_id__recordings_post",
@@ -19068,9 +19110,33 @@
             ],
             "title": "Analyzed At"
           },
+          "audio_deleted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio Deleted At"
+          },
           "can_edit": {
             "title": "Can Edit",
             "type": "boolean"
+          },
+          "client_uuid": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Uuid"
           },
           "content_type": {
             "title": "Content Type",
@@ -19124,6 +19190,29 @@
             "default": false,
             "title": "Minutes Edited",
             "type": "boolean"
+          },
+          "minutes_validated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes Validated At"
+          },
+          "minutes_validated_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes Validated By Name"
           },
           "recorded_on": {
             "format": "date",
@@ -19257,6 +19346,17 @@
           }
         },
         "title": "RecordingUpdate",
+        "type": "object"
+      },
+      "RecordingValidation": {
+        "properties": {
+          "delete_audio": {
+            "default": false,
+            "title": "Delete Audio",
+            "type": "boolean"
+          }
+        },
+        "title": "RecordingValidation",
         "type": "object"
       },
       "RecoveryCodesOut": {
@@ -44655,6 +44755,85 @@
           }
         ],
         "summary": "Transcribe Recording",
+        "tags": [
+          "enregistrements"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/recordings/{recording_id}/validate": {
+      "post": {
+        "description": "Valide le compte rendu relu et, si demandé, efface définitivement l'audio.",
+        "operationId": "validate_recording_api_v1_orgs__org_id__projects__project_id__recordings__recording_id__validate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "recording_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recording Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordingValidation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Validate Recording",
         "tags": [
           "enregistrements"
         ]

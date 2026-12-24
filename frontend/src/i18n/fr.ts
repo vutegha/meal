@@ -3605,6 +3605,11 @@ export const fr = {
       "Réunion, atelier, entretien : enregistrez ou déposez l'audio. Trasséo le transcrit sur le serveur, puis vous propose un compte rendu et une analyse liés à l'activité, repris dans les rapports.",
     add: "Nouvel enregistrement",
     empty: "Aucun enregistrement pour cette activité.",
+    audioDeleted:
+      "Audio effacé le {{date}}, après validation du compte rendu. La transcription reste disponible.",
+    waiting: "Gardé sur cet appareil, en cours d'envoi ou en attente du réseau.",
+    discard: "Retirer",
+    confirmDiscard: "Retirer cet enregistrement ? Il n'a pas encore été envoyé et sera perdu.",
     recorder: {
       start: "Enregistrer",
       pause: "Pause",
@@ -3614,6 +3619,10 @@ export const fr = {
         "Ce navigateur ne permet pas d'enregistrer : déposez un fichier audio enregistré avec le téléphone.",
       denied:
         "Micro inaccessible : autorisez le micro pour ce site dans le navigateur, ou déposez un fichier.",
+      hint: "Gardez cet écran ouvert. Durée maximale : 90 minutes.",
+      interrupted:
+        "L'enregistrement s'est mis en pause quand vous avez quitté l'application. Touchez « Reprendre ».",
+      leave: "L'enregistrement n'est pas encore gardé. Quitter cet écran et le perdre ?",
     },
     form: {
       or: "ou",
@@ -3645,6 +3654,7 @@ export const fr = {
       transcribed: "Transcrit",
       analyzing: "Compte rendu…",
       analyzed: "Compte rendu prêt",
+      validated: "Compte rendu validé",
       failed: "Échec",
     },
     transcribing:
@@ -3662,6 +3672,12 @@ export const fr = {
       missing: "Pas encore de compte rendu pour cet enregistrement.",
       run: "Rédiger le compte rendu avec Trasséo (1 crédit)",
       again: "Refaire le compte rendu (1 crédit)",
+      validate: "Valider le compte rendu",
+      validated: "Validé par {{name}} le {{date}}.",
+      eraseOption: "Effacer aussi l'audio. La transcription et le compte rendu sont gardés.",
+      erase: "Effacer l'audio",
+      confirmErase:
+        "Effacer définitivement l'audio ? Il ne pourra plus être écouté ni transcrit de nouveau.",
     },
     transcript: {
       search: "Rechercher dans la transcription",
@@ -4254,6 +4270,7 @@ export const fr = {
     capture: {
       title: "Saisir",
       intro: "Sans réseau, vos saisies restent sur le téléphone et partent à son retour.",
+      record: "Enregistrer une réunion",
     },
     activities: {
       mine: "Les miennes",
@@ -4306,6 +4323,7 @@ export const fr = {
         progress: "Avancement d'une activité",
         value: "Valeur d'indicateur",
         attendance: "Liste de présence",
+        recordings: "Enregistrement audio",
       },
     },
     webOnly: {

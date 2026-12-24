@@ -114,6 +114,15 @@ test("fiche de l'activité : enregistrement audio transcrit puis analysé par Tr
   await sheet.getByRole("searchbox").fill("");
   await shot(page, "4-transcription");
 
+  // Compte rendu relu : validé, et l'audio effacé pour de bon.
+  await sheet.getByRole("tab", { name: "Compte rendu" }).click();
+  page.once("dialog", (dialog) => void dialog.accept());
+  await sheet.getByRole("button", { name: "Valider le compte rendu" }).click();
+  await expect(sheet.getByText(/Audio effacé le/)).toBeVisible();
+  await expect(sheet.getByText("Compte rendu validé")).toBeVisible();
+  await expect(sheet.locator("audio")).toHaveCount(0);
+  await shot(page, "5-valide");
+
   // La tâche proposée est rattachée à l'activité.
   const tasks = (await page.evaluate(
     async ({ base }) => {

@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, useSearch } from "@tanstack/react-router";
+import { Link, useBlocker, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Icon } from "@/components/icons";
 import { Badge, Button, Card, ErrorText, Field } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
+import { ActivityRecordings } from "@/features/projects/ActivityRecordings";
 import { CommentThread } from "@/features/projects/CommentThread";
 import { TaskSection } from "@/features/projects/ScheduleTab";
 import { matchesActivity } from "@/lib/activitySearch";
@@ -127,6 +128,12 @@ function ActivitySheet({
   const team = useQuery(teamQuery(orgId, project.id));
   const executions = useQuery(executionsQuery(orgId, project.id, { activity_id: activity.id }));
   const params = { orgId, projectId: project.id };
+  // Un doigt sur le menu du bas ne doit pas faire perdre une heure de réunion.
+  const [unsaved, setUnsaved] = useState(false);
+  useBlocker({
+    shouldBlockFn: () => unsaved && !window.confirm(t("recordings.recorder.leave")),
+    enableBeforeUnload: false,
+  });
   return (
     <>
       <Card>
@@ -153,6 +160,12 @@ function ActivitySheet({
           </Link>
         )}
       </Card>
+      <ActivityRecordings
+        orgId={orgId}
+        projectId={project.id}
+        activity={activity}
+        onUnsaved={setUnsaved}
+      />
       <TaskSection
         orgId={orgId}
         projectId={project.id}

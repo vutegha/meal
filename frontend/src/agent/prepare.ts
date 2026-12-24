@@ -24,6 +24,7 @@ import {
   peopleQuery,
   projectQuery,
   projectsQuery,
+  recordingsQuery,
   tasksQuery,
   teamQuery,
 } from "@/lib/queries";
@@ -126,7 +127,10 @@ export async function prepareProject(
       ...forms.map((form) => read(formQuery(orgId, projectId, form.id))),
       ...activities
         .filter((a) => a.responsible_id === userId)
-        .map((a) => read(commentsQuery(orgId, projectId, { activity_id: a.id }))),
+        .flatMap((a) => [
+          read(commentsQuery(orgId, projectId, { activity_id: a.id })),
+          read(recordingsQuery(orgId, projectId, a.id)),
+        ]),
       ...tasks
         .filter((task) => task.assignee_id === userId || task.comments > 0)
         .map((task) => read(commentsQuery(orgId, projectId, { task_id: task.id }))),

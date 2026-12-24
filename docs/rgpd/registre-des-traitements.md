@@ -195,8 +195,11 @@ e-mail, ni contenu saisi.
   Trasséo (Whisper) : l'audio n'est jamais envoyé à un fournisseur d'IA. Seul le texte de la
   transcription, numéros de téléphone et adresses e-mail masqués, est envoyé au fournisseur d'IA
   quand un membre demande l'analyse ; la consigne interdit de citer des noms dans l'analyse.
-- **Durée** : celle du projet. La personne qui a déposé l'enregistrement, ou un responsable,
-  le supprime avec sa transcription et son analyse à tout moment (inscrit au journal).
+- **Durée** : l'audio peut être effacé dès que le compte rendu est validé (proposé par défaut au
+  moment de valider) ; la transcription et le compte rendu sont gardés le temps du projet. Les
+  sauvegardes chiffrées contiennent l'audio effacé jusqu'à leur rotation. Dans l'application
+  mobile, un enregistrement pas encore envoyé est chiffré sur le téléphone, puis effacé une fois
+  reçu par le serveur. La personne qui a déposé l'enregistrement, ou un responsable, le supprime avec sa transcription et son analyse à tout moment (inscrit au journal).
 
 ## Exercice des droits
 

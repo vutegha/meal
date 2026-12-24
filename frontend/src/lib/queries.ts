@@ -18,6 +18,7 @@ import {
   periodicApi,
   profilesApi,
   projectsApi,
+  recordingsApi,
   reportsApi,
   tasksApi,
   templatesApi,
@@ -143,6 +144,12 @@ export const torVersionsQuery = (orgId: string, projectId: string, torId: string
   queryOptions({
     queryKey: [...projectKey(orgId, projectId), "tors", torId, "versions"],
     queryFn: () => torApi.versions(orgId, projectId, torId),
+  });
+
+export const recordingsQuery = (orgId: string, projectId: string, activityId: string) =>
+  queryOptions({
+    queryKey: [...projectKey(orgId, projectId), "recordings", activityId],
+    queryFn: () => recordingsApi.list(orgId, projectId, activityId),
   });
 
 export const executionsQuery = (orgId: string, projectId: string, filters: ExecutionFilters = {}) =>

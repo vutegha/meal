@@ -5038,6 +5038,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/recordings/{recording_id}/validate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Validate Recording
+     * @description Valide le compte rendu relu et, si demandé, efface définitivement l'audio.
+     */
+    post: operations["validate_recording_api_v1_orgs__org_id__projects__project_id__recordings__recording_id__validate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/reporting-schedule": {
     parameters: {
       query?: never;
@@ -7167,12 +7187,14 @@ export interface components {
        * @default true
        */
       analyze_after: boolean;
+      /** Client Uuid */
+      client_uuid?: string | null;
       /** Consent Given */
       consent_given: boolean;
       /** Duration Seconds */
       duration_seconds?: number | null;
       /** File */
-      file: string;
+      file?: string | null;
       /**
        * Language
        * @default
@@ -7185,6 +7207,18 @@ export interface components {
        * @default
        */
       title: string;
+      /**
+       * Upload Content Type
+       * @default
+       */
+      upload_content_type: string;
+      /**
+       * Upload Filename
+       * @default
+       */
+      upload_filename: string;
+      /** Upload Id */
+      upload_id?: string | null;
     };
     /** Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post */
     Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post: {
@@ -13551,8 +13585,12 @@ export interface components {
       analyze_after: boolean;
       /** Analyzed At */
       analyzed_at: string | null;
+      /** Audio Deleted At */
+      audio_deleted_at?: string | null;
       /** Can Edit */
       can_edit: boolean;
+      /** Client Uuid */
+      client_uuid?: string | null;
       /** Content Type */
       content_type: string;
       /**
@@ -13584,6 +13622,10 @@ export interface components {
        * @default false
        */
       minutes_edited: boolean;
+      /** Minutes Validated At */
+      minutes_validated_at?: string | null;
+      /** Minutes Validated By Name */
+      minutes_validated_by_name?: string | null;
       /**
        * Recorded On
        * Format: date
@@ -13614,6 +13656,14 @@ export interface components {
       title?: string | null;
       /** Transcript */
       transcript?: string | null;
+    };
+    /** RecordingValidation */
+    RecordingValidation: {
+      /**
+       * Delete Audio
+       * @default false
+       */
+      delete_audio: boolean;
     };
     /**
      * RecoveryCodesOut
@@ -26722,6 +26772,43 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["JobOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  validate_recording_api_v1_orgs__org_id__projects__project_id__recordings__recording_id__validate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        recording_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RecordingValidation"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RecordingOut"];
         };
       };
       /** @description Validation Error */

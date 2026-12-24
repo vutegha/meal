@@ -84,8 +84,8 @@ d'écrire à tous les téléphones : jamais dans le dépôt ni dans un message.
    enregistrer d'abord dans Apple Developer > Identifiers, avec *Push Notifications*).
 4. Run workflow : la version part vers **TestFlight**, d'où l'on invite les agents pilotes.
 5. Avant l'examen, préparer un compte d'essai et cette explication : application professionnelle,
-   compte créé par l'employeur, travail sans réseau, appareil photo, position, verrouillage par le
-   téléphone, signalement d'un message et blocage d'une personne dans la discussion.
+   compte créé par l'employeur, travail sans réseau, appareil photo, micro
+   (réunions, avec l'accord des participants), position, verrouillage par le téléphone, signalement d'un message et blocage d'une personne dans la discussion.
 6. Chiffrement : l'application n'utilise que celui du système et HTTPS, déjà déclaré comme exempté
    (`ITSAppUsesNonExemptEncryption`).
 
@@ -100,6 +100,8 @@ Android ancien. À vérifier sur le terrain :
 - une journée en mode avion après *Préparer ma sortie*, puis l'envoi au retour du réseau ;
 - empreinte ou code du téléphone au démarrage, et après deux minutes d'absence ;
 - photo, vidéo, position ;
+- enregistrement d'une réunion de 30 minutes, écran allumé, puis en mode avion et envoyé ensuite ;
+- appel reçu pendant un enregistrement : il se met en pause, « Reprendre » continue ;
 - notification reçue, application fermée ;
 - connexion par l'annuaire, pour une organisation qui l'utilise ;
 - téléphone « perdu » : Organisation > Équipe > *Fermer l'application*.

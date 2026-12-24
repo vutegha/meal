@@ -2,6 +2,7 @@ import "../index.css";
 import "./agent.css";
 import { initLanguage } from "../i18n";
 
+import { KeepAwake } from "@capacitor-community/keep-awake";
 import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { SplashScreen } from "@capacitor/splash-screen";
@@ -13,6 +14,7 @@ import { createRoot } from "react-dom/client";
 import { startSession } from "@/lib/session";
 import { tokenStore } from "@/lib/tokens";
 import { setTransport } from "@/lib/transport";
+import { setWakeLock } from "@/lib/wakeLock";
 
 import { BootError } from "./BootError";
 import { listenToDirectory } from "./directory";
@@ -61,6 +63,11 @@ async function start() {
   );
   void listenToPush(queryClient, (path) => router.history.push(path)).catch(() => undefined);
   void setUpSharing();
+  if (native)
+    setWakeLock(async () => {
+      await KeepAwake.keepAwake();
+      return () => void KeepAwake.allowSleep();
+    });
   if (native)
     // Bouton « retour » d'Android : écran précédent, puis sortie de l'application.
     void App.addListener("backButton", ({ canGoBack }) => {

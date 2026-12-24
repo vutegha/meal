@@ -15,6 +15,7 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, Depends, Form, HTTPException, Response, UploadFile, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy import select
+from starlette.datastructures import Headers
 
 from app.api.deps import AnyMember, SessionDep, require_membership
 from app.api.executions import _check_size, _limit, _measure
@@ -32,8 +33,13 @@ from app.models import (
     User,
 )
 from app.schemas.ai import JobOut
-from app.schemas.recording import RecordingAnalysis, RecordingOut, RecordingUpdate
-from app.services import audit, transcription
+from app.schemas.recording import (
+    RecordingAnalysis,
+    RecordingOut,
+    RecordingUpdate,
+    RecordingValidation,
+)
+from app.services import audit, transcription, uploads
 from app.services import projects as svc
 from app.services import tasks as tasks_svc
 from app.services.jobs import enqueue
@@ -46,6 +52,7 @@ MANAGER_ROLES = (Role.ADMIN, Role.PROJECT_MANAGER, Role.MEAL_OFFICER)
 CONSENT_REQUIRED = (
     "Confirmez que les personnes enregistrées ont été informées et ont donné leur accord"
 )
+AUDIO_DELETED = "L'audio a été effacé après la validation du compte rendu"
 NOT_AUDIO = "Format non reconnu : déposez un enregistrement audio (mp3, m4a, wav, ogg, webm…)"
 
 
@@ -76,12 +83,13 @@ async def _activity(session: SessionDep, project: Project, node_id: UUID) -> Log
     return node
 
 
-async def _get(session: SessionDep, project: Project, recording_id: UUID) -> ActivityRecording:
-    recording = await session.scalar(
-        select(ActivityRecording).where(
-            ActivityRecording.id == recording_id, ActivityRecording.project_id == project.id
-        )
+async def _get(
+    session: SessionDep, project: Project, recording_id: UUID, lock: bool = False
+) -> ActivityRecording:
+    query = select(ActivityRecording).where(
+        ActivityRecording.id == recording_id, ActivityRecording.project_id == project.id
     )
+    recording = await session.scalar(query.with_for_update() if lock else query)
     if recording is None:
         raise svc.not_found("Enregistrement")
     return recording
@@ -104,7 +112,7 @@ def _require_edit(member: Membership, recording: ActivityRecording) -> None:
 async def _out(
     session: SessionDep, member: Membership, recordings: list[ActivityRecording]
 ) -> list[RecordingOut]:
-    ids = {r.uploaded_by for r in recordings if r.uploaded_by}
+    ids = {i for r in recordings for i in (r.uploaded_by, r.minutes_validated_by) if i}
     names = (
         dict((await session.execute(select(User.id, User.full_name).where(User.id.in_(ids)))).all())
         if ids
@@ -141,6 +149,12 @@ async def _out(
                 created_at=r.created_at,
                 indicator_refs=refs,
                 minutes_edited=minutes_edited,
+                minutes_validated_at=r.minutes_validated_at,
+                minutes_validated_by_name=(
+                    names.get(r.minutes_validated_by) if r.minutes_validated_by else None
+                ),
+                audio_deleted_at=r.audio_deleted_at,
+                client_uuid=r.client_uuid,
                 can_edit=_can_edit(member, r),
             )
         )
@@ -187,8 +201,14 @@ async def add_recording(
     node_id: UUID,
     member: Writer,
     session: SessionDep,
-    file: UploadFile,
+    response: Response,
     consent_given: Annotated[bool, Form()],
+    file: UploadFile | None = None,
+    # Fichier envoyé par morceaux (PUT /uploads/{id}) : nom et type d'origine à part.
+    upload_id: Annotated[UUID | None, Form()] = None,
+    upload_filename: Annotated[str, Form(max_length=300)] = "",
+    upload_content_type: Annotated[str, Form(max_length=200)] = "",
+    client_uuid: Annotated[UUID | None, Form()] = None,
     title: Annotated[str, Form(max_length=200)] = "",
     recorded_on: Annotated[date | None, Form()] = None,
     language: Annotated[str, Form(max_length=8)] = "",
@@ -203,6 +223,63 @@ async def add_recording(
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, CONSENT_REQUIRED)
     if language and language not in transcription.LANGUAGES:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Langue non prise en charge")
+    if client_uuid:
+        await svc.lock_client_uuid(session, client_uuid)
+        existing = await session.scalar(
+            select(ActivityRecording).where(
+                ActivityRecording.client_uuid == client_uuid,
+                ActivityRecording.project_id == project.id,
+            )
+        )
+        if existing:
+            response.status_code = status.HTTP_200_OK
+            return (await _out(session, member, [existing]))[0]
+    part = None
+    if file is None:
+        if upload_id is None:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "Fichier manquant")
+        part = uploads.part_path(org_id, member.user_id, upload_id)
+        if not part.exists():
+            raise HTTPException(status.HTTP_409_CONFLICT, "Envoi par morceaux introuvable")
+        file = UploadFile(
+            file=part.open("rb"),
+            filename=upload_filename or "enregistrement",
+            headers=Headers({"content-type": upload_content_type or "application/octet-stream"}),
+        )
+    try:
+        recording = await _store(
+            session,
+            member,
+            node,
+            file,
+            title=title,
+            recorded_on=recorded_on,
+            language=language,
+            analyze_after=analyze_after,
+            duration_seconds=duration_seconds,
+            client_uuid=client_uuid,
+        )
+    finally:
+        if part is not None:
+            await file.close()
+            part.unlink(missing_ok=True)
+    return (await _out(session, member, [recording]))[0]
+
+
+async def _store(
+    session: SessionDep,
+    member: Membership,
+    node: LogframeNode,
+    file: UploadFile,
+    *,
+    title: str,
+    recorded_on: date | None,
+    language: str,
+    analyze_after: bool,
+    duration_seconds: float | None,
+    client_uuid: UUID | None,
+) -> ActivityRecording:
+    org_id, project_id = member.organization_id, node.project_id
     head = await file.read(HEAD_BYTES)
     await file.seek(0)
     mime = media_type(head, file.content_type)
@@ -219,13 +296,13 @@ async def add_recording(
             f"Enregistrement trop long (maximum {settings.max_recording_minutes} minutes)",
         )
     # Le nom choisi par l'utilisateur reste en base, jamais dans le chemin du fichier.
-    key = f"{org_id}/{project.id}/recordings/{node.id}/{uuid4()}.{EXTENSIONS[mime]}"
+    key = f"{org_id}/{project_id}/recordings/{node.id}/{uuid4()}.{EXTENSIONS[mime]}"
     await get_storage().put_file(key, file.file, mime)
     filename = (file.filename or "enregistrement")[:300]
     enabled = bool(settings.transcription_model)
     recording = ActivityRecording(
         organization_id=org_id,
-        project_id=project.id,
+        project_id=project_id,
         activity_id=node.id,
         title=title.strip() or filename,
         recorded_on=recorded_on or datetime.now(UTC).date(),
@@ -242,6 +319,7 @@ async def add_recording(
         error="" if enabled else "La transcription n'est pas activée sur ce serveur.",
         analyze_after=analyze_after,
         analysis_status="pending" if analyze_after and enabled else "",
+        client_uuid=client_uuid,
     )
     session.add(recording)
     await session.flush()
@@ -251,7 +329,7 @@ async def add_recording(
     if job is not None:
         await enqueue(job)
     await session.refresh(recording)
-    return (await _out(session, member, [recording]))[0]
+    return recording
 
 
 def _duration(file: UploadFile) -> float | None:
@@ -268,11 +346,14 @@ async def recording_file(
 ) -> Response:
     project = await svc.get_project(session, org_id, project_id)
     recording = await _get(session, project, recording_id)
+    if recording.audio_deleted_at:
+        raise HTTPException(status.HTTP_410_GONE, AUDIO_DELETED)
     content_type = served_type(recording.content_type)
     ascii_name = re.sub(r"[^\w. -]", "_", recording.filename, flags=re.ASCII) or "audio"
     headers = {
         "Content-Disposition": f'inline; filename="{ascii_name}"',
-        "Cache-Control": "private, max-age=3600",
+        # Rien ne reste dans le navigateur : l'audio peut être effacé.
+        "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
         "Content-Security-Policy": "default-src 'none'; sandbox",
         "Content-Length": str(recording.size_bytes),
@@ -313,6 +394,8 @@ async def update_recording(
             "minutes": body.minutes.replace("\x00", ""),
             "minutes_edited": True,
         }
+        recording.minutes_validated_at = None
+        recording.minutes_validated_by = None
         _log(session, member, "recording.minutes_edited", recording)
     await session.commit()
     await session.refresh(recording)
@@ -329,8 +412,10 @@ async def transcribe_recording(
 ) -> Job:
     """Relance la transcription (après un échec, ou dans une autre langue)."""
     project = await svc.get_project(session, org_id, project_id)
-    recording = await _get(session, project, recording_id)
+    recording = await _get(session, project, recording_id, lock=True)
     _require_edit(member, recording)
+    if recording.audio_deleted_at:
+        raise HTTPException(status.HTTP_409_CONFLICT, AUDIO_DELETED)
     if not get_settings().transcription_model:
         raise HTTPException(
             status.HTTP_409_CONFLICT, "La transcription n'est pas activée sur ce serveur"
@@ -340,6 +425,8 @@ async def transcribe_recording(
     recording.status = RecordingStatus.PENDING
     recording.error = ""
     recording.analysis_status = ""
+    recording.minutes_validated_at = None
+    recording.minutes_validated_by = None
     job = await _start(session, member, recording, "recording_transcription")
     await session.commit()
     await enqueue(job)
@@ -357,7 +444,7 @@ async def analyze_recording(
 ) -> Job:
     """« Analyser avec Trasséo » : résumé, décisions, actions, chiffres et retours (1 crédit)."""
     project = await svc.get_project(session, org_id, project_id)
-    recording = await _get(session, project, recording_id)
+    recording = await _get(session, project, recording_id, lock=True)
     _require_edit(member, recording)
     if recording.status != RecordingStatus.TRANSCRIBED or not recording.transcript.strip():
         raise HTTPException(
@@ -367,12 +454,47 @@ async def analyze_recording(
         raise HTTPException(status.HTTP_409_CONFLICT, "Analyse déjà en cours")
     recording.analysis_status = "pending"
     recording.analysis_error = ""
+    recording.minutes_validated_at = None
+    recording.minutes_validated_by = None
     job = await _start(session, member, recording, "recording_analysis")
     _log(session, member, "ai.recording_analysis_started", recording)
     await session.commit()
     await enqueue(job)
     await session.refresh(job)
     return job
+
+
+@router.post("/recordings/{recording_id}/validate", response_model=RecordingOut)
+async def validate_recording(
+    org_id: UUID,
+    project_id: UUID,
+    recording_id: UUID,
+    body: RecordingValidation,
+    member: Writer,
+    session: SessionDep,
+) -> RecordingOut:
+    """Valide le compte rendu relu et, si demandé, efface définitivement l'audio."""
+    project = await svc.get_project(session, org_id, project_id)
+    recording = await _get(session, project, recording_id, lock=True)
+    _require_edit(member, recording)
+    if (
+        recording.status != RecordingStatus.TRANSCRIBED
+        or recording.analysis_status in ("pending", "running")
+        or not str((recording.analysis or {}).get("minutes", "")).strip()
+    ):
+        raise HTTPException(status.HTTP_409_CONFLICT, "Le compte rendu n'est pas encore prêt")
+    if recording.minutes_validated_at is None:
+        recording.minutes_validated_at = datetime.now(UTC)
+        recording.minutes_validated_by = member.user_id
+        _log(session, member, "recording.minutes_validated", recording)
+    if body.delete_audio and recording.audio_deleted_at is None:
+        # Fichier d'abord : si le stockage échoue, l'audio reste affiché et l'on recommence.
+        await get_storage().delete(recording.storage_key)
+        recording.audio_deleted_at = datetime.now(UTC)
+        _log(session, member, "recording.audio_deleted", recording)
+    await session.commit()
+    await session.refresh(recording)
+    return (await _out(session, member, [recording]))[0]
 
 
 @router.delete("/recordings/{recording_id}", status_code=status.HTTP_204_NO_CONTENT)

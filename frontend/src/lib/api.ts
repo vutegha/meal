@@ -3291,6 +3291,8 @@ export interface RecordingInput {
   analyze_after: boolean;
   /** Durée mesurée pendant l'enregistrement dans la fiche (le fichier ne la porte pas toujours). */
   duration_seconds?: number;
+  /** Donné à la mise en file : un renvoi après une coupure ne crée pas de doublon. */
+  client_uuid: string;
 }
 
 export const recordingsApi = {
@@ -3298,9 +3300,16 @@ export const recordingsApi = {
     request<ActivityRecording[]>(
       `${project(orgId, projectId)}/activities/${activityId}/recordings`,
     ),
-  add: (orgId: string, projectId: string, activityId: string, input: RecordingInput) => {
+  add: async (orgId: string, projectId: string, activityId: string, input: RecordingInput) => {
     const body = new FormData();
-    body.append("file", input.file, input.filename);
+    if (input.file.size > CHUNKED_FROM) {
+      // Par morceaux : après une coupure, l'envoi reprend où il s'était arrêté.
+      await sendInChunks(project(orgId, projectId), input.client_uuid, input.file);
+      body.append("upload_id", input.client_uuid);
+      body.append("upload_filename", input.filename);
+      body.append("upload_content_type", input.file.type);
+    } else body.append("file", input.file, input.filename);
+    body.append("client_uuid", input.client_uuid);
     body.append("title", input.title);
     body.append("recorded_on", input.recorded_on);
     body.append("language", input.language);
@@ -3319,6 +3328,12 @@ export const recordingsApi = {
     request<ActivityRecording>(
       `${project(orgId, projectId)}/recordings/${recordingId}`,
       json("PATCH", body),
+    ),
+  /** Compte rendu relu et validé ; `deleteAudio` efface l'audio pour de bon. */
+  validate: (orgId: string, projectId: string, recordingId: string, deleteAudio: boolean) =>
+    request<ActivityRecording>(
+      `${project(orgId, projectId)}/recordings/${recordingId}/validate`,
+      json("POST", { delete_audio: deleteAudio }),
     ),
   transcribe: (orgId: string, projectId: string, recordingId: string) =>
     request<Job>(`${project(orgId, projectId)}/recordings/${recordingId}/transcribe`, {

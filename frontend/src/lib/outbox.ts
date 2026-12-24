@@ -12,6 +12,8 @@ import {
   executionsApi,
   type FeedbackIn,
   projectsApi,
+  type RecordingInput,
+  recordingsApi,
   type SubmissionInput,
   type TaskComment,
   tasksApi,
@@ -138,6 +140,24 @@ export interface PendingAction {
   error?: string;
 }
 
+/** Enregistrement audio d'une activité ; le son est à part, dans `recordingFiles`. */
+export interface PendingRecording {
+  client_uuid: string;
+  userId?: string;
+  orgId: string;
+  projectId: string;
+  activityId: string;
+  meta: Omit<RecordingInput, "file" | "client_uuid"> & { type: string };
+  createdAt: number;
+  error?: string;
+}
+
+/** Jusqu'à 90 minutes de son : lu seulement au moment de l'envoi, jamais pour les listes. */
+interface RecordingFile {
+  client_uuid: string;
+  data: ArrayBuffer;
+}
+
 /** Remplace, dans les réponses, chaque photo en attente par l'identifiant reçu du serveur. */
 function withPhotoIds(value: AnswerValue, ids: Map<string, string>): AnswerValue {
   if (Array.isArray(value) && value.length && typeof value[0] === "object")
@@ -162,6 +182,8 @@ class OutboxDb extends Dexie {
   feedback!: Table<PendingFeedback, string>;
   submissions!: Table<PendingSubmission, string>;
   actions!: Table<PendingAction, string>;
+  recordings!: Table<PendingRecording, string>;
+  recordingFiles!: Table<RecordingFile, string>;
 
   constructor() {
     super("wemeal-outbox");
@@ -182,6 +204,11 @@ class OutboxDb extends Dexie {
     });
     // Tâches, commentaires, avancement, valeurs et présences saisis sans réseau.
     this.version(5).stores({ actions: "client_uuid, projectId, userId" });
+    // Enregistrements audio des activités.
+    this.version(6).stores({
+      recordings: "client_uuid, projectId, userId",
+      recordingFiles: "client_uuid",
+    });
   }
 }
 
@@ -193,6 +220,7 @@ interface Rows {
   feedback: PendingFeedback;
   submissions: PendingSubmission;
   actions: PendingAction;
+  recordings: PendingRecording;
 }
 
 /** Ce qui a été saisi : chiffré sur le téléphone. */
@@ -202,6 +230,7 @@ const CONTENT: { [T in keyof Rows]: (keyof Rows[T])[] } = {
   feedback: ["body"],
   submissions: ["body", "photos"],
   actions: ["label", "payload"],
+  recordings: ["meta"],
 };
 
 const write = <T extends keyof Rows>(table: T, row: Rows[T]) => sealRow(row, CONTENT[table]);
@@ -225,7 +254,14 @@ const owner = () => tokenStore.userId() ?? undefined;
 /** Élément saisi par l'utilisateur connecté (ou ancien élément sans propriétaire). */
 const isMine = (item: { userId?: string }) => !item.userId || item.userId === owner();
 
-const TABLES = ["executions", "evidence", "feedback", "submissions", "actions"] as const;
+const TABLES = [
+  "executions",
+  "evidence",
+  "feedback",
+  "submissions",
+  "actions",
+  "recordings",
+] as const;
 
 /** Nombre d'éléments en attente sur l'appareil, tous utilisateurs confondus. */
 export async function countPending(): Promise<number> {
@@ -235,8 +271,9 @@ export async function countPending(): Promise<number> {
 
 /** Efface toute la file d'envoi de l'appareil. */
 export async function purgeOutbox(): Promise<void> {
-  await outbox.transaction("rw", [...TABLES.map((table) => outbox[table])], async () => {
-    await Promise.all(TABLES.map((table) => outbox[table].clear()));
+  const tables = [...TABLES.map((table) => outbox[table]), outbox.recordingFiles];
+  await outbox.transaction("rw", tables, async () => {
+    await Promise.all(tables.map((table) => table.clear()));
   });
 }
 
@@ -363,6 +400,36 @@ export async function queueSubmission(
     }),
   );
 }
+
+export async function queueRecording(
+  orgId: string,
+  projectId: string,
+  activityId: string,
+  { file, client_uuid, ...input }: RecordingInput,
+): Promise<void> {
+  const [recording, sound] = await Promise.all([
+    write("recordings", {
+      client_uuid,
+      userId: owner(),
+      orgId,
+      projectId,
+      activityId,
+      meta: { ...input, type: file.type },
+      createdAt: Date.now(),
+    }),
+    sealRow<RecordingFile>({ client_uuid, data: await readAsArrayBuffer(file) }, ["data"]),
+  ]);
+  await outbox.transaction("rw", outbox.recordings, outbox.recordingFiles, async () => {
+    await outbox.recordings.put(recording);
+    await outbox.recordingFiles.put(sound);
+  });
+}
+
+const dropRecording = (id: string) =>
+  outbox.transaction("rw", outbox.recordings, outbox.recordingFiles, async () => {
+    await outbox.recordings.delete(id);
+    await outbox.recordingFiles.delete(id);
+  });
 
 // Refus passagers : session à renouveler, délai dépassé, trop d'envois à la fois.
 const TEMPORARY = [401, 408, 425, 429];
@@ -626,6 +693,26 @@ async function runSync(): Promise<SyncResult> {
     );
     if (!ok) return result;
   }
+
+  // En dernier : les plus lourds ne retardent pas le reste.
+  for (const row of byAge(await outbox.recordings.toArray())) {
+    if (row.error || !isMine(row)) continue;
+    const { client_uuid, orgId, projectId, activityId, meta } = await openRow(row);
+    const ok = await attempt(
+      async () => {
+        const stored = await outbox.recordingFiles.get(client_uuid);
+        // Retiré de la file entre-temps.
+        if (!stored) return dropRecording(client_uuid);
+        const { data } = await openRow(stored);
+        const { type, ...input } = meta;
+        const file = new Blob([data], { type });
+        await recordingsApi.add(orgId, projectId, activityId, { ...input, file, client_uuid });
+        await dropRecording(client_uuid);
+      },
+      (message) => outbox.recordings.update(client_uuid, { error: message }),
+    );
+    if (!ok) return result;
+  }
   return result;
 }
 
@@ -640,6 +727,10 @@ export function syncOutbox(): Promise<SyncResult> {
 export type OutboxTable = (typeof TABLES)[number];
 
 export async function discard(table: OutboxTable, clientUuid: string) {
+  if (table === "recordings") {
+    await dropRecording(clientUuid);
+    return;
+  }
   if (table !== "executions") {
     await outbox[table].delete(clientUuid);
     return;
@@ -727,16 +818,19 @@ export async function listOutbox(): Promise<OutboxItem[]> {
     createdAt: item.createdAt,
     error: item.error,
   });
-  const [executionRows, evidenceRows, feedback, submissions, actionRows] = await Promise.all([
-    outbox.executions.toArray(),
-    outbox.evidence.toArray(),
-    outbox.feedback.toArray(),
-    outbox.submissions.toArray(),
-    outbox.actions.toArray(),
-  ]);
+  const [executionRows, evidenceRows, feedback, submissions, actionRows, recordingRows] =
+    await Promise.all([
+      outbox.executions.toArray(),
+      outbox.evidence.toArray(),
+      outbox.feedback.toArray(),
+      outbox.submissions.toArray(),
+      outbox.actions.toArray(),
+      outbox.recordings.toArray(),
+    ]);
   const executions = await openMine(executionRows);
   const evidence = await openMine(evidenceRows);
   const actions = await openMine(actionRows);
+  const recordings = await openMine(recordingRows);
   return [
     ...executions.map((i) =>
       row("executions", i, i.body.title || i.body.location || i.body.start_date),
@@ -745,6 +839,7 @@ export async function listOutbox(): Promise<OutboxItem[]> {
     ...feedback.filter(isMine).map((i) => row("feedback", i)),
     ...submissions.filter(isMine).map((i) => row("submissions", i)),
     ...actions.map((i) => row("actions", i, i.label, i.payload.kind)),
+    ...recordings.map((i) => row("recordings", i, i.meta.title || i.meta.filename)),
   ].sort((a, b) => a.createdAt - b.createdAt);
 }
 
@@ -780,6 +875,18 @@ export function usePendingActions(projectId?: string): PendingAction[] {
     return () => subscription.unsubscribe();
   }, [projectId]);
   return actions;
+}
+
+/** Enregistrements d'une activité qui attendent le réseau, ou refusés, en direct. */
+export function usePendingRecordings(activityId: string): PendingRecording[] {
+  const [recordings, setRecordings] = useState<PendingRecording[]>([]);
+  useEffect(() => {
+    const subscription = liveQuery(async () =>
+      openMine((await outbox.recordings.toArray()).filter((r) => r.activityId === activityId)),
+    ).subscribe({ next: setRecordings, error: () => undefined });
+    return () => subscription.unsubscribe();
+  }, [activityId]);
+  return recordings;
 }
 
 /** Exécution refusée, avec ses pièces et sa liste de présence, prête à être corrigée. */

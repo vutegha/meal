@@ -3561,6 +3561,11 @@ export const en: Messages = {
       "Meeting, workshop, interview: record or upload the audio. Trasséo transcribes it on the server, then proposes minutes and an analysis linked to the activity, used in reports.",
     add: "New recording",
     empty: "No recordings for this activity.",
+    audioDeleted:
+      "Audio erased on {{date}}, after the minutes were validated. The transcript is still available.",
+    waiting: "Saved on this device, being sent or waiting for the network.",
+    discard: "Remove",
+    confirmDiscard: "Remove this recording? It has not been sent yet and will be lost.",
     recorder: {
       start: "Record",
       pause: "Pause",
@@ -3569,6 +3574,9 @@ export const en: Messages = {
       unsupported: "This browser cannot record: upload an audio file recorded with your phone.",
       denied:
         "Microphone unavailable: allow the microphone for this site in your browser, or upload a file.",
+      hint: "Keep this screen open. Maximum length: 90 minutes.",
+      interrupted: "Recording paused when you left the app. Tap “Resume”.",
+      leave: "The recording is not saved yet. Leave this screen and lose it?",
     },
     form: {
       or: "or",
@@ -3600,6 +3608,7 @@ export const en: Messages = {
       transcribed: "Transcribed",
       analyzing: "Writing minutes…",
       analyzed: "Minutes ready",
+      validated: "Minutes validated",
       failed: "Failed",
     },
     transcribing:
@@ -3616,6 +3625,11 @@ export const en: Messages = {
       missing: "No minutes yet for this recording.",
       run: "Write the minutes with Trasséo (1 credit)",
       again: "Redo the minutes (1 credit)",
+      validate: "Validate the minutes",
+      validated: "Validated by {{name}} on {{date}}.",
+      eraseOption: "Also erase the audio. The transcript and the minutes are kept.",
+      erase: "Erase the audio",
+      confirmErase: "Permanently erase the audio? It can no longer be played or transcribed again.",
     },
     transcript: {
       search: "Search the transcript",
@@ -4202,6 +4216,7 @@ export const en: Messages = {
     capture: {
       title: "Record",
       intro: "Without network, your entries stay on the phone and are sent when it is back.",
+      record: "Record a meeting",
     },
     activities: {
       mine: "Mine",
@@ -4254,6 +4269,7 @@ export const en: Messages = {
         progress: "Activity progress",
         value: "Indicator value",
         attendance: "Attendance list",
+        recordings: "Audio recording",
       },
     },
     webOnly: {

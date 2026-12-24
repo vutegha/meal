@@ -6,12 +6,13 @@ from collections.abc import Iterator
 from datetime import date
 from pathlib import Path
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 from httpx import AsyncClient
 from sqlalchemy import select
 
+from app.core.config import get_settings
 from app.core.db import system_session
 from app.models import ActivityRecording, AiCall, Job, JobStatus, Project
 from app.services import billing, jobs, periodic, transcription
@@ -287,6 +288,91 @@ async def test_roles(
     intruder = await register(client, "autre@example.org", org="Autre")
     r = await client.get(url, headers=intruder["headers"])
     assert r.status_code in (403, 404)
+
+
+async def test_validated_minutes_let_the_audio_be_erased(
+    client: AsyncClient,
+    audio: bytes,
+    transcriber: FakeTranscriber,
+    fake_llm: FakeLLM,  # noqa: F811
+) -> None:
+    ctx, base, nodes = await setup(client)
+    h = ctx["headers"]
+    url = f"{base}/activities/{nodes['activity']['id']}/recordings"
+    await add_member(client, ctx, "agent2@example.org", "field_agent")
+    other = await login(client, "agent2@example.org")
+
+    # Sans compte rendu, rien à valider : l'audio reste.
+    raw = (await client.post(url, headers=h, **upload(audio, analyze=False))).json()
+    r = await client.post(
+        f"{base}/recordings/{raw['id']}/validate", headers=h, json={"delete_audio": True}
+    )
+    assert r.status_code == 409
+    assert (await client.get(f"{base}/recordings/{raw['id']}/file", headers=h)).status_code == 200
+
+    rec = (await client.post(url, headers=h, **upload(audio))).json()
+    one = f"{base}/recordings/{rec['id']}"
+    async with system_session() as session:
+        key = (await session.get_one(ActivityRecording, created_id(rec["id"], ""))).storage_key
+    stored = Path(get_settings().storage_local_path) / key
+    assert stored.exists()
+    r = await client.post(f"{one}/validate", headers=other, json={"delete_audio": True})
+    assert r.status_code == 403 and stored.exists()
+
+    # Valider sans effacer, puis corriger : à valider de nouveau.
+    r = await client.post(f"{one}/validate", headers=h, json={})
+    assert r.status_code == 200 and r.json()["minutes_validated_by_name"] == "pm"
+    assert r.json()["audio_deleted_at"] is None and stored.exists()
+    r = await client.patch(one, headers=h, json={"minutes": "## Objet\nCorrigé."})
+    assert r.json()["minutes_validated_at"] is None
+
+    r = await client.post(f"{one}/validate", headers=h, json={"delete_audio": True})
+    done = r.json()
+    assert done["minutes_validated_at"] and done["audio_deleted_at"] and not stored.exists()
+    assert done["transcript"] and done["analysis"]["minutes"] == "## Objet\nCorrigé."
+    assert (await client.get(f"{one}/file", headers=h)).status_code == 410
+    assert (await client.post(f"{one}/transcribe", headers=h)).status_code == 409
+    # Le texte, lui, sert encore ; supprimer l'enregistrement reste possible.
+    r = await client.post(f"{one}/analyze", headers=h)
+    assert r.status_code == 202
+    assert (await client.delete(one, headers=h)).status_code == 204
+
+
+async def test_phone_sends_in_chunks_without_duplicates(
+    client: AsyncClient,
+    audio: bytes,
+    transcriber: FakeTranscriber,
+    fake_llm: FakeLLM,  # noqa: F811
+) -> None:
+    ctx, base, nodes = await setup(client)
+    h = ctx["headers"]
+    url = f"{base}/activities/{nodes['activity']['id']}/recordings"
+    ident = str(uuid4())
+    data = {
+        "consent_given": "true",
+        "client_uuid": ident,
+        "upload_id": ident,
+        "upload_filename": "Terrain.webm",
+        "upload_content_type": "audio/webm",
+    }
+    assert (await client.post(url, headers=h, data=data)).status_code == 409
+    half = len(audio) // 2
+    for start, end in ((0, half), (half, len(audio))):
+        r = await client.put(
+            f"{base}/uploads/{ident}",
+            headers={**h, "Content-Range": f"bytes {start}-{end - 1}/{len(audio)}"},
+            content=audio[start:end],
+        )
+        assert r.status_code == 200, r.text
+    r = await client.post(url, headers=h, data=data)
+    assert r.status_code == 201, r.text
+    assert r.json()["filename"] == "Terrain.webm"
+    # Réponse perdue en route : le téléphone renvoie, rien n'est créé en double.
+    again = await client.post(url, headers=h, data=data)
+    assert again.status_code == 200 and again.json()["id"] == r.json()["id"]
+    assert len((await client.get(url, headers=h)).json()) == 1
+    r = await client.get(f"{base}/recordings/{r.json()['id']}/file", headers=h)
+    assert r.content == audio
 
 
 async def test_interrupted_transcription_does_not_stay_running(

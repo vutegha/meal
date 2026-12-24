@@ -12,8 +12,6 @@ import { timesheetQuery } from "@/lib/queries";
 import { defaultMonth, monthKey } from "@/lib/timesheet";
 import { initials } from "@/lib/schedule";
 
-import { ProjectLogos } from "@/features/projects/ProjectLogos";
-
 import { OpenProjectNotice } from "./OpenProjectNotice";
 import { useCurrentOrg } from "./useCurrentOrg";
 
@@ -40,7 +38,7 @@ const selectClass = "h-9 rounded-lg border border-slate-200 bg-white px-2.5 text
 export function TimesheetPage({ projectId }: { projectId?: string }) {
   const { t, i18n } = useTranslation();
   const language = i18n.language;
-  const { orgId, me, role } = useCurrentOrg();
+  const { orgId, me } = useCurrentOrg();
   const [month, setMonth] = useState(defaultMonth);
   const [userId, setUserId] = useState("");
   // Dans l'espace, un projet ouvert limite le timesheet à ce projet.
@@ -139,13 +137,6 @@ export function TimesheetPage({ projectId }: { projectId?: string }) {
           {exporting === "pdf" ? t("timesheet.exporting") : "PDF"}
         </Button>
       </div>
-      {projectId && (
-        <ProjectLogos
-          orgId={orgId}
-          projectId={projectId}
-          canEdit={role === "admin" || role === "project_manager" || role === "meal_officer"}
-        />
-      )}
       <ErrorText error={data.error ?? exportError} />
       {data.isPending && <p className="text-sm text-slate-500">{t("common.loading")}</p>}
       {data.data && data.data.sheets.length === 0 && (

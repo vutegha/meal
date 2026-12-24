@@ -76,7 +76,17 @@ class RecordingOut(BaseModel):
     indicator_refs: dict[str, str] = Field(default_factory=dict)
     # Compte rendu corrigé à la main depuis la proposition de Trasséo.
     minutes_edited: bool = False
+    minutes_validated_at: datetime | None = None
+    minutes_validated_by_name: str | None = None
+    # Audio effacé après la validation du compte rendu.
+    audio_deleted_at: datetime | None = None
+    client_uuid: UUID | None = None
     can_edit: bool
+
+
+class RecordingValidation(BaseModel):
+    # Effacer définitivement l'audio ; la transcription et le compte rendu sont gardés.
+    delete_audio: bool = False
 
 
 class RecordingUpdate(BaseModel):

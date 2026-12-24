@@ -25,7 +25,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Prendre les photos et vidéos jointes à vos saisies.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Enregistrer le son des vidéos et des témoignages joints à vos saisies.</string>
+	<string>Enregistrer une réunion, un entretien ou le son d'une vidéo joints à vos activités.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Joindre à vos saisies des photos déjà prises.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
