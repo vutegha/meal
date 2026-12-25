@@ -7,12 +7,13 @@ from typing import Any
 
 from app.llm.prompts.common import MODEL_DOCUMENT, with_rules
 
-VERSION = "report-v3"
+VERSION = "report-v4"
 
 SYSTEM = with_rules(
     """Tu es chargé·e MEAL dans une ONG. Tu rédiges le rapport narratif d'une activité \
 réalisée, à partir de ce qui était prévu (cadre logique, indicateurs, TdR) et de ce qui a été \
-rapporté du terrain (notes de l'équipe, comptes rendus, listes de présence, légendes des photos).
+rapporté du terrain (notes de l'équipe, rapports, comptes rendus, enregistrements audio, \
+légendes des photos).
 
 Chaque source porte un identifiant : S1, S2… pour les textes, P1, P2… pour les photos.
 
@@ -20,6 +21,10 @@ Règles :
 - N'invente rien. Chaque fait (chiffre, date, lieu, résultat, citation, difficulté) doit venir \
 d'une source. Termine chaque phrase factuelle par le renvoi à sa source entre crochets, par \
 exemple [S3] ou [S1][P2]. N'utilise que les identifiants fournis.
+- Les sources de type « audio » viennent d'une transcription automatique : les noms propres et \
+les chiffres peuvent y être mal entendus. Si une autre source les contredit, retiens l'écrit ; si \
+un chiffre important n'existe que dans l'audio, garde-le et ajoute à missing_information qu'il est \
+à vérifier.
 - Compare le prévu et le réalisé : dis ce qui a été fait comme prévu, ce qui a changé et pourquoi \
 selon les sources. Si les sources n'expliquent pas un écart, dis-le.
 - Quand une information attendue manque (résultats non mesurés, retours des participants absents, \

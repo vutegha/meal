@@ -11,22 +11,25 @@ from fastapi import APIRouter, HTTPException, Response, status
 from sqlalchemy import select
 
 from app.api.deps import AnyMember, SessionDep
-from app.api.projects import Collector, Planner, ProjectAdmin, _log
+from app.api.projects import Collector, ProjectAdmin, _log
 from app.documents.render import to_docx, to_pdf
 from app.models import (
+    ActivityExecution,
     Indicator,
     IndicatorValue,
     Job,
+    Membership,
     NarrativeReport,
+    Project,
     ReportStatus,
     ReportVersion,
 )
 from app.schemas.ai import JobOut
 from app.schemas.report import ApplySuggestionIn, ReportOut, ReportSummary
 from app.schemas.tor import TorReview, TorUpdate, TorVersionOut
+from app.services import expected_documents, templates, workflow
 from app.services import projects as svc
 from app.services import report as report_svc
-from app.services import templates, workflow
 from app.services.jobs import enqueue
 
 router = APIRouter(prefix="/orgs/{org_id}/projects/{project_id}", tags=["rapports"])
@@ -35,6 +38,19 @@ MEDIA_TYPES = {
     "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "pdf": "application/pdf",
 }
+
+
+async def _writable(
+    session: SessionDep, project: Project, execution_id: UUID, member: Membership
+) -> ActivityExecution:
+    """Exécution dont la personne peut rédiger le rapport : planificateurs et responsable."""
+    execution = await report_svc.get_execution(session, project, execution_id)
+    if not await expected_documents.can_validate(session, execution, member):
+        raise HTTPException(
+            status.HTTP_403_FORBIDDEN,
+            "Seul le responsable de l'activité ou un planificateur peut rédiger ce rapport",
+        )
+    return execution
 
 
 def _require(report: NarrativeReport, expected: ReportStatus, message: str) -> None:
@@ -63,10 +79,10 @@ async def list_reports(
     status_code=status.HTTP_202_ACCEPTED,
 )
 async def generate_report(
-    org_id: UUID, project_id: UUID, execution_id: UUID, member: Planner, session: SessionDep
+    org_id: UUID, project_id: UUID, execution_id: UUID, member: AnyMember, session: SessionDep
 ) -> Job:
     project = await svc.get_project(session, org_id, project_id)
-    execution = await report_svc.get_execution(session, project, execution_id)
+    execution = await _writable(session, project, execution_id, member)
     current = await session.scalar(
         select(NarrativeReport.status).where(NarrativeReport.execution_id == execution.id)
     )
@@ -105,11 +121,12 @@ async def update_report(
     project_id: UUID,
     report_id: UUID,
     body: TorUpdate,
-    member: Planner,
+    member: AnyMember,
     session: SessionDep,
 ) -> NarrativeReport:
     project = await svc.get_project(session, org_id, project_id)
     report = await report_svc.get_report(session, project, report_id)
+    await _writable(session, project, report.execution_id, member)
     _require(report, ReportStatus.DRAFT, "Seuls les rapports en brouillon peuvent être modifiés")
     sections = [s.model_dump() for s in body.sections]
     if body.title == report.title and sections == report.sections:
@@ -129,13 +146,15 @@ async def transition_report(
     project_id: UUID,
     report_id: UUID,
     action: str,
-    member: Planner,
+    member: AnyMember,
     session: SessionDep,
     body: TorReview | None = None,
 ) -> NarrativeReport:
-    """submit (rédacteurs) ; approve, return, reopen (chef de projet ou administrateur)."""
+    """submit (rédacteurs et responsable de l'activité) ; approve, return, reopen (chef de projet
+    ou administrateur)."""
     project = await svc.get_project(session, org_id, project_id)
     report = await report_svc.get_report(session, project, report_id, for_update=True)
+    execution = await _writable(session, project, report.execution_id, member)
     comment = (body.comment if body else "").strip()
     if action != "submit" and member.role.value not in ("admin", "project_manager"):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Réservé au chef de projet")
@@ -144,6 +163,9 @@ async def transition_report(
         report.status = ReportStatus.SUBMITTED
         report.submitted_by, report.submitted_at = member.user_id, datetime.now(UTC)
         report.review_comment = ""
+        # Soumettre le rapport, c'est aussi le valider du côté de l'activité.
+        execution.report_validated_at = report.submitted_at
+        execution.report_validated_by = member.user_id
     elif action == "approve":
         _require(report, ReportStatus.SUBMITTED, "Seuls les rapports soumis peuvent être approuvés")
         await workflow.forbid_self_approval(session, report.submitted_by, member)
@@ -157,12 +179,14 @@ async def transition_report(
                 status.HTTP_422_UNPROCESSABLE_CONTENT, "Expliquez ce qui doit être revu"
             )
         report.status, report.review_comment = ReportStatus.DRAFT, comment
+        expected_documents.forget_validation(execution)
     elif action == "reopen":
         _require(
             report, ReportStatus.APPROVED, "Seuls les rapports approuvés peuvent être rouverts"
         )
         report.status = ReportStatus.DRAFT
         report.approved_by = report.approved_at = None
+        expected_documents.forget_validation(execution)
     else:
         raise svc.not_found("Action")
     verb = {
@@ -250,6 +274,9 @@ async def delete_report(
     project = await svc.get_project(session, org_id, project_id)
     report = await report_svc.get_report(session, project, report_id)
     _log(session, member, "report.deleted", "narrative_report", report.id, {"title": report.title})
+    if not await expected_documents.has_report_file(session, report.execution_id):
+        execution = await report_svc.get_execution(session, project, report.execution_id)
+        expected_documents.forget_validation(execution)
     await session.delete(report)
     await session.commit()
 

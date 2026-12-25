@@ -195,8 +195,34 @@ e-mail, ni contenu saisi.
   Trasséo (Whisper) : l'audio n'est jamais envoyé à un fournisseur d'IA. Seul le texte de la
   transcription, numéros de téléphone et adresses e-mail masqués, est envoyé au fournisseur d'IA
   quand un membre demande l'analyse ; la consigne interdit de citer des noms dans l'analyse.
-- **Durée** : celle du projet. La personne qui a déposé l'enregistrement, ou un responsable,
-  le supprime avec sa transcription et son analyse à tout moment (inscrit au journal).
+- **Pièces audio d'une exécution** : elles sont transcrites sur le serveur quand le rapport narratif
+  est demandé, seulement si le consentement des personnes enregistrées est indiqué. Le texte, sans
+  numéros ni adresses e-mail, est transmis à l'assistant avec les autres sources du rapport.
+- **Durée** : l'audio peut être effacé dès que le compte rendu est validé (proposé par défaut au
+  moment de valider) ; la transcription et le compte rendu sont gardés le temps du projet. Les
+  sauvegardes chiffrées contiennent l'audio effacé jusqu'à leur rotation. Dans l'application
+  mobile, un enregistrement pas encore envoyé est chiffré sur le téléphone, puis effacé une fois
+  reçu par le serveur. La personne qui a déposé l'enregistrement, ou un responsable, le supprime avec sa transcription et son analyse à tout moment (inscrit au journal).
+
+## 12. Lecture des documents de preuve par Trasséo
+
+- **Finalité** : proposer la saisie d'une exécution et des valeurs d'indicateurs à partir des
+  documents déposés comme preuves, à la demande de la personne qui saisit.
+- **Base légale** : intérêt légitime de l'organisation pour le suivi de ses activités.
+- **Personnes** : participants cités dans les documents (listes de présence, comptes rendus),
+  membres de l'équipe.
+- **Données** : le texte des documents et l'image des pages scannées ou photographiées, qui peuvent
+  contenir des noms et des signatures ; la proposition obtenue, avec les passages cités.
+- **Destinataires** : le fournisseur d'IA reçoit le texte, numéros de téléphone et adresses e-mail
+  masqués, et l'image des pages scannées, où rien n'est masqué. L'écran invite à ne pas déposer de
+  document confidentiel ou médical ; la consigne interdit de citer des noms dans la proposition.
+- **Durée** : la copie envoyée à l'analyse est effacée dès la fin de la lecture. La proposition reste
+  dans l'historique des tâches ; les documents joints comme preuves suivent la durée du projet.
+
+La synthèse orale du déroulement d'une activité est un enregistrement audio de l'activité
+(section 11), sans analyse automatique. À la demande de la personne, son texte ou ses notes,
+numéros de téléphone et adresses e-mail masqués, sont envoyés au fournisseur d'IA pour proposer un
+rapport de déroulement sans noms de personnes ; ces notes restent dans l'historique des tâches.
 
 ## Exercice des droits
 

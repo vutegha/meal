@@ -18,6 +18,8 @@ import { permissions } from "@/lib/permissions";
 import { projectKey, projectQuery } from "@/lib/queries";
 
 import { type ProjectDates, ProjectDatesFields } from "./ProjectDatesFields";
+import { ProjectLogos } from "./ProjectLogos";
+import { ProjectTeam } from "./ProjectTeam";
 import { StatusBadge } from "./StatusBadge";
 import { type ProjectTab, TAB_FEATURES, TAB_GROUPS } from "./tabs";
 
@@ -108,127 +110,149 @@ export function ProjectPage() {
   const exportable = !!tabAccess("logframe", role) || permissions.editBudget(role);
   const dateFormat = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
 
+  const archivedNotice = p.archived_at && (
+    <p
+      role="status"
+      className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200"
+    >
+      {t("projects.archivedNotice", { date: dateFormat.format(new Date(p.archived_at)) })}
+    </p>
+  );
+
   return (
     <>
-      <Link
-        to="/orgs/$orgId"
-        params={{ orgId }}
-        search={{ projets: true }}
-        className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-brand-700"
-      >
-        <Icon name="chevronRight" className="size-3.5 rotate-180" />
-        {t("projects.back")}
-      </Link>
-      <Card>
-        <div className="flex flex-wrap items-start gap-3">
-          <div className="min-w-0 basis-full sm:basis-auto sm:flex-1">
-            <p className="font-mono text-xs text-slate-500">{p.code}</p>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">{p.title}</h1>
-            <p className="mt-1 text-sm text-slate-600">
-              {[
-                p.donor,
-                p.currency,
-                p.start_date && p.end_date
-                  ? `${dateFormat.format(new Date(p.start_date))} – ${dateFormat.format(new Date(p.end_date))}`
-                  : null,
-                p.zones.join(", "),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
+      {tab === "dashboard" ? (
+        <Link
+          to="/orgs/$orgId"
+          params={{ orgId }}
+          search={{ projets: true }}
+          className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-brand-700"
+        >
+          <Icon name="chevronRight" className="size-3.5 rotate-180" />
+          {t("projects.back")}
+        </Link>
+      ) : (
+        <Link
+          to="/orgs/$orgId/projects/$projectId"
+          params={{ orgId, projectId }}
+          search={{ tab: "dashboard" }}
+          className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-brand-700"
+        >
+          <Icon name="chevronRight" className="size-3.5 rotate-180" />
+          <span className="font-mono">{p.code}</span> · {p.title}
+        </Link>
+      )}
+      {/* La fiche du projet et ses réglages n'existent que sur la page du projet. */}
+      {tab !== "dashboard" ? (
+        <>
+          <h1 className="sr-only">{p.title}</h1>
+          {archivedNotice}
+        </>
+      ) : (
+        <Card>
+          <div className="flex flex-wrap items-start gap-3">
+            <div className="min-w-0 basis-full sm:basis-auto sm:flex-1">
+              <p className="font-mono text-xs text-slate-500">{p.code}</p>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900">{p.title}</h1>
+              <p className="mt-1 text-sm text-slate-600">
+                {[
+                  p.donor,
+                  p.currency,
+                  p.start_date && p.end_date
+                    ? `${dateFormat.format(new Date(p.start_date))} – ${dateFormat.format(new Date(p.end_date))}`
+                    : null,
+                  p.zones.join(", "),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
+            </div>
+            <StatusBadge status={p.status} />
+            {permissions.manageProjects(role) && !p.archived_at && (
+              <BaseButton
+                variant="outline"
+                size="sm"
+                aria-expanded={!!dates}
+                onClick={() =>
+                  setDates(
+                    dates ? null : { start_date: p.start_date ?? "", end_date: p.end_date ?? "" },
+                  )
+                }
+              >
+                <Icon name="calendar" className="size-3.5" />
+                {t("projects.editDates")}
+              </BaseButton>
+            )}
+            {permissions.manageProjects(role) && (
+              <BaseButton
+                variant="outline"
+                size="sm"
+                disabled={archive.isPending}
+                onClick={() => {
+                  if (p.archived_at || window.confirm(t("projects.archiveConfirm")))
+                    archive.mutate(!!p.archived_at);
+                }}
+              >
+                <Icon name="folder" className="size-3.5" />
+                {t(p.archived_at ? "projects.unarchive" : "projects.archive")}
+              </BaseButton>
+            )}
+            {exportable && (
+              <div className="flex flex-wrap gap-2">
+                <BaseButton
+                  variant="outline"
+                  size="sm"
+                  onClick={() => exportFile.mutate("xlsx")}
+                  disabled={exportFile.isPending}
+                >
+                  <Icon name="download" className="size-3.5" />
+                  {t("projects.export")}
+                </BaseButton>
+                <BaseButton
+                  variant="outline"
+                  size="sm"
+                  onClick={() => exportFile.mutate("pdf")}
+                  disabled={exportFile.isPending}
+                >
+                  <Icon name="download" className="size-3.5" />
+                  PDF
+                </BaseButton>
+                <BaseButton
+                  variant="outline"
+                  size="sm"
+                  onClick={() => exportFile.mutate("docx")}
+                  disabled={exportFile.isPending}
+                >
+                  <Icon name="download" className="size-3.5" />
+                  Word
+                </BaseButton>
+              </div>
+            )}
           </div>
-          <StatusBadge status={p.status} />
-          {permissions.manageProjects(role) && !p.archived_at && (
-            <BaseButton
-              variant="outline"
-              size="sm"
-              aria-expanded={!!dates}
-              onClick={() =>
-                setDates(
-                  dates ? null : { start_date: p.start_date ?? "", end_date: p.end_date ?? "" },
-                )
-              }
-            >
-              <Icon name="calendar" className="size-3.5" />
-              {t("projects.editDates")}
-            </BaseButton>
-          )}
-          {permissions.manageProjects(role) && (
-            <BaseButton
-              variant="outline"
-              size="sm"
-              disabled={archive.isPending}
-              onClick={() => {
-                if (p.archived_at || window.confirm(t("projects.archiveConfirm")))
-                  archive.mutate(!!p.archived_at);
+          {dates && (
+            <form
+              className="mt-4 space-y-3 border-t border-slate-200 pt-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                saveDates.mutate(dates);
               }}
             >
-              <Icon name="folder" className="size-3.5" />
-              {t(p.archived_at ? "projects.unarchive" : "projects.archive")}
-            </BaseButton>
+              <ProjectDatesFields value={dates} onChange={setDates} />
+              <div className="flex gap-2">
+                <Button type="submit" disabled={saveDates.isPending}>
+                  {t("common.save")}
+                </Button>
+                <Button type="button" variant="ghost" onClick={() => setDates(null)}>
+                  {t("common.cancel")}
+                </Button>
+              </div>
+              <ErrorText error={saveDates.error} />
+            </form>
           )}
-          {exportable && (
-            <div className="flex flex-wrap gap-2">
-              <BaseButton
-                variant="outline"
-                size="sm"
-                onClick={() => exportFile.mutate("xlsx")}
-                disabled={exportFile.isPending}
-              >
-                <Icon name="download" className="size-3.5" />
-                {t("projects.export")}
-              </BaseButton>
-              <BaseButton
-                variant="outline"
-                size="sm"
-                onClick={() => exportFile.mutate("pdf")}
-                disabled={exportFile.isPending}
-              >
-                <Icon name="download" className="size-3.5" />
-                PDF
-              </BaseButton>
-              <BaseButton
-                variant="outline"
-                size="sm"
-                onClick={() => exportFile.mutate("docx")}
-                disabled={exportFile.isPending}
-              >
-                <Icon name="download" className="size-3.5" />
-                Word
-              </BaseButton>
-            </div>
-          )}
-        </div>
-        {dates && (
-          <form
-            className="mt-4 space-y-3 border-t border-slate-200 pt-4"
-            onSubmit={(event) => {
-              event.preventDefault();
-              saveDates.mutate(dates);
-            }}
-          >
-            <ProjectDatesFields value={dates} onChange={setDates} />
-            <div className="flex gap-2">
-              <Button type="submit" disabled={saveDates.isPending}>
-                {t("common.save")}
-              </Button>
-              <Button type="button" variant="ghost" onClick={() => setDates(null)}>
-                {t("common.cancel")}
-              </Button>
-            </div>
-            <ErrorText error={saveDates.error} />
-          </form>
-        )}
-        {p.archived_at && (
-          <p
-            role="status"
-            className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200"
-          >
-            {t("projects.archivedNotice", { date: dateFormat.format(new Date(p.archived_at)) })}
-          </p>
-        )}
-        <ErrorText error={exportFile.error ?? archive.error} />
-      </Card>
+          {archivedNotice}
+          <ErrorText error={exportFile.error ?? archive.error} />
+        </Card>
+      )}
 
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:gap-6">
         {/* Téléphone : une liste déroulante groupée plutôt qu'une bande d'onglets qui défile
@@ -304,7 +328,17 @@ export function ProjectPage() {
               <NotForRole orgId={orgId} />
             ) : (
               <>
-                {tab === "dashboard" && <DashboardTab orgId={orgId} project={p} />}
+                {tab === "dashboard" && (
+                  <>
+                    <DashboardTab orgId={orgId} project={p} />
+                    <ProjectTeam orgId={orgId} projectId={projectId} />
+                    <ProjectLogos
+                      orgId={orgId}
+                      projectId={projectId}
+                      canEdit={permissions.plan(role)}
+                    />
+                  </>
+                )}
                 {tab === "tasks" && <TasksTab orgId={orgId} project={p} />}
                 {tab === "timesheet" && <TimesheetPage projectId={projectId} />}
                 {tab === "logframe" && <LogframeTab orgId={orgId} projectId={projectId} />}

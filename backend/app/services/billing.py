@@ -81,6 +81,7 @@ CREDIT_PURPOSES = frozenset(
         "document_translation",
         "meal_plan_generation",
         "recording_analysis",
+        "evidence_analysis",
     }
 )
 # Crédits par appel quand ce n'est pas 1. L'extraction du cadre logique coûte bien plus que les
@@ -112,6 +113,7 @@ ASSISTANT_PURPOSES = frozenset(
         "feedback_trends",
         "form_generation",
         "tor_elaboration",
+        "execution_narrative",
     }
 )
 

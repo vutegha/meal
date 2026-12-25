@@ -7,15 +7,19 @@ import { Button, Field, Select } from "@/components/ui";
 import {
   type AttendanceItem,
   CONSENT_METHODS,
+  DEFAULT_DOCUMENTS,
+  type DocumentKey,
   type ConsentMethod,
+  type EntryField,
   EVIDENCE_KINDS,
   type EvidenceKind,
   type ExecutionStatus,
   type LogframeNode,
   type Participants,
+  type ProposedEntryField,
 } from "@/lib/api";
 import { flattenTree } from "@/lib/format";
-import { mediaKind, preparePhoto } from "@/lib/media";
+import { filesToSend } from "@/lib/filesToSend";
 import { parseLinks } from "@/lib/links";
 import {
   type FileToSend,
@@ -23,11 +27,16 @@ import {
   type PendingExecutionDraft,
   queueAction,
   queueExecution,
+  sendOrQueue,
   syncOutbox,
 } from "@/lib/outbox";
 import { logframeQuery } from "@/lib/queries";
 
 import { AttendanceEditor } from "./AttendanceCard";
+import { EvidenceReader, ProposedValues } from "./EvidenceReader";
+import { ExpectedDocumentsField } from "./ExpectedDocuments";
+import { entryOf, type ValueChoice } from "./evidenceProposal";
+import { NarrativeField } from "./NarrativeField";
 
 const PARTICIPANT_KEYS: (keyof Participants)[] = [
   "women",
@@ -68,24 +77,7 @@ export function FilePicker({
   const add = async (list: FileList | null) => {
     setPreparing(true);
     try {
-      const added = await Promise.all(
-        Array.from(list ?? []).map(async (file): Promise<FileToSend> => {
-          const kind = mediaKind(file.type, file.name);
-          // Photos réduites sur le téléphone : envoi plus rapide, moins de données mobiles.
-          const photo = kind === "photo" ? await preparePhoto(file) : null;
-          return {
-            file: photo?.blob ?? file,
-            filename: photo?.filename ?? file.name,
-            meta: {
-              kind: kind ?? "report",
-              caption: "",
-              consent_given: false,
-              client_uuid: newId(),
-              ...photo?.meta,
-            },
-          };
-        }),
-      );
+      const added = await filesToSend(list);
       onChange([...files, ...added]);
     } finally {
       setPreparing(false);
@@ -307,8 +299,81 @@ export function ExecutionForm({
   const [linksText, setLinksText] = useState(() =>
     (draft?.body.links ?? []).map((l) => l.url).join("\n"),
   );
+  const [expected, setExpected] = useState<DocumentKey[]>(
+    draft?.body.expected_documents ?? DEFAULT_DOCUMENTS,
+  );
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  // Lecture de documents en cours : enregistrer maintenant perdrait la proposition.
+  const [reading, setReading] = useState(false);
+  // Micro ouvert ou rapport de déroulement en cours de rédaction.
+  const [narrating, setNarrating] = useState(false);
+  const [values, setValues] = useState<ValueChoice[]>([]);
+  // Identifiant d'envoi gardé d'un essai à l'autre : corriger une erreur ne crée pas de doublon.
+  const [clientUuid] = useState(() => draft?.body.client_uuid ?? newId());
+  const [startTouched, setStartTouched] = useState(!!draft);
+  const dates = { start: startDate, end: endDate || startDate };
+
+  const current: Partial<Record<EntryField, string>> = {
+    title,
+    start_date: startTouched ? startDate : "",
+    end_date: endDate,
+    location,
+    notes,
+    ...Object.fromEntries(PARTICIPANT_KEYS.map((key) => [key, String(participants[key] || "")])),
+  };
+  const applyFields = (fields: ProposedEntryField[]) => {
+    const proposed = new Map(fields.map((f) => [f.field, f.value]));
+    const text = (field: EntryField, set: (value: string) => void) => {
+      const value = proposed.get(field);
+      if (value !== undefined) set(value);
+    };
+    text("title", setTitle);
+    text("start_date", (value) => {
+      setStartDate(value);
+      setStartTouched(true);
+    });
+    text("end_date", setEndDate);
+    text("location", setLocation);
+    text("notes", setNotes);
+    setParticipants((now) => {
+      const next = { ...now };
+      for (const key of PARTICIPANT_KEYS)
+        if (proposed.has(key)) next[key] = Number(proposed.get(key));
+      return next;
+    });
+  };
+
+  /** Valeurs d'indicateurs cochées. Un refus du serveur s'affiche avant d'enregistrer la suite. */
+  const saveValues = async () => {
+    const label = ({ proposal }: ValueChoice) => `${proposal.code} ${proposal.name}`.trim();
+    const chosen = values
+      .filter((v) => v.selected && !v.saved)
+      .map((choice) => ({ choice, entry: entryOf(choice, dates) }));
+    const incomplete = chosen.find(({ entry }) => !entry);
+    if (incomplete)
+      throw new Error(t("execution.fromDocuments.periodError", { name: label(incomplete.choice) }));
+    for (const { choice, entry } of chosen) {
+      try {
+        await sendOrQueue({
+          client_uuid: choice.id,
+          orgId,
+          projectId,
+          label: label(choice),
+          payload: { kind: "value", indicatorId: choice.proposal.indicator_id, entry: entry! },
+        });
+      } catch (e) {
+        throw new Error(
+          t("execution.fromDocuments.valueError", {
+            name: label(choice),
+            error: e instanceof Error ? e.message : String(e),
+          }),
+          { cause: e },
+        );
+      }
+      setValues((all) => all.map((v) => (v.id === choice.id ? { ...v, saved: true } : v)));
+    }
+  };
 
   const locate = () => {
     setLocating(true);
@@ -338,7 +403,7 @@ export function ExecutionForm({
     setError("");
     setSaving(true);
     try {
-      const clientUuid = draft?.body.client_uuid ?? newId();
+      await saveValues();
       // La liste d'abord : l'exécution, une fois envoyée, lui donne sa destination.
       if (attendance.length || draft?.attendanceUuid)
         await queueAction({
@@ -368,6 +433,7 @@ export function ExecutionForm({
           notes,
           status,
           client_uuid: clientUuid,
+          expected_documents: expected,
           ...(links.length ? { links } : {}),
         },
         files,
@@ -384,14 +450,31 @@ export function ExecutionForm({
 
   return (
     <form onSubmit={submit} className="space-y-4">
+      {!draft && (
+        <EvidenceReader
+          orgId={orgId}
+          projectId={projectId}
+          activityId={activityId}
+          files={files}
+          current={current}
+          onFiles={setFiles}
+          onApply={applyFields}
+          onValues={setValues}
+          onBusy={setReading}
+        />
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <ActivityPicker
           label={t("execution.activity")}
           activities={activities}
           required
           value={activityId}
-          disabled={!!activity}
-          onChange={setActivityId}
+          disabled={!!activity || reading || narrating}
+          onChange={(id) => {
+            setActivityId(id);
+            // Les indicateurs proposés sont ceux de l'activité analysée.
+            if (id !== activityId) setValues([]);
+          }}
         />
         <Field
           label={t("execution.title")}
@@ -404,7 +487,10 @@ export function ExecutionForm({
           type="date"
           required
           value={startDate}
-          onChange={(e) => setStartDate(e.target.value)}
+          onChange={(e) => {
+            setStartDate(e.target.value);
+            setStartTouched(true);
+          }}
         />
         <Field
           label={t("execution.end")}
@@ -437,16 +523,20 @@ export function ExecutionForm({
         <p className="my-2 text-xs text-slate-500">{t("attendance.inForm")}</p>
         <AttendanceEditor rows={attendance} onChange={setAttendance} />
       </details>
-      <label className="block text-sm font-medium text-slate-700">
-        {t("execution.notes")}
-        <textarea
-          className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm font-normal"
-          rows={4}
-          placeholder={t("execution.notesPlaceholder")}
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-        />
-      </label>
+      <NarrativeField
+        orgId={orgId}
+        projectId={projectId}
+        activityId={activityId}
+        value={notes}
+        entry={{
+          start_date: startDate || null,
+          end_date: endDate || null,
+          location,
+          participants,
+        }}
+        onChange={setNotes}
+        onBusy={setNarrating}
+      />
       <Select
         label={t("execution.statusLabel")}
         value={status}
@@ -455,6 +545,15 @@ export function ExecutionForm({
         <option value="completed">{t("execution.status.completed")}</option>
         <option value="in_progress">{t("execution.status.in_progress")}</option>
       </Select>
+      <ExpectedDocumentsField
+        expected={expected}
+        onExpected={setExpected}
+        files={files}
+        onFiles={setFiles}
+        hasNotes={notes.trim() !== ""}
+        hasAttendance={attendance.length > 0}
+        completed={status === "completed"}
+      />
       <div>
         <p className="mb-1 text-sm font-medium text-slate-700">{t("execution.evidence")}</p>
         <FilePicker files={files} onChange={setFiles} />
@@ -473,13 +572,14 @@ export function ExecutionForm({
           {t("execution.links.formHelp")}
         </span>
       </label>
+      {values.length > 0 && <ProposedValues values={values} dates={dates} onChange={setValues} />}
       {error && (
         <p role="alert" className="text-sm text-red-700">
           {error}
         </p>
       )}
       <div className="flex gap-2">
-        <Button type="submit" disabled={saving || !activityId}>
+        <Button type="submit" disabled={saving || reading || narrating || !activityId}>
           {t("execution.save")}
         </Button>
         <Button type="button" variant="ghost" onClick={() => onDone(null)}>

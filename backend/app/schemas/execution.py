@@ -1,13 +1,14 @@
 import re
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Literal, get_args
 from urllib.parse import urlsplit
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.models import EvidenceKind, ExecutionStatus
+from app.models.execution import DEFAULT_DOCUMENTS, DocumentKey
 
 
 class Participants(BaseModel):
@@ -96,6 +97,41 @@ class ExecutionLinkOut(BaseModel):
     created_at: datetime
 
 
+# Dans l'ordre d'affichage.
+DOCUMENT_KEYS: tuple[DocumentKey, ...] = get_args(DocumentKey)
+
+
+def _ordered(keys: list[DocumentKey]) -> list[DocumentKey]:
+    return [key for key in DOCUMENT_KEYS if key in keys]
+
+
+class ExpectedDocumentOut(BaseModel):
+    """Un document de la liste : attendu ou non, et où il en est."""
+
+    key: DocumentKey
+    expected: bool
+    # missing (manque), to_validate (rapport d'activité transmis, à valider), done.
+    state: Literal["missing", "to_validate", "done"]
+
+
+class PendingDocumentsOut(BaseModel):
+    """Activité réalisée dont il manque des documents, ou le rapport à valider."""
+
+    # None : activité marquée terminée sans exécution saisie.
+    execution_id: UUID | None
+    activity_id: UUID
+    label: str
+    done_on: date | None
+    responsible_id: UUID | None
+    responsible_name: str
+    missing: list[DocumentKey]
+    to_validate: bool
+
+
+class ReportValidationIn(BaseModel):
+    validated: bool
+
+
 class ExecutionIn(BaseModel):
     activity_id: UUID
     title: str = Field(default="", max_length=300)
@@ -110,6 +146,13 @@ class ExecutionIn(BaseModel):
     client_uuid: UUID | None = None
     # Liens vers les sources de vérification gardées ailleurs (Google Drive, Photos…).
     links: list[ExecutionLinkIn] = Field(default_factory=list, max_length=20)
+    # Absent (ancienne application) : liste par défaut.
+    expected_documents: list[DocumentKey] = Field(default=list(DEFAULT_DOCUMENTS), max_length=20)
+
+    @field_validator("expected_documents")
+    @classmethod
+    def documents_in_order(cls, value: list[DocumentKey]) -> list[DocumentKey]:
+        return _ordered(value)
 
     @model_validator(mode="after")
     def dates_in_order(self) -> "ExecutionIn":
@@ -128,6 +171,38 @@ class ExecutionUpdate(BaseModel):
     participants: Participants | None = None
     notes: str | None = Field(default=None, max_length=20_000)
     status: ExecutionStatus | None = None
+    expected_documents: list[DocumentKey] | None = Field(default=None, max_length=20)
+
+    @field_validator("expected_documents")
+    @classmethod
+    def documents_in_order(cls, value: list[DocumentKey] | None) -> list[DocumentKey]:
+        if value is None:
+            raise ValueError("Donnez la liste des documents attendus, même vide")
+        return _ordered(value)
+
+
+class NarrativeRequest(BaseModel):
+    """Notes à mettre en forme, avec ce que la fiche d'exécution dit déjà."""
+
+    notes: str = Field(min_length=1, max_length=20_000)
+    start_date: date | None = None
+    end_date: date | None = None
+    location: str = Field(default="", max_length=300)
+    participants: Participants = Participants()
+
+    @field_validator("notes")
+    @classmethod
+    def not_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Écrivez ou dictez d'abord le déroulement")
+        return value
+
+
+class NarrativeDraft(BaseModel):
+    """Rapport de déroulement proposé (sortie du modèle)."""
+
+    content: str
+    missing_information: list[str] = Field(default_factory=list)
 
 
 # Façon dont le consentement des personnes photographiées ou enregistrées a été recueilli.
@@ -209,6 +284,7 @@ class ExecutionOut(BaseModel):
     client_uuid: UUID | None
     evidence_count: int
     link_count: int = 0
+    documents: list[ExpectedDocumentOut] = []
     spent: Decimal
     created_at: datetime
 
@@ -240,6 +316,10 @@ class ExecutionDetail(ExecutionOut):
     links: list[ExecutionLinkOut] = []
     expenses: list[ExecutionExpenseOut]
     planned: Decimal
+    report_validated_at: datetime | None = None
+    # La personne peut rédiger et valider le rapport : responsable de l'activité, ou
+    # administrateur, chef de projet, chargé de suivi-évaluation.
+    can_validate_report: bool = False
 
 
 class UploadProgress(BaseModel):

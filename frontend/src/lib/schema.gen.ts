@@ -3170,6 +3170,49 @@ export interface paths {
     patch: operations["update_project_api_v1_orgs__org_id__projects__project_id__patch"];
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/activities/{activity_id}/evidence-analysis": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Analyze Evidence
+     * @description « Remplir à partir de documents » : Trasséo lit les documents de preuve et propose la
+     *     saisie de l'exécution et les valeurs d'indicateurs (1 crédit). Rien n'est enregistré : la
+     *     personne vérifie, puis enregistre le formulaire.
+     */
+    post: operations["analyze_evidence_api_v1_orgs__org_id__projects__project_id__activities__activity_id__evidence_analysis_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/activities/{activity_id}/narrative": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Draft Narrative
+     * @description « Rédiger le rapport de déroulement » : Trasséo met en forme les notes ou la synthèse
+     *     dictée. La proposition revient à l'écran, où la personne la garde ou l'écarte.
+     */
+    post: operations["draft_narrative_api_v1_orgs__org_id__projects__project_id__activities__activity_id__narrative_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/activities/{activity_id}/tor": {
     parameters: {
       query?: never;
@@ -3708,6 +3751,29 @@ export interface paths {
      *     vérification de l'activité. Trasséo garde l'adresse sans jamais l'ouvrir.
      */
     post: operations["add_link_api_v1_orgs__org_id__projects__project_id__executions__execution_id__links_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/executions/{execution_id}/report-validation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Validate Report
+     * @description Le responsable de l'activité valide le rapport d'activité transmis (ou revient dessus).
+     *
+     *     Quand le rapport est le brouillon proposé par Trasséo, le valider le soumet au chef de projet,
+     *     dont l'approbation reste à part.
+     */
+    put: operations["validate_report_api_v1_orgs__org_id__projects__project_id__executions__execution_id__report_validation_put"];
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -4664,6 +4730,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/pending-documents": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Pending Documents
+     * @description Activités réalisées dont il manque un document, ou dont le rapport reste à valider.
+     */
+    get: operations["pending_documents_api_v1_orgs__org_id__projects__project_id__pending_documents_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/people": {
     parameters: {
       query?: never;
@@ -5038,6 +5124,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/orgs/{org_id}/projects/{project_id}/recordings/{recording_id}/validate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Validate Recording
+     * @description Valide le compte rendu relu et, si demandé, efface définitivement l'audio.
+     */
+    post: operations["validate_recording_api_v1_orgs__org_id__projects__project_id__recordings__recording_id__validate_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/orgs/{org_id}/projects/{project_id}/reporting-schedule": {
     parameters: {
       query?: never;
@@ -5159,7 +5265,8 @@ export interface paths {
     put?: never;
     /**
      * Transition Report
-     * @description submit (rédacteurs) ; approve, return, reopen (chef de projet ou administrateur).
+     * @description submit (rédacteurs et responsable de l'activité) ; approve, return, reopen (chef de projet
+     *     ou administrateur).
      */
     post: operations["transition_report_api_v1_orgs__org_id__projects__project_id__reports__report_id___action__post"];
     delete?: never;
@@ -7167,12 +7274,14 @@ export interface components {
        * @default true
        */
       analyze_after: boolean;
+      /** Client Uuid */
+      client_uuid?: string | null;
       /** Consent Given */
       consent_given: boolean;
       /** Duration Seconds */
       duration_seconds?: number | null;
       /** File */
-      file: string;
+      file?: string | null;
       /**
        * Language
        * @default
@@ -7185,6 +7294,23 @@ export interface components {
        * @default
        */
       title: string;
+      /**
+       * Upload Content Type
+       * @default
+       */
+      upload_content_type: string;
+      /**
+       * Upload Filename
+       * @default
+       */
+      upload_filename: string;
+      /** Upload Id */
+      upload_id?: string | null;
+    };
+    /** Body_analyze_evidence_api_v1_orgs__org_id__projects__project_id__activities__activity_id__evidence_analysis_post */
+    Body_analyze_evidence_api_v1_orgs__org_id__projects__project_id__activities__activity_id__evidence_analysis_post: {
+      /** Files */
+      files: string[];
     };
     /** Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post */
     Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post: {
@@ -8201,9 +8327,16 @@ export interface components {
      * DayItemOut
      * @description Proposition de « Ma journée ». `kind` : activity_start, activity_finish, activity_overdue,
      *     assign_responsible, indicator_value, feedback_answer, review_tor, review_report,
-     *     review_periodic, periodic_report.
+     *     review_periodic, periodic_report, activity_documents.
      */
     DayItemOut: {
+      /** Activity Id */
+      activity_id?: string | null;
+      /**
+       * Can Snooze
+       * @default true
+       */
+      can_snooze: boolean;
       /** Due */
       due: string | null;
       /** Entity Id */
@@ -8214,6 +8347,11 @@ export interface components {
       kind: string;
       /** Label */
       label: string;
+      /**
+       * Missing
+       * @default []
+       */
+      missing: string[];
       /** Project Code */
       project_code: string;
       /**
@@ -8531,7 +8669,8 @@ export interface components {
      * EvidenceKind
      * @enum {string}
      */
-    EvidenceKind: "report" | "minutes" | "attendance" | "photo" | "audio" | "video" | "other";
+    EvidenceKind:
+      "report" | "study" | "minutes" | "attendance" | "photo" | "audio" | "video" | "other";
     /**
      * EvidenceMatch
      * @description Preuve qui cite la personne (légende ou texte) : à vérifier, jamais effacée d'office.
@@ -8658,6 +8797,11 @@ export interface components {
        * Format: uuid
        */
       activity_id: string;
+      /**
+       * Can Validate Report
+       * @default false
+       */
+      can_validate_report: boolean;
       /** Client Uuid */
       client_uuid: string | null;
       /**
@@ -8665,6 +8809,11 @@ export interface components {
        * Format: date-time
        */
       created_at: string;
+      /**
+       * Documents
+       * @default []
+       */
+      documents: components["schemas"]["ExpectedDocumentOut"][];
       /** End Date */
       end_date: string | null;
       /** Evidence */
@@ -8701,6 +8850,8 @@ export interface components {
       participants_total: number;
       /** Planned */
       planned: string;
+      /** Report Validated At */
+      report_validated_at?: string | null;
       /** Spent */
       spent: string;
       /**
@@ -8788,6 +8939,16 @@ export interface components {
       client_uuid?: string | null;
       /** End Date */
       end_date?: string | null;
+      /**
+       * Expected Documents
+       * @default [
+       *       "activity_report",
+       *       "progress_report"
+       *     ]
+       */
+      expected_documents: (
+        "activity_report" | "study_report" | "progress_report" | "minutes" | "attendance" | "photos"
+      )[];
       /** Latitude */
       latitude?: number | string | null;
       /** Links */
@@ -8875,6 +9036,11 @@ export interface components {
        * Format: date-time
        */
       created_at: string;
+      /**
+       * Documents
+       * @default []
+       */
+      documents: components["schemas"]["ExpectedDocumentOut"][];
       /** End Date */
       end_date: string | null;
       /** Evidence Count */
@@ -8934,6 +9100,17 @@ export interface components {
     ExecutionUpdate: {
       /** End Date */
       end_date?: string | null;
+      /** Expected Documents */
+      expected_documents?:
+        | (
+            | "activity_report"
+            | "study_report"
+            | "progress_report"
+            | "minutes"
+            | "attendance"
+            | "photos"
+          )[]
+        | null;
       /** Latitude */
       latitude?: number | string | null;
       /** Location */
@@ -8948,6 +9125,30 @@ export interface components {
       status?: components["schemas"]["ExecutionStatus"] | null;
       /** Title */
       title?: string | null;
+    };
+    /**
+     * ExpectedDocumentOut
+     * @description Un document de la liste : attendu ou non, et où il en est.
+     */
+    ExpectedDocumentOut: {
+      /** Expected */
+      expected: boolean;
+      /**
+       * Key
+       * @enum {string}
+       */
+      key:
+        | "activity_report"
+        | "study_report"
+        | "progress_report"
+        | "minutes"
+        | "attendance"
+        | "photos";
+      /**
+       * State
+       * @enum {string}
+       */
+      state: "missing" | "to_validate" | "done";
     };
     /** ExpectedDuration */
     ExpectedDuration: {
@@ -11697,6 +11898,33 @@ export interface components {
       /** Title */
       title: string;
     };
+    /**
+     * NarrativeRequest
+     * @description Notes à mettre en forme, avec ce que la fiche d'exécution dit déjà.
+     */
+    NarrativeRequest: {
+      /** End Date */
+      end_date?: string | null;
+      /**
+       * Location
+       * @default
+       */
+      location: string;
+      /** Notes */
+      notes: string;
+      /**
+       * @default {
+       *       "boys": 0,
+       *       "girls": 0,
+       *       "men": 0,
+       *       "with_disability": 0,
+       *       "women": 0
+       *     }
+       */
+      participants: components["schemas"]["Participants"];
+      /** Start Date */
+      start_date?: string | null;
+    };
     /** NodeIn */
     NodeIn: {
       /**
@@ -12475,6 +12703,33 @@ export interface components {
        * @enum {string}
        */
       status: "pending" | "paid" | "canceled" | "failed" | "refunded";
+    };
+    /**
+     * PendingDocumentsOut
+     * @description Activité réalisée dont il manque des documents, ou le rapport à valider.
+     */
+    PendingDocumentsOut: {
+      /**
+       * Activity Id
+       * Format: uuid
+       */
+      activity_id: string;
+      /** Done On */
+      done_on: string | null;
+      /** Execution Id */
+      execution_id: string | null;
+      /** Label */
+      label: string;
+      /** Missing */
+      missing: (
+        "activity_report" | "study_report" | "progress_report" | "minutes" | "attendance" | "photos"
+      )[];
+      /** Responsible Id */
+      responsible_id: string | null;
+      /** Responsible Name */
+      responsible_name: string;
+      /** To Validate */
+      to_validate: boolean;
     };
     /** People */
     People: {
@@ -13551,8 +13806,12 @@ export interface components {
       analyze_after: boolean;
       /** Analyzed At */
       analyzed_at: string | null;
+      /** Audio Deleted At */
+      audio_deleted_at?: string | null;
       /** Can Edit */
       can_edit: boolean;
+      /** Client Uuid */
+      client_uuid?: string | null;
       /** Content Type */
       content_type: string;
       /**
@@ -13584,6 +13843,10 @@ export interface components {
        * @default false
        */
       minutes_edited: boolean;
+      /** Minutes Validated At */
+      minutes_validated_at?: string | null;
+      /** Minutes Validated By Name */
+      minutes_validated_by_name?: string | null;
       /**
        * Recorded On
        * Format: date
@@ -13614,6 +13877,14 @@ export interface components {
       title?: string | null;
       /** Transcript */
       transcript?: string | null;
+    };
+    /** RecordingValidation */
+    RecordingValidation: {
+      /**
+       * Delete Audio
+       * @default false
+       */
+      delete_audio: boolean;
     };
     /**
      * RecoveryCodesOut
@@ -13847,6 +14118,11 @@ export interface components {
       updated_at: string;
       /** Version */
       version: number;
+    };
+    /** ReportValidationIn */
+    ReportValidationIn: {
+      /** Validated */
+      validated: boolean;
     };
     /**
      * ReportingDeadline
@@ -22116,6 +22392,80 @@ export interface operations {
       };
     };
   };
+  analyze_evidence_api_v1_orgs__org_id__projects__project_id__activities__activity_id__evidence_analysis_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        activity_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_analyze_evidence_api_v1_orgs__org_id__projects__project_id__activities__activity_id__evidence_analysis_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JobOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  draft_narrative_api_v1_orgs__org_id__projects__project_id__activities__activity_id__narrative_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        activity_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["NarrativeRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["JobOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   create_tor_api_v1_orgs__org_id__projects__project_id__activities__activity_id__tor_post: {
     parameters: {
       query?: never;
@@ -23510,6 +23860,43 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ExecutionLinkOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  validate_report_api_v1_orgs__org_id__projects__project_id__executions__execution_id__report_validation_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        execution_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReportValidationIn"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExecutionDetail"];
         };
       };
       /** @description Validation Error */
@@ -25921,6 +26308,38 @@ export interface operations {
       };
     };
   };
+  pending_documents_api_v1_orgs__org_id__projects__project_id__pending_documents_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PendingDocumentsOut"][];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
   list_people_api_v1_orgs__org_id__projects__project_id__people_get: {
     parameters: {
       query?: never;
@@ -26722,6 +27141,43 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["JobOut"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  validate_recording_api_v1_orgs__org_id__projects__project_id__recordings__recording_id__validate_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        org_id: string;
+        project_id: string;
+        recording_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RecordingValidation"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RecordingOut"];
         };
       };
       /** @description Validation Error */

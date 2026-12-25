@@ -1,3 +1,5 @@
+import "fake-indexeddb/auto";
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
@@ -5,6 +7,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import * as api from "@/lib/api";
 import { type ActivityRecording, type LogframeNode, recordingsApi, tasksApi } from "@/lib/api";
 import { clock } from "@/lib/clock";
+import { purgeOutbox } from "@/lib/outbox";
 
 import { ActivityRecordings } from "./ActivityRecordings";
 
@@ -55,6 +58,10 @@ const recording: ActivityRecording = {
   created_at: "2026-03-10T11:00:00Z",
   indicator_refs: { I1: "IR1 AVEC fonctionnelles" },
   minutes_edited: false,
+  minutes_validated_at: null,
+  minutes_validated_by_name: null,
+  audio_deleted_at: null,
+  client_uuid: null,
   can_edit: true,
 };
 
@@ -62,7 +69,10 @@ const recording: ActivityRecording = {
 URL.createObjectURL = () => "blob:test";
 URL.revokeObjectURL = () => undefined;
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(async () => {
+  vi.restoreAllMocks();
+  await purgeOutbox();
+});
 
 function renderSection() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -125,4 +135,48 @@ it("requires consent before sending a recording", async () => {
     analyze_after: true,
     language: "",
   });
+});
+
+it("keeps a recording on the device when the network is down", async () => {
+  vi.spyOn(recordingsApi, "list").mockResolvedValue([]);
+  const add = vi.spyOn(recordingsApi, "add").mockRejectedValue(new TypeError("Failed to fetch"));
+  renderSection();
+  fireEvent.click(await screen.findByRole("button", { name: "Nouvel enregistrement" }));
+  fireEvent.change(document.querySelector<HTMLInputElement>('input[type="file"]')!, {
+    target: { files: [new File(["abc"], "village.m4a", { type: "audio/mp4" })] },
+  });
+  fireEvent.click(screen.getByLabelText(/ont donné leur accord/));
+  fireEvent.click(screen.getByRole("button", { name: "Enregistrer et transcrire" }));
+  expect(await screen.findByText("village")).toBeInTheDocument();
+  expect(screen.getByText(/en attente du réseau/)).toBeInTheDocument();
+  await waitFor(() => expect(add).toHaveBeenCalled());
+});
+
+it("validates the minutes and erases the audio once confirmed", async () => {
+  const done = {
+    ...recording,
+    minutes_validated_at: "2026-03-11T10:00:00Z",
+    minutes_validated_by_name: "Amani",
+    audio_deleted_at: "2026-03-11T10:00:00Z",
+  };
+  const list = vi.spyOn(recordingsApi, "list").mockResolvedValue([recording]);
+  vi.spyOn(api, "fetchBlob").mockResolvedValue(new Blob(["x"], { type: "audio/webm" }));
+  const validate = vi.spyOn(recordingsApi, "validate").mockResolvedValue(done);
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  renderSection();
+  fireEvent.click(await screen.findByText("Réunion de lancement"));
+  const button = screen.getByRole("button", { name: "Valider le compte rendu" });
+  fireEvent.click(button);
+  expect(validate).not.toHaveBeenCalled();
+
+  confirm.mockReturnValue(true);
+  list.mockResolvedValue([done]);
+  fireEvent.click(button);
+  await waitFor(() => expect(validate).toHaveBeenCalledWith("o1", "p1", "r1", true));
+  expect(await screen.findByText(/Audio effacé le/)).toBeInTheDocument();
+  expect(screen.getByText(/Validé par Amani/)).toBeInTheDocument();
+  expect(document.querySelector("audio")).toBeNull();
+  expect(screen.queryByText("Relancer la transcription")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("tab", { name: "Transcription" }));
+  expect(screen.getByRole("button", { name: "Écouter à partir de 01:02" })).toBeDisabled();
 });

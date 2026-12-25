@@ -5,7 +5,7 @@ Chaque proposition porte une clé stable (type:élément:échéance) : la person
 d'une semaine ; une proposition faite disparaît d'elle-même puisque la règle ne s'applique plus.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Any
 from uuid import UUID
@@ -29,9 +29,9 @@ from app.models import (
     TermsOfReference,
     TorStatus,
 )
+from app.services import expected_documents, occurrences
 from app.services import feedback as fb
 from app.services import notifications as notes
-from app.services import occurrences
 
 # Une activité à démarrer apparaît N jours avant son début.
 START_AHEAD_DAYS = 7
@@ -42,6 +42,9 @@ FEEDBACK_AHEAD_DAYS = 3
 # Une activité sans responsable apparaît aux chefs de projet N jours avant son début.
 ASSIGN_AHEAD_DAYS = 14
 SNOOZE_DAYS = 7
+
+# Restent affichées jusqu'à ce que ce soit fait : elles ne se reportent pas.
+PERMANENT = {"activity_documents"}
 
 ORDER = {"overdue": 0, "today": 1, "soon": 2}
 
@@ -56,6 +59,9 @@ class Item:
     label: str
     due: date | None
     entity_id: UUID | None = None
+    # activity_documents : documents qui manquent, et activité concernée.
+    missing: list[str] = field(default_factory=list)
+    activity_id: UUID | None = None
 
     def out(self) -> dict[str, Any]:
         return {
@@ -69,6 +75,9 @@ class Item:
             "label": self.label,
             "due": self.due,
             "entity_id": self.entity_id,
+            "missing": self.missing,
+            "activity_id": self.activity_id,
+            "can_snooze": self.kind not in PERMANENT,
         }
 
 
@@ -192,6 +201,27 @@ async def _activities(
                 )
             )
     return items
+
+
+async def _documents(
+    session: AsyncSession, projects: dict[UUID, Project], user_id: UUID
+) -> list[Item]:
+    """Activités réalisées dont le rapport ou un autre document manque encore."""
+    return [
+        Item(
+            f"activity_documents:{(i.execution or i.activity).id}",
+            "activity_documents",
+            "today",
+            projects[i.activity.project_id],
+            "execution",
+            i.label,
+            i.done_on,
+            i.execution.id if i.execution else None,
+            [str(key) for key in i.missing],
+            i.activity.id,
+        )
+        for i in await expected_documents.pending(session, projects, user_id)
+    ]
 
 
 async def _indicators(
@@ -337,6 +367,7 @@ async def build(
     projects, mine = await projects_of(session, org_id, user_id)
     manager = role in notes.MANAGERS
     items = await _activities(session, projects, mine, user_id, manager, today)
+    items += await _documents(session, projects, user_id)
     items += await _indicators(session, projects, user_id, today)
     items += await _feedback(session, projects, user_id, today)
     if manager:
@@ -352,6 +383,6 @@ async def build(
             )
         )
     )
-    shown = [i for i in items if i.key not in snoozed]
+    shown = [i for i in items if i.kind in PERMANENT or i.key not in snoozed]
     shown.sort(key=lambda i: (ORDER[i.urgency], i.due or today, i.project.code, i.label))
     return [i.out() for i in shown], len(items) - len(shown)

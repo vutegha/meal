@@ -36,7 +36,7 @@ class RemindersRun(BaseModel):
 class DayItemOut(BaseModel):
     """Proposition de « Ma journée ». `kind` : activity_start, activity_finish, activity_overdue,
     assign_responsible, indicator_value, feedback_answer, review_tor, review_report,
-    review_periodic, periodic_report."""
+    review_periodic, periodic_report, activity_documents."""
 
     key: str
     kind: str
@@ -49,6 +49,11 @@ class DayItemOut(BaseModel):
     label: str
     due: date | None
     entity_id: UUID | None
+    # activity_documents : documents manquants ; vide, le rapport transmis reste à valider.
+    missing: list[str] = []
+    activity_id: UUID | None = None
+    # Faux : la proposition reste jusqu'à ce que ce soit fait.
+    can_snooze: bool = True
 
 
 class MyDayOut(BaseModel):

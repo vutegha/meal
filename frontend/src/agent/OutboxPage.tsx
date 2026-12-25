@@ -21,7 +21,8 @@ const CorrectEntry = lazy(() =>
 );
 
 /** Un avancement se choisit à nouveau sur la fiche de l'activité ; une pièce refusée se remplace. */
-const canCorrect = (item: OutboxItem) => !["progress", "evidence"].includes(item.kind);
+const canCorrect = (item: OutboxItem) =>
+  !["progress", "evidence", "recordings"].includes(item.kind);
 
 const ICONS: Record<OutboxKind, IconName> = {
   executions: "play",
@@ -33,6 +34,7 @@ const ICONS: Record<OutboxKind, IconName> = {
   progress: "calendar",
   value: "chart",
   attendance: "users",
+  recordings: "mic",
 };
 
 /** « Envois » : ce qui attend le réseau et ce que le serveur a refusé, tous projets confondus. */

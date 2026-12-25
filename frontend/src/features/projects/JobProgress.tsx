@@ -26,10 +26,13 @@ export function JobProgress({
   label,
   job,
   className = "",
+  stay = false,
 }: {
   label: string;
   job: Job | undefined;
   className?: string;
+  /** Le résultat s'affiche dans un formulaire en cours : ne pas inviter à quitter la page. */
+  stay?: boolean;
 }) {
   const { t } = useTranslation();
   const now = useNow(job !== undefined);
@@ -79,7 +82,7 @@ export function JobProgress({
         </div>
       )}
       {detail && <p className="text-xs text-slate-500">{detail}</p>}
-      {job && long && <p className="text-xs text-slate-500">{t("job.leave")}</p>}
+      {job && long && !stay && <p className="text-xs text-slate-500">{t("job.leave")}</p>}
     </div>
   );
 }

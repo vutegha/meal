@@ -7,6 +7,7 @@ import { Card, ErrorText, PageHeader } from "@/components/ui";
 import { useCurrentOrg } from "@/features/orgs/useCurrentOrg";
 import { tabAccess } from "@/lib/access";
 import { hasFeature } from "@/lib/billing";
+import { canWriteTasks } from "@/lib/mentions";
 import { projectsQuery } from "@/lib/queries";
 
 import { AGENT_TABS, CAPTURE_TABS, TAB_ICONS } from "./tabs";
@@ -75,6 +76,17 @@ export function CapturePage() {
                   {t(`agent.tabs.${tab}`)}
                 </Link>
               ))}
+              {canWriteTasks(role) && (
+                <Link
+                  to="/orgs/$orgId/projects/$projectId"
+                  params={{ orgId, projectId: project.id }}
+                  search={{ tab: "schedule" }}
+                  className="flex min-h-14 items-center gap-2.5 rounded-lg bg-brand-50 px-3 py-2 text-sm font-medium text-brand-800 active:bg-brand-100"
+                >
+                  <Icon name="mic" className="size-5 shrink-0 text-brand-700" />
+                  {t("agent.capture.record")}
+                </Link>
+              )}
             </div>
             <div className="flex border-t border-slate-100 text-sm">
               {consult.map((tab) => (

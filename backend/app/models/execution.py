@@ -3,7 +3,7 @@
 import enum
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from sqlalchemy import (
@@ -16,6 +16,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -34,12 +35,21 @@ class ExecutionStatus(enum.StrEnum):
 
 class EvidenceKind(enum.StrEnum):
     REPORT = "report"
+    STUDY = "study"
     MINUTES = "minutes"
     ATTENDANCE = "attendance"
     PHOTO = "photo"
     AUDIO = "audio"
     VIDEO = "video"
     OTHER = "other"
+
+
+# Documents attendus après une activité, dans l'ordre d'affichage.
+DocumentKey = Literal[
+    "activity_report", "study_report", "progress_report", "minutes", "attendance", "photos"
+]
+# Attendus par défaut : le rapport d'activité et le rapport de déroulement.
+DEFAULT_DOCUMENTS: tuple[DocumentKey, ...] = ("activity_report", "progress_report")
 
 
 class ActivityExecution(IdMixin, TimestampMixin, Base):
@@ -76,6 +86,18 @@ class ActivityExecution(IdMixin, TimestampMixin, Base):
     # Identifiant créé par le client hors ligne : renvoyer deux fois la même saisie ne la
     # duplique pas.
     client_uuid: Mapped[UUID | None] = mapped_column(unique=True)
+    # Documents attendus après l'activité (clés de services/expected_documents.py) : ce qui
+    # manque reste signalé même quand l'activité est réalisée.
+    expected_documents: Mapped[list[str]] = mapped_column(
+        JSONB,
+        default=lambda: list(DEFAULT_DOCUMENTS),
+        server_default=text("""'["activity_report", "progress_report"]'::jsonb"""),
+    )
+    # Rapport d'activité relu et validé par le responsable de l'activité.
+    report_validated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    report_validated_by: Mapped[UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
 
     evidence: Mapped[list["Evidence"]] = relationship(
         back_populates="execution", cascade="all, delete-orphan", order_by="Evidence.created_at"

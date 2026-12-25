@@ -74,6 +74,7 @@ export default defineConfig(({ mode }) => ({
                 !url.pathname.includes("/export") &&
                 // Photos, audios et vidéos des bénéficiaires : jamais gardés sur le téléphone.
                 !url.pathname.includes("/evidence/") &&
+                !url.pathname.includes("/recordings/") &&
                 // Plaintes (contacts, signalements sensibles) et recherches de personnes : jamais
                 // gardées sur le téléphone, qui peut être perdu ou partagé.
                 !url.pathname.includes("/feedback") &&

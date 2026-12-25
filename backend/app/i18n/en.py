@@ -326,6 +326,28 @@ ERRORS: dict[str, str] = {
     "Ce document a déjà été importé": "This document has already been imported",
     "Fichier trop volumineux (maximum {mb} Mo)": "File too large (maximum {mb} MB)",
     "Fichier trop volumineux": "File too large",
+    "Écrivez ou dictez d'abord le déroulement": "Write or dictate how it went first",
+    # Documents de preuve lus pour proposer la saisie d'une exécution
+    "{count} documents au plus par analyse": "At most {count} documents per analysis",
+    "« {name} » ne peut pas être lu : PDF, Word, Excel, texte ou photo d'un document": (
+        "“{name}” cannot be read: PDF, Word, Excel, text or a photo of a document"
+    ),
+    "« {name} » n'a pas pu être lu.": "“{name}” could not be read.",
+    "« {name} » est trop long : une partie n'a pas été lue.": (
+        "“{name}” is too long: part of it was not read."
+    ),
+    "Aucun de ces documents n'a pu être lu.": "None of these documents could be read.",
+    "La date de fin lue précède la date de début : elle est écartée.": (
+        "The end date found is before the start date: it was left out."
+    ),
+    "Le nombre de personnes handicapées lu dépasse celui des participants : il est écarté.": (
+        "The number of people with disabilities found exceeds the number of participants: it was "
+        "left out."
+    ),
+    "{indicator} : la ventilation lue ({dimensions}) ne correspond pas au total, elle est "
+    "écartée.": (
+        "{indicator}: the breakdown found ({dimensions}) does not match the total, it was left out."
+    ),
     # Enregistrements audio des activités
     "Seules les activités ont des enregistrements": "Only activities have recordings",
     "Seule la personne qui a déposé l'enregistrement ou un responsable peut le modifier": (
@@ -344,6 +366,10 @@ ERRORS: dict[str, str] = {
     "Transcription déjà en cours": "Transcription already in progress",
     "La transcription n'est pas encore disponible": "The transcript is not available yet",
     "Analyse déjà en cours": "Analysis already in progress",
+    "Le compte rendu n'est pas encore prêt": "The minutes are not ready yet",
+    "L'audio a été effacé après la validation du compte rendu": (
+        "The audio was erased after the minutes were validated"
+    ),
     "Confirmez que les personnes enregistrées ont été informées et ont donné leur accord": (
         "Confirm that the people recorded were informed and gave their consent"
     ),
@@ -521,6 +547,16 @@ ERRORS: dict[str, str] = {
         "Maximum number of links reached for this execution (50)"
     ),
     "Ce lien est déjà enregistré": "This link is already recorded",
+    "Seul le responsable de l'activité peut valider son rapport": (
+        "Only the person responsible for the activity can validate its report"
+    ),
+    "Transmettez d'abord le rapport d'activité": "Submit the activity report first",
+    "Seul le responsable de l'activité ou un planificateur peut rédiger ce rapport": (
+        "Only the person responsible for the activity or a planner can write this report"
+    ),
+    "Donnez la liste des documents attendus, même vide": (
+        "Give the list of expected documents, even if empty"
+    ),
     "Seul l'auteur ou un responsable peut retirer ce lien": (
         "Only the author or a manager can remove this link"
     ),
@@ -1092,6 +1128,21 @@ TEXTS: dict[str, str] = {
     "| Poste | Prévu ({c}) | Dépensé sur la période ({c}) | Dépensé cumulé ({c}) | Exécution |": (
         "| Item | Planned ({c}) | Spent in the period ({c}) | Cumulative spent ({c}) | Execution |"
     ),
+    "Enregistrement audio du {date} : {name}": "Audio recording of {date}: {name}",
+    "L'enregistrement « {name} » n'est pas repris : le consentement des personnes "
+    "enregistrées n'est pas indiqué.": (
+        "The recording “{name}” is not used: the consent of the people recorded is not stated."
+    ),
+    "L'enregistrement « {name} » n'a pas pu être transcrit : {error}": (
+        "The recording “{name}” could not be transcribed: {error}"
+    ),
+    "Aucune parole reconnue dans l'enregistrement « {name} ».": (
+        "No speech recognised in the recording “{name}”."
+    ),
+    "L'enregistrement « {name} » de l'activité n'est pas repris : sa transcription n'est "
+    "pas disponible.": (
+        "The activity recording “{name}” is not used: its transcript is not available."
+    ),
     "Coûts de support": "Support costs",
     "Registre des plaintes et retours": "Complaints and feedback register",
     "Leçons apprises enregistrées": "Recorded lessons learned",
@@ -1291,6 +1342,7 @@ TEXTS: dict[str, str] = {
     "Enregistrement audio": "Audio recording",
     "Vidéo": "Video",
     "Autre pièce": "Other document",
+    "Rapport d'étude": "Study report",
     "**Données collectées sur le terrain :**": "**Data collected in the field:**",
     "{form} : {count} réponse(s)": "{form}: {count} response(s)",
     "[À compléter : aucune exécution ni aucune donnée collectée n'a été saisie ce mois-ci, donc aucune pièce justificative.]": "[To complete: no execution or collected data was recorded this month, so there is no supporting evidence.]",

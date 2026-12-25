@@ -2638,6 +2638,18 @@
             "title": "Analyze After",
             "type": "boolean"
           },
+          "client_uuid": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Uuid"
+          },
           "consent_given": {
             "title": "Consent Given",
             "type": "boolean"
@@ -2655,9 +2667,16 @@
             "title": "Duration Seconds"
           },
           "file": {
-            "contentMediaType": "application/octet-stream",
-            "title": "File",
-            "type": "string"
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File"
           },
           "language": {
             "default": "",
@@ -2682,13 +2701,53 @@
             "maxLength": 200,
             "title": "Title",
             "type": "string"
+          },
+          "upload_content_type": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Upload Content Type",
+            "type": "string"
+          },
+          "upload_filename": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Upload Filename",
+            "type": "string"
+          },
+          "upload_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upload Id"
           }
         },
         "required": [
-          "file",
           "consent_given"
         ],
         "title": "Body_add_recording_api_v1_orgs__org_id__projects__project_id__activities__node_id__recordings_post",
+        "type": "object"
+      },
+      "Body_analyze_evidence_api_v1_orgs__org_id__projects__project_id__activities__activity_id__evidence_analysis_post": {
+        "properties": {
+          "files": {
+            "items": {
+              "contentMediaType": "application/octet-stream",
+              "type": "string"
+            },
+            "title": "Files",
+            "type": "array"
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "title": "Body_analyze_evidence_api_v1_orgs__org_id__projects__project_id__activities__activity_id__evidence_analysis_post",
         "type": "object"
       },
       "Body_complete_task_api_v1_orgs__org_id__projects__project_id__tasks__task_id__complete_post": {
@@ -5005,8 +5064,25 @@
         "type": "object"
       },
       "DayItemOut": {
-        "description": "Proposition de « Ma journée ». `kind` : activity_start, activity_finish, activity_overdue,\nassign_responsible, indicator_value, feedback_answer, review_tor, review_report,\nreview_periodic, periodic_report.",
+        "description": "Proposition de « Ma journée ». `kind` : activity_start, activity_finish, activity_overdue,\nassign_responsible, indicator_value, feedback_answer, review_tor, review_report,\nreview_periodic, periodic_report, activity_documents.",
         "properties": {
+          "activity_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activity Id"
+          },
+          "can_snooze": {
+            "default": true,
+            "title": "Can Snooze",
+            "type": "boolean"
+          },
           "due": {
             "anyOf": [
               {
@@ -5042,6 +5118,14 @@
           "label": {
             "title": "Label",
             "type": "string"
+          },
+          "missing": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
           },
           "project_code": {
             "title": "Project Code",
@@ -5878,6 +5962,7 @@
       "EvidenceKind": {
         "enum": [
           "report",
+          "study",
           "minutes",
           "attendance",
           "photo",
@@ -6195,6 +6280,11 @@
             "title": "Activity Id",
             "type": "string"
           },
+          "can_validate_report": {
+            "default": false,
+            "title": "Can Validate Report",
+            "type": "boolean"
+          },
           "client_uuid": {
             "anyOf": [
               {
@@ -6211,6 +6301,14 @@
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "documents": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ExpectedDocumentOut"
+            },
+            "title": "Documents",
+            "type": "array"
           },
           "end_date": {
             "anyOf": [
@@ -6303,6 +6401,18 @@
             "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
             "title": "Planned",
             "type": "string"
+          },
+          "report_validated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Validated At"
           },
           "spent": {
             "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
@@ -6516,6 +6626,26 @@
             ],
             "title": "End Date"
           },
+          "expected_documents": {
+            "default": [
+              "activity_report",
+              "progress_report"
+            ],
+            "items": {
+              "enum": [
+                "activity_report",
+                "study_report",
+                "progress_report",
+                "minutes",
+                "attendance",
+                "photos"
+              ],
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Expected Documents",
+            "type": "array"
+          },
           "latitude": {
             "anyOf": [
               {
@@ -6697,6 +6827,14 @@
             "title": "Created At",
             "type": "string"
           },
+          "documents": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ExpectedDocumentOut"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
           "end_date": {
             "anyOf": [
               {
@@ -6855,6 +6993,29 @@
             ],
             "title": "End Date"
           },
+          "expected_documents": {
+            "anyOf": [
+              {
+                "items": {
+                  "enum": [
+                    "activity_report",
+                    "study_report",
+                    "progress_report",
+                    "minutes",
+                    "attendance",
+                    "photos"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Documents"
+          },
           "latitude": {
             "anyOf": [
               {
@@ -6959,6 +7120,43 @@
           }
         },
         "title": "ExecutionUpdate",
+        "type": "object"
+      },
+      "ExpectedDocumentOut": {
+        "description": "Un document de la liste : attendu ou non, et où il en est.",
+        "properties": {
+          "expected": {
+            "title": "Expected",
+            "type": "boolean"
+          },
+          "key": {
+            "enum": [
+              "activity_report",
+              "study_report",
+              "progress_report",
+              "minutes",
+              "attendance",
+              "photos"
+            ],
+            "title": "Key",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "missing",
+              "to_validate",
+              "done"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "expected",
+          "state"
+        ],
+        "title": "ExpectedDocumentOut",
         "type": "object"
       },
       "ExpectedDuration": {
@@ -14321,6 +14519,62 @@
         "title": "MyTaskOut",
         "type": "object"
       },
+      "NarrativeRequest": {
+        "description": "Notes à mettre en forme, avec ce que la fiche d'exécution dit déjà.",
+        "properties": {
+          "end_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Date"
+          },
+          "location": {
+            "default": "",
+            "maxLength": 300,
+            "title": "Location",
+            "type": "string"
+          },
+          "notes": {
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Notes",
+            "type": "string"
+          },
+          "participants": {
+            "$ref": "#/components/schemas/Participants",
+            "default": {
+              "boys": 0,
+              "girls": 0,
+              "men": 0,
+              "with_disability": 0,
+              "women": 0
+            }
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Date"
+          }
+        },
+        "required": [
+          "notes"
+        ],
+        "title": "NarrativeRequest",
+        "type": "object"
+      },
       "NodeIn": {
         "properties": {
           "assumptions": {
@@ -16342,6 +16596,91 @@
           "created_at"
         ],
         "title": "PaymentOut",
+        "type": "object"
+      },
+      "PendingDocumentsOut": {
+        "description": "Activité réalisée dont il manque des documents, ou le rapport à valider.",
+        "properties": {
+          "activity_id": {
+            "format": "uuid",
+            "title": "Activity Id",
+            "type": "string"
+          },
+          "done_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done On"
+          },
+          "execution_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Execution Id"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "missing": {
+            "items": {
+              "enum": [
+                "activity_report",
+                "study_report",
+                "progress_report",
+                "minutes",
+                "attendance",
+                "photos"
+              ],
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "responsible_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Responsible Id"
+          },
+          "responsible_name": {
+            "title": "Responsible Name",
+            "type": "string"
+          },
+          "to_validate": {
+            "title": "To Validate",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "execution_id",
+          "activity_id",
+          "label",
+          "done_on",
+          "responsible_id",
+          "responsible_name",
+          "missing",
+          "to_validate"
+        ],
+        "title": "PendingDocumentsOut",
         "type": "object"
       },
       "People": {
@@ -19068,9 +19407,33 @@
             ],
             "title": "Analyzed At"
           },
+          "audio_deleted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audio Deleted At"
+          },
           "can_edit": {
             "title": "Can Edit",
             "type": "boolean"
+          },
+          "client_uuid": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Uuid"
           },
           "content_type": {
             "title": "Content Type",
@@ -19124,6 +19487,29 @@
             "default": false,
             "title": "Minutes Edited",
             "type": "boolean"
+          },
+          "minutes_validated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes Validated At"
+          },
+          "minutes_validated_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes Validated By Name"
           },
           "recorded_on": {
             "format": "date",
@@ -19257,6 +19643,17 @@
           }
         },
         "title": "RecordingUpdate",
+        "type": "object"
+      },
+      "RecordingValidation": {
+        "properties": {
+          "delete_audio": {
+            "default": false,
+            "title": "Delete Audio",
+            "type": "boolean"
+          }
+        },
+        "title": "RecordingValidation",
         "type": "object"
       },
       "RecoveryCodesOut": {
@@ -19826,6 +20223,19 @@
           "updated_at"
         ],
         "title": "ReportSummary",
+        "type": "object"
+      },
+      "ReportValidationIn": {
+        "properties": {
+          "validated": {
+            "title": "Validated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "validated"
+        ],
+        "title": "ReportValidationIn",
         "type": "object"
       },
       "ReportingDeadline": {
@@ -35100,6 +35510,164 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/activities/{activity_id}/evidence-analysis": {
+      "post": {
+        "description": "« Remplir à partir de documents » : Trasséo lit les documents de preuve et propose la\nsaisie de l'exécution et les valeurs d'indicateurs (1 crédit). Rien n'est enregistré : la\npersonne vérifie, puis enregistre le formulaire.",
+        "operationId": "analyze_evidence_api_v1_orgs__org_id__projects__project_id__activities__activity_id__evidence_analysis_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "activity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Activity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_analyze_evidence_api_v1_orgs__org_id__projects__project_id__activities__activity_id__evidence_analysis_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Analyze Evidence",
+        "tags": [
+          "exécution"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/activities/{activity_id}/narrative": {
+      "post": {
+        "description": "« Rédiger le rapport de déroulement » : Trasséo met en forme les notes ou la synthèse\ndictée. La proposition revient à l'écran, où la personne la garde ou l'écarte.",
+        "operationId": "draft_narrative_api_v1_orgs__org_id__projects__project_id__activities__activity_id__narrative_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "activity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Activity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NarrativeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Draft Narrative",
+        "tags": [
+          "exécution"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/projects/{project_id}/activities/{activity_id}/tor": {
       "post": {
         "description": "Crée des TdR vierges, avec les sections du modèle et le budget de l'activité.",
@@ -37991,6 +38559,85 @@
           }
         ],
         "summary": "Add Link",
+        "tags": [
+          "exécution"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/executions/{execution_id}/report-validation": {
+      "put": {
+        "description": "Le responsable de l'activité valide le rapport d'activité transmis (ou revient dessus).\n\nQuand le rapport est le brouillon proposé par Trasséo, le valider le soumet au chef de projet,\ndont l'approbation reste à part.",
+        "operationId": "validate_report_api_v1_orgs__org_id__projects__project_id__executions__execution_id__report_validation_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "execution_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Execution Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportValidationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Validate Report",
         "tags": [
           "exécution"
         ]
@@ -42975,6 +43622,69 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/pending-documents": {
+      "get": {
+        "description": "Activités réalisées dont il manque un document, ou dont le rapport reste à valider.",
+        "operationId": "pending_documents_api_v1_orgs__org_id__projects__project_id__pending_documents_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PendingDocumentsOut"
+                  },
+                  "title": "Response Pending Documents Api V1 Orgs  Org Id  Projects  Project Id  Pending Documents Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pending Documents",
+        "tags": [
+          "exécution"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/projects/{project_id}/people": {
       "get": {
         "description": "Personnes que l'on peut citer avec « @ » : l'équipe du projet, sans les lecteurs.",
@@ -44660,6 +45370,85 @@
         ]
       }
     },
+    "/api/v1/orgs/{org_id}/projects/{project_id}/recordings/{recording_id}/validate": {
+      "post": {
+        "description": "Valide le compte rendu relu et, si demandé, efface définitivement l'audio.",
+        "operationId": "validate_recording_api_v1_orgs__org_id__projects__project_id__recordings__recording_id__validate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "recording_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Recording Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordingValidation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Validate Recording",
+        "tags": [
+          "enregistrements"
+        ]
+      }
+    },
     "/api/v1/orgs/{org_id}/projects/{project_id}/reporting-schedule": {
       "put": {
         "description": "Calendrier des rapports dus au bailleur : Trasséo rappelle les échéances.",
@@ -45252,7 +46041,7 @@
     },
     "/api/v1/orgs/{org_id}/projects/{project_id}/reports/{report_id}/{action}": {
       "post": {
-        "description": "submit (rédacteurs) ; approve, return, reopen (chef de projet ou administrateur).",
+        "description": "submit (rédacteurs et responsable de l'activité) ; approve, return, reopen (chef de projet\nou administrateur).",
         "operationId": "transition_report_api_v1_orgs__org_id__projects__project_id__reports__report_id___action__post",
         "parameters": [
           {

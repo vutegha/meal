@@ -1426,16 +1426,49 @@ export interface Participants {
 
 export type ExecutionStatus = "in_progress" | "completed";
 export type EvidenceKind =
-  "report" | "minutes" | "attendance" | "photo" | "audio" | "video" | "other";
+  "report" | "study" | "minutes" | "attendance" | "photo" | "audio" | "video" | "other";
 export const EVIDENCE_KINDS: EvidenceKind[] = [
   "photo",
   "audio",
   "video",
   "report",
+  "study",
   "minutes",
   "attendance",
   "other",
 ];
+
+/** Documents attendus après une activité, dans l'ordre d'affichage. */
+export const DOCUMENT_KEYS = [
+  "activity_report",
+  "study_report",
+  "progress_report",
+  "minutes",
+  "attendance",
+  "photos",
+] as const;
+export type DocumentKey = (typeof DOCUMENT_KEYS)[number];
+export const DEFAULT_DOCUMENTS: DocumentKey[] = ["activity_report", "progress_report"];
+export type DocumentState = "missing" | "to_validate" | "done";
+
+export interface ExpectedDocument {
+  key: DocumentKey;
+  expected: boolean;
+  state: DocumentState;
+}
+
+/** Activité réalisée dont il manque des documents, ou le rapport à valider. */
+export interface PendingDocuments {
+  /** Absente : activité marquée terminée sans exécution saisie. */
+  execution_id: string | null;
+  activity_id: string;
+  label: string;
+  done_on: string | null;
+  responsible_id: string | null;
+  responsible_name: string;
+  missing: DocumentKey[];
+  to_validate: boolean;
+}
 
 export interface ExecutionInput {
   activity_id: string;
@@ -1451,6 +1484,7 @@ export interface ExecutionInput {
   client_uuid: string;
   /** Liens vers les sources de vérification hébergées ailleurs (Google Drive, Photos…). */
   links?: ExecutionLinkInput[];
+  expected_documents?: DocumentKey[];
 }
 
 export const LINK_KINDS = [
@@ -1480,7 +1514,7 @@ export interface ExecutionLink {
 
 export interface Execution extends Omit<
   ExecutionInput,
-  "latitude" | "longitude" | "client_uuid" | "links"
+  "latitude" | "longitude" | "client_uuid" | "links" | "expected_documents"
 > {
   id: string;
   latitude: string | null;
@@ -1489,6 +1523,7 @@ export interface Execution extends Omit<
   participants_total: number;
   evidence_count: number;
   link_count: number;
+  documents: ExpectedDocument[];
   spent: string;
   created_at: string;
 }
@@ -1528,6 +1563,8 @@ export interface ExecutionDetail extends Execution {
   links: ExecutionLink[];
   expenses: ExecutionExpense[];
   planned: string;
+  report_validated_at: string | null;
+  can_validate_report: boolean;
 }
 
 /** Façon dont le consentement a été recueilli (preuve en cas de contrôle). */
@@ -1620,6 +1657,59 @@ export interface AttendanceItem {
   with_disability: boolean;
 }
 
+/** Notes de déroulement à mettre en forme, avec ce que la fiche dit déjà. */
+export interface NarrativeRequest {
+  notes: string;
+  start_date: string | null;
+  end_date: string | null;
+  location: string;
+  participants: Participants;
+}
+
+/** D'où vient une proposition tirée d'un document, et si le passage cité y a été retrouvé. */
+interface EvidenceSource {
+  source_document: number | null;
+  source_page: number | null;
+  source_quote: string;
+  verified: boolean;
+  /** Page lue en image (scan, photo) : la citation ne peut pas être contrôlée. */
+  scanned: boolean;
+}
+
+export type EntryField =
+  "title" | "start_date" | "end_date" | "location" | keyof Participants | "notes";
+
+export interface ProposedEntryField extends EvidenceSource {
+  field: EntryField;
+  value: string;
+}
+
+export interface ProposedIndicatorValue extends EvidenceSource {
+  indicator_id: string;
+  code: string;
+  name: string;
+  unit: string;
+  aggregation: Aggregation;
+  value: string;
+  numerator: string | null;
+  denominator: string | null;
+  breakdown: Record<string, Record<string, string>>;
+  period_start: string;
+  period_end: string;
+  comment: string;
+  /** Valeurs déjà saisies sur la même période. */
+  recorded: { period_start: string; period_end: string; value: string }[];
+}
+
+/** Saisie proposée à partir des documents de preuve, dans l'ordre des fichiers envoyés. */
+export interface EvidenceProposal {
+  summary: string;
+  documents: { filename: string; kind: EvidenceKind; caption: string }[];
+  fields: ProposedEntryField[];
+  indicators: ProposedIndicatorValue[];
+  warnings: string[];
+}
+
 export const executionsApi = {
   attendance: (orgId: string, projectId: string, executionId: string) =>
     request<{ items: AttendanceItem[]; participants: Participants }>(
@@ -1646,6 +1736,34 @@ export const executionsApi = {
     request<ExecutionDetail>(`${project(orgId, projectId)}/executions/${executionId}`),
   create: (orgId: string, projectId: string, body: ExecutionInput) =>
     request<ExecutionDetail>(`${project(orgId, projectId)}/executions`, json("POST", body)),
+  pendingDocuments: (orgId: string, projectId: string) =>
+    request<PendingDocuments[]>(`${project(orgId, projectId)}/pending-documents`),
+  /** Le responsable valide le rapport d'activité transmis, ou revient sur sa validation. */
+  validateReport: (orgId: string, projectId: string, executionId: string, validated: boolean) =>
+    request<ExecutionDetail>(
+      `${project(orgId, projectId)}/executions/${executionId}/report-validation`,
+      json("PUT", { validated }),
+    ),
+  /** Rapport de déroulement proposé à partir des notes : la tâche rend `content`. */
+  draftNarrative: (orgId: string, projectId: string, activityId: string, body: NarrativeRequest) =>
+    request<Job>(
+      `${project(orgId, projectId)}/activities/${activityId}/narrative`,
+      json("POST", body),
+    ),
+  /** Lecture de documents de preuve : la tâche rend une EvidenceProposal (1 crédit). */
+  analyzeEvidence: (
+    orgId: string,
+    projectId: string,
+    activityId: string,
+    files: { file: Blob; filename: string }[],
+  ) => {
+    const body = new FormData();
+    for (const { file, filename } of files) body.append("files", file, filename);
+    return request<Job>(`${project(orgId, projectId)}/activities/${activityId}/evidence-analysis`, {
+      method: "POST",
+      body,
+    });
+  },
   update: (
     orgId: string,
     projectId: string,
@@ -2643,7 +2761,8 @@ export type DayItemKind =
   | "review_tor"
   | "review_report"
   | "review_periodic"
-  | "periodic_report";
+  | "periodic_report"
+  | "activity_documents";
 
 /** Proposition de « Ma journée ». */
 export interface DayItem {
@@ -2657,6 +2776,10 @@ export interface DayItem {
   label: string;
   due: string | null;
   entity_id: string | null;
+  /** activity_documents : documents qui manquent (vide : rapport transmis, à valider). */
+  missing: DocumentKey[];
+  activity_id: string | null;
+  can_snooze: boolean;
 }
 
 export interface MyDay {
@@ -3291,6 +3414,8 @@ export interface RecordingInput {
   analyze_after: boolean;
   /** Durée mesurée pendant l'enregistrement dans la fiche (le fichier ne la porte pas toujours). */
   duration_seconds?: number;
+  /** Donné à la mise en file : un renvoi après une coupure ne crée pas de doublon. */
+  client_uuid: string;
 }
 
 export const recordingsApi = {
@@ -3298,9 +3423,16 @@ export const recordingsApi = {
     request<ActivityRecording[]>(
       `${project(orgId, projectId)}/activities/${activityId}/recordings`,
     ),
-  add: (orgId: string, projectId: string, activityId: string, input: RecordingInput) => {
+  add: async (orgId: string, projectId: string, activityId: string, input: RecordingInput) => {
     const body = new FormData();
-    body.append("file", input.file, input.filename);
+    if (input.file.size > CHUNKED_FROM) {
+      // Par morceaux : après une coupure, l'envoi reprend où il s'était arrêté.
+      await sendInChunks(project(orgId, projectId), input.client_uuid, input.file);
+      body.append("upload_id", input.client_uuid);
+      body.append("upload_filename", input.filename);
+      body.append("upload_content_type", input.file.type);
+    } else body.append("file", input.file, input.filename);
+    body.append("client_uuid", input.client_uuid);
     body.append("title", input.title);
     body.append("recorded_on", input.recorded_on);
     body.append("language", input.language);
@@ -3319,6 +3451,12 @@ export const recordingsApi = {
     request<ActivityRecording>(
       `${project(orgId, projectId)}/recordings/${recordingId}`,
       json("PATCH", body),
+    ),
+  /** Compte rendu relu et validé ; `deleteAudio` efface l'audio pour de bon. */
+  validate: (orgId: string, projectId: string, recordingId: string, deleteAudio: boolean) =>
+    request<ActivityRecording>(
+      `${project(orgId, projectId)}/recordings/${recordingId}/validate`,
+      json("POST", { delete_audio: deleteAudio }),
     ),
   transcribe: (orgId: string, projectId: string, recordingId: string) =>
     request<Job>(`${project(orgId, projectId)}/recordings/${recordingId}/transcribe`, {

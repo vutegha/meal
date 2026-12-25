@@ -8,6 +8,7 @@ import { Button, Card, ErrorText, PageHeader } from "@/components/ui";
 import { PROJECT_TABS, type ProjectTab } from "@/features/projects/tabs";
 import { WaitingNote } from "@/features/projects/WaitingNote";
 import { type DayItem, myDayApi, type TaskStatus } from "@/lib/api";
+import { documentNames } from "@/lib/documentNames";
 import { pageAccess } from "@/lib/access";
 import { canWriteTasks } from "@/lib/mentions";
 import { useOpenProject } from "@/lib/openProject";
@@ -39,6 +40,7 @@ const KIND_ICON: Record<DayItem["kind"], IconName> = {
   review_report: "clipboard",
   review_periodic: "clipboard",
   periodic_report: "calendar",
+  activity_documents: "clipboard",
 };
 
 /** Action rapide proposée sur la ligne, en plus du lien vers l'onglet du projet. */
@@ -227,7 +229,14 @@ function DayRow({
         </span>
         <div className="min-w-0">
           <p className="text-sm leading-snug font-medium text-slate-900">
-            {t(`myDay.kinds.${item.kind}`, { label: item.label, date })}
+            {item.kind === "activity_documents"
+              ? item.missing.length
+                ? t("expectedDocs.taskMissing", {
+                    label: item.label,
+                    documents: documentNames(t, item.missing, i18n.language),
+                  })
+                : t("expectedDocs.taskValidate", { label: item.label })
+              : t(`myDay.kinds.${item.kind}`, { label: item.label, date })}
           </p>
           <p className="mt-1 truncate text-xs text-slate-500">
             <span className="font-mono text-slate-600">{item.project_code}</span> ·{" "}
@@ -247,11 +256,15 @@ function DayRow({
             to="/orgs/$orgId/projects/$projectId"
             params={{ orgId, projectId: item.project_id }}
             search={
-              tab === "schedule" && item.entity_id
-                ? { tab, activity: item.entity_id }
-                : tab === "tasks" && item.entity_id
-                  ? { tab, task: item.entity_id }
-                  : { tab }
+              item.kind === "activity_documents"
+                ? item.entity_id
+                  ? { tab, execution: item.entity_id }
+                  : { tab, activity: item.activity_id ?? undefined }
+                : tab === "schedule" && item.entity_id
+                  ? { tab, activity: item.entity_id }
+                  : tab === "tasks" && item.entity_id
+                    ? { tab, task: item.entity_id }
+                    : { tab }
             }
             className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50"
           >
@@ -259,10 +272,12 @@ function DayRow({
             <Icon name="chevronRight" className="size-3.5" />
           </Link>
         )}
-        <Button size="sm" variant="ghost" disabled={busy} onClick={onSnooze}>
-          <Icon name="snooze" className="size-3.5" />
-          {t("myDay.snooze")}
-        </Button>
+        {item.can_snooze && (
+          <Button size="sm" variant="ghost" disabled={busy} onClick={onSnooze}>
+            <Icon name="snooze" className="size-3.5" />
+            {t("myDay.snooze")}
+          </Button>
+        )}
       </div>
     </li>
   );

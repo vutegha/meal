@@ -258,10 +258,7 @@ export function DashboardTab({ orgId, project }: { orgId: string; project: Proje
                   return (
                     <tr key={activity.id}>
                       <td className="py-2 pr-3">
-                        <span className="mr-2 font-mono text-xs text-slate-500">
-                          {activity.code}
-                        </span>
-                        {activity.title}
+                        <ActivityLink activity={activity} />
                       </td>
                       <td className="hidden py-2 pr-3 sm:table-cell">
                         {tor ? (
@@ -317,6 +314,26 @@ export function DashboardTab({ orgId, project }: { orgId: string; project: Proje
   );
 }
 
+/** Titre d'une activité : ouvre sa fiche dans le chronogramme. */
+function ActivityLink({
+  activity,
+  className = "",
+}: {
+  activity: LogframeNode;
+  className?: string;
+}) {
+  return (
+    <Link
+      to="."
+      search={{ tab: "schedule", activity: activity.id }}
+      className={`hover:text-brand-700 hover:underline ${className}`}
+    >
+      <span className="mr-1.5 font-mono text-xs text-slate-500">{activity.code}</span>
+      {activity.title}
+    </Link>
+  );
+}
+
 /** Activités des 30 prochains jours et activités en retard, avec leur responsable. */
 function UpcomingCard({
   orgId,
@@ -355,11 +372,12 @@ function UpcomingCard({
         {rows.map((a) => {
           const late = a.planned_end! < today;
           return (
-            <li key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
-              <span className="min-w-0 flex-1">
-                <span className="mr-1.5 font-mono text-xs text-slate-500">{a.code}</span>
-                {a.title}
-              </span>
+            <li
+              key={a.id}
+              className="relative -mx-2 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md px-2 py-2 hover:bg-slate-50"
+            >
+              {/* Toute la ligne ouvre la fiche de l'activité. */}
+              <ActivityLink activity={a} className="min-w-0 flex-1 after:absolute after:inset-0" />
               <span className="text-xs text-slate-600">
                 {date(a.planned_start!)} – {date(a.planned_end!)}
               </span>

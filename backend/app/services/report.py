@@ -2,8 +2,11 @@
 
 import asyncio
 import re
+import tempfile
+from datetime import date, timedelta
 from decimal import Decimal
 from io import BytesIO
+from pathlib import Path
 from typing import Any
 from uuid import UUID
 
@@ -12,13 +15,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.config import get_settings
+from app.documents.filetypes import EXTENSIONS
 from app.documents.render import Figure, RenderedDocument, Section
 from app.documents.storage import get_storage
 from app.i18n import tr
 from app.llm.client import LLMError
+from app.llm.privacy import pseudonymize
 from app.llm.prompts import narrative_report as prompt
 from app.models import (
     ActivityExecution,
+    ActivityRecording,
     Evidence,
     EvidenceKind,
     Expense,
@@ -27,13 +33,14 @@ from app.models import (
     LogframeNode,
     NarrativeReport,
     Project,
+    RecordingStatus,
     ReportStatus,
     ReportVersion,
     TermsOfReference,
 )
 from app.schemas.execution import Participants
 from app.schemas.report import ReportDraft
-from app.services import audit, templates
+from app.services import audit, recordings, templates, transcription
 from app.services import projects as svc
 from app.services.ai import call_structured
 from app.services.tor import activity_lines, fmt, to_complete
@@ -54,6 +61,8 @@ REPORT_SECTIONS: list[tuple[str, str]] = [
 COMPUTED = {"participants", "budget"}
 MAX_SOURCE_CHARS = 15_000
 MAX_FIGURES = 12
+# Un enregistrement de l'activité fait plus de N jours avant ou après l'exécution n'en parle pas.
+RECORDING_MARGIN_DAYS = 15
 STATUS_LABELS = {
     ReportStatus.DRAFT: "Brouillon",
     ReportStatus.SUBMITTED: "Soumis pour validation",
@@ -192,6 +201,100 @@ async def budget_markdown(
     return table
 
 
+async def transcribe_evidence(
+    session: AsyncSession, execution: ActivityExecution, language: str = "fr"
+) -> list[str]:
+    """Transcrit (sur le serveur) les pièces audio qui ne l'ont pas encore été ; le texte est
+    gardé avec la pièce. Renvoie ce qui n'a pas pu être repris, à signaler dans le rapport."""
+    problems = []
+    for evidence in execution.evidence:
+        if evidence.kind != EvidenceKind.AUDIO:
+            continue
+        if not evidence.consent_given:
+            problems.append(
+                tr(
+                    "L'enregistrement « {name} » n'est pas repris : le consentement des personnes "
+                    "enregistrées n'est pas indiqué.",
+                    language,
+                    name=evidence.filename,
+                )
+            )
+            continue
+        if not (evidence.extra or {}).get("transcribed"):
+            storage_key, suffix = evidence.storage_key, EXTENSIONS.get(evidence.content_type, "bin")
+            await session.commit()  # rien à garder ouvert pendant la transcription
+            try:
+                with tempfile.TemporaryDirectory(prefix="trasseo-audio-") as folder:
+                    path = Path(folder) / f"audio.{suffix}"
+                    with path.open("wb") as out:
+                        async for chunk in get_storage().stream(storage_key):
+                            out.write(chunk)
+                    result = await transcription.transcribe(path, None)
+            except transcription.TranscriptionError as exc:
+                problems.append(
+                    tr(
+                        "L'enregistrement « {name} » n'a pas pu être transcrit : {error}",
+                        language,
+                        name=evidence.filename,
+                        error=tr(str(exc), language),
+                    )
+                )
+                continue
+            evidence.text = result.text.replace("\x00", "")
+            evidence.extra = {**(evidence.extra or {}), "transcribed": True}
+            await session.commit()
+        if not evidence.text.strip():
+            problems.append(
+                tr(
+                    "Aucune parole reconnue dans l'enregistrement « {name} ».",
+                    language,
+                    name=evidence.filename,
+                )
+            )
+    return problems
+
+
+def _days_apart(execution: ActivityExecution, day: date) -> int:
+    end = execution.end_date or execution.start_date
+    return max((execution.start_date - day).days, (day - end).days, 0)
+
+
+async def recordings_of(
+    session: AsyncSession, execution: ActivityExecution
+) -> list[ActivityRecording]:
+    """Enregistrements faits sur la fiche de l'activité qui parlent de cette exécution : ceux dont
+    elle est, parmi les exécutions de l'activité, la plus proche par la date."""
+    found = await session.scalars(
+        select(ActivityRecording)
+        .where(
+            ActivityRecording.activity_id == execution.activity_id,
+            ActivityRecording.recorded_on
+            >= execution.start_date - timedelta(days=RECORDING_MARGIN_DAYS),
+            ActivityRecording.recorded_on
+            <= (execution.end_date or execution.start_date) + timedelta(days=RECORDING_MARGIN_DAYS),
+        )
+        .order_by(ActivityRecording.recorded_on, ActivityRecording.created_at)
+    )
+    others = list(
+        await session.scalars(
+            select(ActivityExecution)
+            .where(ActivityExecution.activity_id == execution.activity_id)
+            .order_by(ActivityExecution.start_date, ActivityExecution.created_at)
+        )
+    )
+    return [
+        recording
+        for recording in found
+        if min(others, key=lambda e: _days_apart(e, recording.recorded_on)).id == execution.id
+    ]
+
+
+def recording_text(recording: ActivityRecording, activity: LogframeNode) -> str:
+    if recording.analysis_status == "done":
+        return recordings.report_text(recording, activity)
+    return pseudonymize(recording.transcript)
+
+
 async def build_sources(
     session: AsyncSession, execution: ActivityExecution, language: str = "fr"
 ) -> tuple[list[dict[str, Any]], list[str]]:
@@ -239,16 +342,42 @@ async def build_sources(
         # le dossier, sans être envoyée au modèle. Les effectifs viennent de la saisie (S1).
         if evidence.kind == EvidenceKind.ATTENDANCE:
             continue
+        audio = evidence.kind == EvidenceKind.AUDIO
+        # Consentement retiré depuis la transcription : l'enregistrement n'est plus repris.
+        if audio and not evidence.consent_given:
+            continue
         ref = f"S{len(sources) + 1}"
         label = f"{evidence.filename}"
         sources.append({"ref": ref, "label": label, "evidence_id": str(evidence.id)})
-        text = evidence.text.strip()
+        text = pseudonymize(evidence.text.strip()) if audio else evidence.text.strip()
         if len(text) > MAX_SOURCE_CHARS:
             text = text[:MAX_SOURCE_CHARS] + "\n[… document tronqué]"
         blocks.append(
             f'<source ref="{ref}" type="{evidence.kind.value}" fichier="{evidence.filename}">'
             f"\n{text}\n</source>"
         )
+
+    activity = await session.get_one(LogframeNode, execution.activity_id)
+    for recording in await recordings_of(session, execution):
+        text = recording_text(recording, activity).strip()
+        if not text:
+            continue
+        ref = f"S{len(sources) + 1}"
+        name = recording.title or recording.filename
+        sources.append(
+            {
+                "ref": ref,
+                "label": tr(
+                    "Enregistrement audio du {date} : {name}",
+                    language,
+                    date=f"{recording.recorded_on:%d/%m/%Y}",
+                    name=name,
+                ),
+            }
+        )
+        if len(text) > MAX_SOURCE_CHARS:
+            text = text[:MAX_SOURCE_CHARS] + "\n[… document tronqué]"
+        blocks.append(f'<source ref="{ref}" type="audio">\n{text}\n</source>')
 
     for index, photo in enumerate(reportable_photos(execution), start=1):
         ref = f"P{index}"
@@ -311,6 +440,17 @@ async def run_report_generation(session: AsyncSession, job: Job) -> dict[str, An
         raise LLMError("Ce rapport est soumis ou approuvé : repassez-le en brouillon d'abord.")
 
     lang = project.language
+    problems = await transcribe_evidence(session, execution, lang)
+    problems += [
+        tr(
+            "L'enregistrement « {name} » de l'activité n'est pas repris : sa transcription n'est "
+            "pas disponible.",
+            lang,
+            name=r.title or r.filename,
+        )
+        for r in await recordings_of(session, execution)
+        if r.status != RecordingStatus.TRANSCRIBED
+    ]
     sources, blocks = await build_sources(session, execution, lang)
     context = await build_context(session, project, execution, blocks)
     plan = await templates.resolve(
@@ -373,7 +513,7 @@ async def run_report_generation(session: AsyncSession, job: Job) -> dict[str, An
     report.sections = sections
     report.template_id = plan.template_id
     report.sources = sources
-    report.missing_information = draft.missing_information
+    report.missing_information = [*draft.missing_information, *problems]
     report.indicator_suggestions = suggestions
     await session.flush()
     snapshot(session, report, job.created_by, "Rédigé par Trasséo")
@@ -387,7 +527,7 @@ async def run_report_generation(session: AsyncSession, job: Job) -> dict[str, An
         data={"title": report.title, "version": report.version},
     )
     await session.flush()
-    return {"report_id": str(report.id), "missing_information": len(draft.missing_information)}
+    return {"report_id": str(report.id), "missing_information": len(report.missing_information)}
 
 
 def _to_jpeg(data: bytes) -> bytes:

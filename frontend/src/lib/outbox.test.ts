@@ -12,6 +12,7 @@ import {
   queueAction,
   queueExecution,
   queueFeedback,
+  queueRecording,
   retry,
   sendOrQueue,
   syncOutbox,
@@ -45,6 +46,8 @@ beforeEach(async () => {
   await outbox.feedback.clear();
   await outbox.submissions.clear();
   await outbox.actions.clear();
+  await outbox.recordings.clear();
+  await outbox.recordingFiles.clear();
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -245,4 +248,33 @@ it("sends an attendance list once its execution has reached the server", async (
   await queueExecution("o", "p", execution, []);
   await discard("executions", execution.client_uuid);
   expect(await countPending()).toBe(0);
+});
+
+it("sends a recording made offline, then frees the phone", async () => {
+  const id = newId();
+  await queueRecording("o", "p", "a1", {
+    client_uuid: id,
+    file: new Blob(["son"], { type: "audio/webm" }),
+    filename: "reunion.webm",
+    title: "Comité",
+    recorded_on: "2026-03-10",
+    language: "",
+    consent_given: true,
+    analyze_after: true,
+    duration_seconds: 12,
+  });
+  expect((await listOutbox())[0]).toMatchObject({ kind: "recordings", label: "Comité" });
+  const fetch = vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("Failed to fetch"));
+  expect(await syncOutbox()).toMatchObject({ offline: true });
+  expect(await countPending()).toBe(1);
+
+  fetch.mockClear();
+  fetch.mockResolvedValue(new Response(JSON.stringify({ id: "r1" }), { status: 201 }));
+  expect(await syncOutbox()).toEqual({ sent: 1, rejected: 0, offline: false });
+  expect(fetch.mock.calls[0][0]).toBe("/api/v1/orgs/o/projects/p/activities/a1/recordings");
+  const sent = fetch.mock.calls[0][1]!.body as FormData;
+  expect(sent.get("client_uuid")).toBe(id);
+  expect((sent.get("file") as File).size).toBe(3);
+  expect(await outbox.recordings.count()).toBe(0);
+  expect(await outbox.recordingFiles.count()).toBe(0);
 });

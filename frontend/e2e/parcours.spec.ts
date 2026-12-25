@@ -53,8 +53,6 @@ test("du document de projet au rapport narratif validé", async ({ page }) => {
   // Crédits Trasséo : les mêmes documents ne sont pas extraits deux fois ; le rapport reste.
   await expect(page.getByText(/Rapport d'extraction enregistré le/)).toBeVisible();
   await expect(page.getByRole("button", { name: "✨ Extraire le cadre logique" })).toBeDisabled();
-  // Dates du projet complétées depuis le document
-  await expect(page.getByText(/janv\. 2026/).first()).toBeVisible();
 
   // Chronogramme : activités placées d'après le document, déplaçables et cliquables
   await page.getByRole("button", { name: "Voir le chronogramme" }).click();
@@ -205,7 +203,17 @@ test("du document de projet au rapport narratif validé", async ({ page }) => {
   // Tableau de bord : l'activité réalisée et les 36 personnes atteintes
   await page.getByRole("button", { name: "Tableau de bord" }).click();
   await expect(page.getByText("Suivi par activité")).toBeVisible();
+  // Fiche du projet, sur cette seule page : dates complétées depuis le document
+  await expect(page.getByText(/janv\. 2026/).first()).toBeVisible();
   await expect(page.getByText("36", { exact: true })).toBeVisible();
+  // Une activité du tableau de bord ouvre sa fiche.
+  await page
+    .getByRole("link", { name: /Former les membres des AVEC/ })
+    .first()
+    .click();
+  await expect(page.getByRole("dialog").getByText("Indicateurs liés")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Tableau de bord" }).click();
   const logframe = page.waitForEvent("download");
   await page.getByRole("button", { name: "PDF", exact: true }).first().click();
   expect((await logframe).suggestedFilename()).toBe("cadre-logique-E2E-01.pdf");

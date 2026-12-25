@@ -53,7 +53,7 @@ const TIMEOUT_MS = 6000;
 
 // Jamais gardés sur le téléphone, qui peut être perdu ou partagé : exports, preuves (photos,
 // audios), plaintes et contacts, recherches de personnes, SMS.
-const NEVER = ["/export", "/evidence/", "/feedback", "/personal-data", "/sms"];
+const NEVER = ["/export", "/evidence/", "/recordings/", "/feedback", "/personal-data", "/sms"];
 
 export function cacheable(method: string, url: string): boolean {
   const { pathname } = new URL(url);

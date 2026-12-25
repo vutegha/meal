@@ -72,6 +72,7 @@ const routes: [RegExp, unknown][] = [
     },
   ],
   [/\/indicators$/, []],
+  [/\/team$/, { defined: false, auto_assign: false, members: [] }],
   [/\/my-day$/, { today: "2026-12-05", items: [], snoozed: 0 }],
 ];
 
@@ -126,8 +127,12 @@ it("connecte l'utilisateur ouvre le tableau de bord d'un projet puis son cadre l
   );
   expect(await screen.findByText(/Rien à afficher pour l'instant/)).toBeInTheDocument();
 
+  // Réglages du projet : sur sa page seulement.
+  expect(screen.getByRole("button", { name: "Archiver" })).toBeInTheDocument();
+
   await user.click(screen.getByRole("button", { name: "Cadre logique" }));
   expect(await screen.findByText("Réduire la vulnérabilité")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Archiver" })).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Cadre logique" })).toHaveAttribute(
     "aria-current",
     "page",

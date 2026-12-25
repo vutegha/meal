@@ -69,3 +69,12 @@ class ActivityRecording(IdMixin, TimestampMixin, Base):
     )
     analysis_error: Mapped[str] = mapped_column(Text, default="", server_default="")
     analyzed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Compte rendu relu et validé par l'équipe ; le corriger ou le refaire annule la validation.
+    minutes_validated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    minutes_validated_by: Mapped[UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+    # Audio effacé après validation : la transcription et le compte rendu restent.
+    audio_deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Identifiant donné par le téléphone : un renvoi après une coupure ne crée pas de doublon.
+    client_uuid: Mapped[UUID | None] = mapped_column(unique=True)
