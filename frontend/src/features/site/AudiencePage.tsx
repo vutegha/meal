@@ -57,29 +57,6 @@ export function AudiencePage() {
           </article>
         ))}
       </section>
-      <section className="border-t border-slate-200 bg-slate-50 px-4 py-12">
-        <div className="mx-auto max-w-3xl">
-          <h2 className="text-2xl font-bold text-slate-900">{t("site.audience.rolesTitle")}</h2>
-          <p className="mt-2 text-slate-600">{t("site.audience.rolesIntro")}</p>
-          <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-            {(
-              [
-                "admin",
-                "project_manager",
-                "meal_officer",
-                "finance",
-                "field_agent",
-                "viewer",
-              ] as const
-            ).map((role) => (
-              <div key={role} className="rounded-lg border border-slate-200 bg-white p-4">
-                <dt className="font-semibold text-slate-900">{t(`roles.${role}`)}</dt>
-                <dd className="mt-1 text-sm text-slate-600">{t(`site.audience.roles.${role}`)}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
     </SiteLayout>
   );
 }

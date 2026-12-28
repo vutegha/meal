@@ -21,6 +21,10 @@ export function PricingPage() {
   const plans = catalog?.plans ?? [];
   // Lancement gratuit : formules sans prix, ni cycle de paiement, ni questions sur le paiement.
   const free = useFreeLaunch();
+  // Ce qui distingue les formules ; le reste est commun à toutes.
+  const different = FEATURES.filter(
+    (feature) => !plans.every((plan) => plan.features.includes(feature)),
+  );
 
   return (
     <SiteLayout>
@@ -57,6 +61,7 @@ export function PricingPage() {
                 cycle={cycle}
                 catalog={catalog}
                 highlighted={plan.id === "team"}
+                summary
                 action={
                   <Link
                     to="/register"
@@ -81,7 +86,7 @@ export function PricingPage() {
         </div>
       </section>
 
-      {catalog && (
+      {catalog && different.length > 0 && (
         <section className="bg-slate-50 px-4 py-16">
           <SectionTitle title={t("site.pricing.compareTitle")} />
           <div className="mx-auto mt-8 max-w-5xl overflow-x-auto rounded-xl border border-slate-200 bg-white">
@@ -97,23 +102,7 @@ export function PricingPage() {
                 </tr>
               </thead>
               <tbody>
-                {(["projects", "members", "ai"] as const).map((limit) => (
-                  <tr key={limit} className="border-b border-slate-100">
-                    <th scope="row" className="p-3 text-left font-normal text-slate-700">
-                      {t(`site.pricing.limits.${limit}`)}
-                    </th>
-                    {plans.map((plan) => {
-                      const value =
-                        limit === "ai" ? plan.limits.monthly_credits : plan.limits[limit];
-                      return (
-                        <td key={plan.id} className="p-3 text-center text-slate-900">
-                          {value ?? t("site.pricing.unlimited")}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-                {FEATURES.map((feature) => (
+                {different.map((feature) => (
                   <tr key={feature} className="border-b border-slate-100 last:border-0">
                     <th scope="row" className="p-3 text-left font-normal text-slate-700">
                       {t(`billing.features.${feature}`)}
@@ -138,11 +127,17 @@ export function PricingPage() {
               </tbody>
             </table>
           </div>
+          <p className="mt-4 text-center text-sm text-slate-600">
+            {t("site.pricing.compareRest")}{" "}
+            <Link to="/fonctionnalites" className="font-medium text-brand-700 hover:underline">
+              {t("site.pricing.seeFeatures")}
+            </Link>
+          </p>
         </section>
       )}
 
       {catalog && catalog.addons.length > 0 && (
-        <section className="px-4 pt-16">
+        <section className={cn("px-4 pt-16", free && "pb-16")}>
           <SectionTitle title={t("site.pricing.addonsTitle")} />
           <p className="mx-auto mt-3 max-w-2xl text-center text-slate-600">
             {t(free ? "site.pricing.free.addonsIntro" : "site.pricing.addonsIntro")}

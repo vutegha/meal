@@ -2833,8 +2833,7 @@ export const en: Messages = {
         "Project monitoring, market studies, accountability support, report writing… Tell us what you need and we will tell you how we can help.",
       requestThis: "Request this service",
       homeTitle: "Need expert support?",
-      homeIntro:
-        "On top of the platform, our team delivers the work that calls for an outside view.",
+      homeIntro: "Our team supports you beyond the platform.",
       items: {
         meal_system: {
           title: "Tailored MEAL system",
@@ -2996,17 +2995,6 @@ export const en: Messages = {
           action: "Create my individual space",
         },
       },
-      rolesTitle: "Everyone sees their own work",
-      rolesIntro:
-        "In an organisation, the menu adapts to each member's role: nobody is buried under screens that do not concern them.",
-      roles: {
-        admin: "Manages the organisation, members, subscription and privacy.",
-        project_manager: "Runs projects end to end.",
-        meal_officer: "Plans monitoring, indicators and reports.",
-        finance: "Tracks budget and expenses.",
-        field_agent: "Records field data, even without network.",
-        viewer: "Reads results and reports.",
-      },
     },
     privacy: {
       title: "Privacy",
@@ -3086,58 +3074,57 @@ export const en: Messages = {
       title:
         "Everything in one tool, from project to decision: you lead, Trasséo does the heavy lifting.",
       subtitle:
-        "Trasséo reads your project document and proposes the logframe, activities, terms of reference and a localised implementation approach. Track indicators and budget in real time, collect data in the field, report back to communities, and turn your lessons learned into technical notes adapted to the context. For NGOs and companies.",
+        "Trasséo reads your project document and suggests the logframe, timeline, terms of reference and reports. Your team reviews, collects data in the field and decides.",
       ctaPrimary: "Start for free",
       ctaSecondary: "See pricing",
       freeNote: "Free during the launch, every feature included.",
       trialNote: "{{days}}-day free trial.",
       previewAlt: "A project dashboard in Trasséo",
       cycleTitle: "The whole project cycle, in one place",
-      cycleIntro:
-        "Each step builds on what the previous one produced: nothing is typed twice, nothing gets lost between the office and the field.",
+      cycleIntro: "Nothing is typed twice, from the office to the field.",
       steps: {
         plan: {
           title: "Plan",
-          text: "Upload the proposal and budget: Trasséo proposes the logframe, indicators, budget and timeline. You review and approve.",
+          text: "Upload your documents: Trasséo suggests the logframe, budget and timeline.",
         },
         prepare: {
           title: "Prepare",
-          text: "Trasséo proposes terms of reference for each activity from the logframe and documents; the project manager reviews and approves them.",
+          text: "Trasséo suggests terms of reference for each activity.",
         },
         collect: {
           title: "Collect",
-          text: "On a phone, even offline: activities, forms, attendance lists, photos with consent, actual expenses.",
+          text: "Field agents enter data on their phone, even offline.",
         },
         report: {
           title: "Report and learn",
-          text: "Sourced narrative reports, dashboard, periodic reports, complaints and lessons learned for the next project.",
+          text: "Reports, dashboards and lessons learned, ready to review.",
         },
       },
       trustTitle: "Trasséo suggests, your team decides",
       trust: {
         validation: {
           title: "Human validation",
-          text: "Nothing enters the logframe or a report without review. Every suggested item quotes the passage it comes from.",
+          text: "Nothing enters a report without review, and every suggestion quotes its source.",
         },
         offline: {
           title: "Built for the field",
-          text: "Installable phone app, data entry without network, automatic upload when back online, without duplicates.",
+          text: "Data entry without network, automatic upload once back online.",
         },
         security: {
           title: "Protected data",
-          text: "Each workspace is isolated down to the database. Sensitive feedback stays confidential and photos without consent never leave.",
+          text: "Isolated workspaces, confidential sensitive feedback, export at any time.",
         },
       },
       audienceTitle: "An account that fits you",
       individual: {
         title: "Individual account",
-        text: "For consultants, evaluators and independent MEAL officers following a few projects on their own.",
+        text: "For consultants, evaluators and independent MEAL officers.",
       },
       organization: {
         title: "Organisation account",
-        text: "For NGOs, consortia and agencies: a team with roles, shared document templates and the organisation's memory.",
+        text: "For NGOs, consortia and agencies: one team, roles, a shared memory.",
       },
-      compare: "Compare features",
+      compare: "Compare plans",
       ctaDemo: "Request a demo",
       offer: {
         seePlans: "See the plans",
@@ -3149,20 +3136,12 @@ export const en: Messages = {
       videoSrc: "/site/videos/traceo-presentation-16x9-en.mp4",
       videoPoster: "/site/videos/traceo-presentation-poster-en.jpg",
       business: {
-        title: "And for businesses",
-        text: "Track your CSR projects and social impact with the same tools. Our consultants also carry out your impact studies.",
-        link: "See services for businesses",
+        title: "Businesses",
+        text: "For your CSR projects and impact studies, with our consultants.",
+        link: "See the services",
       },
       faqTitle: "Frequently asked questions",
       faq: {
-        security: {
-          q: "Is my data safe?",
-          a: "Each organisation has its own workspace, isolated down to the database. Sensitive feedback stays confidential and you can export or erase your data at any time.",
-        },
-        offline: {
-          q: "Does it work without internet?",
-          a: "Yes for data collection: the app installs on the phone, field agents enter data without network and everything uploads automatically once back online.",
-        },
         payment: {
           q: "How do I pay?",
           a: "By mobile money, bank transfer or cash, in US dollars. You get a receipt and an invoice in your name.",
@@ -3177,8 +3156,7 @@ export const en: Messages = {
       expertsIntro:
         "Monitoring, evaluation and project management practitioners share their view of Trasséo.",
       finalTitle: "Ready to try it on your next project?",
-      finalText:
-        "Create your workspace in a minute, upload a project document and see what Trasséo proposes.",
+      finalText: "Upload a project document and see what Trasséo suggests.",
     },
     security: {
       nav: "Security",
@@ -3249,82 +3227,49 @@ export const en: Messages = {
     },
     features: {
       title: "Features",
-      intro:
-        "Trasséo covers monitoring, evaluation, accountability and learning for a project, from proposal to final report.",
+      intro: "The essentials of Trasséo, from proposal to final report.",
       groups: {
         plan: {
-          title: "Planning",
+          title: "Plan",
           items: {
             extraction:
-              "Trasséo extraction of the project sheet, logframe, indicators, budget and timeline from your documents (PDF, Word, Excel, scans).",
-            citations:
-              'Every suggested item quotes its passage; quotes that cannot be found are flagged "to check".',
-            logframe:
-              "Hierarchical logframe with consistency checks (nodes without indicators, activities without budget).",
-            indicators:
-              "Indicators with baseline, targets per period, disaggregation and means of verification.",
-            budget: "Budget lines, expenses in foreign currencies and exchange rates.",
-            gantt: "Activity timeline as a Gantt chart, movable by keyboard and mouse.",
-            schedule:
-              "Realistic timeline suggested by Trasséo from the activity type and budget, with repeated activities and a history of dates.",
+              "Logframe, indicators, budget and timeline suggested from your documents, with sources quoted.",
+            schedule: "Realistic dates based on the activity and budget, as a Gantt chart.",
             mealPlan:
-              "Monitoring and evaluation plan suggested once the timeline is approved, to complete and export to Excel.",
-            library:
-              "Library of standard indicators (Sphere, SDGs, clusters) and your organisation's own.",
+              "Suggested monitoring and evaluation plan, with a library of standard indicators.",
+            tor: "Suggested terms of reference, reviewed and approved online.",
           },
         },
         execute: {
-          title: "Implementation",
+          title: "Collect",
           items: {
-            tor: "Terms of reference drafted by Trasséo, rich editor, submission and approval workflow.",
-            offline: "Installable app, offline reading and data entry, automatic upload queue.",
-            forms:
-              "Custom data collection forms, in several languages, and submissions from the field.",
-            recordings:
-              "Meetings and interviews recorded in the activity sheet, transcribed, then suggested as minutes to review.",
-            fromDocuments: "Activity entry suggested from your documents, or dictated by voice.",
-            expected:
-              "Documents expected after each activity: whatever is missing stays in the owner's tasks.",
-            tasks:
-              "My day: each person's activities, reminders and tasks, with comments and @ mentions.",
-            evidence:
-              "Evidence: photos (metadata-free thumbnails, consent), audio, video, attendance lists.",
-            search: "Full-text and semantic search across all project documents.",
+            offline: "Data entry on a phone, even without network: activities, forms, photos.",
+            recordings: "Meetings recorded, transcribed and suggested as minutes.",
+            fromDocuments: "Entries suggested from your documents or dictated by voice.",
+            tasks: "My day: tasks, reminders and documents still expected.",
           },
         },
         report: {
-          title: "Reporting and accountability",
+          title: "Report",
           items: {
             narrative:
-              "Narrative report for each activity, every sentence pointing to its source (entry, ToR, photo).",
-            dashboard: "Dashboard: indicator progress, budget spent, activities.",
-            periodic: "Aggregated periodic reports (quarterly, annual).",
-            feedback:
-              "Complaints and feedback register, with server-side confidentiality for sensitive cases.",
-            sms: "SMS and WhatsApp conversations with the people who sent feedback.",
-            itt: "Indicator tracking table by period, exported to Excel.",
-            maps: "Multi-layer maps, fed by form responses.",
-            donorLink: "Read-only link for the donor, with no account to create.",
-            exports: "PDF, Word and Excel exports, 5W table for clusters and IATI file.",
-            powerbi: "Project data connected to Power BI and Excel.",
+              "Suggested activity and periodic reports, every sentence linked to its source.",
+            dashboard: "Dashboards, maps and indicator tracking in Excel.",
+            feedback: "Community complaints and feedback, including by SMS and WhatsApp.",
+            exports: "Sharing with the donor: read-only link, Word, PDF, 5W and IATI.",
           },
         },
         team: {
-          title: "Teamwork",
+          title: "Work as a team",
           items: {
-            roles:
-              "Members and roles: administrator, project manager, MEAL officer, field agent, finance, viewer.",
-            templates: "Organisation document templates, and per donor.",
-            lessons: "Library of lessons learned across the organisation.",
-            chat: "Organisation group chat, with @ mentions.",
-            timesheet: "Monthly timesheet for each staff member, in PDF and Excel.",
-            audit: "Audit log of every change.",
+            roles: "Six roles, each person sees what concerns them.",
+            chat: "Group chat and comments with @ mentions.",
+            timesheet: "Monthly timesheet for each staff member.",
+            lessons: "Shared document templates and lessons learned.",
           },
         },
       },
       orgOnly: "Organisation accounts",
-      fromPlan: "From the {{plan}} plan",
-      tableTitle: "Features by plan",
       feature: "Feature",
     },
     pricing: {
@@ -3354,13 +3299,9 @@ export const en: Messages = {
       sameAs: "Every feature in {{plan}}, with higher limits.",
       included: "Included",
       notIncluded: "Not included",
-      compareTitle: "Compare plans",
-      unlimited: "Unlimited",
-      limits: {
-        projects: "Projects",
-        members: "Members",
-        ai: "Trasséo credits per month",
-      },
+      compareTitle: "What differs between plans",
+      compareRest: "Every other feature is included in each plan.",
+      seeFeatures: "See the features",
       free: {
         price: "Free",
         during: "during the launch",

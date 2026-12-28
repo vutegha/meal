@@ -178,8 +178,9 @@ it("affiche les formules selon le cycle et mène à l'inscription", async () => 
   await user.click(screen.getByRole("radio", { name: /Annuel/ }));
   const team2 = screen.getByRole("article", { name: "Équipe" });
   expect(within(team2).getByText("/ an")).toBeInTheDocument();
-  expect(within(team2).getByText(/Tout Solo, plus/)).toBeInTheDocument();
-  expect(within(team2).getByText("Membres et rôles")).toBeInTheDocument();
+  // Les fonctions ne sont listées qu'une fois, dans le tableau comparatif.
+  expect(within(team2).queryByText("Membres et rôles")).not.toBeInTheDocument();
+  expect(screen.getByRole("rowheader", { name: "Membres et rôles" })).toBeInTheDocument();
 
   await user.click(within(team2).getByRole("link", { name: "Choisir Équipe" }));
   expect(router.state.location.pathname).toBe("/register");
@@ -221,7 +222,7 @@ it("réserve les membres aux formules qui les ouvrent", async () => {
 });
 
 it("compare les fonctions de chaque formule", async () => {
-  setup("/fonctionnalites");
+  setup("/tarifs");
   const row = (await screen.findByRole("rowheader", { name: /SMS et WhatsApp/ })).closest("tr")!;
   const cells = within(row).getAllByRole("cell");
   expect(cells.map((c) => c.firstElementChild?.getAttribute("aria-label"))).toEqual([
@@ -229,7 +230,6 @@ it("compare les fonctions de chaque formule", async () => {
     "Non inclus",
     "Inclus",
   ]);
-  expect(screen.getAllByText("Dès la formule Institution").length).toBeGreaterThan(0);
 });
 
 it("publie les mentions légales de l'éditeur et les relie depuis le pied de page", async () => {

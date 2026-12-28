@@ -2873,8 +2873,7 @@ export const fr = {
         "Suivi de projets, études de marché, appui à la redevabilité, rédaction de rapports… Décrivez-nous votre besoin : nous vous dirons comment nous pouvons aider.",
       requestThis: "Demander ce service",
       homeTitle: "Besoin d'un appui d'experts ?",
-      homeIntro:
-        "En plus de la plateforme, notre équipe réalise pour vous les prestations qui demandent un regard extérieur.",
+      homeIntro: "Notre équipe vous accompagne au-delà de la plateforme.",
       items: {
         meal_system: {
           title: "Dispositif MEAL sur mesure",
@@ -3037,17 +3036,6 @@ export const fr = {
           action: "Créer mon espace individuel",
         },
       },
-      rolesTitle: "Chacun voit son travail",
-      rolesIntro:
-        "Dans une organisation, le menu s'adapte au rôle de chaque membre : personne n'est noyé sous des écrans qui ne le concernent pas.",
-      roles: {
-        admin: "Gère l'organisation, les membres, l'abonnement et la confidentialité.",
-        project_manager: "Pilote les projets de bout en bout.",
-        meal_officer: "Planifie le suivi, les indicateurs et les rapports.",
-        finance: "Suit le budget et les dépenses.",
-        field_agent: "Saisit les données du terrain, même sans réseau.",
-        viewer: "Consulte les résultats et les rapports.",
-      },
     },
     privacy: {
       title: "Confidentialité",
@@ -3127,7 +3115,7 @@ export const fr = {
       title:
         "Tout en un seul outil, du projet à la décision : vous pilotez, Trasséo fait le travail lourd.",
       subtitle:
-        "Trasséo lit votre document de projet et vous propose cadre logique, activités, TdR et approche de mise en œuvre localisée. Suivez indicateurs et budget en temps réel, collectez sur le terrain, rendez compte aux communautés, et transformez vos leçons apprises en notes techniques adaptées au contexte. Pour les ONG et les entreprises.",
+        "Trasséo lit votre document de projet et vous propose cadre logique, chronogramme, TdR et rapports. Votre équipe relit, collecte sur le terrain et décide.",
       ctaPrimary: "Commencer gratuitement",
       ctaSecondary: "Voir les tarifs",
       freeNote: "Gratuit pendant le lancement, toutes les fonctionnalités comprises.",
@@ -3143,20 +3131,12 @@ export const fr = {
       videoSrc: "/site/videos/traceo-presentation-16x9.mp4",
       videoPoster: "/site/videos/traceo-presentation-poster.jpg",
       business: {
-        title: "Et pour les entreprises",
-        text: "Suivez vos projets RSE et votre impact social avec les mêmes outils. Nos consultants réalisent aussi vos études d'impact.",
-        link: "Voir les services aux entreprises",
+        title: "Entreprises",
+        text: "Pour vos projets RSE et vos études d'impact, avec nos consultants.",
+        link: "Voir les services",
       },
       faqTitle: "Questions fréquentes",
       faq: {
-        security: {
-          q: "Mes données sont-elles en sécurité ?",
-          a: "Chaque organisation a son espace, cloisonné jusque dans la base de données. Les retours sensibles restent confidentiels et vous pouvez exporter ou effacer vos données à tout moment.",
-        },
-        offline: {
-          q: "Ça marche sans internet ?",
-          a: "Oui pour la collecte : l'application s'installe sur le téléphone, les agents saisissent sans réseau et tout part automatiquement au retour de la connexion.",
-        },
         payment: {
           q: "Comment payer ?",
           a: "Par mobile money, virement bancaire ou espèces, en dollars américains. Vous recevez un reçu, et une facture à votre nom.",
@@ -3168,58 +3148,56 @@ export const fr = {
       },
       previewAlt: "Tableau de bord d'un projet dans Trasséo",
       cycleTitle: "Tout le cycle du projet, au même endroit",
-      cycleIntro:
-        "Chaque étape reprend ce que la précédente a produit : rien n'est saisi deux fois, rien ne se perd entre le bureau et le terrain.",
+      cycleIntro: "Rien n'est saisi deux fois, du bureau au terrain.",
       steps: {
         plan: {
           title: "Planifier",
-          text: "Déposez la proposition et le budget : Trasséo vous propose le cadre logique, les indicateurs, le budget et le chronogramme. Vous relisez et validez.",
+          text: "Déposez vos documents : Trasséo vous propose le cadre logique, le budget et le chronogramme.",
         },
         prepare: {
           title: "Préparer",
-          text: "Trasséo vous propose les termes de référence de chaque activité à partir du cadre logique et des documents ; le chef de projet les relit et les approuve.",
+          text: "Trasséo vous propose les termes de référence de chaque activité.",
         },
         collect: {
           title: "Collecter",
-          text: "Sur le téléphone, même hors ligne : exécutions, formulaires, listes de présence, photos avec consentement, dépenses réelles.",
+          text: "Vos agents saisissent sur le téléphone, même hors ligne.",
         },
         report: {
           title: "Rapporter et apprendre",
-          text: "Rapports narratifs sourcés, tableau de bord, rapports périodiques, plaintes et leçons apprises pour le projet suivant.",
+          text: "Rapports, tableaux de bord et leçons apprises, prêts à relire.",
         },
       },
       trustTitle: "Trasséo propose, votre équipe décide",
       trust: {
         validation: {
           title: "Validation humaine",
-          text: "Rien n'entre dans le cadre logique ni dans un rapport sans relecture. Chaque élément proposé cite l'extrait du document dont il vient.",
+          text: "Rien n'entre dans un rapport sans relecture, et chaque proposition cite sa source.",
         },
         offline: {
           title: "Pensé pour le terrain",
-          text: "Application installable sur téléphone, saisie sans réseau, envoi automatique au retour de la connexion, sans doublon.",
+          text: "Saisie sans réseau, envoi automatique au retour de la connexion.",
         },
         security: {
           title: "Données protégées",
-          text: "Chaque espace est cloisonné jusque dans la base de données. Les retours sensibles restent confidentiels et les photos sans consentement ne sortent pas.",
+          text: "Espaces cloisonnés, retours sensibles confidentiels, export à tout moment.",
         },
       },
       audienceTitle: "Un compte à votre mesure",
       individual: {
         title: "Compte individuel",
-        text: "Pour les consultants, évaluateurs et chargés MEAL indépendants qui suivent quelques projets seuls.",
+        text: "Pour les consultants, évaluateurs et chargés MEAL indépendants.",
       },
       organization: {
         title: "Compte organisation",
-        text: "Pour les ONG, consortiums et agences : une équipe avec des rôles, des modèles de documents communs et la mémoire de l'organisation.",
+        text: "Pour les ONG, consortiums et agences : une équipe, des rôles, une mémoire commune.",
       },
-      compare: "Comparer les fonctions",
+      compare: "Comparer les formules",
       trustedBy: "Ils nous font confiance",
       expertsTitle: "Ce qu'en pensent les experts",
       expertsIntro:
         "Des praticiens du suivi-évaluation et de la gestion de projets donnent leur avis sur Trasséo.",
       finalTitle: "Prêt à essayer sur votre prochain projet ?",
-      finalText:
-        "Créez votre espace en une minute, importez un document de projet et découvrez ce que Trasséo vous propose.",
+      finalText: "Importez un document de projet et découvrez ce que Trasséo vous propose.",
     },
     security: {
       nav: "Sécurité",
@@ -3290,85 +3268,49 @@ export const fr = {
     },
     features: {
       title: "Fonctionnalités",
-      intro:
-        "Trasséo couvre le suivi, l'évaluation, la redevabilité et l'apprentissage d'un projet, de sa proposition à son rapport final.",
+      intro: "L'essentiel de Trasséo, de la proposition au rapport final.",
       groups: {
         plan: {
-          title: "Planification",
+          title: "Planifier",
           items: {
             extraction:
-              "Extraction par Trasséo de la fiche du projet, du cadre logique, des indicateurs, du budget et du chronogramme depuis vos documents (PDF, Word, Excel, scans).",
-            citations:
-              "Chaque élément proposé cite son extrait ; les citations introuvables sont signalées « à vérifier ».",
-            logframe:
-              "Cadre logique hiérarchique, contrôles de cohérence (nœuds sans indicateur, activités sans budget).",
-            indicators:
-              "Indicateurs avec base, cibles par période, désagrégation et sources de vérification.",
-            budget: "Budget par ligne, dépenses en devises étrangères et taux de change.",
-            gantt:
-              "Chronogramme des activités en diagramme de Gantt, déplaçable au clavier et à la souris.",
-            schedule:
-              "Chronogramme réaliste proposé par Trasséo selon le type d'activité et le budget, avec les activités répétées et l'historique des dates.",
+              "Cadre logique, indicateurs, budget et chronogramme proposés à partir de vos documents, sources citées.",
+            schedule: "Dates réalistes selon l'activité et le budget, en diagramme de Gantt.",
             mealPlan:
-              "Plan de suivi-évaluation proposé une fois le chronogramme validé, à compléter et à exporter en Excel.",
-            library:
-              "Bibliothèque d'indicateurs standards (Sphère, ODD, clusters) et de ceux de votre organisation.",
+              "Plan de suivi-évaluation proposé, avec une bibliothèque d'indicateurs standards.",
+            tor: "Termes de référence proposés, relus et approuvés en ligne.",
           },
         },
         execute: {
-          title: "Mise en œuvre",
+          title: "Collecter",
           items: {
-            tor: "Termes de référence rédigés par Trasséo, éditeur riche, circuit de soumission et d'approbation.",
-            offline:
-              "Application installable, consultation et saisie hors ligne, file d'envoi automatique.",
-            forms:
-              "Formulaires de collecte personnalisés, en plusieurs langues, et soumissions depuis le terrain.",
-            recordings:
-              "Réunions et entretiens enregistrés dans la fiche de l'activité, transcrits, puis proposés en compte rendu à relire.",
-            fromDocuments:
-              "Saisie d'une activité proposée à partir de vos documents, ou déroulement dicté à la voix.",
-            expected:
-              "Documents attendus après chaque activité : ce qui manque reste dans les tâches du responsable.",
-            tasks:
-              "Ma journée : activités, rappels et tâches de chacun, avec commentaires et mentions @.",
-            evidence:
-              "Preuves : photos (vignettes sans métadonnées, consentement), audio, vidéo, listes de présence.",
-            search: "Recherche plein texte et sémantique dans tous les documents du projet.",
+            offline: "Saisie sur téléphone, même sans réseau : activités, formulaires, photos.",
+            recordings: "Réunions enregistrées, transcrites et proposées en compte rendu.",
+            fromDocuments: "Saisie proposée depuis vos documents ou dictée à la voix.",
+            tasks: "Ma journée : tâches, rappels et documents encore attendus.",
           },
         },
         report: {
-          title: "Rapports et redevabilité",
+          title: "Rendre compte",
           items: {
             narrative:
-              "Rapport narratif de chaque activité, chaque phrase renvoyant à sa source (saisie, TdR, photo).",
-            dashboard: "Tableau de bord : avancement des indicateurs, budget consommé, activités.",
-            periodic: "Rapports périodiques agrégés (trimestriels, annuels).",
-            feedback:
-              "Registre des plaintes et retours, avec confidentialité des cas sensibles côté serveur.",
-            sms: "Échanges par SMS et WhatsApp avec les personnes qui ont envoyé un retour.",
-            itt: "Tableau de suivi des indicateurs par période, exporté en Excel.",
-            maps: "Cartes à plusieurs couches, alimentées par les réponses aux formulaires.",
-            donorLink: "Lien de consultation pour le bailleur, sans compte à créer.",
-            exports: "Exports PDF, Word et Excel, tableau 5W pour les clusters et fichier IATI.",
-            powerbi: "Données du projet reliées à Power BI et à Excel.",
+              "Rapports d'activité et périodiques proposés, chaque phrase liée à sa source.",
+            dashboard: "Tableaux de bord, cartes et suivi des indicateurs en Excel.",
+            feedback: "Plaintes et retours des communautés, y compris par SMS et WhatsApp.",
+            exports: "Partage avec le bailleur : lien de consultation, Word, PDF, 5W et IATI.",
           },
         },
         team: {
-          title: "Travail en équipe",
+          title: "Travailler en équipe",
           items: {
-            roles:
-              "Membres et rôles : administrateur, chef de projet, chargé MEAL, agent de terrain, finances, lecteur.",
-            templates: "Modèles de documents de l'organisation, et par bailleur.",
-            lessons: "Bibliothèque des leçons apprises de toute l'organisation.",
-            chat: "Discussion de groupe de l'organisation, avec mentions @.",
-            timesheet: "Timesheet mensuel de chaque agent, en PDF et en Excel.",
-            audit: "Journal d'audit de chaque modification.",
+            roles: "Six rôles, chacun voit ce qui le concerne.",
+            chat: "Discussion de groupe et commentaires avec mentions @.",
+            timesheet: "Timesheet mensuel de chaque agent.",
+            lessons: "Modèles de documents et leçons apprises partagés.",
           },
         },
       },
       orgOnly: "Comptes organisation",
-      fromPlan: "Dès la formule {{plan}}",
-      tableTitle: "Fonctions par formule",
       feature: "Fonction",
     },
     pricing: {
@@ -3398,13 +3340,9 @@ export const fr = {
       sameAs: "Toutes les fonctions de {{plan}}, avec des limites plus larges.",
       included: "Inclus",
       notIncluded: "Non inclus",
-      compareTitle: "Comparer les formules",
-      unlimited: "Illimité",
-      limits: {
-        projects: "Projets",
-        members: "Membres",
-        ai: "Crédits Trasséo par mois",
-      },
+      compareTitle: "Ce qui change d'une formule à l'autre",
+      compareRest: "Toutes les autres fonctions sont comprises dans chaque formule.",
+      seeFeatures: "Voir les fonctionnalités",
       free: {
         price: "Gratuit",
         during: "pendant le lancement",
