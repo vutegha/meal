@@ -145,6 +145,8 @@ it("masque prix et paiements pendant le lancement gratuit", async () => {
   expect(screen.queryByText("/ mois")).not.toBeInTheDocument();
   expect(screen.queryByRole("radio", { name: /Annuel/ })).not.toBeInTheDocument();
   expect(screen.queryByText(/essai gratuit/)).not.toBeInTheDocument();
+  // La page publique est prérendue : la FAQ de l'essai doit être absente, pas seulement cachée.
+  expect(screen.queryByText(/à la fin de l'essai/)).not.toBeInTheDocument();
   expect(
     screen.getByRole("heading", { name: /Toutes les formules sont gratuites/ }),
   ).toBeInTheDocument();
@@ -187,6 +189,12 @@ it("affiche les formules selon le cycle et mène à l'inscription", async () => 
     cycle: "annual",
   });
   expect(await screen.findByLabelText("Nom de votre organisation")).toBeInTheDocument();
+});
+
+it("dit ce que Trasséo fait des enregistrements et des listes de présence", async () => {
+  setup("/confidentialite");
+  expect(await screen.findByRole("heading", { name: "Enregistrements audio" })).toBeInTheDocument();
+  expect(screen.getByText(/sauf si un membre en charge une/)).toBeInTheDocument();
 });
 
 it("ne demande pas de nom d'organisation pour un compte individuel", async () => {

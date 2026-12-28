@@ -80,7 +80,8 @@ e-mail, ni contenu saisi.
   présence, mode de recueil du consentement (oral, écrit, tuteur, communauté), date et position
   de la prise de vue (gardées en base, retirées du fichier).
 - **Destinataires** : équipe du projet ; originaux non floutés réservés aux responsables, et
-  chaque ouverture est journalisée. Les listes de présence ne sont jamais envoyées à l'IA.
+  chaque ouverture est journalisée. Les listes de présence ne sont pas envoyées à l'IA,
+  sauf celles qu'un membre charge pour préremplir une saisie (section 12).
 - **Durée** : durée du projet plus `[5]` ans (obligations des bailleurs), puis suppression du
   projet, qui efface aussi ses fichiers.
 

@@ -179,22 +179,25 @@ export function PricingPage() {
         </section>
       )}
 
-      <section className={cn("px-4 py-16", free && "hidden")}>
-        <SectionTitle title={t("site.pricing.faqTitle")} />
-        <div className="mx-auto mt-8 max-w-3xl divide-y divide-slate-200 rounded-xl border border-slate-200">
-          {FAQ.map((key) => (
-            <details key={key} className="group p-5">
-              <summary className="cursor-pointer list-none font-medium text-slate-900 marker:hidden">
-                <span className="mr-2 inline-block text-brand-600 transition group-open:rotate-90">
-                  ›
-                </span>
-                {t(`site.pricing.faq.${key}.q`)}
-              </summary>
-              <p className="mt-3 pl-5 text-sm text-slate-600">{t(`site.pricing.faq.${key}.a`)}</p>
-            </details>
-          ))}
-        </div>
-      </section>
+      {/* Essai et paiements : la FAQ revient avec les prix, à la fin du lancement gratuit. */}
+      {!free && (
+        <section className="px-4 py-16">
+          <SectionTitle title={t("site.pricing.faqTitle")} />
+          <div className="mx-auto mt-8 max-w-3xl divide-y divide-slate-200 rounded-xl border border-slate-200">
+            {FAQ.map((key) => (
+              <details key={key} className="group p-5">
+                <summary className="cursor-pointer list-none font-medium text-slate-900 marker:hidden">
+                  <span className="mr-2 inline-block text-brand-600 transition group-open:rotate-90">
+                    ›
+                  </span>
+                  {t(`site.pricing.faq.${key}.q`)}
+                </summary>
+                <p className="mt-3 pl-5 text-sm text-slate-600">{t(`site.pricing.faq.${key}.a`)}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
     </SiteLayout>
   );
 }

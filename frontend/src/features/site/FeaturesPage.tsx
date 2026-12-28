@@ -11,16 +11,48 @@ import { catalogQuery } from "@/lib/queries";
 import { SectionTitle, SiteLayout } from "./SiteLayout";
 
 const GROUPS = {
-  plan: ["extraction", "citations", "logframe", "indicators", "budget", "gantt"],
-  execute: ["tor", "offline", "forms", "evidence", "search"],
-  report: ["narrative", "dashboard", "periodic", "feedback", "sms", "exports"],
-  team: ["roles", "templates", "lessons", "audit"],
+  plan: [
+    "extraction",
+    "citations",
+    "logframe",
+    "indicators",
+    "budget",
+    "gantt",
+    "schedule",
+    "mealPlan",
+    "library",
+  ],
+  execute: [
+    "tor",
+    "offline",
+    "forms",
+    "recordings",
+    "fromDocuments",
+    "evidence",
+    "expected",
+    "tasks",
+    "search",
+  ],
+  report: [
+    "narrative",
+    "dashboard",
+    "itt",
+    "maps",
+    "periodic",
+    "feedback",
+    "sms",
+    "donorLink",
+    "exports",
+    "powerbi",
+  ],
+  team: ["roles", "templates", "lessons", "chat", "timesheet", "audit"],
 } as const;
 // Éléments ouverts par une formule supérieure : un badge indique laquelle.
 const ITEM_FEATURE: Partial<Record<string, Feature>> = {
   forms: "forms",
   periodic: "periodic_reports",
   sms: "messaging",
+  powerbi: "data_api",
 };
 
 export function FeaturesPage() {

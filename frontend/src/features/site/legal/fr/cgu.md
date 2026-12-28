@@ -37,6 +37,8 @@ Le détail des fonctions par formule figure sur la page [Tarifs](/tarifs). L'Éd
 
 ## 5. Essai, formules et paiement
 
+**Lancement gratuit.** Pendant la période de lancement, toutes les formules sont ouvertes sans paiement : l'essai, les prix, le paiement et le renouvellement décrits ci-dessous ne s'appliquent pas encore. Ils s'appliqueront à la fin de cette période.
+
 **Essai.** Un nouvel espace bénéficie d'un essai gratuit de quatorze (14) jours, sans moyen de paiement à fournir. Un espace choisi à l'usage reçoit à la place des crédits de bienvenue. À la fin de l'essai, l'espace passe en lecture seule tant qu'aucune formule n'est payée.
 
 **Prix.** Les prix sont ceux affichés sur la page Tarifs au jour de la commande, en dollars américains (USD), [hors taxes ; la TVA de 16 % applicable en RDC s'y ajoute — à confirmer avec le conseil fiscal]. L'Éditeur peut modifier ses prix ; le nouveau prix s'applique au renouvellement suivant, après une information au moins trente (30) jours à l'avance.
@@ -71,7 +73,7 @@ Chaque utilisateur peut télécharger ses données ou supprimer son compte depui
 
 **Réglages par défaut.** Chaque espace applique les réglages suivants. Un compte individuel les suit toujours ; dans les formules Équipe et Institution, l'administrateur peut les modifier depuis la page « Données personnelles ».
 
-- **Assistant Trasséo** : activé pour l'extraction des documents, la rédaction, le classement des retours et la recherche. Les textes nécessaires sont transmis aux fournisseurs de l'assistant (Anthropic et Voyage AI) ; les listes de présence ne leur sont jamais transmises.
+- **Assistant Trasséo** : activé pour l'extraction des documents, la rédaction, le classement des retours et la recherche. Les textes nécessaires sont transmis aux fournisseurs de l'assistant (Anthropic et Voyage AI) ; les listes de présence ne leur sont pas transmises, sauf si un utilisateur en charge une dans « Remplir à partir de documents » pour obtenir une proposition de saisie. Les enregistrements audio sont transcrits sur le serveur de la plateforme ; seul leur texte est transmis.
 - **Accusé de réception** : la personne qui écrit par SMS ou WhatsApp reçoit sa référence et une phrase sur l'usage de ses données.
 - **Conservation des retours** : trente-six (36) mois après leur clôture, la description, le contact, la réponse et les SMS d'un retour sont effacés.
 - **Conservation des réponses aux formulaires** : les réponses aux questions « Donnée personnelle » et les originaux des photos sont gardés jusqu'à leur suppression par le client.

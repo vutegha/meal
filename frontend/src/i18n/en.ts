@@ -156,7 +156,7 @@ export const en: Messages = {
     settings: "Workspace settings",
     aiEnabled: "Use the Trasséo assistant (extraction, drafting, feedback classification, search)",
     aiHint:
-      "When off, no text from this workspace is sent to Anthropic or Voyage AI. Attendance lists are never sent to them.",
+      "When off, no text from this workspace is sent to Anthropic or Voyage AI. Attendance lists are not sent to them, unless a member uploads one in “Fill in from documents”.",
     smsAck: "Acknowledgement by SMS or WhatsApp",
     memberTracking: "Member commitment tracking",
     memberTrackingHint:
@@ -3015,7 +3015,7 @@ export const en: Messages = {
       sections: {
         data: {
           title: "Data we keep",
-          text: "Member accounts (name, e-mail, role), project data entered by each organisation, uploaded photos and supporting documents, and community feedback. Each organisation only sees its own data.",
+          text: "Member accounts (name, e-mail, role), project data entered by each organisation, uploaded photos, audio recordings and supporting documents, team chat messages and community feedback. Each organisation only sees its own data.",
         },
         purposes: {
           title: "Use",
@@ -3024,6 +3024,18 @@ export const en: Messages = {
         protection: {
           title: "Protection",
           text: "Role-based access, two-factor authentication, audit log, encryption of complainants' contact details, removal of photo metadata and face blurring on thumbnails. A face is only shown with the person's consent.",
+        },
+        recordings: {
+          title: "Audio recordings",
+          text: "Recording requires the agreement of the people heard. Transcription runs on our server: the sound is never sent to an AI provider. To draft the minutes or a report, only the text is sent to Anthropic, without phone numbers or e-mail addresses. The audio can be erased as soon as the minutes are approved.",
+        },
+        chat: {
+          title: "Team chat",
+          text: "Messages are only visible to members of the workspace. They are erased after 12 months, unless the administrator chooses another period.",
+        },
+        mobile: {
+          title: "Mobile app for field agents",
+          text: "Data kept on the phone for offline work is encrypted, and erased at sign-out. The app locks with the phone's fingerprint, face or code. If a phone is lost, an administrator closes its session remotely. Notifications, if the person accepts them, go through Google or Apple: they contain no message, complaint or contact.",
         },
         sensitive: {
           title: "Sensitive complaints",
@@ -3035,7 +3047,7 @@ export const en: Messages = {
         },
         defaults: {
           title: "Default settings",
-          text: 'The Trasséo assistant (extraction, drafting, feedback sorting, search) is on: the relevant texts are sent to its providers, Anthropic and Voyage AI, but attendance lists never are. Anyone who writes by SMS or WhatsApp gets an acknowledgement with their reference and a sentence on how their data is used. Closed feedback is erased (description, contact, reply, SMS) after 36 months. Personal answers to forms are kept until they are deleted. Two-factor authentication is required for administrators. An individual account always follows these settings; in the Team and Institution plans, the administrator can change them in "Personal data".',
+          text: 'The Trasséo assistant (extraction, drafting, feedback sorting, search) is on: the relevant texts are sent to its providers, Anthropic and Voyage AI. Attendance lists are not sent, unless a member uploads one in "Fill in from documents". Anyone who writes by SMS or WhatsApp gets an acknowledgement with their reference and a sentence on how their data is used. Closed feedback is erased (description, contact, reply, SMS) after 36 months. Personal answers to forms are kept until they are deleted. Two-factor authentication is required for administrators. An individual account always follows these settings; in the Team and Institution plans, the administrator can change them in "Personal data".',
         },
         contact: {
           title: "Contact",
@@ -3207,7 +3219,8 @@ export const en: Messages = {
           title: "Trasséo AI",
           items: [
             "Trasséo AI relies on Anthropic (Claude). Under the provider's commercial terms, data sent through the API is not used to train its models.",
-            "Never sent: attendance lists, photos of people, complainants' contact details, form responses.",
+            "Never sent: photos of people, complainants' contact details, form responses, audio recordings (they are transcribed on our server).",
+            'Attendance lists are not sent, unless a member uploads one in "Fill in from documents": Trasséo then reads that document, names included, to suggest the entry. A coded list, without names, avoids this.',
             '"No AI" option: the administrator switches Trasséo AI off for the whole workspace; no text is then sent to any AI provider.',
             "Every call is recorded (purpose, cost) and capped by the workspace's plan.",
           ],
@@ -3252,6 +3265,12 @@ export const en: Messages = {
               "Indicators with baseline, targets per period, disaggregation and means of verification.",
             budget: "Budget lines, expenses in foreign currencies and exchange rates.",
             gantt: "Activity timeline as a Gantt chart, movable by keyboard and mouse.",
+            schedule:
+              "Realistic timeline suggested by Trasséo from the activity type and budget, with repeated activities and a history of dates.",
+            mealPlan:
+              "Monitoring and evaluation plan suggested once the timeline is approved, to complete and export to Excel.",
+            library:
+              "Library of standard indicators (Sphere, SDGs, clusters) and your organisation's own.",
           },
         },
         execute: {
@@ -3259,7 +3278,15 @@ export const en: Messages = {
           items: {
             tor: "Terms of reference drafted by Trasséo, rich editor, submission and approval workflow.",
             offline: "Installable app, offline reading and data entry, automatic upload queue.",
-            forms: "Custom data collection forms and submissions from the field.",
+            forms:
+              "Custom data collection forms, in several languages, and submissions from the field.",
+            recordings:
+              "Meetings and interviews recorded in the activity sheet, transcribed, then suggested as minutes to review.",
+            fromDocuments: "Activity entry suggested from your documents, or dictated by voice.",
+            expected:
+              "Documents expected after each activity: whatever is missing stays in the owner's tasks.",
+            tasks:
+              "My day: each person's activities, reminders and tasks, with comments and @ mentions.",
             evidence:
               "Evidence: photos (metadata-free thumbnails, consent), audio, video, attendance lists.",
             search: "Full-text and semantic search across all project documents.",
@@ -3275,7 +3302,11 @@ export const en: Messages = {
             feedback:
               "Complaints and feedback register, with server-side confidentiality for sensitive cases.",
             sms: "SMS and WhatsApp conversations with the people who sent feedback.",
-            exports: "PDF, Word and Excel exports.",
+            itt: "Indicator tracking table by period, exported to Excel.",
+            maps: "Multi-layer maps, fed by form responses.",
+            donorLink: "Read-only link for the donor, with no account to create.",
+            exports: "PDF, Word and Excel exports, 5W table for clusters and IATI file.",
+            powerbi: "Project data connected to Power BI and Excel.",
           },
         },
         team: {
@@ -3285,6 +3316,8 @@ export const en: Messages = {
               "Members and roles: administrator, project manager, MEAL officer, field agent, finance, viewer.",
             templates: "Organisation document templates, and per donor.",
             lessons: "Library of lessons learned across the organisation.",
+            chat: "Organisation group chat, with @ mentions.",
+            timesheet: "Monthly timesheet for each staff member, in PDF and Excel.",
             audit: "Audit log of every change.",
           },
         },

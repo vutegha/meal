@@ -162,7 +162,7 @@ export const fr = {
     aiEnabled:
       "Utiliser l'assistant Trasséo (extraction, rédaction, classement des retours, recherche)",
     aiHint:
-      "Désactivée, aucun texte de l'espace n'est envoyé à Anthropic ni à Voyage AI. Les listes de présence ne leur sont jamais envoyées.",
+      "Désactivée, aucun texte de l'espace n'est envoyé à Anthropic ni à Voyage AI. Les listes de présence ne leur sont pas envoyées, sauf si un membre en charge une dans « Remplir à partir de documents ».",
     smsAck: "Accusé de réception par SMS ou WhatsApp",
     memberTracking: "Suivi des engagements des membres",
     memberTrackingHint:
@@ -3056,7 +3056,7 @@ export const fr = {
       sections: {
         data: {
           title: "Données conservées",
-          text: "Les comptes des membres (nom, e-mail, rôle), les données des projets saisies par chaque organisation, les photos et justificatifs déposés, et les retours des communautés. Chaque organisation ne voit que ses propres données.",
+          text: "Les comptes des membres (nom, e-mail, rôle), les données des projets saisies par chaque organisation, les photos, enregistrements audio et justificatifs déposés, les messages de la discussion d'équipe et les retours des communautés. Chaque organisation ne voit que ses propres données.",
         },
         purposes: {
           title: "Usage",
@@ -3065,6 +3065,18 @@ export const fr = {
         protection: {
           title: "Protection",
           text: "Accès par rôle, double authentification, journal d'audit, chiffrement des coordonnées des plaignants, suppression des métadonnées des photos et floutage des visages sur les vignettes. Un visage n'est montré qu'avec le consentement de la personne.",
+        },
+        recordings: {
+          title: "Enregistrements audio",
+          text: "Un enregistrement demande l'accord des personnes entendues. La transcription se fait sur notre serveur : le son n'est jamais envoyé à un fournisseur d'IA. Pour rédiger le compte rendu ou un rapport, seul le texte est transmis à Anthropic, sans les numéros de téléphone ni les adresses e-mail. L'audio peut être effacé dès que le compte rendu est validé.",
+        },
+        chat: {
+          title: "Discussion d'équipe",
+          text: "Les messages ne sont visibles que des membres de l'espace. Ils sont effacés après 12 mois, sauf autre durée choisie par l'administrateur.",
+        },
+        mobile: {
+          title: "Application mobile des agents",
+          text: "Les données gardées sur le téléphone pour travailler sans réseau sont chiffrées, et effacées à la déconnexion. L'application se verrouille avec l'empreinte, le visage ou le code du téléphone. En cas de perte, un administrateur ferme la session à distance. Les notifications, si la personne les accepte, passent par Google ou Apple : elles ne contiennent ni message, ni plainte, ni contact.",
         },
         sensitive: {
           title: "Plaintes sensibles",
@@ -3076,7 +3088,7 @@ export const fr = {
         },
         defaults: {
           title: "Réglages par défaut",
-          text: "L'assistant Trasséo (extraction, rédaction, classement des retours, recherche) est activé : les textes utiles sont transmis à ses fournisseurs, Anthropic et Voyage AI, mais jamais les listes de présence. Qui écrit par SMS ou WhatsApp reçoit un accusé avec sa référence et une phrase sur l'usage de ses données. Les retours clôturés sont effacés (description, contact, réponse, SMS) après 36 mois. Les réponses personnelles aux formulaires sont gardées jusqu'à leur suppression. La double authentification est exigée pour les administrateurs. Un compte individuel suit toujours ces réglages ; dans les formules Équipe et Institution, l'administrateur peut les changer dans « Données personnelles ».",
+          text: "L'assistant Trasséo (extraction, rédaction, classement des retours, recherche) est activé : les textes utiles sont transmis à ses fournisseurs, Anthropic et Voyage AI. Les listes de présence ne partent pas, sauf si un membre en charge une dans « Remplir à partir de documents ». Qui écrit par SMS ou WhatsApp reçoit un accusé avec sa référence et une phrase sur l'usage de ses données. Les retours clôturés sont effacés (description, contact, réponse, SMS) après 36 mois. Les réponses personnelles aux formulaires sont gardées jusqu'à leur suppression. La double authentification est exigée pour les administrateurs. Un compte individuel suit toujours ces réglages ; dans les formules Équipe et Institution, l'administrateur peut les changer dans « Données personnelles ».",
         },
         contact: {
           title: "Contact",
@@ -3248,7 +3260,8 @@ export const fr = {
           title: "Trasséo IA",
           items: [
             "Trasséo IA s'appuie sur Anthropic (Claude). Selon les conditions commerciales du fournisseur, les données envoyées par l'API ne servent pas à entraîner ses modèles.",
-            "Ne sont jamais envoyés : listes de présence, photos de personnes, contacts des plaignants, réponses aux formulaires.",
+            "Ne sont jamais envoyés : photos de personnes, contacts des plaignants, réponses aux formulaires, enregistrements audio (la transcription se fait sur notre serveur).",
+            "Les listes de présence ne partent pas, sauf si un membre en charge une dans « Remplir à partir de documents » : Trasséo lit alors ce document, noms compris, pour proposer la saisie. Une liste codée, sans nom, évite cet envoi.",
             "Option « sans IA » : l'administrateur coupe Trasséo IA pour tout l'espace ; aucun texte ne part alors vers un fournisseur d'IA.",
             "Chaque appel est enregistré (objet, coût) et plafonné par la formule de l'espace.",
           ],
@@ -3294,6 +3307,12 @@ export const fr = {
             budget: "Budget par ligne, dépenses en devises étrangères et taux de change.",
             gantt:
               "Chronogramme des activités en diagramme de Gantt, déplaçable au clavier et à la souris.",
+            schedule:
+              "Chronogramme réaliste proposé par Trasséo selon le type d'activité et le budget, avec les activités répétées et l'historique des dates.",
+            mealPlan:
+              "Plan de suivi-évaluation proposé une fois le chronogramme validé, à compléter et à exporter en Excel.",
+            library:
+              "Bibliothèque d'indicateurs standards (Sphère, ODD, clusters) et de ceux de votre organisation.",
           },
         },
         execute: {
@@ -3302,7 +3321,16 @@ export const fr = {
             tor: "Termes de référence rédigés par Trasséo, éditeur riche, circuit de soumission et d'approbation.",
             offline:
               "Application installable, consultation et saisie hors ligne, file d'envoi automatique.",
-            forms: "Formulaires de collecte personnalisés et soumissions depuis le terrain.",
+            forms:
+              "Formulaires de collecte personnalisés, en plusieurs langues, et soumissions depuis le terrain.",
+            recordings:
+              "Réunions et entretiens enregistrés dans la fiche de l'activité, transcrits, puis proposés en compte rendu à relire.",
+            fromDocuments:
+              "Saisie d'une activité proposée à partir de vos documents, ou déroulement dicté à la voix.",
+            expected:
+              "Documents attendus après chaque activité : ce qui manque reste dans les tâches du responsable.",
+            tasks:
+              "Ma journée : activités, rappels et tâches de chacun, avec commentaires et mentions @.",
             evidence:
               "Preuves : photos (vignettes sans métadonnées, consentement), audio, vidéo, listes de présence.",
             search: "Recherche plein texte et sémantique dans tous les documents du projet.",
@@ -3318,7 +3346,11 @@ export const fr = {
             feedback:
               "Registre des plaintes et retours, avec confidentialité des cas sensibles côté serveur.",
             sms: "Échanges par SMS et WhatsApp avec les personnes qui ont envoyé un retour.",
-            exports: "Exports PDF, Word et Excel.",
+            itt: "Tableau de suivi des indicateurs par période, exporté en Excel.",
+            maps: "Cartes à plusieurs couches, alimentées par les réponses aux formulaires.",
+            donorLink: "Lien de consultation pour le bailleur, sans compte à créer.",
+            exports: "Exports PDF, Word et Excel, tableau 5W pour les clusters et fichier IATI.",
+            powerbi: "Données du projet reliées à Power BI et à Excel.",
           },
         },
         team: {
@@ -3328,6 +3360,8 @@ export const fr = {
               "Membres et rôles : administrateur, chef de projet, chargé MEAL, agent de terrain, finances, lecteur.",
             templates: "Modèles de documents de l'organisation, et par bailleur.",
             lessons: "Bibliothèque des leçons apprises de toute l'organisation.",
+            chat: "Discussion de groupe de l'organisation, avec mentions @.",
+            timesheet: "Timesheet mensuel de chaque agent, en PDF et en Excel.",
             audit: "Journal d'audit de chaque modification.",
           },
         },
