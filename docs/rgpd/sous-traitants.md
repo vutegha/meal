@@ -17,8 +17,10 @@ Sans clé ou avec le mode « simulated », aucun envoi n'a lieu.
 | Suivi des erreurs (Sentry, ou GlitchTip auto-hébergé) `[nom, pays]` | Type d'erreur, route, pile d'appels ; ni corps de requête, ni utilisateur, ni variables | Erreur du serveur | `SENTRY_DSN` vide |
 | Stockage des copies de sauvegarde `[nom, pays]` | Sauvegardes chiffrées (illisibles sans la phrase de passe) | Chaque nuit | `BACKUP_COPY_CMD` vide |
 
-Ce qui n'est jamais envoyé à l'IA : listes de présence, photos de personnes, contacts des
-plaignants, réponses aux formulaires.
+Ce qui n'est jamais envoyé à l'IA : photos de personnes, contacts des plaignants, réponses aux
+formulaires, enregistrements audio (transcrits sur le serveur, seul leur texte part). Les listes de
+présence ne partent pas, sauf celles qu'un membre charge dans « Remplir à partir de documents »
+(registre, section 12).
 
 Pour chaque service actif, l'organisation doit disposer d'un contrat de sous-traitance (DPA) et,
 hors Union européenne, de garanties de transfert (clauses contractuelles types). `[Lien vers les

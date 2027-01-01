@@ -38,8 +38,9 @@ liste des [sous-traitants](sous-traitants.md). En résumé :
 - **Finalités déterminées** : redevabilité envers les communautés (CHS, PSEA) et preuves dues
   aux bailleurs. Aucune donnée n'est revendue, ni utilisée pour du profilage ou de la publicité.
 - **Minimisation** : le contact d'un plaignant est facultatif ; les questions personnelles d'un
-  formulaire sont exclues de la synthèse et de l'export simple ; les listes de présence, photos
-  de personnes, contacts et réponses aux formulaires ne sont jamais envoyés à l'IA ; les visages
+  formulaire sont exclues de la synthèse et de l'export simple ; les photos de
+  personnes, contacts et réponses aux formulaires ne sont jamais envoyés à l'IA, ni les listes de
+  présence, sauf celles qu'un membre charge pour préremplir une saisie (registre, section 12) ; les visages
   sont floutés dans les vignettes et les rapports ; les métadonnées des photos sont retirées.
 - **Personnes uniques** : la liste de présence codée ne contient qu'un code remis par
   l'organisation (numéro de carte), sa catégorie et le handicap ; le serveur refuse les espaces,

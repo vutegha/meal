@@ -10,7 +10,7 @@ Un assistant compatible (Claude, ChatGPT, Copilot, Claude Code…) peut alors r�
 
 ## Accès
 
-- Formule **Institution**, comme l'accès API pour Power BI.
+- Formule **Organisation**, comme l'accès API pour Power BI.
 - Un administrateur crée un jeton dans **Organisation > Accès API**. Le jeton fixe les projets couverts et dit si les réponses aux formulaires sont incluses.
 - Le jeton passe dans l'en-tête `Authorization: Bearer trs_…`.
 

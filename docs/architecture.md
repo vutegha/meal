@@ -102,17 +102,17 @@ Toutes les ressources métier appartiennent à une organisation et sont exposée
 ## Site public, comptes et abonnements
 
 - Le frontend sert un site public sans connexion : accueil (`/`), fonctionnalités (`/fonctionnalites`) et tarifs (`/tarifs`). Une personne connectée qui ouvre `/` va directement à son espace.
-- Chaque espace est un **compte individuel** (une personne) ou une **organisation** (équipe). Le type découle de la formule, définie dans `services/billing.py` : Solo (individuel), Équipe et Institution (organisation). La formule fixe les limites (projets, membres, crédits IA par mois) et les fonctions ouvertes :
+- Chaque espace est un **compte individuel** (une personne) ou une **organisation** (équipe). Le type découle de la formule, définie dans `services/billing.py` : Solo et Pro (individuels), Équipe et Organisation (identifiant `institution`, pour les organisations). La formule fixe les limites (projets, membres, crédits IA par mois) et les fonctions ouvertes :
 
-  | Fonction | Solo | Équipe | Institution |
-  |---|---|---|---|
-  | Projets, extraction IA, TdR, collecte hors ligne, rapports d'activité, tableau de bord, plaintes et retours, exports | oui | oui | oui |
-  | Formulaires de collecte personnalisés (`forms`), rapports périodiques (`periodic_reports`) | | oui | oui |
-  | Membres et rôles (`team`), modèles de documents, leçons de l'organisation, journal d'audit | | oui | oui |
-  | SMS et WhatsApp avec les communautés (`messaging`) | | | oui |
+  | Fonction | Solo | Pro | Équipe | Organisation |
+  |---|---|---|---|---|
+  | Projets, extraction IA, TdR, collecte hors ligne, rapports d'activité, tableau de bord, plaintes et retours, exports | oui | oui | oui | oui |
+  | Formulaires de collecte personnalisés (`forms`), rapports périodiques (`periodic_reports`), modèles de documents (`templates`) | | oui | oui | oui |
+  | Membres et rôles (`team`), leçons de l'organisation, journal d'audit | | | oui | oui |
+  | SMS et WhatsApp avec les communautés (`messaging`) | | | | oui |
 
   Côté API, une route se réserve à une fonction avec `dependencies=[plan_feature("forms")]` (`api/deps.py`), après le contrôle d'appartenance : un non-membre reçoit toujours 404, un membre dont la formule n'ouvre pas la fonction reçoit **402** avec le nom de la formule qui l'ouvre. Les écritures sont verrouillées, la lecture reste permise pour qu'un espace qui change de formule retrouve ses données. Côté interface, `FeatureGate` remplace la page ou la partie de page par une invitation à changer de formule, et les onglets concernés portent un cadenas.
-- Les formules mensuelles et annuelles comprennent un quota de crédits IA par mois (20, 100 ou 500), décompté sur les générations réussies du mois ; un plafond interne en dollars, jamais affiché, protège en plus des appels très coûteux.
+- Les formules mensuelles et annuelles comprennent un quota de crédits IA par mois (20, 50, 100 ou 500), décompté sur les générations réussies du mois ; un plafond interne en dollars, jamais affiché, protège en plus des appels très coûteux.
 - Facturation au mois, à l'année (deux mois offerts) ou à l'usage : des crédits achetés par packs, une génération IA (extraction, TdR, rapport d'activité, rapport périodique) consommant un crédit. L'inscription ouvre un essai de 14 jours, ou 5 crédits offerts à l'usage.
 - Un abonnement expiré laisse les données consultables mais bloque la création de projets, l'ajout de membres et l'IA.
 - **Paiements.** Chaque paiement a un statut (`pending`, `paid`, `canceled`, `failed`, `refunded`) et un moyen (`online`, `mobile_money`, `bank_transfer`, `cash`, `other`).

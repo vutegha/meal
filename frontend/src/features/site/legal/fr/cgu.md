@@ -18,7 +18,7 @@ Lorsqu'une organisation a signé un contrat avec {{societe}}, ce contrat prévau
 - **Client** : l'organisation ou la personne titulaire d'un espace.
 - **Utilisateur** : toute personne qui se connecte, y compris les membres invités par le client.
 - **Administrateur** : l'utilisateur qui gère l'espace, ses membres, son abonnement et ses réglages de confidentialité.
-- **Formule** : l'offre souscrite (par exemple Solo, Équipe, Institution), qui fixe les fonctions ouvertes et les limites.
+- **Formule** : l'offre souscrite (par exemple Solo, Pro, Équipe, Organisation), qui fixe les fonctions ouvertes et les limites.
 - **Option** : une fonction vendue en plus de la formule, comme la rédaction de projets.
 - **Crédit** : unité consommée par une génération d'intelligence artificielle (lecture d'un document, termes de référence, rapport…).
 - **Contenus** : tout ce que le client et ses utilisateurs déposent, saisissent ou produisent sur la plateforme.
@@ -36,6 +36,8 @@ Selon la formule et les options souscrites, la plateforme permet notamment : de 
 Le détail des fonctions par formule figure sur la page [Tarifs](/tarifs). L'Éditeur fait évoluer la plateforme dans les conditions prévues par la licence d'utilisation.
 
 ## 5. Essai, formules et paiement
+
+**Lancement gratuit.** Pendant la période de lancement, toutes les formules sont ouvertes sans paiement : l'essai, les prix, le paiement et le renouvellement décrits ci-dessous ne s'appliquent pas encore. Ils s'appliqueront à la fin de cette période.
 
 **Essai.** Un nouvel espace bénéficie d'un essai gratuit de quatorze (14) jours, sans moyen de paiement à fournir. Un espace choisi à l'usage reçoit à la place des crédits de bienvenue. À la fin de l'essai, l'espace passe en lecture seule tant qu'aucune formule n'est payée.
 
@@ -67,11 +69,11 @@ Le client reste propriétaire de ses contenus et seul responsable de leur licéi
 
 Pour les données personnelles saisies dans un espace, le client est responsable du traitement ; l'Éditeur agit pour son compte et sur ses instructions, en qualité de sous-traitant. Pour les comptes, l'abonnement et la facturation, l'Éditeur est responsable du traitement. Les engagements de l'Éditeur sont décrits sur la page [Confidentialité](/confidentialite) et, pour les organisations, dans l'accord de traitement des données annexé à leur contrat.
 
-Chaque utilisateur peut télécharger ses données ou supprimer son compte depuis la page « Mon compte ». L'administrateur répond aux demandes des personnes concernées depuis la page « Données personnelles » (formules Équipe et Institution). Le titulaire d'un compte individuel y répond en écrivant à l'Éditeur, qui l'aide à exporter ou effacer les données concernées.
+Chaque utilisateur peut télécharger ses données ou supprimer son compte depuis la page « Mon compte ». L'administrateur répond aux demandes des personnes concernées depuis la page « Données personnelles » (formules Équipe et Organisation). Le titulaire d'un compte individuel y répond en écrivant à l'Éditeur, qui l'aide à exporter ou effacer les données concernées.
 
-**Réglages par défaut.** Chaque espace applique les réglages suivants. Un compte individuel les suit toujours ; dans les formules Équipe et Institution, l'administrateur peut les modifier depuis la page « Données personnelles ».
+**Réglages par défaut.** Chaque espace applique les réglages suivants. Un compte individuel les suit toujours ; dans les formules Équipe et Organisation, l'administrateur peut les modifier depuis la page « Données personnelles ».
 
-- **Assistant Trasséo** : activé pour l'extraction des documents, la rédaction, le classement des retours et la recherche. Les textes nécessaires sont transmis aux fournisseurs de l'assistant (Anthropic et Voyage AI) ; les listes de présence ne leur sont jamais transmises.
+- **Assistant Trasséo** : activé pour l'extraction des documents, la rédaction, le classement des retours et la recherche. Les textes nécessaires sont transmis aux fournisseurs de l'assistant (Anthropic et Voyage AI) ; les listes de présence ne leur sont pas transmises, sauf si un utilisateur en charge une dans « Remplir à partir de documents » pour obtenir une proposition de saisie. Les enregistrements audio sont transcrits sur le serveur de la plateforme ; seul leur texte est transmis.
 - **Accusé de réception** : la personne qui écrit par SMS ou WhatsApp reçoit sa référence et une phrase sur l'usage de ses données.
 - **Conservation des retours** : trente-six (36) mois après leur clôture, la description, le contact, la réponse et les SMS d'un retour sont effacés.
 - **Conservation des réponses aux formulaires** : les réponses aux questions « Donnée personnelle » et les originaux des photos sont gardés jusqu'à leur suppression par le client.
@@ -80,7 +82,7 @@ Chaque utilisateur peut télécharger ses données ou supprimer son compte depui
 
 ## 8. Intelligence artificielle
 
-Les textes, tableaux et classements proposés par l'intelligence artificielle sont des aides à la décision. Ils peuvent être incomplets ou erronés : l'utilisateur les relit et les valide avant tout usage, notamment avant de les transmettre à un bailleur. La plateforme garde le lien entre chaque élément proposé et sa source pour faciliter cette vérification. Dans les formules Équipe et Institution, l'administrateur peut désactiver l'intelligence artificielle pour son espace.
+Les textes, tableaux et classements proposés par l'intelligence artificielle sont des aides à la décision. Ils peuvent être incomplets ou erronés : l'utilisateur les relit et les valide avant tout usage, notamment avant de les transmettre à un bailleur. La plateforme garde le lien entre chaque élément proposé et sa source pour faciliter cette vérification. Dans les formules Équipe et Organisation, l'administrateur peut désactiver l'intelligence artificielle pour son espace.
 
 ## 9. Disponibilité et sécurité
 

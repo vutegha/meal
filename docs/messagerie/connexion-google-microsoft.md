@@ -96,7 +96,7 @@ docker compose up -d --build
 formulaire de connexion. Essai : se connecter avec un compte Google ou Microsoft dont l'adresse
 est celle d'un compte Trasséo existant.
 
-## Envoi des e-mails d'une organisation par son compte (formule Institution)
+## Envoi des e-mails d'une organisation par son compte (formule Organisation)
 
 Les mêmes inscriptions d'application servent aussi à l'envoi des e-mails d'un espace par le
 compte Microsoft 365 ou Google Workspace de l'organisation (Organisation → Messagerie → Mode de

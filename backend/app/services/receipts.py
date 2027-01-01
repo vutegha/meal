@@ -10,7 +10,7 @@ from app.documents.render import Layout, RenderedDocument, Section, to_pdf
 from app.i18n import resolve, tr
 from app.models import Organization, Payment, PaymentStatus
 
-PLAN_NAMES = {"solo": "Solo", "team": "Équipe", "institution": "Institution"}
+PLAN_NAMES = {"solo": "Solo", "pro": "Pro", "team": "Équipe", "institution": "Organisation"}
 ADDON_NAMES = {"project_drafting": "Rédaction de projets"}
 CYCLE_NAMES = {"monthly": "mensuelle", "annual": "annuelle", "usage": "à l'usage"}
 METHOD_NAMES = {

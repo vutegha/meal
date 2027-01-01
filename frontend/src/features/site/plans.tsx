@@ -133,6 +133,7 @@ export function PlanCard({
   highlighted,
   selected,
   inApp,
+  summary,
   action,
 }: {
   plan: Plan;
@@ -144,6 +145,8 @@ export function PlanCard({
   selected?: boolean;
   /** Dans l'espace (page Abonnement) : l'essai gratuit ne concerne que l'inscription. */
   inApp?: boolean;
+  /** Page publique : le détail des fonctions est dans le tableau comparatif. */
+  summary?: boolean;
   action: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -180,20 +183,22 @@ export function PlanCard({
           <Check key={line}>{line}</Check>
         ))}
       </ul>
-      <div className="mt-5 border-t border-slate-100 pt-5">
-        {previous && (
-          <p className="mb-2 text-sm font-medium text-slate-900">
-            {t(added.length ? "site.pricing.allOf" : "site.pricing.sameAs", {
-              plan: t(`billing.plans.${previous.id}`),
-            })}
-          </p>
-        )}
-        <ul className="space-y-2 text-sm text-slate-700">
-          {added.map((feature) => (
-            <Check key={feature}>{t(`billing.features.${feature}`)}</Check>
-          ))}
-        </ul>
-      </div>
+      {!summary && (
+        <div className="mt-5 border-t border-slate-100 pt-5">
+          {previous && (
+            <p className="mb-2 text-sm font-medium text-slate-900">
+              {t(added.length ? "site.pricing.allOf" : "site.pricing.sameAs", {
+                plan: t(`billing.plans.${previous.id}`),
+              })}
+            </p>
+          )}
+          <ul className="space-y-2 text-sm text-slate-700">
+            {added.map((feature) => (
+              <Check key={feature}>{t(`billing.features.${feature}`)}</Check>
+            ))}
+          </ul>
+        </div>
+      )}
     </article>
   );
 }

@@ -21,6 +21,10 @@ export function PricingPage() {
   const plans = catalog?.plans ?? [];
   // Lancement gratuit : formules sans prix, ni cycle de paiement, ni questions sur le paiement.
   const free = useFreeLaunch();
+  // Ce qui distingue les formules ; le reste est commun à toutes.
+  const different = FEATURES.filter(
+    (feature) => !plans.every((plan) => plan.features.includes(feature)),
+  );
 
   return (
     <SiteLayout>
@@ -47,7 +51,7 @@ export function PricingPage() {
           </p>
         )}
         {!catalog && !error && <p className="text-center text-slate-500">{t("common.loading")}</p>}
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {catalog &&
             plans.map((plan, index) => (
               <PlanCard
@@ -57,6 +61,7 @@ export function PricingPage() {
                 cycle={cycle}
                 catalog={catalog}
                 highlighted={plan.id === "team"}
+                summary
                 action={
                   <Link
                     to="/register"
@@ -81,47 +86,36 @@ export function PricingPage() {
         </div>
       </section>
 
-      {catalog && (
+      {catalog && different.length > 0 && (
         <section className="bg-slate-50 px-4 py-16">
           <SectionTitle title={t("site.pricing.compareTitle")} />
           <div className="mx-auto mt-8 max-w-5xl overflow-x-auto rounded-xl border border-slate-200 bg-white">
-            <table className="w-full min-w-[36rem] text-sm">
+            <table className="w-full text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-left">
-                  <th className="p-3 font-medium text-slate-500">{t("site.features.feature")}</th>
+                  <th className="p-2 font-medium text-slate-500 sm:p-3">
+                    {t("site.features.feature")}
+                  </th>
                   {plans.map((plan) => (
-                    <th key={plan.id} className="p-3 text-center font-semibold text-slate-900">
+                    <th
+                      key={plan.id}
+                      className="px-1 py-2 text-center font-semibold text-slate-900 sm:p-3"
+                    >
                       {t(`billing.plans.${plan.id}`)}
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {(["projects", "members", "ai"] as const).map((limit) => (
-                  <tr key={limit} className="border-b border-slate-100">
-                    <th scope="row" className="p-3 text-left font-normal text-slate-700">
-                      {t(`site.pricing.limits.${limit}`)}
-                    </th>
-                    {plans.map((plan) => {
-                      const value =
-                        limit === "ai" ? plan.limits.monthly_credits : plan.limits[limit];
-                      return (
-                        <td key={plan.id} className="p-3 text-center text-slate-900">
-                          {value ?? t("site.pricing.unlimited")}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-                {FEATURES.map((feature) => (
+                {different.map((feature) => (
                   <tr key={feature} className="border-b border-slate-100 last:border-0">
-                    <th scope="row" className="p-3 text-left font-normal text-slate-700">
+                    <th scope="row" className="p-2 text-left font-normal text-slate-700 sm:p-3">
                       {t(`billing.features.${feature}`)}
                     </th>
                     {plans.map((plan) => {
                       const ok = plan.features.includes(feature);
                       return (
-                        <td key={plan.id} className="p-3 text-center">
+                        <td key={plan.id} className="px-1 py-2 text-center sm:p-3">
                           <span
                             className={ok ? "font-bold text-brand-600" : "text-slate-300"}
                             aria-label={t(
@@ -138,11 +132,17 @@ export function PricingPage() {
               </tbody>
             </table>
           </div>
+          <p className="mt-4 text-center text-sm text-slate-600">
+            {t("site.pricing.compareRest")}{" "}
+            <Link to="/fonctionnalites" className="font-medium text-brand-700 hover:underline">
+              {t("site.pricing.seeFeatures")}
+            </Link>
+          </p>
         </section>
       )}
 
       {catalog && catalog.addons.length > 0 && (
-        <section className="px-4 pt-16">
+        <section className={cn("px-4 pt-16", free && "pb-16")}>
           <SectionTitle title={t("site.pricing.addonsTitle")} />
           <p className="mx-auto mt-3 max-w-2xl text-center text-slate-600">
             {t(free ? "site.pricing.free.addonsIntro" : "site.pricing.addonsIntro")}
@@ -179,22 +179,25 @@ export function PricingPage() {
         </section>
       )}
 
-      <section className={cn("px-4 py-16", free && "hidden")}>
-        <SectionTitle title={t("site.pricing.faqTitle")} />
-        <div className="mx-auto mt-8 max-w-3xl divide-y divide-slate-200 rounded-xl border border-slate-200">
-          {FAQ.map((key) => (
-            <details key={key} className="group p-5">
-              <summary className="cursor-pointer list-none font-medium text-slate-900 marker:hidden">
-                <span className="mr-2 inline-block text-brand-600 transition group-open:rotate-90">
-                  ›
-                </span>
-                {t(`site.pricing.faq.${key}.q`)}
-              </summary>
-              <p className="mt-3 pl-5 text-sm text-slate-600">{t(`site.pricing.faq.${key}.a`)}</p>
-            </details>
-          ))}
-        </div>
-      </section>
+      {/* Essai et paiements : la FAQ revient avec les prix, à la fin du lancement gratuit. */}
+      {!free && (
+        <section className="px-4 py-16">
+          <SectionTitle title={t("site.pricing.faqTitle")} />
+          <div className="mx-auto mt-8 max-w-3xl divide-y divide-slate-200 rounded-xl border border-slate-200">
+            {FAQ.map((key) => (
+              <details key={key} className="group p-5">
+                <summary className="cursor-pointer list-none font-medium text-slate-900 marker:hidden">
+                  <span className="mr-2 inline-block text-brand-600 transition group-open:rotate-90">
+                    ›
+                  </span>
+                  {t(`site.pricing.faq.${key}.q`)}
+                </summary>
+                <p className="mt-3 pl-5 text-sm text-slate-600">{t(`site.pricing.faq.${key}.a`)}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
     </SiteLayout>
   );
 }
