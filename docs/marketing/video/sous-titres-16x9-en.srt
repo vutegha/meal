@@ -1,44 +1,44 @@
 1
-00:00:00,500 --> 00:00:05,385
+00:00:00,500 --> 00:00:05,551
 Late reports. Data scattered across Excel files. Complaints left unanswered.
 
 2
-00:00:06,790 --> 00:00:13,681
+00:00:06,790 --> 00:00:13,021
 Meet Trasséo: monitoring and evaluation for your projects, from the project document to the final report.
 
 3
-00:00:15,280 --> 00:00:20,827
+00:00:15,280 --> 00:00:20,622
 Import your project document. Trasséo builds the logframe, the indicators and the budget.
 
 4
-00:00:21,830 --> 00:00:28,068
+00:00:21,830 --> 00:00:27,986
 For every activity, Trasséo AI proposes terms of reference. Your team reviews, then approves.
 
 5
-00:00:29,070 --> 00:00:33,550
+00:00:29,070 --> 00:00:33,506
 In the field, your agents enter data on their phones, even without a connection.
 
 6
-00:00:34,550 --> 00:00:41,846
+00:00:34,550 --> 00:00:41,266
 Communities reach you by WhatsApp or SMS. Trasséo sorts the complaints and flags sensitive cases right away.
 
 7
-00:00:42,850 --> 00:00:48,311
+00:00:42,850 --> 00:00:48,392
 The dashboard tracks your indicators and budget in real time, with a clear summary for your donors.
 
 8
-00:00:49,310 --> 00:00:53,296
+00:00:49,310 --> 00:00:54,286
 Have a question? Ask your project: every answer cites its sources.
 
 9
-00:00:54,900 --> 00:01:02,921
+00:00:54,900 --> 00:01:03,209
 Every lesson learned is tagged by area. Trasséo AI turns them into concept notes that meet the real needs of communities.
 
 10
-00:01:04,520 --> 00:01:11,304
+00:01:04,520 --> 00:01:11,516
 French and English. Works offline. GDPR compliant. Word, PDF and Excel exports.
 
 11
-00:01:13,100 --> 00:01:19,244
+00:01:13,100 --> 00:01:19,240
 Trasséo. Less paperwork, more impact. Try it free at traceo.ledinitiatives.com.
 
