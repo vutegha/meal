@@ -51,7 +51,7 @@ export function PricingPage() {
           </p>
         )}
         {!catalog && !error && <p className="text-center text-slate-500">{t("common.loading")}</p>}
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {catalog &&
             plans.map((plan, index) => (
               <PlanCard
@@ -90,12 +90,17 @@ export function PricingPage() {
         <section className="bg-slate-50 px-4 py-16">
           <SectionTitle title={t("site.pricing.compareTitle")} />
           <div className="mx-auto mt-8 max-w-5xl overflow-x-auto rounded-xl border border-slate-200 bg-white">
-            <table className="w-full min-w-[36rem] text-sm">
+            <table className="w-full text-xs sm:text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-left">
-                  <th className="p-3 font-medium text-slate-500">{t("site.features.feature")}</th>
+                  <th className="p-2 font-medium text-slate-500 sm:p-3">
+                    {t("site.features.feature")}
+                  </th>
                   {plans.map((plan) => (
-                    <th key={plan.id} className="p-3 text-center font-semibold text-slate-900">
+                    <th
+                      key={plan.id}
+                      className="px-1 py-2 text-center font-semibold text-slate-900 sm:p-3"
+                    >
                       {t(`billing.plans.${plan.id}`)}
                     </th>
                   ))}
@@ -104,13 +109,13 @@ export function PricingPage() {
               <tbody>
                 {different.map((feature) => (
                   <tr key={feature} className="border-b border-slate-100 last:border-0">
-                    <th scope="row" className="p-3 text-left font-normal text-slate-700">
+                    <th scope="row" className="p-2 text-left font-normal text-slate-700 sm:p-3">
                       {t(`billing.features.${feature}`)}
                     </th>
                     {plans.map((plan) => {
                       const ok = plan.features.includes(feature);
                       return (
-                        <td key={plan.id} className="p-3 text-center">
+                        <td key={plan.id} className="px-1 py-2 text-center sm:p-3">
                           <span
                             className={ok ? "font-bold text-brand-600" : "text-slate-300"}
                             aria-label={t(

@@ -554,7 +554,7 @@ export function BillingPage() {
             <CycleToggle value={chosenCycle} onChange={setCycle} />
           </div>
           <form onSubmit={pay}>
-            <div className="grid gap-4 lg:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {catalog.plans.map((p, index) => (
                 <PlanCard
                   key={p.id}

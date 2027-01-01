@@ -21,8 +21,8 @@ période court et que la formule de l'espace n'a pas expiré.
 **Lancement gratuit** (`free_launch`, décision de Serge du 21 décembre 2026) : tant qu'il est
 actif, aucun prix n'est affiché ni demandé. Chaque espace a toutes les fonctions de son type de
 compte et toutes les options, sans limite de projets ni de membres et sans échéance ; seuls les
-plafonds IA du mois restent (ceux de la formule Équipe, ou d'Institution pour un espace
-Institution) pour protéger le budget. Les prix restent dans le code et le back-office : couper le
+plafonds IA du mois restent (ceux de la formule Équipe, ou d'Organisation pour un espace
+Organisation) pour protéger le budget. Les prix restent dans le code et le back-office : couper le
 lancement gratuit les rétablit tels quels.
 """
 
@@ -129,6 +129,8 @@ CORE_FEATURES = (
     "accountability",
     "exports",
 )
+# Ajoutées par la formule Pro : un indépendant qui suit plusieurs missions, sans équipe.
+PRO_FEATURES = ("forms", "periodic_reports", "templates")
 # Ajoutées par la formule Équipe : travail à plusieurs et suivi dans la durée.
 TEAM_FEATURES = (
     "forms",
@@ -138,8 +140,9 @@ TEAM_FEATURES = (
     "org_lessons",
     "audit",
 )
-# Ajoutées par la formule Institution : SMS et WhatsApp vers les communautés, e-mails envoyés
-# par le serveur de l'organisation, accès API pour Power BI et Excel (choix de Serge, 2026-12-10).
+# Ajoutées par la formule Organisation (identifiant « institution ») : SMS et WhatsApp vers les
+# communautés, e-mails envoyés par le serveur de l'organisation, accès API pour Power BI et Excel
+# (choix de Serge, 2026-12-10).
 INSTITUTION_FEATURES = ("messaging", "own_smtp", "data_api", "sso")
 ALL_FEATURES = CORE_FEATURES + TEAM_FEATURES + INSTITUTION_FEATURES
 
@@ -182,6 +185,20 @@ PLANS: dict[str, Plan] = {
             monthly_assistant_calls=100,
             ai_monthly_budget_usd=Decimal("10"),
             features=CORE_FEATURES,
+        ),
+        # Prix et limites proposés le 2027-01-01, à valider avant la fin du lancement gratuit.
+        Plan(
+            id="pro",
+            account_type=AccountType.INDIVIDUAL,
+            monthly=Decimal("29"),
+            annual=Decimal("290"),
+            credit=Decimal("1.75"),
+            max_projects=10,
+            max_members=1,
+            monthly_credits=50,
+            monthly_assistant_calls=250,
+            ai_monthly_budget_usd=Decimal("25"),
+            features=CORE_FEATURES + PRO_FEATURES,
         ),
         Plan(
             id="team",
@@ -542,7 +559,7 @@ async def get_subscription(
     return sub
 
 
-PLAN_NAMES = {"solo": "Solo", "team": "Équipe", "institution": "Institution"}
+PLAN_NAMES = {"solo": "Solo", "pro": "Pro", "team": "Équipe", "institution": "Organisation"}
 
 
 def lowest_plan_with(feature: str) -> Plan | None:

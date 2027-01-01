@@ -157,7 +157,7 @@ export const fr = {
     title: "Données personnelles",
     adminOnly: "Page réservée aux administrateurs de l'organisation.",
     individual:
-      "Un compte individuel suit les réglages par défaut de Trasséo, décrits dans les conditions générales d'utilisation (article 7) et sur la page Confidentialité. Les réglages détaillés sont réservés aux formules Équipe et Institution.",
+      "Un compte individuel suit les réglages par défaut de Trasséo, décrits dans les conditions générales d'utilisation (article 7) et sur la page Confidentialité. Les réglages détaillés sont réservés aux formules Équipe et Organisation.",
     settings: "Réglages de l'espace",
     aiEnabled:
       "Utiliser l'assistant Trasséo (extraction, rédaction, classement des retours, recherche)",
@@ -719,7 +719,7 @@ export const fr = {
     server: "Serveur SMTP de l'organisation",
     serverIntro:
       "Envoyez les e-mails depuis votre propre adresse institutionnelle (Microsoft 365, Google Workspace, serveur de votre hébergeur).",
-    institutionOnly: "Formule Institution",
+    institutionOnly: "Formule Organisation",
     useOwn: "Envoyer par le serveur de l'organisation",
     useOwnHint: "Désactivé, les e-mails repartent par le serveur de Trasséo.",
     host: "Serveur",
@@ -739,7 +739,7 @@ export const fr = {
     serverHint:
       "Le mot de passe est chiffré et n'est jamais réaffiché. Seuls les ports SMTP usuels et les serveurs publics sont acceptés.",
     upgrade:
-      "Avec la formule Institution, les invitations et alertes partent de l'adresse de votre organisation, par votre propre serveur.",
+      "Avec la formule Organisation, les invitations et alertes partent de l'adresse de votre organisation, par votre propre serveur.",
     seePlans: "Voir les formules",
     saved: "Messagerie enregistrée.",
     test: "M'envoyer un e-mail d'essai",
@@ -1705,7 +1705,7 @@ export const fr = {
       offline:
         "Sans connexion, vos documents seront joints comme preuves. L'analyse demande du réseau.",
       privacy:
-        "Le texte et les pages scannées sont transmis à l'assistant de Trasséo. Évitez les documents confidentiels ou médicaux.",
+        "Le texte et les pages scannées sont transmis à l'assistant de Trasséo. Évitez les documents confidentiels ou médicaux. Une liste de présence serait lue avec les noms : préférez une liste codée.",
       running: "Lecture des documents…",
       remove: "Retirer {{name}}",
       nothing: "Ces documents n'établissent aucune information pour cette saisie.",
@@ -2865,19 +2865,18 @@ export const fr = {
       eyebrow: "Services de conseil",
       title: "Des spécialistes du MEAL à vos côtés, au-delà de la plateforme",
       intro:
-        "LED Initiatives, l'éditeur de Trasséo, accompagne les ONG, les agences des Nations unies, les bailleurs et les institutions publiques : conception de projets, suivi-évaluation, études et conduite du changement, sur le terrain comme à distance.",
+        "LED Initiatives, l'éditeur de Trasséo, accompagne ONG, agences des Nations unies, bailleurs et institutions, sur le terrain ou à distance.",
       ctaQuote: "Demander un devis",
       ctaAll: "Voir tous les services",
       otherTitle: "Un besoin qui ne figure pas ici ?",
-      otherText:
-        "Suivi de projets, études de marché, appui à la redevabilité, rédaction de rapports… Décrivez-nous votre besoin : nous vous dirons comment nous pouvons aider.",
+      otherText: "Décrivez-le-nous : nous vous dirons comment nous pouvons aider.",
       requestThis: "Demander ce service",
       homeTitle: "Besoin d'un appui d'experts ?",
       homeIntro: "Notre équipe vous accompagne au-delà de la plateforme.",
       items: {
         meal_system: {
           title: "Dispositif MEAL sur mesure",
-          text: "Concevoir ou remettre à plat le système de suivi-évaluation d'un projet ou d'une organisation.",
+          text: "Concevoir ou revoir votre système de suivi-évaluation.",
           points: [
             "Théorie du changement et cadre logique",
             "Indicateurs, plan MEAL et outils de collecte",
@@ -2886,7 +2885,7 @@ export const fr = {
         },
         proposal_writing: {
           title: "Rédaction de projets",
-          text: "Répondre aux appels à propositions avec un dossier solide et cohérent.",
+          text: "Répondre aux appels à propositions avec un dossier solide.",
           points: [
             "Analyse de l'appel et des critères du bailleur",
             "Note conceptuelle et proposition complète",
@@ -2895,7 +2894,7 @@ export const fr = {
         },
         evaluation: {
           title: "Évaluations",
-          text: "Mesurer ce qu'un projet a produit et en tirer des recommandations utiles.",
+          text: "Mesurer les résultats d'un projet et en tirer des recommandations.",
           points: [
             "Études de base, évaluations à mi-parcours et finales",
             "Critères CAD-OCDE, méthodes mixtes",
@@ -2904,7 +2903,7 @@ export const fr = {
         },
         impact_study: {
           title: "Études d'impact",
-          text: "Établir les effets durables d'une intervention sur les personnes et leur milieu.",
+          text: "Établir les effets durables d'une intervention.",
           points: [
             "Impact social, économique et environnemental",
             "Enquêtes ménages, groupes de comparaison, analyse de contribution",
@@ -2913,7 +2912,7 @@ export const fr = {
         },
         change_management: {
           title: "Accompagnement au changement",
-          text: "Aider une organisation à évoluer : nouvelle stratégie, nouveaux outils, nouvelles pratiques.",
+          text: "Faire évoluer votre stratégie, vos outils et vos pratiques.",
           points: [
             "Diagnostic organisationnel",
             "Planification stratégique et gouvernance",
@@ -2922,7 +2921,7 @@ export const fr = {
         },
         training: {
           title: "Formation et renforcement des capacités",
-          text: "Former les équipes pour qu'elles gagnent en autonomie.",
+          text: "Rendre vos équipes autonomes.",
           points: [
             "Suivi-évaluation et gestion axée sur les résultats",
             "Redevabilité et gestion des plaintes",
@@ -2931,7 +2930,7 @@ export const fr = {
         },
         consulting: {
           title: "Conseil et assistance technique",
-          text: "Un appui ponctuel ou dans la durée, là où votre équipe en a besoin.",
+          text: "Un appui ponctuel ou dans la durée.",
           points: [
             "Revue de dispositif et audit qualité des données",
             "Rapportage aux bailleurs",
@@ -2948,19 +2947,19 @@ export const fr = {
       approach: {
         listen: {
           title: "Premier échange",
-          text: "Un entretien sans engagement pour comprendre votre besoin, le contexte et les délais.",
+          text: "Un entretien sans engagement sur votre besoin et vos délais.",
         },
         offer: {
           title: "Offre sur mesure",
-          text: "Une proposition technique et financière, avec la méthode, l'équipe et le calendrier.",
+          text: "La méthode, l'équipe, le calendrier et le prix.",
         },
         deliver: {
           title: "Réalisation",
-          text: "Un point de contact unique et des étapes de validation avec votre équipe.",
+          text: "Un seul interlocuteur, des étapes validées avec vous.",
         },
         transfer: {
           title: "Restitution et transfert",
-          text: "Des livrables clairs, une restitution et, si vous le souhaitez, le suivi dans Trasséo.",
+          text: "Des livrables clairs et une restitution à votre équipe.",
         },
       },
       form: {
@@ -3000,16 +2999,14 @@ export const fr = {
     },
     audience: {
       title: "À qui sert Trasséo ?",
-      intro:
-        "Pour toutes les équipes qui doivent montrer ce que leurs projets changent : au siège, sur le terrain et auprès des bailleurs.",
+      intro: "Pour les équipes qui doivent montrer ce que leurs projets changent.",
       items: {
         ngo: {
           title: "ONG et associations",
           text: "Une équipe, plusieurs projets, des bailleurs exigeants.",
           points: [
-            "Cadre logique, budget et indicateurs importés de vos documents",
-            "Collecte terrain hors connexion",
-            "Plaintes et retours des communautés, y compris par SMS",
+            "Cadre logique et budget proposés depuis vos documents",
+            "Collecte terrain sans réseau",
             "Rapports bailleurs en Word et PDF",
           ],
           action: "Créer l'espace de mon organisation",
@@ -3019,9 +3016,8 @@ export const fr = {
           text: "Plusieurs partenaires qui rapportent sur des indicateurs communs.",
           points: [
             "Rôles distincts pour chaque membre",
-            "Tableau de bord consolidé",
-            "Modèles de documents partagés",
-            "Leçons apprises à l'échelle de l'organisation",
+            "Indicateurs et tableau de bord consolidés",
+            "Modèles et leçons apprises partagés",
           ],
           action: "Créer l'espace du réseau",
         },
@@ -3030,7 +3026,7 @@ export const fr = {
           text: "Une personne, des missions courtes, des livrables soignés.",
           points: [
             "Espace individuel, sans équipe à gérer",
-            "Rédaction de propositions assistée",
+            "Aide à la rédaction de propositions",
             "Exports prêts à envoyer",
           ],
           action: "Créer mon espace individuel",
@@ -3040,23 +3036,23 @@ export const fr = {
     privacy: {
       title: "Confidentialité",
       intro:
-        "Trasséo sert à suivre des projets qui touchent des personnes, parfois vulnérables. Voici comment la plateforme protège leurs données et les vôtres.",
+        "Trasséo suit des projets qui touchent des personnes, parfois vulnérables. Voici comment leurs données et les vôtres sont protégées.",
       sections: {
         data: {
           title: "Données conservées",
-          text: "Les comptes des membres (nom, e-mail, rôle), les données des projets saisies par chaque organisation, les photos, enregistrements audio et justificatifs déposés, les messages de la discussion d'équipe et les retours des communautés. Chaque organisation ne voit que ses propres données.",
+          text: "Comptes des membres (nom, e-mail, rôle), données des projets, photos, enregistrements audio, justificatifs, messages de la discussion d'équipe et retours des communautés. Chaque organisation ne voit que ses propres données.",
         },
         purposes: {
           title: "Usage",
-          text: "Ces données servent uniquement au suivi, à l'évaluation et aux rapports des projets de l'organisation qui les a saisies. Elles ne sont ni vendues ni utilisées pour de la publicité.",
+          text: "Uniquement le suivi, l'évaluation et les rapports de l'organisation qui a saisi les données. Elles ne sont ni vendues ni utilisées pour de la publicité.",
         },
         protection: {
           title: "Protection",
-          text: "Accès par rôle, double authentification, journal d'audit, chiffrement des coordonnées des plaignants, suppression des métadonnées des photos et floutage des visages sur les vignettes. Un visage n'est montré qu'avec le consentement de la personne.",
+          text: "Accès par rôle, double authentification, journal d'audit et coordonnées des plaignants chiffrées. Les visages sont floutés sur les vignettes et montrés seulement avec le consentement de la personne.",
         },
         recordings: {
           title: "Enregistrements audio",
-          text: "Un enregistrement demande l'accord des personnes entendues. La transcription se fait sur notre serveur : le son n'est jamais envoyé à un fournisseur d'IA. Pour rédiger le compte rendu ou un rapport, seul le texte est transmis à Anthropic, sans les numéros de téléphone ni les adresses e-mail. L'audio peut être effacé dès que le compte rendu est validé.",
+          text: "Ils demandent l'accord des personnes entendues et sont transcrits sur notre serveur : le son n'est jamais envoyé à un fournisseur d'IA. Seul le texte part chez Anthropic, sans numéros de téléphone ni adresses e-mail. L'audio peut être effacé dès que le compte rendu est validé.",
         },
         chat: {
           title: "Discussion d'équipe",
@@ -3064,11 +3060,11 @@ export const fr = {
         },
         mobile: {
           title: "Application mobile des agents",
-          text: "Les données gardées sur le téléphone pour travailler sans réseau sont chiffrées, et effacées à la déconnexion. L'application se verrouille avec l'empreinte, le visage ou le code du téléphone. En cas de perte, un administrateur ferme la session à distance. Les notifications, si la personne les accepte, passent par Google ou Apple : elles ne contiennent ni message, ni plainte, ni contact.",
+          text: "Les données gardées sur le téléphone sont chiffrées, puis effacées à la déconnexion. En cas de perte, un administrateur ferme la session à distance. Les notifications, facultatives, passent par Google ou Apple et ne contiennent ni message, ni plainte, ni contact.",
         },
         sensitive: {
           title: "Plaintes sensibles",
-          text: "Les cas sensibles ne sont visibles que des responsables désignés de l'organisation. Les autres membres n'en voient ni le contenu ni l'auteur.",
+          text: "Seuls les responsables désignés de l'organisation voient le contenu et l'auteur d'un cas sensible.",
         },
         rights: {
           title: "Vos droits",
@@ -3076,7 +3072,7 @@ export const fr = {
         },
         defaults: {
           title: "Réglages par défaut",
-          text: "L'assistant Trasséo (extraction, rédaction, classement des retours, recherche) est activé : les textes utiles sont transmis à ses fournisseurs, Anthropic et Voyage AI. Les listes de présence ne partent pas, sauf si un membre en charge une dans « Remplir à partir de documents ». Qui écrit par SMS ou WhatsApp reçoit un accusé avec sa référence et une phrase sur l'usage de ses données. Les retours clôturés sont effacés (description, contact, réponse, SMS) après 36 mois. Les réponses personnelles aux formulaires sont gardées jusqu'à leur suppression. La double authentification est exigée pour les administrateurs. Un compte individuel suit toujours ces réglages ; dans les formules Équipe et Institution, l'administrateur peut les changer dans « Données personnelles ».",
+          text: "L'assistant Trasséo (extraction, rédaction, classement des retours, recherche) est activé : les textes utiles sont transmis à ses fournisseurs, Anthropic et Voyage AI. Les listes de présence ne partent pas, sauf si un membre en charge une dans « Remplir à partir de documents ». Qui écrit par SMS ou WhatsApp reçoit un accusé avec sa référence et une phrase sur l'usage de ses données. Les retours clôturés sont effacés (description, contact, réponse, SMS) après 36 mois. Les réponses personnelles aux formulaires sont gardées jusqu'à leur suppression. La double authentification est exigée pour les administrateurs. Un compte individuel suit toujours ces réglages ; dans les formules Équipe et Organisation, l'administrateur peut les changer dans « Données personnelles ».",
         },
         contact: {
           title: "Contact",
@@ -3203,62 +3199,59 @@ export const fr = {
       nav: "Sécurité",
       title: "Sécurité et hébergement",
       intro:
-        "Ce que Trasséo fait pour protéger les données de vos projets et des personnes que vous accompagnez : à joindre à vos réponses aux appels d'offres et à vos échanges avec les bailleurs.",
+        "Comment Trasséo protège les données de vos projets et des personnes que vous accompagnez.",
       sections: {
         hosting: {
           title: "Où sont vos données",
           items: [
             "Serveur hébergé et administré par LED Initiatives SARL.",
-            "Chaque organisation est cloisonnée dans la base de données (Row Level Security) : un espace ne peut pas lire les données d'un autre, même en cas d'erreur dans l'application.",
-            "Échanges chiffrés en HTTPS, avec HSTS.",
-            "Contacts des plaignants chiffrés dans la base.",
+            "Organisations cloisonnées dans la base de données (Row Level Security).",
+            "Échanges chiffrés (HTTPS, HSTS) ; contacts des plaignants chiffrés dans la base.",
             "Sauvegarde chiffrée (AES-256) chaque nuit, gardée 14 jours, avec une copie hors du serveur.",
           ],
         },
         access: {
           title: "Qui accède à quoi",
           items: [
-            "Six rôles (administrateur, chef de projet, chargé MEAL, agent de terrain, finances, lecteur) et accès limitable aux projets de son équipe.",
-            "Double authentification : application, code par e-mail ou clé d'accès. L'organisation peut l'exiger pour les rôles sensibles ou pour tous.",
-            "Mots de passe trop courants refusés, sessions visibles et révocables, connexions limitées en cas d'essais répétés.",
-            "Journal d'audit de chaque modification et de chaque consultation de données personnelles.",
+            "Six rôles, avec un accès limitable aux projets de son équipe.",
+            "Double authentification par application, e-mail ou clé d'accès, que l'organisation peut exiger.",
+            "Mots de passe trop courants refusés, sessions révocables, essais de connexion limités.",
+            "Journal des modifications et des consultations de données personnelles.",
           ],
         },
         personal: {
           title: "Données personnelles (RGPD)",
           items: [
-            "Réponses personnelles aux formulaires masquées par défaut ; leur affichage est journalisé.",
+            "Réponses personnelles aux formulaires masquées ; leur affichage est journalisé.",
             "Durées de conservation réglées par l'organisation, puis effacement automatique.",
-            "Positions des cartes arrondies à environ 1 km ; petits effectifs masqués dans les tableaux de bord.",
-            "Personnes comptées par un code, sans nom, dans les listes de présence.",
-            "Analyse d'impact (AIPD), registre des traitements et procédure en cas de violation de données tenus à jour.",
+            "Cartes arrondies à environ 1 km ; petits effectifs masqués.",
+            "Analyse d'impact, registre des traitements et procédure en cas de violation tenus à jour.",
           ],
         },
         ai: {
           title: "Trasséo IA",
           items: [
-            "Trasséo IA s'appuie sur Anthropic (Claude). Selon les conditions commerciales du fournisseur, les données envoyées par l'API ne servent pas à entraîner ses modèles.",
-            "Ne sont jamais envoyés : photos de personnes, contacts des plaignants, réponses aux formulaires, enregistrements audio (la transcription se fait sur notre serveur).",
-            "Les listes de présence ne partent pas, sauf si un membre en charge une dans « Remplir à partir de documents » : Trasséo lit alors ce document, noms compris, pour proposer la saisie. Une liste codée, sans nom, évite cet envoi.",
-            "Option « sans IA » : l'administrateur coupe Trasséo IA pour tout l'espace ; aucun texte ne part alors vers un fournisseur d'IA.",
-            "Chaque appel est enregistré (objet, coût) et plafonné par la formule de l'espace.",
+            "Trasséo IA s'appuie sur Anthropic (Claude), dont les conditions commerciales excluent l'entraînement de ses modèles sur ces données.",
+            "Jamais envoyés : photos de personnes, contacts des plaignants, réponses aux formulaires, enregistrements audio.",
+            "Une liste de présence n'est lue, noms compris, que si un membre la charge dans « Remplir à partir de documents ».",
+            "L'administrateur peut couper Trasséo IA pour tout l'espace.",
           ],
         },
         service: {
           title: "Engagement de service",
           items: [
             "Disponibilité visée : 99,5 % par mois, hors maintenance annoncée.",
-            "En cas de violation de données, information des organisations concernées sans délai excessif, et dans les 72 heures quand la loi l'exige.",
-            "Export complet de vos données à tout moment (Excel, CSV, API pour la formule Institution).",
+            "Violation de données : organisations informées sans délai excessif, et dans les 72 heures quand la loi l'exige.",
+            "Export complet de vos données à tout moment.",
           ],
         },
         partners: {
           title: "Sous-traitants",
           items: [
-            "Hébergement : LED Initiatives SARL.",
-            "Trasséo IA : Anthropic (États-Unis) ; recherche : Voyage AI (États-Unis).",
-            "Messages aux communautés : WhatsApp Business (Meta), Twilio ou Africa's Talking, selon le canal choisi.",
-            "E-mails : serveur de messagerie de LED Initiatives (ledinitiatives.com) ou le serveur de messagerie de votre organisation (formule Institution).",
+            "Hébergement et e-mails : LED Initiatives SARL, ou le serveur de messagerie de votre organisation.",
+            "Trasséo IA : Anthropic ; recherche : Voyage AI (États-Unis).",
+            "Messages aux communautés : WhatsApp Business (Meta), Twilio ou Africa's Talking.",
+            "Notifications de l'application mobile : Google et Apple, si la personne les accepte.",
           ],
         },
       },
@@ -3413,17 +3406,18 @@ export const fr = {
     renewEarly: "Prolonger d'avance ({{amount}})",
     renewEarlyHint: "Cette formule est déjà active : ce paiement prolonge la période en cours.",
     title: "Abonnement",
-    plans: { solo: "Solo", team: "Équipe", institution: "Institution" },
+    plans: { solo: "Solo", pro: "Pro", team: "Équipe", institution: "Organisation" },
     planTaglines: {
       solo: "Pour suivre seul quelques projets.",
+      pro: "Pour un indépendant qui suit plusieurs missions.",
       team: "Pour une équipe projet ou une petite ONG.",
       institution: "Pour les organisations multi-projets et les consortiums.",
     },
     accountType: { individual: "Compte individuel", organization: "Compte organisation" },
     features: {
       projects: "Projets, cadre logique, indicateurs, budget et chronogramme",
-      ai_extraction: "Extraction par Trasséo depuis vos documents de projet",
-      tor: "Termes de référence rédigés par Trasséo",
+      ai_extraction: "Cadre logique et budget proposés depuis vos documents",
+      tor: "Termes de référence proposés par Trasséo",
       offline_collection: "Collecte terrain hors ligne",
       reports: "Rapports narratifs sourcés",
       dashboard: "Tableau de bord du projet",
@@ -3525,7 +3519,7 @@ export const fr = {
       names: { project_drafting: "Rédaction de projets" },
       descriptions: {
         project_drafting:
-          "L'assistant Trasséo vous propose des idées de notes conceptuelles à partir de vos leçons apprises et de vos résultats, puis rédige vos propositions de projet avec vous.",
+          "Trasséo vous propose des idées de notes conceptuelles à partir de vos leçons apprises, puis des sections de proposition à relire.",
       },
       status: {
         active: "Active",
@@ -3562,7 +3556,7 @@ export const fr = {
         forms:
           "Concevez vos propres questionnaires et recevez les soumissions du terrain, même hors ligne.",
         periodic_reports:
-          "Agrégez les données de toute une période en rapports trimestriels ou annuels rédigés par Trasséo.",
+          "Agrégez les données de toute une période en rapports trimestriels ou annuels proposés par Trasséo.",
         team: "Invitez votre équipe et donnez à chacun un rôle adapté.",
         templates: "Partagez les modèles de documents de votre organisation et de vos bailleurs.",
         org_lessons: "Retrouvez les leçons apprises de tous vos projets.",

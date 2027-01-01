@@ -678,7 +678,7 @@ ERRORS: dict[str, str] = {
     "supérieure": "higher",
     "Équipe": "Team",
     "Solo": "Solo",
-    "Institution": "Institution",
+    "Pro": "Pro",
     "Rédaction de projets": "Project drafting",
     "L'abonnement de cet espace a expiré : vos données restent consultables, renouvelez-le depuis "
     "la page Abonnement pour continuer.": (

@@ -64,7 +64,7 @@ export function HomePage() {
               alt={t("site.home.previewAlt")}
               className="w-full rounded-lg"
               width={1280}
-              height={800}
+              height={769}
             />
           </div>
         </div>

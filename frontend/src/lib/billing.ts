@@ -33,7 +33,7 @@ export const PAYMENT_STATUS_TONE = {
 export const CYCLES: Cycle[] = ["monthly", "annual", "usage"];
 
 /** Fonctions des formules, dans l'ordre d'affichage : celles de toutes les formules, puis celles
- * qu'ajoute Équipe, puis celles qu'ajoute Institution (le serveur fait foi, `PLANS`). */
+ * qu'ajoute Équipe, puis celles qu'ajoute Organisation (le serveur fait foi, `PLANS`). */
 export const FEATURES = [
   "projects",
   "ai_extraction",

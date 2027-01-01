@@ -49,12 +49,12 @@ export const SEO_PAGES: Record<string, Record<SeoLanguage, PageSeo>> = {
     fr: {
       title: "Formules · Trasséo, logiciel MEAL pour ONG",
       description:
-        "Formules Trasséo pour consultants, ONG et entreprises : Solo, Équipe et Institution, gratuites pendant le lancement, toutes fonctionnalités comprises.",
+        "Formules Trasséo pour consultants, ONG et entreprises : Solo, Pro, Équipe et Organisation, gratuites pendant le lancement, toutes fonctionnalités comprises.",
     },
     en: {
       title: "Plans · Trasséo, MEAL software for NGOs",
       description:
-        "Trasséo plans for consultants, NGOs and companies: Solo, Team and Institution, free during the launch, every feature included.",
+        "Trasséo plans for consultants, NGOs and companies: Solo, Pro, Team and Organisation, free during the launch, every feature included.",
     },
   },
   "/securite": {

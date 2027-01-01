@@ -24,6 +24,7 @@ const catalog = {
   addons: [],
   plans: [
     plan("solo", "individual", "12", "120", core),
+    plan("pro", "individual", "29", "290", [...core, "forms"]),
     plan("team", "organization", "59", "590", [...core, ...team]),
     plan("institution", "organization", "249", "2490", [...core, ...team, "messaging"]),
   ],
@@ -226,6 +227,7 @@ it("compare les fonctions de chaque formule", async () => {
   const row = (await screen.findByRole("rowheader", { name: /SMS et WhatsApp/ })).closest("tr")!;
   const cells = within(row).getAllByRole("cell");
   expect(cells.map((c) => c.firstElementChild?.getAttribute("aria-label"))).toEqual([
+    "Non inclus",
     "Non inclus",
     "Non inclus",
     "Inclus",
