@@ -43,7 +43,7 @@ titres en Bricolage Grotesque, textes en Inter.
 ## Version anglaise
 
 Mêmes plans, captures de l'application en anglais (dossier `shots-en/`), voix de synthèse
-anglaise (Kokoro, voix « af_heart »), « Trasséo AI » à la place de « Trasséo IA ». Voix off :
+anglaise, « Trasséo AI » à la place de « Trasséo IA ». Voix off :
 
 | Plan | Voix off |
 |---|---|
@@ -66,9 +66,9 @@ anglaise (Kokoro, voix « af_heart »), « Trasséo AI » à la place de « Tras
   « Collecter » et les plans « Planifier » et « Rapporter » ont été pris le 3 décembre 2026 sur le
   code de `main` ; les plans TdR, plaintes et « Demander au projet » reprennent des captures faites
   pendant les lots IA, quand la base de démonstration contenait des plaintes et des questions.
-- **Voix off** : voix de synthèse française (modèle libre Kokoro, voix « ff_siwis »). Elle est
-  correcte mais reste une voix de synthèse : pour une diffusion large, faites lire le même texte par
-  une vraie voix et remplacez la piste audio (voir plus bas).
+- **Voix off** (1er janvier 2027) : voix de synthèse Qwen3-TTS 1.7B (modèle libre, Apache 2.0), plus
+  naturelle que la précédente (Kokoro). Les deux voix, française et anglaise, sont inventées à partir
+  d'une description écrite : elles n'imitent aucune personne réelle. Le texte lu n'a pas changé.
 - **Agent IA des notes conceptuelles** : à la demande de Serge (4 décembre 2026), la vidéo le
   présente comme disponible. Au moment du montage, l'étape « Idées » du module Rédaction (idées de
   notes conceptuelles tirées des leçons apprises, `docs/prompt-redaction-projets.md`, section 4)
@@ -87,9 +87,15 @@ Les scripts sont dans `docs/marketing/video/` :
 4. `mix.py 16x9|9x16` : musique (`music.py`), voix et sous-titres `.srt`.
 5. `renderall.sh` : enchaîne tout et assemble les MP4 finaux ; `VLANG=en bash renderall.sh` pour la version anglaise (voix : `vo_en.py`, textes des sous-titres : `vo_texts_en.json`).
 
-Pour une voix enregistrée par une personne : enregistrer chaque phrase du tableau dans
-`vo_s1.wav` … `vo_s10.wav`, mettre leurs durées en secondes dans `vo.json`, puis lancer
-`renderall.sh` : la durée des plans suit celle des phrases.
+### Changer seulement la voix
+
+1. `voix_qwen.py` : invente la voix (`voix`), puis enregistre plusieurs prises de chaque phrase (`prises`).
+2. Garder la meilleure prise de chaque phrase (pour le français, pauses ramenées à 0,35 s et débit × 1,05) sous `s1.wav` … `s11.wav`, dans un dossier par langue.
+3. `remplacer_voix.py fr|en DOSSIER ENTREE.mp4 SORTIE.mp4 130k` : refait le son et les sous-titres, sans
+   toucher à l'image. Une phrase trop longue pour son plan arrête le script.
+
+Pour une voix enregistrée par une personne, enregistrer les phrases du tableau sous les mêmes noms et
+lancer la troisième étape.
 
 ## Renommage en Trasséo (5 décembre 2026)
 
